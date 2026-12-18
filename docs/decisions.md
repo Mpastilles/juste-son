@@ -94,9 +94,10 @@ graphiques) et le cœur `dsp` pèse moins de 100 Ko.
 composants et le thème Material de base. Compose ou AppCompat multiplieraient la taille par 3 à 5
 sans bénéfice visible pour l'utilisateur.
 
-### D20. Cible de taille et règles de légèreté — À valider
-- **Cible** : APK de version finale **sous 1 Mo**. La CI échoue si la taille dépasse 1 Mo, ce qui
-  force une décision explicite avant toute hausse.
+### D20. Cible de taille et règles de légèreté — Validée (Mathias, 18/12/2026)
+- **Limite** : APK de version finale de **5 Mo maximum**, fixée par Mathias. La CI échoue au-delà.
 - **Règles** : R8 et suppression des ressources inutilisées activés ; aucune bibliothèque native ;
-  images en vectoriel uniquement ; langues limitées au français et à l'anglais ; pas de
-  bibliothèque de coroutines ni de graphiques tant qu'elle n'est pas justifiée et validée.
+  images en vectoriel uniquement ; langues limitées au français et à l'anglais ; aucune
+  bibliothèque ajoutée sans justification et validation.
+- Avec 5 Mo, les trois options de D16 tiennent dans la limite ; les vues natives restent les plus
+  légères.
