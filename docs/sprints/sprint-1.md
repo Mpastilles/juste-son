@@ -48,3 +48,7 @@ et « Test du micro ».
 
 ## Hors sprint
 Mesure complète, courbes, profils : sprints 2 et suivants.
+
+## En fin de sprint
+Proposer d'écrire une skill technique Android / audio à partir des pièges rencontrés (capture
+micro, effets audio, Bluetooth), pour les sprints suivants.
