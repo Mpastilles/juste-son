@@ -71,3 +71,32 @@ La spec décrit les formes, pas les chiffres. Valeurs provisoires :
 Le dépôt était vide : il fallait une première branche avant de pouvoir ouvrir une PR. Le premier
 lot (cœur DSP + CI) a donc été poussé directement sur `main`. À partir de maintenant, tout passe
 par une PR, sans fusion sans l'accord de Mathias.
+
+## Décisions proposées pour le sprint 1
+
+### D16. Interface et légèreté — À valider
+Exigence de Mathias (18/12/2026) : l'app doit être **la plus légère possible**.
+
+Ordres de grandeur d'un APK de version finale, réduit par R8 (minification et suppression des
+ressources inutilisées), pour une app de cette taille. Ce sont des estimations ; la taille réelle
+sera mesurée par la CI dès le sprint 1.
+
+| Option | APK estimé | Conséquence |
+| --- | --- | --- |
+| A. Vues Android natives, sans bibliothèque d'interface | 0,3 à 0,8 Mo | La plus légère et la plus rapide au démarrage. Un peu plus de code à écrire pour l'interface. |
+| B. Vues + AppCompat + Material Components | 1,5 à 2,5 Mo | Composants prêts à l'emploi, mais inutiles avec Android 9 minimum. |
+| C. Jetpack Compose + Material 3 | 2 à 4 Mo | Écriture d'interface la plus rapide, démarrage un peu plus lent, la plus lourde. |
+
+Dans les trois cas, la courbe de réponse est dessinée à la main (pas de bibliothèque de
+graphiques) et le cœur `dsp` pèse moins de 100 Ko.
+
+**Recommandation : A.** L'app a peu d'écrans (moins de 10) et Android 9 minimum fournit déjà les
+composants et le thème Material de base. Compose ou AppCompat multiplieraient la taille par 3 à 5
+sans bénéfice visible pour l'utilisateur.
+
+### D20. Cible de taille et règles de légèreté — À valider
+- **Cible** : APK de version finale **sous 1 Mo**. La CI échoue si la taille dépasse 1 Mo, ce qui
+  force une décision explicite avant toute hausse.
+- **Règles** : R8 et suppression des ressources inutilisées activés ; aucune bibliothèque native ;
+  images en vectoriel uniquement ; langues limitées au français et à l'anglais ; pas de
+  bibliothèque de coroutines ni de graphiques tant qu'elle n'est pas justifiée et validée.

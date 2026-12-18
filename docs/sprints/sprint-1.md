@@ -33,8 +33,9 @@ et « Test du micro ».
 4. Noter les résultats dans la revue du sprint.
 
 ## Décisions à prendre pour ce sprint
-- **D16 · Interface** : Jetpack Compose (moderne, recommandé) ou vues XML classiques.
-  Recommandation : Compose.
+- **D16 · Interface** (revue pour l'exigence « app la plus légère possible ») : voir
+  [decisions.md](../decisions.md#d16-interface-et-légèreté). Recommandation : vues Android natives,
+  sans AppCompat ni Compose.
 - **D17 · Version d'Android minimale** : Android 9 (API 28) ou plus récent.
   Recommandation : Android 9, pour `DynamicsProcessing` et les infos du micro.
 - **D18 · Dépendances Android** : uniquement les bibliothèques AndroidX / Jetpack, libres
