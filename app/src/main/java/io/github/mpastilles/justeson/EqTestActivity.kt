@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.widget.Switch
+import android.widget.TextView
+import io.github.mpastilles.justeson.eq.EqEngine
+import io.github.mpastilles.justeson.eq.EqService
+import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.screen
+
+class EqTestActivity : Activity() {
+    private lateinit var toggle: Switch
+    private lateinit var globalView: TextView
+    private lateinit var sessionsView: TextView
+    private var updating = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val (sv, col) = screen()
+        col.add(label(R.string.eq_title, 26f, bold = true))
+        col.add(label(R.string.eq_intro))
+        toggle = Switch(this).apply {
+            setText(R.string.eq_switch)
+            textSize = 20f
+            setOnCheckedChangeListener { _, on -> if (!updating) onToggle(on) }
+        }
+        col.add(toggle, 16)
+        col.add(label(R.string.eq_method_a, 18f, bold = true), 16)
+        globalView = col.add(label(), 0) as TextView
+        col.add(label(R.string.eq_method_b, 18f, bold = true), 16)
+        sessionsView = col.add(label(), 0) as TextView
+        setContentView(sv)
+    }
+
+    private fun onToggle(on: Boolean) {
+        if (on) {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            }
+            startForegroundService(Intent(this, EqService::class.java))
+        } else {
+            startService(Intent(this, EqService::class.java).setAction(EqService.ACTION_STOP))
+        }
+    }
+
+    private fun refresh() {
+        updating = true
+        toggle.isChecked = EqEngine.enabled
+        updating = false
+        val g = EqEngine.globalState
+        globalView.text = when {
+            !EqEngine.enabled -> getString(R.string.eq_state_off)
+            g == null -> getString(R.string.eq_state_pending)
+            g.ok -> getString(R.string.eq_state_ok, g.message)
+            else -> getString(R.string.eq_state_fail, g.message)
+        }
+        val sessions = EqEngine.correctedSessions()
+        val sb = StringBuilder()
+        if (!EqEngine.enabled) sb.append(getString(R.string.eq_state_off))
+        else if (sessions.isEmpty()) sb.append(getString(R.string.eq_no_sessions))
+        else sessions.forEach { (s, app) -> sb.append("• ").append(app).append("  (session ").append(s).append(")\n") }
+        EqEngine.lastSessionError?.let { sb.append("\n").append(getString(R.string.eq_state_fail, it)) }
+        sessionsView.text = sb.toString().trimEnd()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        EqEngine.onChange = { refresh() }
+        refresh()
+    }
+
+    override fun onPause() {
+        EqEngine.onChange = null
+        super.onPause()
+    }
+
+    private companion object {
+        const val REQ_NOTIF = 2
+    }
+}

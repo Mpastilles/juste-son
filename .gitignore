@@ -4,3 +4,7 @@ build/
 *.iml
 local.properties
 .kotlin/
+.DS_Store
+/captures
+.externalNativeBuild
+.cxx

@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Juste son</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 1).</string>
+    <string name="home_eq">Global EQ test</string>
+    <string name="home_mic">Microphone test</string>
+    <string name="home_output">Current audio output: %1$s (%2$s)</string>
+    <string name="home_version">Version %1$s</string>
+    <string name="out_type_unknown">unknown</string>
+    <string name="out_type_speaker">phone speaker</string>
+    <string name="out_type_bluetooth">Bluetooth</string>
+    <string name="out_type_ble">Bluetooth LE</string>
+    <string name="out_type_wired">wired</string>
+    <string name="out_type_usb">USB</string>
+    <string name="out_type_other">other</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="none">none</string>
+
+    <string name="warn_title">Warning: loud sound</string>
+    <string name="warn_body">The test plays a loud sound. Warn the people around you and your neighbours. Animals, especially dogs and cats, may be bothered by high frequencies: keep them away. Do not hold your ear against the speaker during the test. A Stop button cuts the sound immediately.</string>
+    <string name="warn_night">It is late (between 10 pm and 7 am): the sound may disturb your neighbours. Consider lowering the volume or postponing the test.</string>
+    <string name="warn_dont_show">Do not show this warning again</string>
+    <string name="warn_ok">I understand, continue</string>
+
+    <string name="mic_title">Microphone test</string>
+    <string name="mic_intro">The phone plays a 1 kHz tone on the speaker at two volumes and checks that its microphone does not compress it (limiter). Put the phone close to the speaker, in a quiet room.</string>
+    <string name="mic_start">Start</string>
+    <string name="mic_stop">STOP</string>
+    <string name="mic_stopped">Test stopped.</string>
+    <string name="mic_error">Test impossible</string>
+    <string name="mic_err_permission">Microphone permission is required for this test.</string>
+    <string name="mic_err_headphones">The current audio output (%1$s) is a headset or earphones: the test will not play a loud sound on it. Connect a speaker or use the phone speaker.</string>
+    <string name="mic_warn_unverified">Cannot verify that “%1$s” is a speaker and not a headset (Bluetooth permission denied or unknown device). Make sure you are not wearing earphones.</string>
+    <string name="step_preparing">Preparing…</string>
+    <string name="step_noise">Measuring background noise (silence)…</string>
+    <string name="step_low">Test tone at low level (−24 dBFS)…</string>
+    <string name="step_high">Test tone at higher level (−12 dBFS)…</string>
+    <string name="step_analysing">Analysing…</string>
+    <string name="verdict_linear">Linear microphone</string>
+    <string name="verdict_limiter">Limiter detected</string>
+    <string name="verdict_quiet">Sound too quiet</string>
+    <string name="verdict_clipping">Sound too loud (clipping)</string>
+    <string name="verdict_inconclusive">Inconclusive measurement</string>
+    <string name="explain_linear">12 dB ± 0.5 dB difference: no limiter acts on the microphone. Acoustic measurement will be reliable on this phone.</string>
+    <string name="explain_limiter">The measured difference is not 12 dB: a limiter or gain control acts on the microphone. Measurements would be distorted.</string>
+    <string name="explain_quiet">Raise the speaker volume and try again.</string>
+    <string name="explain_clipping">Lower the speaker volume and try again.</string>
+    <string name="explain_inconclusive">Stray noise or tone not detected. Move the phone closer to the speaker, keep quiet and try again.</string>
+    <string name="mic_details">Capture source: %1$s\nUnprocessed source supported: %2$s\nEffects disabled: %3$s\nLevel at −24 dBFS: %4$s dBFS\nLevel at −12 dBFS: %5$s dBFS\nDifference: %6$s dB (12 expected)\nNoise floor: %7$s dBFS\nPeak: %8$s dBFS\nOutput: %9$s</string>
+
+    <string name="eq_title">Global EQ test</string>
+    <string name="eq_intro">Enables a very strong EQ: everything above 1 kHz is cut by 30 dB. Play music in your player, then in another app, and listen for the sound becoming muffled.</string>
+    <string name="eq_switch">Test EQ</string>
+    <string name="eq_method_a">Method A: global output (session 0)</string>
+    <string name="eq_method_b">Method B: sessions announced by players</string>
+    <string name="eq_state_off">Disabled.</string>
+    <string name="eq_state_pending">In progress…</string>
+    <string name="eq_state_ok">Created: %1$s</string>
+    <string name="eq_state_fail">Failed: %1$s</string>
+    <string name="eq_no_sessions">No session yet. Restart playback in your player after enabling the EQ.</string>
+    <string name="eq_channel">Test EQ</string>
+    <string name="eq_notif_title">Test EQ active</string>
+    <string name="eq_notif_disable">Disable</string>
+</resources>

@@ -1,0 +1,65 @@
+<resources>
+    <string name="app_name">Juste son</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 1).</string>
+    <string name="home_eq">Test EQ global</string>
+    <string name="home_mic">Test du micro</string>
+    <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>
+    <string name="home_version">Version %1$s</string>
+    <string name="out_type_unknown">inconnue</string>
+    <string name="out_type_speaker">haut-parleur du téléphone</string>
+    <string name="out_type_bluetooth">Bluetooth</string>
+    <string name="out_type_ble">Bluetooth LE</string>
+    <string name="out_type_wired">filaire</string>
+    <string name="out_type_usb">USB</string>
+    <string name="out_type_other">autre</string>
+    <string name="cancel">Annuler</string>
+    <string name="yes">oui</string>
+    <string name="no">non</string>
+    <string name="none">aucun</string>
+
+    <string name="warn_title">Attention : son fort</string>
+    <string name="warn_body">Le test joue un son fort. Prévenez les personnes autour de vous et vos voisins. Les animaux, surtout chiens et chats, peuvent être gênés par les aigus : éloignez-les. Ne collez pas l’oreille à l’enceinte pendant le test. Un bouton Arrêt coupe le son immédiatement.</string>
+    <string name="warn_night">Il est tard (entre 22 h et 7 h) : le son risque de gêner vos voisins. Pensez à baisser le volume ou à reporter le test.</string>
+    <string name="warn_dont_show">Ne plus afficher cet avertissement</string>
+    <string name="warn_ok">J’ai compris, continuer</string>
+
+    <string name="mic_title">Test du micro</string>
+    <string name="mic_intro">Le téléphone joue un son de 1 kHz sur l’enceinte, à deux volumes, et vérifie que son micro ne le comprime pas (limiteur). Posez le téléphone près de l’enceinte, dans une pièce calme.</string>
+    <string name="mic_start">Démarrer</string>
+    <string name="mic_stop">ARRÊT</string>
+    <string name="mic_stopped">Test arrêté.</string>
+    <string name="mic_error">Test impossible</string>
+    <string name="mic_err_permission">L’autorisation d’utiliser le micro est nécessaire pour ce test.</string>
+    <string name="mic_err_headphones">La sortie audio actuelle (%1$s) est un casque ou des écouteurs : le test ne joue pas de son fort dessus. Connectez une enceinte ou utilisez le haut-parleur.</string>
+    <string name="mic_warn_unverified">Impossible de vérifier que « %1$s » est une enceinte et non un casque (autorisation Bluetooth refusée ou appareil inconnu). Assurez-vous de ne pas porter d’écouteurs.</string>
+    <string name="step_preparing">Préparation…</string>
+    <string name="step_noise">Mesure du bruit de fond (silence)…</string>
+    <string name="step_low">Son de test à faible niveau (−24 dBFS)…</string>
+    <string name="step_high">Son de test à niveau plus fort (−12 dBFS)…</string>
+    <string name="step_analysing">Analyse…</string>
+    <string name="verdict_linear">Micro linéaire</string>
+    <string name="verdict_limiter">Limiteur détecté</string>
+    <string name="verdict_quiet">Son trop faible</string>
+    <string name="verdict_clipping">Son trop fort (saturation)</string>
+    <string name="verdict_inconclusive">Mesure non concluante</string>
+    <string name="explain_linear">Écart de 12 dB ± 0,5 dB : aucun limiteur n’agit sur le micro. La mesure acoustique sera fiable sur ce téléphone.</string>
+    <string name="explain_limiter">L’écart mesuré n’est pas de 12 dB : un limiteur ou un contrôle de gain agit sur le micro. Les mesures seraient faussées.</string>
+    <string name="explain_quiet">Montez le volume de l’enceinte et recommencez.</string>
+    <string name="explain_clipping">Baissez le volume de l’enceinte et recommencez.</string>
+    <string name="explain_inconclusive">Bruit parasite ou son non détecté. Rapprochez le téléphone de l’enceinte, faites le silence et recommencez.</string>
+    <string name="mic_details">Source de capture : %1$s\nSource non traitée supportée : %2$s\nEffets désactivés : %3$s\nNiveau à −24 dBFS : %4$s dBFS\nNiveau à −12 dBFS : %5$s dBFS\nÉcart : %6$s dB (12 attendus)\nBruit de fond : %7$s dBFS\nPic : %8$s dBFS\nSortie : %9$s</string>
+
+    <string name="eq_title">Test EQ global</string>
+    <string name="eq_intro">Active un EQ très marqué : tout ce qui est au-dessus de 1 kHz est coupé de 30 dB. Lancez de la musique dans votre lecteur, puis dans une autre application, et écoutez si le son devient sourd.</string>
+    <string name="eq_switch">EQ de test</string>
+    <string name="eq_method_a">Méthode A : sortie globale (session 0)</string>
+    <string name="eq_method_b">Méthode B : sessions annoncées par les lecteurs</string>
+    <string name="eq_state_off">Désactivé.</string>
+    <string name="eq_state_pending">En cours…</string>
+    <string name="eq_state_ok">Créé : %1$s</string>
+    <string name="eq_state_fail">Échec : %1$s</string>
+    <string name="eq_no_sessions">Aucune session pour l’instant. Relancez la lecture dans votre lecteur après avoir activé l’EQ.</string>
+    <string name="eq_channel">EQ de test</string>
+    <string name="eq_notif_title">EQ de test actif</string>
+    <string name="eq_notif_disable">Désactiver</string>
+</resources>

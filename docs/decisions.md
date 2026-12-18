@@ -101,3 +101,31 @@ sans bénéfice visible pour l'utilisateur.
   bibliothèque ajoutée sans justification et validation.
 - Avec 5 Mo, les trois options de D16 tiennent dans la limite ; les vues natives restent les plus
   légères.
+
+## Décisions appliquées au lancement du sprint 1 (18/12/2026)
+
+Mathias a lancé le développement (« tu vas faire le développement de cette application »). Les
+recommandations en attente sont appliquées ; chacune reste réversible si Mathias en décide autrement.
+
+| # | Décision appliquée | Statut |
+| --- | --- | --- |
+| D8 | Module `dsp` en Kotlin pur, module `app` Android qui l'utilise | Appliquée |
+| D9 | Aucune bibliothèque externe pour le calcul | Appliquée |
+| D10 | `GPL-3.0-or-later` | Appliquée |
+| D16 | Interface en vues Android natives, sans AppCompat ni Compose (le modèle Compose d'Android Studio est retiré) | Appliquée |
+| D17 | Android 9 minimum (API 28) | Appliquée |
+| D18 | Aucune dépendance d'exécution pour l'instant (pas même AndroidX) | Appliquée |
+| D19 | Aucune permission `INTERNET` | Appliquée |
+
+### D21. Chaîne de build unifiée — Appliquée
+- Le projet Android Studio local (AGP 9.5.3, Gradle 9.6, Kotlin 2.2.10) et le dépôt (`dsp`, Gradle
+  8.14) sont fusionnés : Gradle 9.6 pour tout, plugin Kotlin JVM 2.2.10 pour `dsp`, Kotlin intégré
+  d'AGP 9 pour `app`, versions centralisées dans `gradle/libs.versions.toml`.
+- Identifiant de l'app : `io.github.mpastilles.justeson` (même espace de noms que `dsp`).
+- Les 27 tests du sprint 0 passent sans modification avec cette chaîne.
+
+### D22. Organisation du développement — Appliquée
+- Claude (Opus) supervise. Les parties d'interface, de plomberie Android et de CI sont confiées à
+  des sous-agents Sonnet ; les calculs acoustiques (test du micro, mesure, EQ) à des sous-agents Opus.
+- Chaque fin de sprint, le superviseur vérifie lui-même le livrable sur le téléphone de Mathias par
+  ADB (Ulefone Armor X31 Pro, Android 14) avec l'enceinte Bluetooth connectée.

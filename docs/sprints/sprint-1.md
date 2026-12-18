@@ -1,6 +1,6 @@
 # Sprint 1 · Lever les deux risques majeurs
 
-**Statut : proposé, en attente de validation par Mathias. Aucun code n'est écrit avant.**
+**Statut : terminé, validé par Mathias le 18/12/2026.** Revue en fin de fichier.
 
 ## Objectif
 Savoir, sur ton téléphone, si les deux points les plus incertains du projet sont faisables avant
@@ -53,3 +53,55 @@ Mesure complète, courbes, profils : sprints 2 et suivants.
 ## En fin de sprint
 Proposer d'écrire une skill technique Android / audio à partir des pièges rencontrés (capture
 micro, effets audio, Bluetooth), pour les sprints suivants.
+
+## Revue du sprint (18/12/2026)
+
+Essais faits sur le téléphone de Mathias (Ulefone Armor X31 Pro, Android 14) avec l'enceinte
+« Bose Solo system » en A2DP, pilotés par ADB.
+
+### Livré
+- Module `app` en vues Android natives, sans aucune dépendance : accueil (sortie audio actuelle),
+  écran « Test EQ global », écran « Test du micro », avertissement sur le bruit (US-03) avec rappel
+  de 22 h à 7 h, refus de jouer sur casque ou écouteurs, bouton Arrêt.
+- Test de linéarité du micro (US-02) : calcul dans `dsp/ToneLinearity.kt` (Goertzel fenêtré,
+  localisation des tonalités sans connaître la latence Bluetooth, dérive et irrégularité du niveau),
+  orchestration audio dans `app/audio/MicLinearityTester.kt`.
+- Spike EQ global (US-08) : `DynamicsProcessing` sur la session 0, et sur les sessions annoncées par
+  les lecteurs, dans un service au premier plan.
+- CI : tests `dsp` et `app`, APK release, contrôle de la taille (5 Mo max) et de l'absence de
+  permission `INTERNET`, APK publié en artefact.
+- 54 tests automatiques verts (37 `dsp`, 17 `app`). APK release : 98 Ko.
+
+### Résultat 1 : l'EQ global fonctionne (risque R1 levé sur ce téléphone)
+- La session 0 est acceptée (`enabled=true`, `hasControl=true`) et l'effet est attaché à la sortie
+  Bluetooth (`dumpsys media.audio_flinger`).
+- Mathias a entendu le son devenir sourd dans l'appli Fichiers de Google, qui n'annonce pas sa
+  session audio : c'est donc bien la session 0 qui agit sur tout le son.
+- À confirmer sur d'autres marques (sprint 6) : la session 0 dépend du constructeur.
+
+### Résultat 2 : le micro est linéaire (risque R2 levé, avec deux règles de mesure)
+- Le téléphone ne déclare pas la source `UNPROCESSED` : la capture se fait en `VOICE_RECOGNITION`.
+  AGC, NS et AEC sont trouvés et désactivés.
+- Essais de près (≈ 50 cm) : écart mesuré de 11,4 dB au lieu de 12, très stable, **identique pour
+  des niveaux captés de −15, −29 et −36 dBFS** et pour deux volumes de l'enceinte (7 et 5 sur 15).
+  Une compression du micro dépendrait du niveau capté : elle est donc ailleurs. En Bluetooth le volume
+  est appliqué par l'enceinte (volume absolu AVRCP) : la compression de 0,6 dB porte sur le signal
+  numérique, avant le volume, soit dans le traitement d'entrée de la Bose, soit dans la chaîne du
+  téléphone.
+- Essai de loin (2 à 3 m, −55 dBFS capté) : le gain du micro remonte lentement (dérive de +1,5 dB),
+  signe d'un réglage automatique résiduel à très bas niveau.
+- **Règles pour la mesure (sprint 2)** : capter le sweep entre environ −30 et −15 dBFS ; jouer le
+  sweep plus bas qu'en sprint 0 (−18 dBFS crête par défaut, réglable) ; contrôle automatique de
+  linéarité de la chaîne avant chaque mesure.
+
+### Corrigé pendant la revue
+- Un 1 kHz non détecté (volume à 2 sur 15) donnait « Mesure non concluante » : c'est désormais
+  « Trop faible : montez le volume ».
+
+### Rétrospective
+- Les deux agents (interface et acoustique) ont travaillé en parallèle sans conflit grâce au contrat
+  `MicLinearity.kt` écrit d'abord : à refaire pour chaque sprint.
+- Le test de linéarité seul ne distingue pas le micro de l'enceinte : il faut faire varier le
+  niveau capté (distance) et le niveau numérique. Le sprint 2 ajoute les niveaux de test réglables.
+- Le téléphone était utilisé pendant les essais automatisés : laisser Mathias lancer les tests
+  qui jouent du son, et lire les résultats par ADB.

@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.kotlin.jvm)
 }
 
 // Cœur DSP en Kotlin pur, sans dépendance Android : testable sur n'importe quelle JVM.

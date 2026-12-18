@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.widget.TextView
+import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.button
+import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.screen
+
+class MainActivity : Activity() {
+    private lateinit var output: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val (sv, col) = screen()
+        col.add(label(R.string.app_name, 32f, bold = true))
+        col.add(label(R.string.home_subtitle))
+        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 24)
+        col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
+        output = label() as TextView
+        col.add(output, 24)
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
+        col.add(label().apply { text = getString(R.string.home_version, version) }, 16)
+        setContentView(sv)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val o = OutputGuard.current(this)
+        output.text = getString(R.string.home_output, o.name, getString(o.typeLabelRes))
+    }
+}
