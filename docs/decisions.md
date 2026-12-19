@@ -213,3 +213,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Icône : membrane d'enceinte de monitoring de studio (cône blanc, type HS7, sans marque ni logo
   d'un fabricant) avec une courbe de fréquence par-dessus.
 - Toujours en vues natives, sans bibliothèque (D16) ; icône en vectoriel (adaptative + monochrome).
+
+### D32. Tests techniques masqués dans la version publiée — Décidé par Mathias (19/12/2026)
+- La section « Tests techniques » de l'accueil (test EQ global méthodes A/B, test du micro) n'apparaît
+  que dans la version de développement ; la version publiée garde un accueil simple.
+- L'app n'utilise que la méthode A (effet global, session 0) ; la méthode B (sessions annoncées par
+  les lecteurs) reste un outil de diagnostic.
