@@ -260,3 +260,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   « Juste son 1.1 dev » : elle s'installe à côté de la V1 sans la remplacer ni toucher à ses profils.
 - Les deux apps savent appliquer une correction globale : n'en activer qu'une à la fois, sinon les
   corrections s'additionnent.
+
+### D39. Interrupteur général « Correction automatique » — Décidé par Mathias (19/12/2026)
+- Sur l'accueil : active / en pause. En pause : plus de correction ni de notification, et rien ne relance
+  le service (ouverture de l'app, réglages d'un appareil, démarrage du téléphone). Aussi depuis la
+  notification (« Mettre en pause »). Ajouté à la V1 avant sa publication, puis reporté dans la V1.1.

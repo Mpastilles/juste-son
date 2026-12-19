@@ -26,6 +26,7 @@ object DeviceActions {
 
     /** Demande au service de réappliquer (après un changement de profil, d'intensité, d'activation…). */
     fun requestRefresh(context: Context) {
+        if (EqService.isPaused(context)) return  // interrupteur général en pause : rien ne relance
         runCatching { context.startForegroundService(Intent(context, EqService::class.java).setAction(ACTION_REFRESH)) }
     }
 

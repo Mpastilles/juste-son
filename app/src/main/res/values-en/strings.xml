@@ -372,4 +372,8 @@
     <string name="imp_help_hide">Hide help</string>
     <string name="imp_help_title">Finding a measurement of your headphones or earbuds</string>
     <string name="imp_help_body">The phone microphone cannot measure headphones. The free AutoEq project collects measurements of thousands of models; download yours from the phone’s browser:\n\n1. Open the list of models:\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Look for your model (browser menu → “Find in page”). If it has several measurements, prefer oratory1990, then crinacle.\n\n3. Recommended: download the raw measurement from the AutoEq repository: measurements → measurer → data → in-ear (earbuds) or over-ear (headphones) → your model’s .csv file, “Download raw file” button. You will be able to choose and change the target sound.\nSimpler: the “ParametricEQ.txt” file in your model’s folder (link from the list); its target sound cannot be changed.\n\n4. Tap “Choose a file” above and pick the file in Downloads.\n\nBefore listening: turn off the equaliser in the headphone maker’s app, keep your usual noise-cancelling mode and fit the ear tips well.</string>
+    <string name="home_switch">Automatic correction</string>
+    <string name="home_switch_on">On: each device gets its profile when it connects.</string>
+    <string name="home_switch_off">Paused: no correction, nothing restarts, even after a phone restart.</string>
+    <string name="home_paused_line">Correction paused</string>
 </resources>

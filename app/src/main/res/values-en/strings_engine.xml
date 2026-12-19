@@ -10,6 +10,7 @@
     <string name="eng_notif_bypass">Correction paused during the measurement</string>
     <string name="eng_action_disable">Disable</string>
     <string name="eng_action_change">Change profile</string>
+    <string name="eng_action_pause">Pause</string>
     <string name="eng_new_title">New device: %1$s</string>
     <string name="eng_new_text">Choose its category and profile.</string>
     <string name="eng_mic_calibrated">Calibrated microphone: correction from %1$s Hz to %2$s Hz.</string>
