@@ -32,3 +32,9 @@
 - Quel logiciel de production et quelle carte son (pilote ASIO ou non) ?
 - Faut-il terminer et publier la V1 avant de commencer, ou la garder prête et enchaîner ?
 - Les conseils HS7 restent-ils génériques (sans nommer de marque dans l'app publiée) ?
+
+## En pause (19/12/2026, demande de Mathias)
+Le sous-agent a été arrêté en cours de route pour donner la priorité à la V1. Travail partiel enregistré
+tel quel (non compilé, non relu) dans un commit « EN COURS » : moteur studio côté `dsp/`
+(fichier de balayage, analyse G/D, conseils de réglage, simulateur de tests) et premières retouches des
+contrats `app/`. À la reprise : relire ce commit, compiler, puis relancer le sprint 8 à partir de là.

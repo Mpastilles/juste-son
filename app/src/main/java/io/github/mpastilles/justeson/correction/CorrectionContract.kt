@@ -48,6 +48,12 @@ data class Correction(
     val designInputDb: DoubleArray? = null,
     /** Ajout sprint 7 (D35) : écart-type entre points (pièce / voiture), sur [freqsHz] ; null = inconnu. */
     val stdDevDb: DoubleArray? = null,
+    /**
+     * Ajout V1.1 (sprint 8) : profil studio stéréo (mode [MeasureMode.STUDIO]) : mesure et correction par canal, niveau,
+     * délai, cible. Il s'EXPORTE et n'est jamais appliqué au téléphone : [profile] reste alors neutre (aucun filtre,
+     * préampli 0) et la bascule automatique écarte ces profils ([io.github.mpastilles.justeson.devices.DefaultProfileSelector]).
+     */
+    val studio: StudioData? = null,
 )
 
 /** Enregistrement de la correction (fichier privé de l'app). Implémentation : interface. */

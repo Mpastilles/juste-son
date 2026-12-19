@@ -8,7 +8,8 @@ package io.github.mpastilles.justeson.measure
 
 /** Mode de mesure : pièce (5 à 9 points autour de la tête) ou voiture (conducteur + passager). */
 /** IMPORT : réponse importée d’un fichier (écouteurs, casque), pas mesurée par l’app (sprint 5). */
-enum class MeasureMode { ROOM, CAR, IMPORT }
+/** STUDIO (V1.1) : écoute studio mesurée sur une source externe (PC), en stéréo ; jamais appliquée au téléphone. */
+enum class MeasureMode { ROOM, CAR, IMPORT, STUDIO }
 
 /** Courbe cible de la correction. */
 enum class TargetKind {

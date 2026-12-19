@@ -106,6 +106,12 @@ data class PointAnalysisConfig(
      */
     val compensateDrift: Boolean = false,
     val driftCompensationMinPpm: Double = 2.0,
+    /**
+     * Ajout V1.1 (mesure studio) : écart de cadence connu d'avance (ppm), mesuré ailleurs avec plus de précision
+     * (repères de début et de fin du fichier de balayage, 35 s d'écart) ; s'il est donné, la compensation se fait
+     * avec cette valeur et non avec l'estimation entre les deux sweeps. null : comportement de la V1.
+     */
+    val knownDriftPpm: Double? = null,
 ) {
     init {
         require(correctionLowHz > 0 && correctionHighHz > correctionLowHz)
@@ -192,6 +198,11 @@ class PointAnalysis(
     /** Positions des pics des sweeps dans l'enregistrement (échantillons). */
     val arrivals: IntArray,
     val analysisMs: Long,
+    /**
+     * Ajout V1.1 : réponse impulsionnelle fenêtrée de chaque sweep (pic à [ImpulseResponse.peakIndex], soit
+     * [arrivals] dans l'enregistrement) ; sert à l'écart de délai et de polarité entre deux enceintes. Vide si NO_SIGNAL.
+     */
+    val impulses: List<ImpulseResponse> = emptyList(),
 ) {
     val ok: Boolean get() = problems.isEmpty()
 
@@ -303,8 +314,9 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             driftPpm = ClockDrift.driftPpm(spacings, delays)
         }
         var compensated = false
-        if (config.compensateDrift && abs(driftPpm) >= config.driftCompensationMinPpm) {
-            val inverse = SweepInverse(ClockDrift.stretched(sweep, driftPpm), n)
+        val compensationPpm = config.knownDriftPpm ?: driftPpm
+        if ((config.compensateDrift || config.knownDriftPpm != null) && abs(compensationPpm) >= config.driftCompensationMinPpm) {
+            val inverse = SweepInverse(ClockDrift.stretched(sweep, compensationPpm), n)
             raws = deconvolveAll(inverse, recording, starts, extractLength)
             for (k in 0 until count) peaks[k] = peak(raws[k], peaks[k] - sec(0.02), peaks[k] + sec(0.02))
             compensated = true
@@ -459,6 +471,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             prominenceDb = minProminence,
             arrivals = arrivals,
             analysisMs = (System.nanoTime() - t0) / 1_000_000,
+            impulses = irs,
         )
     }
 

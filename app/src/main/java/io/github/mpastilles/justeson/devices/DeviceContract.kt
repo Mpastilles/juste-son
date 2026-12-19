@@ -10,10 +10,15 @@ import io.github.mpastilles.justeson.dsp.DpEqSettings
  */
 
 /** Catégorie choisie par l'utilisateur ; elle fixe la cible par défaut et l'icône. */
-enum class DeviceCategory { SPEAKER, CAR, EARBUDS, HEADPHONES, OTHER }
+/** STUDIO (V1.1) : appareil virtuel « Écoute studio » (paire d’enceintes jouée par un PC), voir [OutputKind.STUDIO]. */
+enum class DeviceCategory { SPEAKER, CAR, EARBUDS, HEADPHONES, OTHER, STUDIO }
 
 /** Nature de la sortie audio. */
-enum class OutputKind { BLUETOOTH, BUILTIN_SPEAKER, WIRED, USB, OTHER }
+/**
+ * STUDIO (V1.1) : sortie VIRTUELLE d’une écoute studio, jamais produite par la lecture des sorties du téléphone
+ * ([OutputWatcher]) : un appareil de ce type ne peut pas être sélectionné par la bascule automatique.
+ */
+enum class OutputKind { BLUETOOTH, BUILTIN_SPEAKER, WIRED, USB, OTHER, STUDIO }
 
 /**
  * Identité d'une sortie : jamais le nom seul (deux enceintes du même modèle portent le même nom).
