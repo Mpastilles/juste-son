@@ -1,4 +1,4 @@
-# Sprint 8 · V1.1 « Studio » : mesure d’Ne source externe et stéréo
+# Sprint 8 · V1.1 « Studio » : mesure d’une source externe et stéréo
 
 **Statut : lancé par Mathias le 19/12/2026 (« on la fork pour démarrer la V1.1 »), D37.**
 
