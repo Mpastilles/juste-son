@@ -24,9 +24,9 @@ object DemoData {
     }
 
     private fun target(kind: TargetKind, f: Double): Double = when (kind) {
-        else -> 0.0
         TargetKind.ROOM -> -1.5 * ln(f / 1000.0) / ln(2.0) * 0.6 + 0.0
         TargetKind.CAR -> bump(f, 60.0, 5.0, 1.5) - 1.0 * ln(f / 1000.0).coerceAtLeast(0.0)
+        else -> 0.0
     }.coerceIn(-12.0, 8.0)
 
     /** Réponse « mesurée » fictive : bosse grave, creux médium, aigu qui descend. */
