@@ -246,6 +246,7 @@
     <string name="device_rename_title">Device name</string>
     <string name="device_category">Device type</string>
     <string name="device_category_hint">The device type picks the target sounds offered and the default target sound for new measurements. It does not change existing profiles: to change the sound of a profile, open it.</string>
+    <string name="device_category_locked">The type is set by the measurement or import that created this device’s profiles: it can no longer be changed. To change the sound of a profile, open it and choose its “Target sound”.</string>
     <string name="device_category_unset">Choose a device type: this device is still “new”.</string>
     <string name="device_enabled">Correction on for this device</string>
     <string name="device_enabled_hint">When off, no correction is applied to this device, but its profiles are kept.</string>

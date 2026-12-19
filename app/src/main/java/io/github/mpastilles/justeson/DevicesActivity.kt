@@ -82,7 +82,7 @@ class DevicesActivity : Activity() {
                     .putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(d.key)))
             }
             box.addView(label(size = 18f, bold = true).apply { text = d.name })
-            val cat = d.category?.let { getString(it.labelRes()) } ?: getString(R.string.dev_category_unset)
+            val cat = (DeviceLogic.lockedCategory(d) ?: d.category)?.let { getString(it.labelRes()) } ?: getString(R.string.dev_category_unset)
             val state = getString(if (d.enabled) R.string.dev_state_on else R.string.dev_state_off)
             val profile = d.activeProfile?.name ?: getString(R.string.dev_no_profile)
             box.addView(label(size = 14f).apply { text = getString(R.string.dev_row_info, cat, state, profile) })

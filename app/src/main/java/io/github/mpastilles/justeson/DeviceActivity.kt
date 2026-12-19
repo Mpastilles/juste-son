@@ -46,6 +46,8 @@ class DeviceActivity : Activity() {
     private lateinit var keyView: TextView
     private lateinit var categoryBox: LinearLayout
     private lateinit var categoryNote: TextView
+    private lateinit var categoryHint: TextView
+    private var fixingType = false
     private lateinit var enabledSwitch: Switch
     private lateinit var profilesBox: LinearLayout
 
@@ -86,7 +88,7 @@ class DeviceActivity : Activity() {
         col.add(label(R.string.device_category, 18f, bold = true), 24)
         categoryBox = card()
         col.add(categoryBox, 8)
-        col.add(label(R.string.device_category_hint, 13f), 4)
+        categoryHint = col.add(label(R.string.device_category_hint, 13f), 4) as TextView
 
         col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
@@ -120,14 +122,23 @@ class DeviceActivity : Activity() {
         nameView.text = d.name
         keyView.text = DeviceLogic.keyString(d.key)
 
+        // Type fixé par l'enregistrement dès qu'il y a un profil (sprint 7) : affiché, non modifiable.
+        val locked = DeviceLogic.lockedCategory(d)
+        if (locked != null && locked != d.category && !fixingType) {
+            fixingType = true
+            try { change { it.copy(category = locked) } } finally { fixingType = false }
+            return
+        }
         categoryBox.removeAllViews()
         for (c in DeviceCategory.values()) {
             categoryBox.addView(RadioButton(this).apply {
                 setText(c.labelRes())
                 isChecked = d.category == c
-                setOnClickListener { change { it.copy(category = c) } }
+                isEnabled = locked == null
+                if (locked == null) setOnClickListener { change { it.copy(category = c) } }
             })
         }
+        categoryHint.setText(if (locked != null) R.string.device_category_locked else R.string.device_category_hint)
         categoryNote.visibility = if (d.category == null) View.VISIBLE else View.GONE
 
         updating = true

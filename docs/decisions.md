@@ -237,3 +237,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   mesure) : choix grisé, avec explication.
 - La « Catégorie » devient « Type d'appareil » (liste des sons visés proposés et son par défaut des
   nouvelles mesures), placée après les profils.
+
+### D36. Type d'appareil fixé par l'enregistrement — Décidé par Mathias (19/12/2026)
+- Dès qu'un appareil a un profil, son type découle de la façon dont ce profil a été obtenu (mesure de
+  pièce → enceinte ou autre ; mesure en voiture → voiture ; import de casque → écouteurs ou casque) et
+  n'est plus modifiable. Il reste libre tant que l'appareil n'a aucun profil.
+- Pour changer le son d'un profil : son « Son visé » (D35).

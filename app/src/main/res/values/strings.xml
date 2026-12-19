@@ -246,6 +246,7 @@
     <string name="device_rename_title">Nom de l’appareil</string>
     <string name="device_category">Type d’appareil</string>
     <string name="device_category_hint">Le type d’appareil choisit les sons visés proposés et le son visé par défaut des nouvelles mesures. Il ne modifie pas les profils existants : pour changer le son d’un profil, ouvrez-le.</string>
+    <string name="device_category_locked">Le type est fixé par la mesure ou l’import qui a créé les profils de cet appareil : il ne peut plus être changé. Pour changer le son d’un profil, ouvrez-le et choisissez son « Son visé ».</string>
     <string name="device_category_unset">Choisissez un type d’appareil : cet appareil est encore « nouveau ».</string>
     <string name="device_enabled">Correction activée pour cet appareil</string>
     <string name="device_enabled_hint">Désactivée, la correction n’est pas appliquée à cet appareil, mais ses profils sont conservés.</string>
