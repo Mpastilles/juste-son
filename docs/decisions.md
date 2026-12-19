@@ -247,7 +247,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Pour changer le son d'un profil : son « Son visé » (D35).
 
 ### D37. V1 mise en attente, V1.1 « Studio » démarrée — Décidé par Mathias (19/12/2026)
-- La V1 (1.0.0) reste prête et figée sur la branche `sprint-7/v1` : aucune publication pour l'instant
+- La V1 (1.0.0) reste prête et figée sur la branche `sprint-7/v1`, publication prévue par Mathias
+  probablement le 20/12/2026 ; aucune publication sans son feu vert
   (clé de signature, testeurs et publication reportés).
 - La V1.1 « Studio » part de la V1 sur la branche `sprint-8/studio` : mesure d'une source externe
   (PC + carte son + enceintes de studio) en stéréo, puis exports pour la production (sprint 9).
