@@ -252,3 +252,11 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   (clé de signature, testeurs et publication reportés).
 - La V1.1 « Studio » part de la V1 sur la branche `sprint-8/studio` : mesure d'une source externe
   (PC + carte son + enceintes de studio) en stéréo, puis exports pour la production (sprint 9).
+
+### D38. Copie de travail séparée pour la V1.1 — Décidé par Mathias (19/12/2026)
+- La V1 reste dans `Justeson/` (branche `sprint-7/v1`), intacte pour sa publication.
+- La V1.1 se développe dans un dossier séparé `Justeson-V1.1/` (branche `sprint-8/studio`, même dépôt).
+- La version de développement de la V1.1 a un identifiant distinct (`…justeson.v11dev`) et le nom
+  « Juste son 1.1 dev » : elle s'installe à côté de la V1 sans la remplacer ni toucher à ses profils.
+- Les deux apps savent appliquer une correction globale : n'en activer qu'une à la fois, sinon les
+  corrections s'additionnent.

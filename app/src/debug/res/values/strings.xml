@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- V1.1 en développement : nom distinct de la V1 publiée sur le téléphone (D38). -->
+<resources>
+    <string name="app_name">Juste son 1.1 dev</string>
+</resources>

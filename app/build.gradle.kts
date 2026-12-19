@@ -51,6 +51,10 @@ android {
     }
 
     buildTypes {
+        // V1.1 en développement : identifiant distinct, pour s’installer à côté de la V1 publiée (D38).
+        debug {
+            applicationIdSuffix = ".v11dev"
+        }
         release {
             optimization {
                 enable = true
