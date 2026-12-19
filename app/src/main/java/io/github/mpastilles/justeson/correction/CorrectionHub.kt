@@ -77,6 +77,7 @@ object CorrectionHub {
 
     /** Démarre (ou rafraîchit) le service qui applique la correction enregistrée. */
     fun startService(context: Context) {
+        if (EqService.isPaused(context)) return  // interrupteur général en pause
         context.startForegroundService(Intent(context, EqService::class.java).setAction(EqService.ACTION_CORRECTION))
     }
 

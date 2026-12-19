@@ -251,3 +251,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   (clé de signature, testeurs et publication reportés).
 - La V1.1 « Studio » part de la V1 sur la branche `sprint-8/studio` : mesure d'une source externe
   (PC + carte son + enceintes de studio) en stéréo, puis exports pour la production (sprint 9).
+
+### D39. Interrupteur général « Correction automatique » — Décidé par Mathias (19/12/2026)
+- Sur l'accueil : active / en pause. En pause : plus de correction ni de notification, et rien ne relance
+  le service (ouverture de l'app, réglages d'un appareil, démarrage du téléphone). Aussi depuis la
+  notification (« Mettre en pause »). Ajouté à la V1 avant sa publication, puis reporté dans la V1.1.

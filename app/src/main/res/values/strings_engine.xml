@@ -11,6 +11,7 @@
     <string name="eng_notif_bypass">Correction suspendue pendant la mesure</string>
     <string name="eng_action_disable">Désactiver</string>
     <string name="eng_action_change">Changer de profil</string>
+    <string name="eng_action_pause">Mettre en pause</string>
     <string name="eng_new_title">Nouvel appareil : %1$s</string>
     <string name="eng_new_text">Choisir sa catégorie et son profil.</string>
     <!-- Sprint 5 (US-16) : état de la calibration du micro, à côté de result_uncalibrated (RoomResult.micCalibrated). -->

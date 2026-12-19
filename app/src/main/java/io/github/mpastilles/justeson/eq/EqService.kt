@@ -325,6 +325,10 @@ class EqService : Service() {
             val change = PendingIntent.getActivity(this, 12, deviceIntent(key), piFlags)
             b.addAction(Notification.Action.Builder(null, getString(R.string.eng_action_change), change).build())
         }
+        run {
+            val pause = PendingIntent.getService(this, 13, Intent(this, EqService::class.java).setAction(ACTION_SHUTDOWN), piFlags)
+            b.addAction(Notification.Action.Builder(null, getString(R.string.eng_action_pause), pause).build())
+        }
         return b.build()
     }
 
@@ -403,8 +407,24 @@ class EqService : Service() {
         @Volatile var status: Status = Status(null, null, null)
             private set
 
-        /** Démarre (ou rafraîchit) la bascule automatique. */
+        /**
+         * Interrupteur général (sprint 7, demande de Mathias) : en pause, aucune correction, pas de
+         * notification, et rien ne relance le service (ouverture de l’app, réglages, démarrage du téléphone).
+         */
+        fun isPaused(context: Context): Boolean {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            return prefs.contains(PREF_WANTED) && !prefs.getBoolean(PREF_WANTED, false)
+        }
+
+        /** Sort de la pause et relance la bascule automatique. */
+        fun resume(context: Context) {
+            setWanted(context, true)
+            start(context)
+        }
+
+        /** Démarre (ou rafraîchit) la bascule automatique ; sans effet en pause. */
         fun start(context: Context) {
+            if (isPaused(context)) return
             runCatching { context.startForegroundService(Intent(context, EqService::class.java).setAction(ACTION_REFRESH)) }
                 .onFailure { Log.w(EqEngine.TAG, "service : démarrage refusé ($it)") }
         }

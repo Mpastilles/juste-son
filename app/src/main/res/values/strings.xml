@@ -372,4 +372,8 @@
     <string name="imp_help_hide">Masquer l’aide</string>
     <string name="imp_help_title">Trouver la mesure de votre casque ou de vos écouteurs</string>
     <string name="imp_help_body">Le micro du téléphone ne peut pas mesurer un casque. Le projet libre AutoEq rassemble gratuitement les mesures de milliers de modèles ; téléchargez celle du vôtre depuis le navigateur du téléphone :\n\n1. Ouvrez la liste des modèles :\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Cherchez votre modèle (menu du navigateur → « Rechercher dans la page »). S’il a plusieurs mesures, préférez oratory1990, puis crinacle.\n\n3. Recommandé : téléchargez la mesure brute, dans le dépôt AutoEq : measurements → mesureur → data → in-ear (écouteurs) ou over-ear (casque) → fichier .csv de votre modèle, bouton « Download raw file ». Vous pourrez choisir et changer le son visé.\nPlus simple : le fichier « ParametricEQ.txt » du dossier de votre modèle (lien de la liste) ; son son visé ne pourra pas être changé.\n\n4. Touchez « Choisir un fichier » ci-dessus et prenez le fichier dans Téléchargements.\n\nAvant d’écouter : désactivez l’égaliseur de l’application du fabricant du casque, gardez le mode de réduction de bruit habituel et ajustez bien les embouts.</string>
+    <string name="home_switch">Correction automatique</string>
+    <string name="home_switch_on">Active : chaque appareil reçoit son profil à la connexion.</string>
+    <string name="home_switch_off">En pause : aucune correction, rien ne redémarre, même au redémarrage du téléphone.</string>
+    <string name="home_paused_line">Correction en pause</string>
 </resources>
