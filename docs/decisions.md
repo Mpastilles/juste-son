@@ -256,3 +256,10 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Sur l'accueil : active / en pause. En pause : plus de correction ni de notification, et rien ne relance
   le service (ouverture de l'app, réglages d'un appareil, démarrage du téléphone). Aussi depuis la
   notification (« Mettre en pause »). Ajouté à la V1 avant sa publication, puis reporté dans la V1.1.
+
+### D40. Sauvegarde des profils dans l'app — Décidé par Mathias (19/12/2026)
+- Réglages → « Exporter mes profils » (fichier texte daté, au format du registre) et « Importer une
+  sauvegarde ». L'import fusionne : il ajoute les appareils et profils absents, n'efface et ne remplace rien.
+- Raison : la version publiée n'est pas débogable, ses données ne sont pas accessibles par câble ; c'est le
+  seul moyen de changer de téléphone ou de passer de la version de développement à la version publiée.
+- Une sauvegarde faite par câble (`devices.txt`) s'importe aussi.

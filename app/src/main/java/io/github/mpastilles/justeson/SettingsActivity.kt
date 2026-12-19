@@ -51,6 +51,14 @@ class SettingsActivity : Activity() {
             refresh()
         }.also { it.asTextButton() }, 0) as android.widget.Button
 
+        // Sauvegarde des appareils et profils (sprint 7) : export dans un fichier, import par fusion.
+        col.add(label(R.string.set_backup_title, 18f, bold = true), 24)
+        val backupCard = card()
+        backupCard.addView(label(R.string.set_backup_intro, 13f))
+        col.add(backupCard, 8)
+        col.add(button(R.string.set_backup_export) { startActivityForResult(BackupFiles.createIntent(), REQ_EXPORT) }, 8)
+        col.add(button(R.string.set_backup_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_RESTORE) }, 8)
+
         col.add(label(R.string.set_about_title, 18f, bold = true), 24)
         val aboutCard = card()
         aboutCard.addView(label(R.string.set_about_license, 14f))
@@ -92,7 +100,10 @@ class SettingsActivity : Activity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data ?: return
-        if (requestCode != REQ_PICK || resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) return
+        if (requestCode == REQ_EXPORT) { exportTo(uri); return }
+        if (requestCode == REQ_RESTORE) { restoreFrom(uri); return }
+        if (requestCode != REQ_PICK) return
         thread(name = "calibration-read") {
             // Retour : message à afficher, nom du fichier enregistré (null = échec)
             val out: Pair<String, Boolean> = try {
@@ -121,7 +132,60 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Écrit tous les appareils et profils dans le fichier choisi. */
+    private fun exportTo(uri: android.net.Uri) {
+        thread(name = "backup-export") {
+            val msg = try {
+                val devices = io.github.mpastilles.justeson.devices.DeviceHub.registry(this).all()
+                val text = io.github.mpastilles.justeson.devices.ProfileBackup.export(devices)
+                contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                getString(R.string.set_backup_exported, devices.size, devices.sumOf { it.profiles.size })
+            } catch (e: Throwable) {
+                getString(R.string.set_backup_error, e.message ?: e.javaClass.simpleName)
+            }
+            main.post { if (!destroyed) Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    /** Lit une sauvegarde, demande confirmation, puis fusionne sans rien écraser. */
+    private fun restoreFrom(uri: android.net.Uri) {
+        thread(name = "backup-read") {
+            val backup = try {
+                ImportFiles.readLimited(this, uri)?.let { io.github.mpastilles.justeson.devices.ProfileBackup.read(decodeImportedText(it)) }
+            } catch (e: Throwable) { null }
+            main.post {
+                if (destroyed) return@post
+                if (backup == null) { Toast.makeText(this, R.string.set_backup_invalid, Toast.LENGTH_LONG).show(); return@post }
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.set_backup_import)
+                    .setMessage(getString(R.string.set_backup_confirm, backup.size, backup.sumOf { it.profiles.size }))
+                    .setPositiveButton(R.string.set_backup_restore_ok) { _, _ ->
+                        val reg = io.github.mpastilles.justeson.devices.DeviceHub.registry(this)
+                        val m = synchronized(reg) {
+                            val r = io.github.mpastilles.justeson.devices.ProfileBackup.merge(reg.all(), backup)
+                            r.devices.forEach { reg.save(it) }
+                            r
+                        }
+                        io.github.mpastilles.justeson.devices.DeviceActions.requestRefresh(this)
+                        Toast.makeText(this, getString(R.string.set_backup_restored, m.addedDevices, m.addedProfiles), Toast.LENGTH_LONG).show()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+    }
+
+    /** Fichier de sauvegarde : nom daté, texte. */
+    private object BackupFiles {
+        fun createIntent(): Intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TITLE, "juste-son-profils-" +
+                java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(java.util.Date()) + ".txt")
+    }
+
     private companion object {
         const val REQ_PICK = 22
+        const val REQ_EXPORT = 23
+        const val REQ_RESTORE = 24
     }
 }

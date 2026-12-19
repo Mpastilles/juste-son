@@ -376,4 +376,14 @@
     <string name="home_switch_on">On: each device gets its profile when it connects.</string>
     <string name="home_switch_off">Paused: no correction, nothing restarts, even after a phone restart.</string>
     <string name="home_paused_line">Correction paused</string>
+    <string name="set_backup_title">Profile backup</string>
+    <string name="set_backup_intro">Save your devices and their profiles to a file (Downloads, cloud…), to change phones or reinstall the app without measuring again. Importing adds what is missing and never deletes anything.</string>
+    <string name="set_backup_export">Export my profiles</string>
+    <string name="set_backup_import">Import a backup</string>
+    <string name="set_backup_exported">Backup saved: %1$d devices, %2$d profiles.</string>
+    <string name="set_backup_error">Backup failed: %1$s</string>
+    <string name="set_backup_invalid">This file is not a Juste son backup.</string>
+    <string name="set_backup_confirm">This backup contains %1$d devices and %2$d profiles. Missing devices and profiles will be added; nothing will be deleted or replaced.</string>
+    <string name="set_backup_restore_ok">Import</string>
+    <string name="set_backup_restored">Import done: %1$d devices and %2$d profiles added.</string>
 </resources>

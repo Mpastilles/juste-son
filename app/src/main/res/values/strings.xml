@@ -376,4 +376,14 @@
     <string name="home_switch_on">Active : chaque appareil reçoit son profil à la connexion.</string>
     <string name="home_switch_off">En pause : aucune correction, rien ne redémarre, même au redémarrage du téléphone.</string>
     <string name="home_paused_line">Correction en pause</string>
+    <string name="set_backup_title">Sauvegarde des profils</string>
+    <string name="set_backup_intro">Enregistrez vos appareils et leurs profils dans un fichier (Téléchargements, cloud…), pour changer de téléphone ou réinstaller l’app sans refaire vos mesures. L’import ajoute ce qui manque, sans rien effacer.</string>
+    <string name="set_backup_export">Exporter mes profils</string>
+    <string name="set_backup_import">Importer une sauvegarde</string>
+    <string name="set_backup_exported">Sauvegarde enregistrée : %1$d appareils, %2$d profils.</string>
+    <string name="set_backup_error">Sauvegarde impossible : %1$s</string>
+    <string name="set_backup_invalid">Ce fichier n’est pas une sauvegarde de Juste son.</string>
+    <string name="set_backup_confirm">Cette sauvegarde contient %1$d appareils et %2$d profils. Les appareils et profils absents seront ajoutés ; rien ne sera effacé ni remplacé.</string>
+    <string name="set_backup_restore_ok">Importer</string>
+    <string name="set_backup_restored">Import terminé : %1$d appareils et %2$d profils ajoutés.</string>
 </resources>
