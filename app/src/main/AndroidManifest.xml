@@ -35,6 +35,9 @@
         <activity android:name=".LevelCheckActivity" android:exported="false" android:label="@string/level_title" android:screenOrientation="portrait" />
         <activity android:name=".PointsActivity" android:exported="false" android:label="@string/home_measure" android:screenOrientation="portrait" />
         <activity android:name=".ResultActivity" android:exported="false" android:label="@string/result_title" android:screenOrientation="portrait" />
+        <activity android:name=".CorrectionActivity" android:exported="false" android:label="@string/corr_title" android:screenOrientation="portrait" />
+        <activity android:name=".FilterEditActivity" android:exported="false" android:label="@string/edit_title" android:screenOrientation="portrait" />
+        <activity android:name=".VerificationActivity" android:exported="false" android:label="@string/verif_title" android:screenOrientation="portrait" />
         <activity android:name=".MicTestActivity" android:exported="false" android:label="@string/home_mic" />
         <activity android:name=".EqTestActivity" android:exported="false" android:label="@string/home_eq" />
 

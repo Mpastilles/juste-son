@@ -14,6 +14,8 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import io.github.mpastilles.justeson.correction.Correction
+import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.MeasureMode
@@ -32,6 +34,7 @@ class MeasureSetupActivity : Activity() {
     private var mode = MeasureMode.ROOM
     private var target = TargetKind.ROOM
     private var points = MeasurePlan.ROOM_DEFAULT_POINTS
+    private var verifying: Correction? = null
 
     private lateinit var targetGroup: RadioGroup
     private lateinit var pointsRow: LinearLayout
@@ -44,18 +47,24 @@ class MeasureSetupActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
-        col.add(label(R.string.setup_title, 26f, bold = true))
+        val verify = intent.getBooleanExtra(EXTRA_VERIFY, false)
+        val verified = if (verify) CorrectionHub.store(this).load() else null
+        if (verify && verified == null) { finish(); return }
+        verifying = verified
+        val choices = ArrayList<View>()
+        col.add(label(if (verify) R.string.verif_setup_title else R.string.setup_title, 26f, bold = true))
+        if (verify) col.add(label(R.string.verif_setup_intro))
 
-        col.add(label(R.string.setup_mode, 18f, bold = true), 12)
+        choices.add(col.add(label(R.string.setup_mode, 18f, bold = true), 12))
         val modeGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
         val roomRb = RadioButton(this).apply { setText(R.string.mode_room); id = View.generateViewId() }
         val carRb = RadioButton(this).apply { setText(R.string.mode_car); id = View.generateViewId() }
         modeGroup.addView(roomRb)
         modeGroup.addView(carRb)
         roomRb.isChecked = true
-        col.add(modeGroup)
+        choices.add(col.add(modeGroup))
 
-        col.add(label(R.string.setup_target, 18f, bold = true), 12)
+        choices.add(col.add(label(R.string.setup_target, 18f, bold = true), 12))
         targetGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
         val ids = HashMap<TargetKind, Int>()
         for ((k, res) in listOf(TargetKind.ROOM to R.string.target_room, TargetKind.FLAT to R.string.target_flat, TargetKind.CAR to R.string.target_car)) {
@@ -65,7 +74,7 @@ class MeasureSetupActivity : Activity() {
         }
         targetGroup.check(ids.getValue(TargetKind.ROOM))
         targetGroup.setOnCheckedChangeListener { _, id -> target = ids.entries.first { it.value == id }.key }
-        col.add(targetGroup)
+        choices.add(col.add(targetGroup))
 
         pointsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         pointsRow.addView(TextView(this).apply { setText(R.string.setup_points); textSize = 16f }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -73,7 +82,7 @@ class MeasureSetupActivity : Activity() {
         pointsRow.addView(Button(this).apply { text = "−"; setOnClickListener { setPoints(points - 1) } })
         pointsRow.addView(pointsValue)
         pointsRow.addView(Button(this).apply { text = "+"; setOnClickListener { setPoints(points + 1) } })
-        col.add(pointsRow, 12)
+        choices.add(col.add(pointsRow, 12))
         setPoints(points)
 
         col.add(label(R.string.setup_placement_title, 18f, bold = true), 12)
@@ -98,6 +107,13 @@ class MeasureSetupActivity : Activity() {
         errorView = col.add(label(), 4) as TextView
         errorView.setTextColor(android.graphics.Color.rgb(0xE5, 0x39, 0x35))
         col.add(button(R.string.setup_continue) { onContinue() }.also { it.asPrimary() }, 16)
+        if (verified != null) {
+            // Vérification : même mode, même cible et même nombre de points que la mesure d'origine.
+            if (verified.mode == MeasureMode.CAR) carRb.isChecked = true
+            target = verified.target
+            if (verified.pointCount > 0) setPoints(verified.pointCount)
+            choices.forEach { it.visibility = View.GONE }
+        }
         setContentView(sv)
     }
 
@@ -141,11 +157,13 @@ class MeasureSetupActivity : Activity() {
             getString(R.string.mic_warn_unverified, out.name) else ""
         NoiseWarning.confirm(this) {
             MeasureSession.start(mode, target, points)
+            MeasureSession.verification = verifying
             startActivity(Intent(this, LevelCheckActivity::class.java))
         }
     }
 
-    private companion object {
+    companion object {
         const val REQ_PERMS = 1
+        const val EXTRA_VERIFY = "verify"
     }
 }

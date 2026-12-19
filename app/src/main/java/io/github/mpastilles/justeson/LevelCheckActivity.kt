@@ -11,6 +11,7 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.audio.MicLinearityResult
 import io.github.mpastilles.justeson.audio.MicLinearityRunner
 import io.github.mpastilles.justeson.audio.MicLinearityTester
+import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.flow.LevelAdvice
 import io.github.mpastilles.justeson.flow.LevelGuide
 import io.github.mpastilles.justeson.flow.MeasureSession
@@ -60,10 +61,13 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
         startBtn.visibility = View.GONE
         stopBtn.visibility = View.VISIBLE
         stepView.setText(R.string.step_preparing)
+        // Le test de niveau se fait toujours sans correction : il règle le volume de l’enceinte.
+        CorrectionHub.beginMeasure(false)
         tester.start(this)
     }
 
     private fun stopTest(user: Boolean) {
+        CorrectionHub.endMeasure()
         tester.stop()
         if (running) {
             running = false
@@ -75,6 +79,7 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
     }
 
     private fun goToPoints() {
+        CorrectionHub.endMeasure()
         tester.stop()
         startActivity(Intent(this, PointsActivity::class.java))
         finish()
@@ -127,6 +132,7 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
     }
 
     override fun onDestroy() {
+        CorrectionHub.endMeasure()
         tester.stop()
         super.onDestroy()
     }

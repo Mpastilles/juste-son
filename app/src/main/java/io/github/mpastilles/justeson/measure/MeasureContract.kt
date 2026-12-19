@@ -93,7 +93,10 @@ data class RoomResult(
     val predictedDb: DoubleArray,
     val preampDb: Double,
     val filters: List<FilterInfo>,
-    /** Bande où la correction s'applique (40 Hz–5 kHz sans calibration du micro). */
+    /**
+     * Bande utile, où la correction s'applique et où l'écart est évalué : 40 Hz–5 kHz sans calibration
+     * du micro, relevée à la coupure basse de l'enceinte si elle est au-dessus de 40 Hz.
+     */
     val correctionLowHz: Double,
     val correctionHighHz: Double,
     /** Coupure basse détectée de l'enceinte (−10 dB), ou null. */

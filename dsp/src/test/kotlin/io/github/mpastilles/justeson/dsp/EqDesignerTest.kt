@@ -40,7 +40,8 @@ class EqDesignerTest {
         val config = EqDesignConfig()
         val result = EqDesigner(config).design(measured, TargetCurves.flat(grid))
         assertConstraints(result, config)
-        assertTrue(result.rmsErrorBeforeDb > 2.0)
+        // Écart rms après retrait de l'écart moyen (comme la vérification) : 1,8 dB ici (un peu plus sans ce retrait).
+        assertTrue(result.rmsErrorBeforeDb > 1.5, "erreur avant : ${result.rmsErrorBeforeDb} dB")
         assertTrue(result.rmsErrorAfterDb < 0.6, "erreur après : ${result.rmsErrorAfterDb} dB")
         // Le mode de 55 Hz est coupé, et pas qu'un peu.
         assertTrue(result.profile.filtersResponseDb(55.0) < -5.0)
@@ -64,6 +65,37 @@ class EqDesignerTest {
         for (f in listOf(20.0, 30.0, 40.0)) {
             assertTrue(result.profile.filtersResponseDb(f) < 1.0, "boost à $f Hz : ${result.profile.filtersResponseDb(f)}")
         }
+    }
+
+    @Test
+    fun aucuneAmplificationSousLaCoupureMemeAvecUnGraveEnDessousDeLaCible() {
+        // Enceinte qui chute sous 70 Hz, grave un peu en dessous de la cible pièce jusqu'à 250 Hz :
+        // l'ancien calcul posait un plateau grave qui montait et amplifiait aussi sous la coupure.
+        val measured = responseOf(listOf(EqFilter(FilterType.PEAKING, 150.0, -4.0, 0.8))) { f ->
+            if (f < 70.0) -24.0 * kotlin.math.log2(70.0 / f) else 0.0
+        }
+        val config = EqDesignConfig.uncalibratedInternalMic()
+        val result = EqDesigner(config).design(measured, TargetCurves.room(grid))
+        val cutoff = result.lowCutoffHz
+        assertTrue(cutoff != null && cutoff in 50.0..70.0, "coupure : $cutoff")
+        assertEquals(cutoff, result.evalLowHz, 1e-9)
+        for (f in grid) if (f <= cutoff) {
+            assertTrue(result.profile.filtersResponseDb(f) <= 0.05, "boost à $f Hz : ${result.profile.filtersResponseDb(f)}")
+        }
+        assertTrue(result.profile.filters.none { it.gainDb > 0 && it.type == FilterType.LOW_SHELF })
+        // Le creux large de 150 Hz est quand même un peu remonté, par une cloche large.
+        assertTrue(result.profile.filtersResponseDb(150.0) > 1.0, "à 150 Hz : ${result.profile.filtersResponseDb(150.0)}")
+        assertTrue(result.profile.filters.filter { it.gainDb > 0 }.all { it.q <= config.maxBoostQ + 1e-9 })
+        assertTrue(result.rmsErrorAfterDb < result.rmsErrorBeforeDb)
+    }
+
+    @Test
+    fun unCreuxDePieceNEstPasUneCoupure() {
+        // Annulation de −14 dB à 110 Hz, enceinte pleine jusqu'à 20 Hz : pas de coupure détectée.
+        val measured = responseOf(listOf(EqFilter(FilterType.PEAKING, 110.0, -14.0, 6.0)))
+        val result = EqDesigner(EqDesignConfig.uncalibratedInternalMic()).design(measured, TargetCurves.flat(grid))
+        assertEquals(null, result.lowCutoffHz)
+        assertEquals(40.0, result.evalLowHz, 1e-9)
     }
 
     @Test

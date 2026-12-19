@@ -34,8 +34,9 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             filters = profile.filters.map {
                 FilterInfo(type = typeName(it.type), freqHz = it.freqHz, gainDb = it.gainDb, q = it.q)
             },
-            correctionLowHz = r.config.correctionLowHz,
-            correctionHighHz = r.config.correctionHighHz,
+            // Bande utile : l'écart avant/après et la vérification sont évalués à partir de la coupure.
+            correctionLowHz = r.design.evalLowHz,
+            correctionHighHz = r.design.evalHighHz,
             speakerLowCutoffHz = r.design.lowCutoffHz,
             rmsErrorBeforeDb = r.design.rmsErrorBeforeDb,
             rmsErrorAfterDb = r.design.rmsErrorAfterDb,

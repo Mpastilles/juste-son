@@ -15,8 +15,10 @@ import android.media.audiofx.AudioEffect
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import io.github.mpastilles.justeson.CorrectionActivity
 import io.github.mpastilles.justeson.EqTestActivity
 import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.correction.CorrectionHub
 
 /**
  * Service au premier plan : garde l'EQ de test actif écran éteint et écoute les sessions audio
@@ -44,7 +46,15 @@ class EqService : Service() {
             stopEq()
             return START_NOT_STICKY
         }
-        startForegroundCompat()
+        if (intent?.action == ACTION_DISABLE_CORRECTION) {
+            // Bouton « Désactiver » de la notification : la correction reste enregistrée, mais inactive.
+            val store = CorrectionHub.store(this)
+            store.load()?.let { store.save(it.copy(active = false)) }
+            stopEq()
+            return START_NOT_STICKY
+        }
+        val correctionMode = intent?.action == ACTION_CORRECTION
+        startForegroundCompat(correctionMode)
         if (!registered) {
             val filter = IntentFilter().apply {
                 addAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
@@ -55,19 +65,33 @@ class EqService : Service() {
             registered = true
             Log.i(EqEngine.TAG, "receiver de sessions enregistré")
         }
-        EqEngine.enable()
+        // Sans action : écran de test du sprint 1 (EQ de test) ; avec ACTION_CORRECTION : correction enregistrée.
+        if (correctionMode) EqEngine.enable() else EqEngine.enableTest()
+        if (correctionMode) {
+            // Relit la correction enregistrée : appliquée seulement si elle est active.
+            val c = CorrectionHub.store(this).load()
+            if (c == null || !c.active) {
+                stopEq()
+                return START_NOT_STICKY
+            }
+            CorrectionHub.applyNow(c)
+        }
         return START_NOT_STICKY
     }
 
-    private fun startForegroundCompat() {
+    private fun startForegroundCompat(correctionMode: Boolean) {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.eq_channel), NotificationManager.IMPORTANCE_LOW))
+        val channel = if (correctionMode) CHANNEL_CORRECTION else CHANNEL
+        val channelName = getString(if (correctionMode) R.string.corr_channel else R.string.eq_channel)
+        nm.createNotificationChannel(NotificationChannel(channel, channelName, NotificationManager.IMPORTANCE_LOW))
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        val open = PendingIntent.getActivity(this, 0, Intent(this, EqTestActivity::class.java), flags)
-        val stop = PendingIntent.getService(this, 1, Intent(this, EqService::class.java).setAction(ACTION_STOP), flags)
-        val n = Notification.Builder(this, CHANNEL)
+        val target = if (correctionMode) CorrectionActivity::class.java else EqTestActivity::class.java
+        val open = PendingIntent.getActivity(this, 0, Intent(this, target), flags)
+        val stopAction = if (correctionMode) ACTION_DISABLE_CORRECTION else ACTION_STOP
+        val stop = PendingIntent.getService(this, 1, Intent(this, EqService::class.java).setAction(stopAction), flags)
+        val n = Notification.Builder(this, channel)
             .setSmallIcon(R.drawable.ic_stat_eq)
-            .setContentTitle(getString(R.string.eq_notif_title))
+            .setContentTitle(getString(if (correctionMode) R.string.corr_notif_title else R.string.eq_notif_title))
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, getString(R.string.eq_notif_disable), stop).build())
@@ -90,6 +114,11 @@ class EqService : Service() {
 
     companion object {
         const val ACTION_STOP = "io.github.mpastilles.justeson.EQ_STOP"
+        /** Démarre le service pour appliquer la correction enregistrée (sans cette action : EQ de test du sprint 1). */
+        const val ACTION_CORRECTION = "io.github.mpastilles.justeson.EQ_CORRECTION"
+        /** Désactive la correction enregistrée (bouton de la notification) puis arrête le service. */
+        const val ACTION_DISABLE_CORRECTION = "io.github.mpastilles.justeson.EQ_DISABLE_CORRECTION"
         private const val CHANNEL = "eq"
+        private const val CHANNEL_CORRECTION = "correction"
     }
 }

@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.mpastilles.justeson"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0-sprint2"
+        versionCode = 3
+        versionName = "0.3.0-sprint3"
     }
 
     buildTypes {

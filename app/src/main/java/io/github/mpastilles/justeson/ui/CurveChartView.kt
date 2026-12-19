@@ -12,11 +12,16 @@ import io.github.mpastilles.justeson.measure.RoomResult
 import java.util.Locale
 
 /** Courbes affichables du graphe. */
-enum class Curve { AVERAGE, TARGET, CORRECTION, PREDICTED }
+enum class Curve { AVERAGE, TARGET, CORRECTION, PREDICTED, AFTER }
 
 /** Graphe de courbes dessiné à la main : fréquence logarithmique 20 Hz–20 kHz, dB linéaire. */
 class CurveChartView(context: Context) : View(context) {
-    private var data: RoomResult? = null
+    private var freqs = DoubleArray(0)
+    private var series: Map<Curve, DoubleArray> = emptyMap()
+    private var stdDev: DoubleArray? = null
+    private var bandLow = 0.0
+    private var bandHigh = 1e9
+    private var hasData = false
     private val visible = Curve.values().toMutableSet()
 
     private val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
@@ -30,20 +35,29 @@ class CurveChartView(context: Context) : View(context) {
         Curve.TARGET -> if (night) 0xFF81C784.toInt() else 0xFF2E7D32.toInt()
         Curve.CORRECTION -> if (night) 0xFFFFB74D.toInt() else 0xFFE65100.toInt()
         Curve.PREDICTED -> if (night) 0xFFE1A0F0.toInt() else 0xFF8E24AA.toInt()
+        Curve.AFTER -> if (night) 0xFFFF8A80.toInt() else 0xFFC62828.toInt()
     }
 
-    fun setData(r: RoomResult?) { data = r; invalidate() }
+    fun setData(r: RoomResult?) {
+        if (r == null) { clear(); return }
+        setCurves(
+            r.freqsHz,
+            mapOf(Curve.AVERAGE to r.averageDb, Curve.TARGET to r.targetDb, Curve.CORRECTION to r.correctionDb, Curve.PREDICTED to r.predictedDb),
+            r.correctionLowHz, r.correctionHighHz, r.stdDevDb,
+        )
+    }
+
+    /** Courbes quelconques sur la grille [freqsHz] ; [stdDevDb] (facultatif) dessine la zone d'écart autour de AVERAGE. */
+    fun setCurves(freqsHz: DoubleArray, curves: Map<Curve, DoubleArray>, lowHz: Double, highHz: Double, stdDevDb: DoubleArray? = null) {
+        freqs = freqsHz; series = curves; bandLow = lowHz; bandHigh = highHz; stdDev = stdDevDb; hasData = true
+        invalidate()
+    }
+
+    fun clear() { hasData = false; invalidate() }
 
     fun setVisible(c: Curve, on: Boolean) {
         if (on) visible.add(c) else visible.remove(c)
         invalidate()
-    }
-
-    private fun values(r: RoomResult, c: Curve) = when (c) {
-        Curve.AVERAGE -> r.averageDb
-        Curve.TARGET -> r.targetDb
-        Curve.CORRECTION -> r.correctionDb
-        Curve.PREDICTED -> r.predictedDb
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -52,20 +66,23 @@ class CurveChartView(context: Context) : View(context) {
     }
 
     override fun onDraw(c: Canvas) {
-        val r = data ?: return
+        if (!hasData) return
         val left = context.dp(36).toFloat()
         val right = width - context.dp(10).toFloat()
         val top = context.dp(10).toFloat()
         val bottom = height - context.dp(24).toFloat()
-        val (dbMin, dbMax) = ChartScale.dbRange(listOf(r.averageDb, r.targetDb, r.correctionDb, r.predictedDb) +
-            listOf(DoubleArray(r.averageDb.size) { r.averageDb[it] + r.stdDevDb[it] }, DoubleArray(r.averageDb.size) { r.averageDb[it] - r.stdDevDb[it] }))
+        val avg = series[Curve.AVERAGE]
+        val std = stdDev
+        val band = if (avg != null && std != null)
+            listOf(DoubleArray(avg.size) { avg[it] + std[it] }, DoubleArray(avg.size) { avg[it] - std[it] }) else emptyList()
+        val (dbMin, dbMax) = ChartScale.dbRange(series.values.toList() + band)
         val s = ChartScale(left, top, right, bottom, dbMin, dbMax)
 
         // Hors bande de correction : grisé
         p.style = Paint.Style.FILL
         p.color = if (night) 0x33FFFFFF else 0x1F000000
-        if (r.correctionLowHz > s.fMin) c.drawRect(left, top, s.xOf(r.correctionLowHz), bottom, p)
-        if (r.correctionHighHz < s.fMax) c.drawRect(s.xOf(r.correctionHighHz), top, right, bottom, p)
+        if (bandLow > s.fMin) c.drawRect(left, top, s.xOf(bandLow), bottom, p)
+        if (bandHigh < s.fMax) c.drawRect(s.xOf(bandHigh), top, right, bottom, p)
 
         // Quadrillage et graduations
         p.strokeWidth = 1f
@@ -96,13 +113,13 @@ class CurveChartView(context: Context) : View(context) {
         c.save()
         c.clipRect(left, top, right, bottom)
         // Zone d'écart ±σ
-        if (Curve.AVERAGE in visible) {
+        if (Curve.AVERAGE in visible && avg != null && std != null) {
             val path = Path()
-            for (i in r.freqsHz.indices) {
-                val x = s.xOf(r.freqsHz[i]); val y = s.yOf(r.averageDb[i] + r.stdDevDb[i])
+            for (i in freqs.indices) {
+                val x = s.xOf(freqs[i]); val y = s.yOf(avg[i] + std[i])
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
-            for (i in r.freqsHz.indices.reversed()) path.lineTo(s.xOf(r.freqsHz[i]), s.yOf(r.averageDb[i] - r.stdDevDb[i]))
+            for (i in freqs.indices.reversed()) path.lineTo(s.xOf(freqs[i]), s.yOf(avg[i] - std[i]))
             path.close()
             p.style = Paint.Style.FILL
             p.color = (colorOf(Curve.AVERAGE) and 0x00FFFFFF) or 0x40000000
@@ -110,10 +127,10 @@ class CurveChartView(context: Context) : View(context) {
         }
         for (cv in Curve.values()) {
             if (cv !in visible) continue
-            val v = values(r, cv)
+            val v = series[cv] ?: continue
             val path = Path()
-            for (i in r.freqsHz.indices) {
-                val x = s.xOf(r.freqsHz[i]); val y = s.yOf(v[i])
+            for (i in freqs.indices) {
+                val x = s.xOf(freqs[i]); val y = s.yOf(v[i])
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             p.style = Paint.Style.STROKE

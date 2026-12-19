@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson.ui
+
+import android.content.Context
+import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.dsp.EqFilter
+import io.github.mpastilles.justeson.dsp.FilterType
+import java.util.Locale
+
+fun FilterType.labelRes(): Int = when (this) {
+    FilterType.PEAKING -> R.string.edit_type_peak
+    FilterType.LOW_SHELF -> R.string.edit_type_low
+    FilterType.HIGH_SHELF -> R.string.edit_type_high
+}
+
+/** Liste lisible des filtres, une ligne par filtre. */
+fun Context.describeFilters(filters: List<EqFilter>): String {
+    val l = Locale.getDefault()
+    if (filters.isEmpty()) return getString(R.string.none)
+    return filters.mapIndexed { i, f ->
+        String.format(l, "%d. %s  %.0f Hz  %+.1f dB  Q %.2f", i + 1, getString(f.type.labelRes()), f.freqHz, f.gainDb, f.q)
+    }.joinToString("\n")
+}

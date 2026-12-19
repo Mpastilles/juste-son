@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 2).</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 3).</string>
     <string name="home_eq">Test EQ global</string>
     <string name="home_mic">Test du micro</string>
     <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>
@@ -142,4 +142,68 @@
     <string name="result_uncalibrated">Micro non calibré : correction limitée à %1$s Hz–%2$s Hz.</string>
     <string name="result_copy">Copier le profil Equalizer APO</string>
     <string name="result_copied">Profil copié dans le presse-papiers.</string>
+
+    <!-- Sprint 3 : appliquer et régler la correction -->
+    <string name="home_correction">Ma correction</string>
+    <string name="result_apply">Appliquer cette correction</string>
+    <string name="result_apply_replace">Une correction est déjà enregistrée : elle sera remplacée.</string>
+    <string name="result_apply_error">Impossible d’enregistrer la correction : %1$s</string>
+    <string name="corr_channel">Correction</string>
+    <string name="corr_notif_title">Correction active</string>
+    <string name="corr_title">Ma correction</string>
+    <string name="corr_switch">Correction active</string>
+    <string name="corr_status_on">La correction est appliquée à tout le son du téléphone.</string>
+    <string name="corr_status_off">La correction est désactivée : le son n’est pas modifié.</string>
+    <string name="corr_info">Mesure du %1$s</string>
+    <string name="corr_info_output">Mesure du %1$s · sortie : %2$s</string>
+    <string name="corr_intensity">Intensité : %1$d %%</string>
+    <string name="corr_intensity_hint">100 % applique toute la correction calculée ; 0 % ne change rien au son.</string>
+    <string name="corr_ab_hold">Maintenir pour écouter sans correction (avant)</string>
+    <string name="corr_ab_hint">Relâchez pour réentendre le son corrigé (après).</string>
+    <string name="corr_filters_title">Filtres de la correction</string>
+    <string name="corr_edited_note">Ces filtres ont été modifiés à la main.</string>
+    <string name="corr_edit">Éditer les filtres</string>
+    <string name="corr_verify">Mesure de vérification</string>
+    <string name="corr_verify_need_active">Activez la correction avant la mesure de vérification : elle doit être active pour être mesurée.</string>
+    <string name="corr_export">Exporter (Equalizer APO)</string>
+    <string name="corr_exported">Fichier enregistré.</string>
+    <string name="corr_export_error">Export impossible : %1$s</string>
+    <string name="corr_delete">Supprimer la correction</string>
+    <string name="corr_delete_title">Supprimer la correction ?</string>
+    <string name="corr_delete_body">Le son du téléphone ne sera plus corrigé. Vous pourrez refaire une mesure à tout moment.</string>
+    <string name="corr_delete_ok">Supprimer</string>
+    <string name="curve_before">Avant (mesure d’origine)</string>
+    <string name="curve_after">Après correction (mesuré)</string>
+
+    <string name="edit_title">Éditer les filtres</string>
+    <string name="edit_intro">Chaque filtre corrige une zone de fréquences : réglez où il agit (fréquence), de combien il renforce ou atténue (gain) et sur quelle largeur (Q : plus il est élevé, plus la zone est étroite). La courbe se met à jour en direct. Le niveau global est recalculé pour éviter toute saturation.</string>
+    <string name="edit_type_peak">Pic</string>
+    <string name="edit_type_low">Plateau grave</string>
+    <string name="edit_type_high">Plateau aigu</string>
+    <string name="edit_filter_title">Filtre %1$d · %2$s</string>
+    <string name="edit_freq">Fréquence : %1$s Hz</string>
+    <string name="edit_gain">Gain : %1$s dB</string>
+    <string name="edit_q">Q : %1$s</string>
+    <string name="edit_enabled">Actif</string>
+    <string name="edit_remove">Supprimer ce filtre</string>
+    <string name="edit_add_peak">Ajouter un pic</string>
+    <string name="edit_add_low">Ajouter un plateau grave</string>
+    <string name="edit_add_high">Ajouter un plateau aigu</string>
+    <string name="edit_limit">Nombre maximal atteint : 10 pics et 2 plateaux.</string>
+    <string name="edit_preamp">Niveau global recalculé : %1$s dB</string>
+    <string name="edit_reset">Rétablir le calcul d’origine</string>
+    <string name="edit_save">Enregistrer</string>
+    <string name="edit_saved">Filtres enregistrés.</string>
+
+    <string name="verif_setup_title">Mesure de vérification</string>
+    <string name="verif_setup_intro">La correction reste active pendant cette mesure : on vérifie qu’elle rapproche bien le son de la cible. Placez le téléphone aux mêmes endroits que pour la mesure d’origine, avec le même réglage de volume.</string>
+    <string name="verif_title">Résultat de la vérification</string>
+    <string name="verif_computing">Analyse en cours…</string>
+    <string name="verif_error">Vérification impossible : %1$s</string>
+    <string name="verif_head_ok">La correction rapproche le son de la cible.</string>
+    <string name="verif_head_ko">Pas d’amélioration mesurée.</string>
+    <string name="verif_rms_before">Écart à la cible avant correction : %1$s dB</string>
+    <string name="verif_rms_predicted">Écart attendu : %1$s dB</string>
+    <string name="verif_rms_after">Écart mesuré avec la correction : %1$s dB</string>
+    <string name="verif_back">Retour à ma correction</string>
 </resources>

@@ -12,7 +12,7 @@ Claude, en attente de Mathias), **Remplacée**.
 | D2 | Kotlin natif | Validée |
 | D3 | Licence GPL v3, open source, aucun traceur ni SDK Google ou tiers | Validée |
 | D4 | Pondération Z pour toute la mesure et la correction (A ou C seulement pour un sonomètre) | Validée |
-| D5 | Filtres à phase minimale (biquads IIR, zéro latence), pas de FIR à phase linéaire | Validée |
+| D5 | Filtres à phase minimale (biquads IIR, zéro latence), pas de FIR à phase linéaire | Validée, amendée par D26 pour l’application sur le téléphone |
 | D6 | Micro interne comme cas nominal (pas de micro calibré), limiteur du micro à neutraliser | Validée |
 | D7 | Nom du dépôt et de l'app : `juste-son`, privé au départ | Validée |
 
@@ -56,6 +56,19 @@ Ces choix ont été faits avant que les règles de travail soient fixées. Ils s
   l'écart lissée sur une octave. Un creux étroit (annulation de pièce) n'est donc presque pas
   remonté.
 - **Préampli** : égal au plus grand boost, arrondi à 0,1 dB vers le bas.
+- **Révision sprint 3 (première mesure réelle, Bose Solo, 7 points)** : l'ancien calcul donnait
+  7,9 → 6,4 dB, avec un plateau grave +6 dB qui amplifiait sous la coupure de l'enceinte (≈ 50 Hz)
+  et des filtres qui se combattaient. Désormais :
+  - bande utile = [max(40 Hz, coupure basse), 5 kHz] : rien n'y est visé en dessous, et l'écart
+    avant/après y est évalué (rms après retrait de l'écart moyen, comme la vérification) ;
+  - coupure basse détectée en montant depuis le bas (un creux de pièce dans le haut grave n'en est
+    pas une) ; aucune amplification sous la coupure (contrainte forte, plateau grave limité aux
+    coupures, vérification finale ≤ 0,05 dB) ; boost permis croissant sur l'octave au-dessus ;
+  - boosts larges seulement (Q ≤ 1,5), posés là où un boost est voulu ; chaque filtre garde son signe ;
+  - régularisation : coût par dB de gain (3 pour une coupure, 10 pour un boost), coût des filtres
+    de signes opposés proches, élagage des filtres devenus inutiles.
+  Même mesure : 5,0 → 2,8 dB sur 50 Hz–5 kHz (plancher fixé par les règles : 2,1 dB), 9 coupures
+  et un boost large, préampli −1,9 dB.
 
 ### D13. Valeurs des courbes cibles — À valider
 La spec décrit les formes, pas les chiffres. Valeurs provisoires :
@@ -148,3 +161,27 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   absorbe, micro-mouvements qui déplacent les creux de l'aigu).
 - L'écran de préparation et l'écran de mesure demandent de poser le téléphone sur un support
   stable (pile de livres, pied), à hauteur d'oreille, et de rester immobile, silencieux et à l'écart.
+
+### D25. Licence : GPL v3 ou ultérieure maintenue — Décidée par Mathias (19/12/2026)
+- Question : empêcher qu'un tiers récupère et vende l'app.
+- Options étudiées : PolyForm Noncommercial 1.0.0 (vente interdite, pas d'F-Droid), Apache 2.0
+  (vente et code fermé permis), Apache 2.0 + Commons Clause (vente interdite, rédaction floue,
+  pas d'F-Droid), GPL v3 (vente permise mais code dérivé obligatoirement publié sous GPL).
+- Décision : **GPL-3.0-or-later** conservée ; la publication F-Droid du sprint 6 reste possible.
+
+### D26. Latence de la correction sur le téléphone : précision maximale — Décidée par Mathias (19/12/2026)
+- Amende D5. Android ne permet pas d'insérer nos propres biquads dans tout le son sans root ; le seul
+  outil système, DynamicsProcessing, travaille par blocs FFT et ajoute donc un retard.
+- Précision mesurée par le modèle (44,1 kHz, profil de pièce exigeant, rms 40–300 Hz) : 12 ms → 1,73 dB,
+  23 ms → 1,52 dB, 46 ms → 0,97 dB, 93 ms → 0,61 dB, 186 ms → 0,46 dB.
+- Décision : « c'est une appli de musique », on garde le plus précis : FFT 8192 (≈ 186 ms à 44,1 kHz,
+  ≈ 170 ms à 48 kHz). Un léger décalage image/son reste visible en vidéo ; c'est accepté.
+- D5 reste vraie pour le calcul et l'export Equalizer APO (filtres à phase minimale, sans latence).
+
+### D27. Sprint dédié à la charte graphique — Décidé par Mathias (19/12/2026)
+- Un sprint « Charte graphique » s'insère entre le sprint 5 (écouteurs) et le sprint de publication,
+  qui devient le sprint 7 (V1 publiable).
+- Contenu : palette, typographie, icône et logo, mise en page de tous les écrans, thèmes clair et
+  sombre, captures pour F-Droid. Toujours en vues natives sans bibliothèque (D16).
+- Placé après le sprint 5 pour que tous les écrans existent, et avant la publication pour que les
+  testeurs et les captures F-Droid voient l'app finale.

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 2).</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 3).</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
     <string name="home_output">Current audio output: %1$s (%2$s)</string>
@@ -142,4 +142,68 @@
     <string name="result_uncalibrated">Uncalibrated microphone: correction limited to %1$s Hz–%2$s Hz.</string>
     <string name="result_copy">Copy the Equalizer APO profile</string>
     <string name="result_copied">Profile copied to the clipboard.</string>
+
+    <!-- Sprint 3: apply and tune the correction -->
+    <string name="home_correction">My correction</string>
+    <string name="result_apply">Apply this correction</string>
+    <string name="result_apply_replace">A correction is already saved: it will be replaced.</string>
+    <string name="result_apply_error">Could not save the correction: %1$s</string>
+    <string name="corr_channel">Correction</string>
+    <string name="corr_notif_title">Correction active</string>
+    <string name="corr_title">My correction</string>
+    <string name="corr_switch">Correction on</string>
+    <string name="corr_status_on">The correction is applied to all sound on the phone.</string>
+    <string name="corr_status_off">The correction is off: sound is not modified.</string>
+    <string name="corr_info">Measured on %1$s</string>
+    <string name="corr_info_output">Measured on %1$s · output: %2$s</string>
+    <string name="corr_intensity">Intensity: %1$d %%</string>
+    <string name="corr_intensity_hint">100 % applies the whole calculated correction; 0 % leaves the sound unchanged.</string>
+    <string name="corr_ab_hold">Hold to listen without correction (before)</string>
+    <string name="corr_ab_hint">Release to hear the corrected sound again (after).</string>
+    <string name="corr_filters_title">Correction filters</string>
+    <string name="corr_edited_note">These filters were edited by hand.</string>
+    <string name="corr_edit">Edit the filters</string>
+    <string name="corr_verify">Verification measurement</string>
+    <string name="corr_verify_need_active">Turn the correction on before the verification measurement: it must be active to be measured.</string>
+    <string name="corr_export">Export (Equalizer APO)</string>
+    <string name="corr_exported">File saved.</string>
+    <string name="corr_export_error">Export failed: %1$s</string>
+    <string name="corr_delete">Delete the correction</string>
+    <string name="corr_delete_title">Delete the correction?</string>
+    <string name="corr_delete_body">The phone’s sound will no longer be corrected. You can measure again at any time.</string>
+    <string name="corr_delete_ok">Delete</string>
+    <string name="curve_before">Before (original measurement)</string>
+    <string name="curve_after">After correction (measured)</string>
+
+    <string name="edit_title">Edit the filters</string>
+    <string name="edit_intro">Each filter corrects a range of frequencies: set where it acts (frequency), how much it boosts or cuts (gain) and how wide it is (Q: the higher it is, the narrower the range). The curve updates live. The overall level is recalculated to avoid distortion.</string>
+    <string name="edit_type_peak">Peak</string>
+    <string name="edit_type_low">Low shelf</string>
+    <string name="edit_type_high">High shelf</string>
+    <string name="edit_filter_title">Filter %1$d · %2$s</string>
+    <string name="edit_freq">Frequency: %1$s Hz</string>
+    <string name="edit_gain">Gain: %1$s dB</string>
+    <string name="edit_q">Q: %1$s</string>
+    <string name="edit_enabled">On</string>
+    <string name="edit_remove">Remove this filter</string>
+    <string name="edit_add_peak">Add a peak</string>
+    <string name="edit_add_low">Add a low shelf</string>
+    <string name="edit_add_high">Add a high shelf</string>
+    <string name="edit_limit">Maximum reached: 10 peaks and 2 shelves.</string>
+    <string name="edit_preamp">Overall level recalculated: %1$s dB</string>
+    <string name="edit_reset">Restore the original calculation</string>
+    <string name="edit_save">Save</string>
+    <string name="edit_saved">Filters saved.</string>
+
+    <string name="verif_setup_title">Verification measurement</string>
+    <string name="verif_setup_intro">The correction stays on during this measurement: we check that it brings the sound closer to the target. Place the phone at the same spots as for the original measurement, with the same volume setting.</string>
+    <string name="verif_title">Verification result</string>
+    <string name="verif_computing">Analysing…</string>
+    <string name="verif_error">Verification failed: %1$s</string>
+    <string name="verif_head_ok">The correction brings the sound closer to the target.</string>
+    <string name="verif_head_ko">No measured improvement.</string>
+    <string name="verif_rms_before">Distance to target before correction: %1$s dB</string>
+    <string name="verif_rms_predicted">Expected distance: %1$s dB</string>
+    <string name="verif_rms_after">Measured distance with the correction: %1$s dB</string>
+    <string name="verif_back">Back to my correction</string>
 </resources>

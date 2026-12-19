@@ -15,7 +15,11 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.correction.FilterConversion
 import io.github.mpastilles.justeson.flow.MeasureSession
+import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.measure.RoomResult
 import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.measure.WeightedPoint
@@ -35,6 +39,8 @@ class ResultActivity : Activity() {
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
     private lateinit var copyBtn: View
+    private lateinit var applyBtn: View
+    private lateinit var applyNote: TextView
     private var result: RoomResult? = null
     private var target = TargetKind.ROOM
     private var job = 0
@@ -83,8 +89,14 @@ class ResultActivity : Activity() {
         col.add(label(R.string.curve_band_note, 13f))
 
         infoView = col.add(label(size = 15f), 8) as TextView
+        applyNote = col.add(label(R.string.result_apply_replace, 14f), 12) as TextView
+        applyNote.visibility = View.GONE
+        applyBtn = col.add(button(R.string.result_apply) { applyCorrection() }.also { it.asPrimary() }, 4)
+        applyBtn.visibility = View.GONE
         copyBtn = col.add(button(R.string.result_copy) { copyProfile() }, 12)
         copyBtn.visibility = View.GONE
+        applyBtn.visibility = View.GONE
+        applyNote.visibility = View.GONE
         setContentView(sv)
         compute()
     }
@@ -110,6 +122,8 @@ class ResultActivity : Activity() {
         result = null
         chart.setData(null)
         copyBtn.visibility = View.GONE
+        applyBtn.visibility = View.GONE
+        applyNote.visibility = View.GONE
         infoView.text = ""
         statusView.text = getString(R.string.result_error, e.message ?: e.javaClass.simpleName)
         statusView.setTextColor(Color.rgb(0xE5, 0x39, 0x35))
@@ -120,6 +134,8 @@ class ResultActivity : Activity() {
         statusView.text = ""
         chart.setData(r)
         copyBtn.visibility = View.VISIBLE
+        applyBtn.visibility = View.VISIBLE
+        applyNote.visibility = if (CorrectionHub.store(this).load() != null) View.VISIBLE else View.GONE
         val l = Locale.getDefault()
         fun f(v: Double) = String.format(l, "%.1f", v)
         val sb = StringBuilder()
@@ -133,6 +149,28 @@ class ResultActivity : Activity() {
         r.speakerLowCutoffHz?.let { sb.append("\n").append(getString(R.string.result_cutoff, String.format(l, "%.0f", it))) }
         sb.append("\n\n").append(getString(R.string.result_uncalibrated, String.format(l, "%.0f", r.correctionLowHz), String.format(l, "%.0f", r.correctionHighHz)))
         infoView.text = sb.toString()
+    }
+
+    /** Enregistre la correction calculée, démarre le service qui l'applique, puis ouvre l'écran de correction. */
+    private fun applyCorrection() {
+        val r = result ?: return
+        try {
+            val c = FilterConversion.correctionOf(
+                r, MeasureSession.mode, target, MeasureSession.entries.size,
+                OutputGuard.current(this).name, System.currentTimeMillis(),
+            )
+            CorrectionHub.store(this).save(c)
+        } catch (e: Exception) {
+            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 3)
+        }
+        CorrectionHub.startService(this)
+        startActivity(android.content.Intent(this, CorrectionActivity::class.java))
     }
 
     private fun copyProfile() {

@@ -15,6 +15,7 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.flow.PositionId
@@ -194,10 +195,12 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
         stepView.setText(R.string.step_preparing)
         progress.progress = 0
         refresh()
-        measurer.start(MeasureSession.config, this)
+        CorrectionHub.beginMeasure(MeasureSession.verification != null)
+        measurer.start(MeasureSession.pointConfig(), this)
     }
 
     private fun stopMeasure(user: Boolean) {
+        CorrectionHub.endMeasure()
         measurer.stop()
         if (measuring) {
             measuring = false
@@ -219,19 +222,22 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
     }
 
     override fun onResult(result: PointResult) {
+        CorrectionHub.endMeasure()
         measuring = false
         entries[current].result = result
         refresh()
     }
 
     override fun onError(message: String) {
+        CorrectionHub.endMeasure()
         measuring = false
         refresh()
         errorView.text = message
     }
 
     private fun openResult() {
-        startActivity(Intent(this, ResultActivity::class.java))
+        val target = if (MeasureSession.verification != null) VerificationActivity::class.java else ResultActivity::class.java
+        startActivity(Intent(this, target))
     }
 
     override fun onPause() {
@@ -240,6 +246,7 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
     }
 
     override fun onDestroy() {
+        CorrectionHub.endMeasure()
         measurer.stop()
         super.onDestroy()
     }
