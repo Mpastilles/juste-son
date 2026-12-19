@@ -210,7 +210,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Ambiance « studio sobre » : fonds neutres (gris anthracite en sombre, gris très clair en clair),
   une seule couleur d'accent **bleu-vert / turquoise**.
 - Thème clair et sombre, qui suit le réglage du téléphone ; les deux soignés.
-- Icône : membrane d'enceinte de monitoring de studio (cône blanc, type HS7, sans marque ni logo
+- Icône (révisée au sprint 7, variante choisie par Mathias) : enceinte de monitoring de studio complète
+  (caisson noir, tweeter, boomer à cône blanc, sans marque) sur fond gris-blanc clair, courbe turquoise
+  cernée de noir qui s’aplanit. Version initiale : membrane d’enceinte de monitoring de studio (cône blanc, type HS7, sans marque ni logo
   d'un fabricant) avec une courbe de fréquence par-dessus.
 - Toujours en vues natives, sans bibliothèque (D16) ; icône en vectoriel (adaptative + monochrome).
 
