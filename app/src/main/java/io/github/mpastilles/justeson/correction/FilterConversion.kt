@@ -48,6 +48,7 @@ object FilterConversion {
             correctionLowHz = r.correctionLowHz, correctionHighHz = r.correctionHighHz,
             rmsErrorBeforeDb = r.rmsErrorBeforeDb, edited = false, outputName = outputName, createdAtMs = nowMs,
             originalProfile = p, pointCount = pointCount,
+            designInputDb = r.averageForCorrectionDb, stdDevDb = r.stdDevDb,
         )
     }
 }

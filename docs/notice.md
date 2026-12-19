@@ -37,10 +37,14 @@ d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doit être celui de l'appareil connecté.
 
 ## 5. Mes appareils et profils
-- **Mes appareils** liste les appareils audio connus. Chacun a un nom, une catégorie (enceinte, voiture,
-  écouteurs, casque, autre) qui oriente la cible proposée, un interrupteur d'activation et ses profils.
+- **Mes appareils** liste les appareils audio connus. Chacun a un nom, un type d’appareil (enceinte, voiture,
+  écouteurs, casque, autre) qui oriente le son visé proposé pour les nouvelles mesures, un interrupteur
+  d'activation et ses profils.
+- Pour changer le son visé d'un profil existant, ouvrez-le : le choix **Son visé** recalcule la correction à
+  partir de la mesure enregistrée, sans nouvelle mesure, avec écoute en direct. Un profil importé tout fait
+  (ParametricEQ.txt) n'a pas de mesure : son son visé ne peut pas être changé.
 - Le profil coché est chargé automatiquement à chaque connexion de l'appareil. Un appareil nouveau est signalé
-  par une notification et le badge NOUVEAU : choisissez sa catégorie.
+  par une notification et le badge NOUVEAU : choisissez son type.
 - Vous pouvez renommer, supprimer un profil ou « oublier » un appareil. Autorisez Bluetooth pour que les
   appareils soient reconnus.
 
@@ -53,6 +57,57 @@ points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doi
 - une **calibration de micro** (voir plus bas).
 Choisissez l'appareil, le nom du profil, puis **Enregistrer le profil**. L'écoute en direct est possible quand
 l'appareil choisi est celui qui joue la musique. Une mesure d'écouteurs n'a pas de mesure de vérification.
+
+### Où trouver la mesure de votre casque ou de vos écouteurs
+
+Le micro du téléphone ne peut pas mesurer un casque : il faut un banc de mesure (oreille artificielle).
+Des passionnés et des laboratoires publient gratuitement leurs mesures pour des milliers de modèles ; le
+projet libre **AutoEq** les rassemble. L'app n'embarque pas ces mesures (leur licence n'est pas précisée) :
+vous téléchargez vous-même celle de votre modèle, en deux minutes, depuis le navigateur du téléphone.
+
+**1. Trouver votre modèle**
+- Ouvrez la liste des modèles d'AutoEq :
+  `https://github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md`
+- Cherchez le nom de votre modèle (menu du navigateur → « Rechercher dans la page »), par exemple
+  « WF-1000XM5 ». Plusieurs mesureurs peuvent l'avoir mesuré.
+- Si vous avez le choix, préférez dans cet ordre : **oratory1990**, **crinacle**, puis les autres
+  (Rtings, Innerfidelity…). C'est l'ordre recommandé par AutoEq : les premiers mesurent sur les bancs les
+  plus proches de ceux qui ont servi à définir les cibles Harman.
+
+**2. Télécharger le bon fichier** — deux possibilités :
+
+| Fichier | Où le trouver | Avantage | Limite |
+| --- | --- | --- | --- |
+| **Mesure brute (recommandé)** | `measurements/<mesureur>/data/<in-ear ou over-ear>/<modèle>.csv` dans le dépôt AutoEq | L'app calcule la correction elle-même ; vous choisissez et changez le son visé (Harman, sans renfort de grave…) | — |
+| **Profil tout fait** | le dossier du modèle dans `results/…` (lien de la liste), fichier `<modèle> ParametricEQ.txt` | Exactement le profil publié par AutoEq | Son visé figé, ne peut pas être changé dans l'app |
+
+Exemple de mesure brute (oratory1990, écouteurs Sony WF-1000XM5) :
+`https://github.com/jaakkopasanen/AutoEq/blob/master/measurements/oratory1990/data/in-ear/Sony%20WF-1000XM5.csv`
+
+Sur la page du fichier, touchez le bouton **« Download raw file »** (icône de téléchargement, ou menu « ⋯ »).
+Le fichier arrive dans le dossier **Téléchargements** du téléphone.
+
+**3. L'importer dans Juste son**
+1. Accueil → **Importer un profil** (ou, depuis la fiche de l'appareil, **Importer un profil pour cet
+   appareil**) → choisissez le fichier dans Téléchargements.
+2. Gardez le son visé proposé (Harman intra 2019 pour des écouteurs, Harman casque 2018 pour un casque)
+   ou essayez les autres avec de la musique dans le casque : l'écoute en direct fait entendre la
+   différence tout de suite.
+3. Choisissez votre casque dans la liste des appareils, puis **Enregistrer le profil**. Il s'appliquera
+   tout seul à chaque connexion.
+
+**Bon à savoir**
+- **Réglez le casque comme lors de la mesure** : égaliseur de l'application du fabricant désactivé (ou
+  « plat »), et pour un casque à réduction de bruit, le mode habituel (réduction de bruit activée en général).
+  Sinon les deux corrections s'additionnent.
+- **Embouts et placement** comptent beaucoup pour des écouteurs : un embout mal ajusté fait perdre du grave
+  que la correction ne peut pas compenser.
+- Deux exemplaires d'un même modèle peuvent différer de 1 à 2 dB, et l'oreille de chacun aussi : si le
+  résultat vous semble trop chargé en grave, essayez la variante « sans renfort de grave », ou baissez
+  l'intensité.
+- Votre modèle n'est pas dans la liste ? Toute mesure au format texte fréquence / niveau en dB fonctionne
+  (export REW, FRD, CSV d'autres sites de mesure). À défaut, prenez la mesure d'un modèle très proche de la
+  même marque, avec une intensité réduite.
 
 ## 7. Calibration du micro
 Dans **Réglages**, importez le fichier de calibration d'un micro de mesure (type UMIK) : la correction peut alors

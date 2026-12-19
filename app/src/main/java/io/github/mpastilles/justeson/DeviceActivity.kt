@@ -34,7 +34,7 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * Un appareil : nom, catégorie, activation et profils (US-12). Extra `device_key` = « KIND|ADRESSE »
+ * Un appareil : nom, activation, profils et type d’appareil (US-12, D35). Extra `device_key` = « KIND|ADRESSE »
  * (aussi ouverte depuis les notifications du service).
  */
 class DeviceActivity : Activity() {
@@ -57,12 +57,8 @@ class DeviceActivity : Activity() {
         nameView = col.add(label(size = 26f, bold = true)) as TextView
         keyView = col.add(label(size = 12f)) as TextView
         col.add(button(R.string.device_rename) { rename() }, 8)
-
-        col.add(label(R.string.device_category, 18f, bold = true), 24)
-        categoryBox = card()
-        col.add(categoryBox, 8)
+        // Appareil encore « nouveau » : rappel en haut, le choix du type est plus bas (après les profils).
         categoryNote = col.add(notice(ChipKind.WARN).also { it.setText(R.string.device_category_unset) }, 8) as TextView
-        col.add(label(R.string.device_category_hint, 13f))
 
         enabledSwitch = Switch(this).apply {
             setText(R.string.device_enabled)
@@ -85,6 +81,13 @@ class DeviceActivity : Activity() {
         col.add(button(R.string.device_import) {
             startActivity(Intent(this, ImportActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(key)))
         }, 8)
+
+        // Type d'appareil (D35) : sons visés proposés et son visé par défaut des nouvelles mesures ; ne touche pas aux profils.
+        col.add(label(R.string.device_category, 18f, bold = true), 24)
+        categoryBox = card()
+        col.add(categoryBox, 8)
+        col.add(label(R.string.device_category_hint, 13f), 4)
+
         col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
     }

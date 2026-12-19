@@ -34,6 +34,8 @@ object CorrectionCodec {
         line("freqs", c.freqsHz.joinToString(","))
         line("measured", c.measuredDb.joinToString(","))
         line("targetDb", c.targetDb.joinToString(","))
+        c.designInputDb?.let { line("designInput", it.joinToString(",")) }
+        c.stdDevDb?.let { line("stdDev", it.joinToString(",")) }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
@@ -92,6 +94,9 @@ object CorrectionCodec {
         val intensity = req("intensity").toDouble()
         if (!(intensity in 0.0..1.0)) return null
         val profile = profile("preamp", "sampleRate", filters)
+        // Courbes du recalcul (sprint 7) : facultatives ; ignorées si absentes ou incohérentes.
+        fun optArr(k: String): DoubleArray? = if (!single.containsKey(k)) null
+            else runCatching { arr(k) }.getOrNull()?.takeIf { a -> a.size == freqs.size && a.all { it.isFinite() } }
         val orig = if (single.containsKey("origPreamp")) profile("origPreamp", "origSampleRate", origFilters) else null
         val c = Correction(
             profile = profile,
@@ -108,6 +113,8 @@ object CorrectionCodec {
             createdAtMs = req("created").toLong(),
             originalProfile = orig,
             pointCount = single["pointCount"]?.toInt() ?: 0,
+            designInputDb = optArr("designInput"),
+            stdDevDb = optArr("stdDev"),
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

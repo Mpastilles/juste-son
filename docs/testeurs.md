@@ -17,7 +17,7 @@ Merci de tester **Juste son** avant sa publication. Il faut environ 15 minutes, 
 3. **Intensité** : réglez-la à 50 %, puis à 100 %.
 4. **Bluetooth** : déconnectez puis reconnectez l'enceinte (ou passez sur des écouteurs). Le profil
    se recharge-t-il tout seul ? Entendez-vous un clic ?
-5. **Mes appareils** : renommez un appareil, choisissez sa catégorie.
+5. **Mes appareils** : renommez un appareil, choisissez son type ; ouvrez un profil et changez son « Son visé ».
 6. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : « Importer un profil ».
 7. Fermez l'app, relancez de la musique : la correction est-elle toujours active ?
 

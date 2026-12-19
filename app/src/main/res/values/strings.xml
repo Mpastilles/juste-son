@@ -227,7 +227,7 @@
     <string name="dev_empty">Aucun appareil pour l’instant. Faites une mesure ou connectez un appareil Bluetooth.</string>
     <string name="dev_new_badge">NOUVEAU</string>
     <string name="dev_current_badge">sortie actuelle</string>
-    <string name="dev_category_unset">catégorie à choisir</string>
+    <string name="dev_category_unset">type d’appareil à choisir</string>
     <string name="dev_state_on">activé</string>
     <string name="dev_state_off">désactivé</string>
     <string name="dev_row_info">%1$s · %2$s · Profil : %3$s</string>
@@ -244,9 +244,9 @@
     <string name="device_name">Nom</string>
     <string name="device_rename">Renommer</string>
     <string name="device_rename_title">Nom de l’appareil</string>
-    <string name="device_category">Catégorie</string>
-    <string name="device_category_hint">La catégorie choisit la courbe cible proposée pour une nouvelle mesure (enceinte et autre : pièce ; voiture : voiture ; écouteurs : Harman intra 2019 ; casque : Harman casque 2018).</string>
-    <string name="device_category_unset">Choisissez une catégorie : cet appareil est encore « nouveau ».</string>
+    <string name="device_category">Type d’appareil</string>
+    <string name="device_category_hint">Le type d’appareil choisit les sons visés proposés et le son visé par défaut des nouvelles mesures. Il ne modifie pas les profils existants : pour changer le son d’un profil, ouvrez-le.</string>
+    <string name="device_category_unset">Choisissez un type d’appareil : cet appareil est encore « nouveau ».</string>
     <string name="device_enabled">Correction activée pour cet appareil</string>
     <string name="device_enabled_hint">Désactivée, la correction n’est pas appliquée à cet appareil, mais ses profils sont conservés.</string>
     <string name="device_profiles">Profils</string>
@@ -320,7 +320,7 @@
     <string name="imp_save_devices_other">Autres appareils</string>
     <string name="imp_save_current_new">%1$s (sortie actuelle, nouvel appareil)</string>
     <string name="imp_save_no_device">Aucun appareil connu. Connectez vos écouteurs ou votre casque au téléphone et envoyez-leur le son, puis revenez ici : ils apparaîtront dans cette liste.</string>
-    <string name="imp_save_category">Cet appareil n’a pas encore de catégorie :</string>
+    <string name="imp_save_category">Choisissez le type de cet appareil :</string>
     <string name="imp_save_name">Nom du profil</string>
     <string name="imp_save_activate">Rendre ce profil actif pour cet appareil</string>
     <string name="imp_save_button">Enregistrer le profil</string>
@@ -344,4 +344,31 @@
     <string name="set_about_mit_show">Afficher la licence MIT</string>
     <string name="set_about_mit_title">Licence MIT (AutoEq)</string>
     <string name="mini_curve_desc">Courbe d’égalisation, %d filtres</string>
+    <!-- Son visé d’un profil (sprint 7, D35) -->
+    <string name="corr_target_title">Son visé</string>
+    <string name="corr_target_intro">Le profil est recalculé à partir de la mesure enregistrée, sans nouvelle mesure. Écoutez, puis enregistrez si le son vous plaît.</string>
+    <string name="corr_t_room">Pièce</string>
+    <string name="corr_t_room_d">Le rendu d’enceintes neutres dans une bonne pièce, comme au studio où la musique est mixée : le son le plus fidèle à ce que l’auteur a voulu faire.</string>
+    <string name="corr_t_car">Voiture</string>
+    <string name="corr_t_car_d">Grave renforcé et aigu adouci, adaptés à l’habitacle d’une voiture, où le bruit de roulement masque le grave.</string>
+    <string name="corr_t_flat">Plate (option experte)</string>
+    <string name="corr_t_flat_d">Aucune coloration : la réponse mesurée est simplement aplatie. Pour un usage expert ; souvent moins agréable.</string>
+    <string name="corr_target_rms">Écart à la cible : %1$s dB avant correction, %2$s dB après (à l’intensité choisie).</string>
+    <string name="corr_target_computing">Calcul en cours…</string>
+    <string name="corr_target_preview_live">Aperçu, pas encore enregistré : vous l’entendez en direct.</string>
+    <string name="corr_target_preview_idle">Aperçu, pas encore enregistré. Ce profil n’est pas appliqué en ce moment : l’aperçu n’est pas audible.</string>
+    <string name="corr_target_legacy">Profil enregistré avant cette version : le recalcul part de la courbe affichée et peut différer légèrement du calcul d’origine.</string>
+    <string name="corr_target_save">Enregistrer ce son visé</string>
+    <string name="corr_target_cancel">Annuler</string>
+    <string name="corr_target_saved">Son visé enregistré.</string>
+    <string name="corr_target_error">Calcul impossible : %1$s</string>
+    <string name="corr_target_none">Profil importé tout fait : pas de mesure, le son visé ne peut pas être changé.</string>
+    <string name="corr_target_edited_title">Filtres retouchés à la main</string>
+    <string name="corr_target_edited_body">Changer le son visé recalcule tous les filtres à partir de la mesure. Vos retouches seront remplacées si vous enregistrez le nouveau son visé ; « Annuler » ou quitter l’écran les garde.</string>
+    <string name="corr_target_edited_ok">Recalculer</string>
+    <string name="corr_target_busy">Enregistrez ou annulez d’abord le nouveau son visé.</string>
+    <string name="imp_help_show">Où trouver la mesure de mon casque ?</string>
+    <string name="imp_help_hide">Masquer l’aide</string>
+    <string name="imp_help_title">Trouver la mesure de votre casque ou de vos écouteurs</string>
+    <string name="imp_help_body">Le micro du téléphone ne peut pas mesurer un casque. Le projet libre AutoEq rassemble gratuitement les mesures de milliers de modèles ; téléchargez celle du vôtre depuis le navigateur du téléphone :\n\n1. Ouvrez la liste des modèles :\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Cherchez votre modèle (menu du navigateur → « Rechercher dans la page »). S’il a plusieurs mesures, préférez oratory1990, puis crinacle.\n\n3. Recommandé : téléchargez la mesure brute, dans le dépôt AutoEq : measurements → mesureur → data → in-ear (écouteurs) ou over-ear (casque) → fichier .csv de votre modèle, bouton « Download raw file ». Vous pourrez choisir et changer le son visé.\nPlus simple : le fichier « ParametricEQ.txt » du dossier de votre modèle (lien de la liste) ; son son visé ne pourra pas être changé.\n\n4. Touchez « Choisir un fichier » ci-dessus et prenez le fichier dans Téléchargements.\n\nAvant d’écouter : désactivez l’égaliseur de l’application du fabricant du casque, gardez le mode de réduction de bruit habituel et ajustez bien les embouts.</string>
 </resources>

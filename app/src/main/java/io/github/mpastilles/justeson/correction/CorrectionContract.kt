@@ -40,6 +40,14 @@ data class Correction(
     val originalProfile: EqProfile? = null,
     /** Ajout sprint 3 (interface) : nombre de points de la mesure d'origine (0 = inconnu), repris par la vérification. */
     val pointCount: Int = 0,
+    /**
+     * Ajout sprint 7 (D35) : courbe d'entrée exacte du calcul, sur [freqsHz], pour recalculer vers une autre
+     * cible ([CorrectionRetarget]). Pièce / voiture : moyenne lissée pour la correction (1/12 d'octave sous
+     * 300 Hz, 1/3 au-dessus), normalisée. Import : mesure non lissée (0 dB à 1 kHz). null = ancien fichier.
+     */
+    val designInputDb: DoubleArray? = null,
+    /** Ajout sprint 7 (D35) : écart-type entre points (pièce / voiture), sur [freqsHz] ; null = inconnu. */
+    val stdDevDb: DoubleArray? = null,
 )
 
 /** Enregistrement de la correction (fichier privé de l'app). Implémentation : interface. */

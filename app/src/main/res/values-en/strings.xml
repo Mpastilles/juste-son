@@ -227,7 +227,7 @@
     <string name="dev_empty">No device yet. Make a measurement or connect a Bluetooth device.</string>
     <string name="dev_new_badge">NEW</string>
     <string name="dev_current_badge">current output</string>
-    <string name="dev_category_unset">category to choose</string>
+    <string name="dev_category_unset">device type to choose</string>
     <string name="dev_state_on">on</string>
     <string name="dev_state_off">off</string>
     <string name="dev_row_info">%1$s · %2$s · Profile: %3$s</string>
@@ -244,9 +244,9 @@
     <string name="device_name">Name</string>
     <string name="device_rename">Rename</string>
     <string name="device_rename_title">Device name</string>
-    <string name="device_category">Category</string>
-    <string name="device_category_hint">The category picks the target curve offered for a new measurement (speaker and other: room; car: car; earbuds: Harman in-ear 2019; headphones: Harman over-ear 2018).</string>
-    <string name="device_category_unset">Choose a category: this device is still “new”.</string>
+    <string name="device_category">Device type</string>
+    <string name="device_category_hint">The device type picks the target sounds offered and the default target sound for new measurements. It does not change existing profiles: to change the sound of a profile, open it.</string>
+    <string name="device_category_unset">Choose a device type: this device is still “new”.</string>
     <string name="device_enabled">Correction on for this device</string>
     <string name="device_enabled_hint">When off, no correction is applied to this device, but its profiles are kept.</string>
     <string name="device_profiles">Profiles</string>
@@ -320,7 +320,7 @@
     <string name="imp_save_devices_other">Other devices</string>
     <string name="imp_save_current_new">%1$s (current output, new device)</string>
     <string name="imp_save_no_device">No known device. Connect your earbuds or headphones to the phone and play sound to them, then come back: they will appear in this list.</string>
-    <string name="imp_save_category">This device has no category yet:</string>
+    <string name="imp_save_category">Choose the type of this device:</string>
     <string name="imp_save_name">Profile name</string>
     <string name="imp_save_activate">Make this profile active for this device</string>
     <string name="imp_save_button">Save the profile</string>
@@ -344,4 +344,31 @@
     <string name="set_about_mit_show">Show the MIT license</string>
     <string name="set_about_mit_title">MIT license (AutoEq)</string>
     <string name="mini_curve_desc">Equalisation curve, %d filters</string>
+    <!-- Target sound of a profile (sprint 7, D35) -->
+    <string name="corr_target_title">Target sound</string>
+    <string name="corr_target_intro">The profile is recalculated from the saved measurement, without measuring again. Listen, then save if you like the sound.</string>
+    <string name="corr_t_room">Room</string>
+    <string name="corr_t_room_d">The sound of neutral speakers in a good room, as in the studio where the music is mixed: the most faithful sound to what the artist intended.</string>
+    <string name="corr_t_car">Car</string>
+    <string name="corr_t_car_d">Stronger bass and softer treble, suited to a car cabin, where road noise masks the bass.</string>
+    <string name="corr_t_flat">Flat (expert option)</string>
+    <string name="corr_t_flat_d">No colouration: the measured response is simply flattened. For expert use; often less pleasant.</string>
+    <string name="corr_target_rms">Deviation from the target: %1$s dB before correction, %2$s dB after (at the chosen intensity).</string>
+    <string name="corr_target_computing">Calculating…</string>
+    <string name="corr_target_preview_live">Preview, not saved yet: you are hearing it live.</string>
+    <string name="corr_target_preview_idle">Preview, not saved yet. This profile is not applied right now: the preview cannot be heard.</string>
+    <string name="corr_target_legacy">Profile saved by an earlier version: the recalculation starts from the displayed curve and may differ slightly from the original calculation.</string>
+    <string name="corr_target_save">Save this target sound</string>
+    <string name="corr_target_cancel">Cancel</string>
+    <string name="corr_target_saved">Target sound saved.</string>
+    <string name="corr_target_error">Calculation failed: %1$s</string>
+    <string name="corr_target_none">Ready-made imported profile: no measurement, so the target sound cannot be changed.</string>
+    <string name="corr_target_edited_title">Filters adjusted by hand</string>
+    <string name="corr_target_edited_body">Changing the target sound recalculates all the filters from the measurement. Your adjustments will be replaced if you save the new target sound; “Cancel” or leaving the screen keeps them.</string>
+    <string name="corr_target_edited_ok">Recalculate</string>
+    <string name="corr_target_busy">Save or cancel the new target sound first.</string>
+    <string name="imp_help_show">Where can I find my headphone measurement?</string>
+    <string name="imp_help_hide">Hide help</string>
+    <string name="imp_help_title">Finding a measurement of your headphones or earbuds</string>
+    <string name="imp_help_body">The phone microphone cannot measure headphones. The free AutoEq project collects measurements of thousands of models; download yours from the phone’s browser:\n\n1. Open the list of models:\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Look for your model (browser menu → “Find in page”). If it has several measurements, prefer oratory1990, then crinacle.\n\n3. Recommended: download the raw measurement from the AutoEq repository: measurements → measurer → data → in-ear (earbuds) or over-ear (headphones) → your model’s .csv file, “Download raw file” button. You will be able to choose and change the target sound.\nSimpler: the “ParametricEQ.txt” file in your model’s folder (link from the list); its target sound cannot be changed.\n\n4. Tap “Choose a file” above and pick the file in Downloads.\n\nBefore listening: turn off the equaliser in the headphone maker’s app, keep your usual noise-cancelling mode and fit the ear tips well.</string>
 </resources>

@@ -25,6 +25,7 @@ Voir `fastlane/metadata/android/fr-FR/images/phoneScreenshots/` (et `en-US/…`)
 - Édition des filtres, mesure de vérification, export Equalizer APO.
 - Mes appareils : profils par appareil, bascule automatique à la connexion Bluetooth.
 - Import d'écouteurs et casques (cibles Harman d'AutoEq), de profils ParametricEQ, calibration d'un micro de mesure.
+  Pour trouver la mesure de votre modèle de casque ou d'écouteurs : voir [la notice, section 6](docs/notice.md#où-trouver-la-mesure-de-votre-casque-ou-de-vos-écouteurs).
 - Principe : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire le rendu d'enceintes neutres dans une bonne pièce.
 
 ## Installation

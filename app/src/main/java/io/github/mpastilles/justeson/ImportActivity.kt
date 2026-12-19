@@ -39,6 +39,7 @@ import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.gridDp
 import io.github.mpastilles.justeson.ui.button
@@ -109,6 +110,20 @@ class ImportActivity : Activity() {
         col.add(label(R.string.imp_title, 26f, bold = true))
         col.add(label(R.string.imp_intro, 14f))
         chooseBtn = col.add(button(R.string.imp_choose) { pickFile() }.also { it.asPrimary() }, 12) as android.widget.Button
+        // Aide : où trouver la mesure de son casque (sprint 7, demande de Mathias). Repliée par défaut.
+        val helpCard = card().apply {
+            visibility = View.GONE
+            addView(label(R.string.imp_help_title, 16f, bold = true))
+            addView(label(R.string.imp_help_body, 14f).apply { setTextIsSelectable(true); setPadding(0, dp(8), 0, 0) })
+        }
+        val helpBtn = button(R.string.imp_help_show) {}.also { it.asTextButton() }
+        helpBtn.setOnClickListener {
+            val open = helpCard.visibility != View.VISIBLE
+            helpCard.visibility = if (open) View.VISIBLE else View.GONE
+            helpBtn.setText(if (open) R.string.imp_help_hide else R.string.imp_help_show)
+        }
+        col.add(helpBtn, 4)
+        col.add(helpCard, 4)
         statusView = col.add(label(size = 14f), 8) as TextView
         defaultColors = statusView.textColors
 

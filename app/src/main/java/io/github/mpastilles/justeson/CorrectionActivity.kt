@@ -6,22 +6,28 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.RadioButton
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.correction.CorrectionRetarget
 import io.github.mpastilles.justeson.correction.CorrectionStore
 import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.measure.MeasureMode
+import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -37,16 +43,35 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
+import kotlin.concurrent.thread
 
 /**
- * Réglage d'un profil d'un appareil (extras `device_key` et `profile_id`) : intensité, avant / après, courbes,
- * filtres, vérification, export, suppression (US-09, US-12).
+ * Réglage d'un profil d'un appareil (extras `device_key` et `profile_id`) : intensité, avant / après, son visé (D35),
+ * courbes, filtres, vérification, export, suppression (US-09, US-12).
+ *
+ * Son visé : le profil est recalculé en arrière-plan depuis la mesure enregistrée ([CorrectionRetarget]) et affiché
+ * en aperçu (écouté en direct si ce profil est appliqué en ce moment). Rien n'est enregistré avant « Enregistrer ce
+ * son visé » ; « Annuler » ou quitter l'écran rétablit le profil enregistré.
  */
 class CorrectionActivity : Activity() {
     private lateinit var store: CorrectionStore
+    /** Profil enregistré. */
+    private var saved: Correction? = null
+    /** Profil affiché : l'enregistré, ou l'aperçu d'un autre son visé. */
     private var corr: Correction? = null
     /** Ce profil est celui qui est appliqué au son en ce moment (sortie courante, appareil activé, profil actif). */
     private var live = false
+    private var category: DeviceCategory? = null
+
+    // Son visé : aperçu en cours, calcul demandé (seule la dernière demande compte), avertissement déjà donné.
+    private var previewing = false
+    private var previewExact = true
+    private var pendingTarget: TargetKind? = null
+    private var job = 0
+    private var warnedEdited = false
+    private var destroyed = false
+    private val main = Handler(Looper.getMainLooper())
 
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
@@ -59,6 +84,17 @@ class CorrectionActivity : Activity() {
     private lateinit var verifyBtn: Button
     private lateinit var verifyNote: TextView
     private val legendBoxes = HashMap<Curve, CheckBox>()
+
+    private lateinit var targetCard: LinearLayout
+    private lateinit var targetList: LinearLayout
+    private lateinit var targetIntro: TextView
+    private lateinit var targetNone: TextView
+    private lateinit var targetRms: TextView
+    private lateinit var targetState: TextView
+    private lateinit var targetLegacy: TextView
+    private lateinit var targetButtons: LinearLayout
+    private val targetRadios = LinkedHashMap<TargetKind, RadioButton>()
+    private var builtTargets: List<TargetKind>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,8 +117,9 @@ class CorrectionActivity : Activity() {
                 }
                 override fun onStartTrackingTouch(s: SeekBar) {}
                 override fun onStopTrackingTouch(s: SeekBar) {
-                    corr?.let { runCatching { store.save(it) } }
-                    DeviceActions.requestRefresh(this@CorrectionActivity)
+                    // L'intensité s'enregistre sur le profil enregistré, même pendant un aperçu de son visé.
+                    saved?.let { runCatching { store.save(it) } }
+                    if (!previewing) DeviceActions.requestRefresh(this@CorrectionActivity)
                 }
             })
         }
@@ -104,6 +141,8 @@ class CorrectionActivity : Activity() {
         col.add(holdBtn, 16)
         col.add(label(R.string.corr_ab_hint, 13f))
 
+        buildTargetCard(col)
+
         chart = CurveChartView(this)
         col.add(chart, 16)
         col.add(curveLegend(
@@ -121,20 +160,47 @@ class CorrectionActivity : Activity() {
         col.add(filtersCard, 8)
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
 
-        col.add(button(R.string.corr_edit) { startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
-        verifyBtn = col.add(button(R.string.corr_verify) { onVerify() }, 8) as Button
+        col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
+        verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }, 8) as Button
         verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
-        col.add(button(R.string.corr_export) { onExport() }, 8)
-        col.add(button(R.string.corr_delete) { onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
+        col.add(button(R.string.corr_export) { if (!busy()) onExport() }, 8)
+        col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
         setContentView(sv)
+    }
+
+    private fun buildTargetCard(col: LinearLayout) {
+        col.add(label(R.string.corr_target_title, 18f, bold = true), 24)
+        targetCard = card()
+        targetIntro = label(R.string.corr_target_intro, 14f)
+        targetCard.addView(targetIntro)
+        targetNone = label(R.string.corr_target_none, 14f)
+        targetCard.addView(targetNone)
+        targetList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        targetCard.addView(targetList)
+        targetRms = label(size = 14f).also { it.setPadding(0, dp(8), 0, dp(4)) }
+        targetCard.addView(targetRms)
+        targetState = label(size = 14f).also { it.setTextColor(getColor(R.color.js_accent)) }
+        targetCard.addView(targetState)
+        targetLegacy = label(R.string.corr_target_legacy, 13f)
+        targetCard.addView(targetLegacy)
+        targetButtons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        targetButtons.addView(button(R.string.corr_target_save) { saveTarget() }, LinearLayout.LayoutParams(0, -2, 1f))
+        targetButtons.addView(button(R.string.corr_target_cancel) { cancelPreview() }.also { it.asTextButton() },
+            LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(8) })
+        targetCard.addView(targetButtons, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.add(targetCard, 8)
     }
 
     override fun onResume() {
         super.onResume()
         val c = store.load()
         if (c == null) { finish(); return }
-        corr = c
+        saved = c
+        // Pendant un aperçu (retour depuis une autre appli), on garde l'aperçu affiché.
+        corr = if (previewing) corr?.copy(intensity = c.intensity) ?: c else c
         live = DeviceActions.isLive(this, intent)
+        category = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }?.category
+        buildTargets()
         refresh()
     }
 
@@ -144,8 +210,22 @@ class CorrectionActivity : Activity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        destroyed = true
+        // Quitté sans enregistrer le nouveau son visé : le service réapplique le profil enregistré.
+        if (previewing) DeviceActions.requestRefresh(this)
+        super.onDestroy()
+    }
+
     private fun setBypass(on: Boolean) {
         if (live && EqEngine.enabled) CorrectionHub.player.setBypass(on)
+    }
+
+    /** Pendant un aperçu de son visé, les autres actions porteraient sur le profil enregistré : on demande de choisir d'abord. */
+    private fun busy(): Boolean {
+        if (!previewing && pendingTarget == null) return false
+        Toast.makeText(this, R.string.corr_target_busy, Toast.LENGTH_LONG).show()
+        return true
     }
 
     private fun refresh() {
@@ -172,6 +252,7 @@ class CorrectionActivity : Activity() {
         intensityView.text = getString(R.string.corr_intensity, seek.progress)
         filtersView.text = describeFilters(c.profile.filters)
         editedView.visibility = if (c.edited) View.VISIBLE else View.GONE
+        refreshTargetState()
         drawChart()
     }
 
@@ -186,6 +267,150 @@ class CorrectionActivity : Activity() {
         )
     }
 
+    // --- Son visé (D35) ------------------------------------------------------------------------------
+
+    private fun targetLabels(t: TargetKind): Pair<Int, Int> = when (t) {
+        TargetKind.ROOM -> R.string.corr_t_room to R.string.corr_t_room_d
+        TargetKind.CAR -> R.string.corr_t_car to R.string.corr_t_car_d
+        TargetKind.FLAT -> if (saved?.mode == MeasureMode.IMPORT) R.string.imp_t_flat to R.string.imp_t_flat_d
+            else R.string.corr_t_flat to R.string.corr_t_flat_d
+        TargetKind.HARMAN_IN_EAR_2019 -> R.string.imp_t_in_ear to R.string.imp_t_in_ear_d
+        TargetKind.HARMAN_IN_EAR_2019_NO_BASS -> R.string.imp_t_in_ear_nb to R.string.imp_t_in_ear_nb_d
+        TargetKind.HARMAN_OVER_EAR_2018 -> R.string.imp_t_over_ear to R.string.imp_t_over_ear_d
+        TargetKind.HARMAN_OVER_EAR_2018_NO_BASS -> R.string.imp_t_over_ear_nb to R.string.imp_t_over_ear_nb_d
+        TargetKind.DIFFUSE_FIELD -> R.string.imp_t_diffuse to R.string.imp_t_diffuse_d
+    }
+
+    /** Liste des sons visés selon le profil (mesure de pièce ou import) et le type d'appareil (le recommandé en tête). */
+    private fun buildTargets() {
+        val c = saved ?: return
+        val possible = CorrectionRetarget.canRetarget(c)
+        targetCard.alpha = if (possible) 1f else 0.6f
+        targetIntro.visibility = if (possible) View.VISIBLE else View.GONE
+        targetNone.visibility = if (possible) View.GONE else View.VISIBLE
+        val list = CorrectionRetarget.targetsFor(c, category)
+        if (list == builtTargets) return
+        builtTargets = list
+        targetList.removeAllViews()
+        targetRadios.clear()
+        for ((i, t) in list.withIndex()) {
+            val (l, d) = targetLabels(t)
+            val rb = RadioButton(this).apply {
+                text = getString(l) + if (i == 0) " (" + getString(R.string.imp_target_recommended) + ")" else ""
+                minHeight = dp(48)
+                setOnClickListener { onTarget(t) }
+            }
+            targetRadios[t] = rb
+            targetList.addView(rb, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+            targetList.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
+        }
+    }
+
+    private fun shownTarget(): TargetKind? = pendingTarget ?: corr?.target
+
+    private fun syncTargets() {
+        val t = shownTarget()
+        for ((k, rb) in targetRadios) rb.isChecked = k == t
+    }
+
+    private fun refreshTargetState() {
+        val c = corr ?: return
+        val possible = saved?.let { CorrectionRetarget.canRetarget(it) } == true
+        syncTargets()
+        val computing = pendingTarget != null
+        val rms = if (possible && !computing) CorrectionRetarget.rmsErrors(c) else null
+        val l = Locale.getDefault()
+        targetRms.visibility = if (possible) View.VISIBLE else View.GONE
+        targetRms.text = when {
+            computing -> getString(R.string.corr_target_computing)
+            rms != null -> getString(R.string.corr_target_rms, String.format(l, "%.1f", rms.first), String.format(l, "%.1f", rms.second))
+            else -> ""
+        }
+        targetState.visibility = if (previewing) View.VISIBLE else View.GONE
+        targetState.setText(if (live) R.string.corr_target_preview_live else R.string.corr_target_preview_idle)
+        targetLegacy.visibility = if (possible && (saved?.designInputDb == null || (previewing && !previewExact))) View.VISIBLE else View.GONE
+        targetButtons.visibility = if (previewing || computing) View.VISIBLE else View.GONE
+        targetButtons.getChildAt(0).isEnabled = previewing && !computing
+    }
+
+    private fun onTarget(t: TargetKind) {
+        val c = saved ?: return
+        if (t == shownTarget()) return
+        // Filtres retouchés à la main : prévenir une fois avant le premier recalcul.
+        if (c.edited && !warnedEdited) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.corr_target_edited_title)
+                .setMessage(R.string.corr_target_edited_body)
+                .setPositiveButton(R.string.corr_target_edited_ok) { _, _ -> warnedEdited = true; onTarget(t) }
+                .setNegativeButton(R.string.cancel) { _, _ -> syncTargets() }
+                .setOnCancelListener { syncTargets() }
+                .show()
+            return
+        }
+        // Retour au son visé enregistré : c'est l'annulation de l'aperçu (retouches à la main comprises).
+        if (t == c.target) { cancelPreview(); return }
+        val my = ++job
+        pendingTarget = t
+        refreshTargetState()
+        thread(name = "retarget") {
+            val out: Any = try { CorrectionRetarget.retarget(c, t) } catch (e: Throwable) { e }
+            main.post {
+                if (destroyed || my != job) return@post
+                pendingTarget = null
+                when (out) {
+                    is CorrectionRetarget.Result -> showPreview(out)
+                    is Throwable -> showTargetError(out.message ?: out.javaClass.simpleName)
+                    else -> showTargetError(out.javaClass.simpleName)
+                }
+            }
+        }
+    }
+
+    private fun showPreview(r: CorrectionRetarget.Result) {
+        val base = saved ?: return
+        val n = r.correction.copy(intensity = corr?.intensity ?: base.intensity, active = base.active)
+        corr = n
+        previewing = true
+        previewExact = r.exactInput
+        refresh()
+        if (live && EqEngine.enabled) CorrectionHub.applyLive(n)
+    }
+
+    private fun showTargetError(msg: String) {
+        refreshTargetState()
+        Toast.makeText(this, getString(R.string.corr_target_error, msg), Toast.LENGTH_LONG).show()
+    }
+
+    private fun saveTarget() {
+        val n = corr ?: return
+        if (!previewing || pendingTarget != null) return
+        try {
+            store.save(n)
+        } catch (e: Exception) {
+            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            return
+        }
+        saved = n
+        previewing = false
+        warnedEdited = false
+        DeviceActions.requestRefresh(this)
+        Toast.makeText(this, R.string.corr_target_saved, Toast.LENGTH_SHORT).show()
+        refresh()
+    }
+
+    /** Abandonne l'aperçu (et un calcul en cours) : profil enregistré affiché et réappliqué. */
+    private fun cancelPreview() {
+        ++job
+        pendingTarget = null
+        val wasPreview = previewing
+        previewing = false
+        saved?.let { s -> corr = s.copy(intensity = corr?.intensity ?: s.intensity) }
+        refresh()
+        if (wasPreview) DeviceActions.requestRefresh(this)
+    }
+
+    // --- Autres réglages -----------------------------------------------------------------------------
+
     private fun withProfile(i: Intent): Intent = i
         .putExtra(DeviceActions.EXTRA_DEVICE_KEY, intent.getStringExtra(DeviceActions.EXTRA_DEVICE_KEY))
         .putExtra(DeviceActions.EXTRA_PROFILE_ID, intent.getStringExtra(DeviceActions.EXTRA_PROFILE_ID))
@@ -194,8 +419,10 @@ class CorrectionActivity : Activity() {
         val c = corr ?: return
         val n = c.copy(intensity = percent / 100.0)
         corr = n
+        saved = saved?.copy(intensity = n.intensity)
         intensityView.text = getString(R.string.corr_intensity, percent)
         drawChart()
+        refreshTargetState()
         // Application en direct, seulement si ce profil est celui qui est appliqué au son.
         if (live && EqEngine.enabled) CorrectionHub.applyLive(n)
     }

@@ -49,6 +49,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             rmsErrorAfterDb = r.design.rmsErrorAfterDb,
             equalizerApoText = profile.toEqualizerApo(),
             micCalibrated = calibrated,
+            averageForCorrectionDb = r.averageForCorrectionDb,
         )
     }
 

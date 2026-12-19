@@ -117,6 +117,11 @@ data class RoomResult(
      * corrigée est alors 20 Hz–20 kHz. Faux : micro non calibré, bande limitée (40 Hz–5 kHz).
      */
     val micCalibrated: Boolean = false,
+    /**
+     * Ajout sprint 7 (D35) : moyenne lissée pour le calcul (1/12 d'octave sous 300 Hz, 1/3 au-dessus), normalisée,
+     * entrée exacte de l'EQ ; enregistrée avec le profil pour pouvoir changer de cible sans nouvelle mesure.
+     */
+    val averageForCorrectionDb: DoubleArray? = null,
 )
 
 /** Analyse multipoint et calcul de l'EQ. Implémentation : moteur acoustique. */

@@ -58,6 +58,8 @@ object ImportedCorrection {
             createdAtMs = nowMs,
             originalProfile = result.profile,
             pointCount = 0,
+            // Mesure non lissée : entrée exacte du calcul, pour changer de cible plus tard (D35).
+            designInputDb = result.measuredDb.copyOf(),
         )
     }
 
