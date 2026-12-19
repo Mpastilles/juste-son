@@ -186,7 +186,7 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Placé après le sprint 5 pour que tous les écrans existent, et avant la publication pour que les
   testeurs et les captures F-Droid voient l'app finale.
 
-### D28. Données AutoEq — Appliquée (sprint 5), à confirmer par Mathias
+### D28. Données AutoEq — Validée par Mathias (19/12/2026)
 - Les courbes cibles (Harman intra 2019, Harman casque 2018, champ diffus) viennent du dépôt AutoEq,
   sous licence MIT (compatible GPL) : embarquées avec la mention de copyright et la licence.
 - Les mesures d'écouteurs du dépôt (oratory1990, crinacle, Rtings…) ont une licence non précisée :
@@ -197,3 +197,11 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   (`Android/data/<app>/files/points/`, ≈ 2 Mo par point), sans limite.
 - Version publiée : aucun enregistrement conservé ; seules les courbes et les profils sont gardés
   (quelques Ko). À mettre en place avant la V1 (sprint 7).
+
+### D30. Principe de fidélité et cibles d'écouteurs — Décidé par Mathias (19/12/2026)
+- Principe directeur : « le son le plus fidèle à ce que l'auteur a voulu faire », c'est-à-dire le
+  rendu d'enceintes neutres dans une bonne pièce (conditions du mixage).
+- Enceintes et voiture : cible pièce (−0,8 dB/octave), déjà conforme.
+- Écouteurs et casques : cibles Harman d'AutoEq embarquées (D28). Par défaut Harman intra 2019
+  (écouteurs) et Harman casque 2018 (casques) ; variantes « sans renfort de grave » proposées pour
+  la neutralité la plus stricte ; champ diffus et plate en option experte.

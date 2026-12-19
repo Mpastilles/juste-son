@@ -14,7 +14,7 @@ enum class MeasureMode { ROOM, CAR, IMPORT }
 enum class TargetKind {
     ROOM, FLAT, CAR,
     // Cibles pour écouteurs et casques (sprint 5), sur mesure de coupleur avec pavillon.
-    HARMAN_IN_EAR_2019, HARMAN_OVER_EAR_2018, DIFFUSE_FIELD,
+    HARMAN_IN_EAR_2019, HARMAN_IN_EAR_2019_NO_BASS, HARMAN_OVER_EAR_2018, HARMAN_OVER_EAR_2018_NO_BASS, DIFFUSE_FIELD,
 }
 
 /** Réglages d'une mesure en un point. Niveau par défaut −18 dBFS crête (revue du sprint 1). */

@@ -37,8 +37,8 @@ object DeviceLogic {
         TargetKind.ROOM -> DeviceCategory.SPEAKER
         TargetKind.CAR -> DeviceCategory.CAR
         TargetKind.FLAT -> DeviceCategory.OTHER
-        TargetKind.HARMAN_IN_EAR_2019 -> DeviceCategory.EARBUDS
-        TargetKind.HARMAN_OVER_EAR_2018, TargetKind.DIFFUSE_FIELD -> DeviceCategory.HEADPHONES
+        TargetKind.HARMAN_IN_EAR_2019, TargetKind.HARMAN_IN_EAR_2019_NO_BASS -> DeviceCategory.EARBUDS
+        TargetKind.HARMAN_OVER_EAR_2018, TargetKind.HARMAN_OVER_EAR_2018_NO_BASS, TargetKind.DIFFUSE_FIELD -> DeviceCategory.HEADPHONES
     }
 
     /** Appareils nouveaux (sans catégorie) en tête, les plus récents d'abord ; puis les autres par nom. */

@@ -44,7 +44,12 @@ interface FileImporter {
 }
 
 /** Cible pour écouteurs et casques (mesures sur coupleur avec pavillon, type GRAS 43AG / 45CA). */
-enum class HeadphoneTarget { HARMAN_IN_EAR_2019, HARMAN_OVER_EAR_2018, DIFFUSE_FIELD, FLAT }
+/** Défauts : HARMAN_IN_EAR_2019 (écouteurs), HARMAN_OVER_EAR_2018 (casques) — D30. */
+enum class HeadphoneTarget {
+    HARMAN_IN_EAR_2019, HARMAN_IN_EAR_2019_NO_BASS,
+    HARMAN_OVER_EAR_2018, HARMAN_OVER_EAR_2018_NO_BASS,
+    DIFFUSE_FIELD, FLAT,
+}
 
 /** EQ inverse d'écouteurs / casque, sur 20 Hz–20 kHz. */
 class HeadphoneEqResult(
