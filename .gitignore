@@ -8,3 +8,8 @@ local.properties
 /captures
 .externalNativeBuild
 .cxx
+
+# Clés de signature et paramètres : jamais dans le dépôt (D34)
+*.jks
+*.keystore
+keystore.properties

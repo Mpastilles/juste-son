@@ -227,3 +227,13 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 ### D34. Clé de signature — Décidé par Mathias (19/12/2026)
 - Mathias génère et conserve lui-même la clé de signature (avec une sauvegarde) ; le superviseur ne
   voit jamais le mot de passe. La clé et ses paramètres restent hors du dépôt.
+
+### D35. Son visé modifiable sur un profil — Décidé par Mathias (19/12/2026)
+- Sur l'écran d'un profil, un choix « Son visé » recalcule l'égalisation depuis la courbe mesurée
+  enregistrée, sans nouvelle mesure, avec écoute en direct ; gardé seulement si on l'enregistre.
+- Enceinte / voiture / autre : pièce, voiture, plate. Écouteurs / casque : Harman (avec ou sans
+  renfort de grave), champ diffus, plate.
+- Filtres retouchés à la main : avertissement avant recalcul. Profil importé tout fait (sans
+  mesure) : choix grisé, avec explication.
+- La « Catégorie » devient « Type d'appareil » (liste des sons visés proposés et son par défaut des
+  nouvelles mesures), placée après les profils.

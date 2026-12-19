@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 6).</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement.</string>
+    <string name="home_subtitle_dev">Equalizer correction by acoustic measurement. Development version.</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
     <string name="home_output">Current audio output: %1$s (%2$s)</string>

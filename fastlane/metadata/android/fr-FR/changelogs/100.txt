@@ -1,0 +1,5 @@
+Première version publique.
+• Mesure au micro du téléphone, calcul de l'égaliseur, application à tout le son
+• Profils par appareil avec bascule automatique Bluetooth
+• Import d'écouteurs et casques (cibles Harman), profils AutoEq, calibration de micro
+• Mesure de vérification, export Equalizer APO

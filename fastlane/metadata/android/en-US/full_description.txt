@@ -1,0 +1,27 @@
+Juste son measures your Bluetooth speaker, hi-fi or car with your phone's microphone, computes a corrective equalizer and applies it to all the sound of the phone (Spotify, YouTube, etc.). Each audio device keeps its own profile, loaded automatically when it connects.
+
+<b>Fidelity principle</b>
+The goal: the sound as faithful as possible to what the author intended, i.e. how neutral speakers sound in a good room. For speakers and cars the target is a "room" curve (slight downward tilt); for earbuds and headphones, the Harman targets from AutoEq.
+
+<b>Features</b>
+• Guided measurement: 5 to 9 points around the listening spot (room) or driver and passenger (car), with sweep, level and noise checks
+• Automatic equalizer calculation, before / after / target curves, spread between points
+• Adjustable intensity from 0 to 100%, one-touch before / after comparison
+• Manual filter editing, reset to the original calculation
+• Verification measurement with the correction on
+• My devices: one or more profiles per device, automatic switching when Bluetooth connects, per-device enable
+• Import of earbud or headphone measurements (CSV, TXT, REW, FRD) and AutoEq / Equalizer APO profiles (ParametricEQ)
+• Measurement microphone calibration (UMIK-type file) to cover 20 Hz–20 kHz
+• Profile export in Equalizer APO format
+• Light and dark themes, French and English
+
+<b>Privacy</b>
+No ads, no trackers, no telemetry, no Internet permission. Nothing leaves your phone. Raw measurement recordings are not kept: only curves and profiles are. Free software, GPL v3 or later.
+
+<b>Known limits</b>
+• The correction is an Android global effect (DynamicsProcessing): some apps or phones may bypass or refuse it.
+• Without calibration, a phone microphone is only reliable from about 40 Hz to 5 kHz: the correction is limited to that band.
+• A slight click may occur when the Bluetooth device changes.
+• Android 9 or newer.
+
+Target curves come from the AutoEq project (MIT license).

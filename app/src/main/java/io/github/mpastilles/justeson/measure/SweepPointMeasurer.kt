@@ -13,6 +13,7 @@ import android.media.audiofx.AudioEffect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import io.github.mpastilles.justeson.BuildConfig
 import io.github.mpastilles.justeson.dsp.EqDesignConfig
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.PointAnalysis
@@ -195,7 +196,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
             step(run, PointMeasurer.Step.ANALYSING, 0.0)
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
-            val file = saveWav(samples, plan, playStart)
+            // D29 : l'enregistrement brut n'est gardé qu'en version de développement ; l'analyse travaille en mémoire.
+            val file = if (BuildConfig.DEBUG) saveWav(samples, plan, playStart) else null
             // Calibration du micro (US-16) : contrôles du point sur la bande élargie 20 Hz–20 kHz, puis
             // écart du micro retranché de la réponse.
             val calibration = runCatching { MicCalibrationStore.load(context) }.getOrNull()

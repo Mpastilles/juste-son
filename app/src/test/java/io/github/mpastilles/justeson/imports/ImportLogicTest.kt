@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.imports
 
+import io.github.mpastilles.justeson.correction.ImportedCorrection
 import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.dsp.EqFilter
 import io.github.mpastilles.justeson.dsp.EqProfile
@@ -50,18 +51,18 @@ class ImportLogicTest {
     }
 
     @Test fun everyTargetHasATargetKindOfTheSameName() {
-        for (t in HeadphoneTarget.values()) assertEquals(t.name, ImportLogic.targetKindOf(t).name)
-        assertEquals(TargetKind.FLAT, ImportLogic.targetKindOf(HeadphoneTarget.FLAT))
+        for (t in HeadphoneTarget.values()) assertEquals(t.name, ImportedCorrection.targetKind(t).name)
+        assertEquals(TargetKind.FLAT, ImportedCorrection.targetKind(HeadphoneTarget.FLAT))
     }
 
     @Test fun profileOnlyCorrectionIsRecognised() {
         val p = EqProfile(-3.0, listOf(EqFilter(FilterType.PEAKING, 1000.0, 2.0, 1.0)))
-        val c = ImportLogic.correctionOf(p, 123L)
+        val c = ImportedCorrection.fromProfile(p, 123L)
         assertEquals(MeasureMode.IMPORT, c.mode)
         assertEquals(c.freqsHz.size, c.measuredDb.size)
         assertEquals(c.freqsHz.size, c.targetDb.size)
-        assertEquals(20.0, c.correctionLowHz, 1e-9)
-        assertEquals(20000.0, c.correctionHighHz, 1e-9)
+        assertEquals(20.0, c.correctionLowHz, 0.5)
+        assertEquals(20000.0, c.correctionHighHz, 150.0) // bords de la grille 1/48 d’octave
         assertEquals(p, c.originalProfile)
         assertTrue(ImportLogic.isProfileOnly(c))
         assertFalse(ImportLogic.isProfileOnly(c.copy(measuredDb = DoubleArray(c.freqsHz.size) { 1.0 })))

@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// Signature de la version publiée (D34) : paramètres lus dans un fichier HORS du dépôt.
+// Chemin : variable d'environnement JUSTESON_KEYSTORE_PROPERTIES, sinon ~/.justeson/keystore.properties.
+// Clés : storeFile, storePassword, keyAlias, keyPassword. Sans fichier, la release est construite non signée
+// (F-Droid la signe lui-même). Voir docs/signature.md.
+val keystorePropertiesFile: File = System.getenv("JUSTESON_KEYSTORE_PROPERTIES")?.takeIf { it.isNotBlank() }?.let(::File)
+    ?: File(System.getProperty("user.home"), ".justeson/keystore.properties")
+val keystoreProperties: Properties? = keystorePropertiesFile.takeIf { it.isFile }?.let { f ->
+    Properties().also { p -> f.inputStream().use(p::load) }
 }
 
 android {
@@ -13,8 +25,29 @@ android {
         applicationId = "io.github.mpastilles.justeson"
         minSdk = 28
         targetSdk = 37
-        versionCode = 6
-        versionName = "0.6.0-sprint6"
+        versionCode = 100
+        versionName = "1.0.0"
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // Construction reproductible : pas de métadonnées de dépendances (bloc de signature) dans l'APK ni le bundle.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    signingConfigs {
+        if (keystoreProperties != null) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -22,8 +55,11 @@ android {
             optimization {
                 enable = true
             }
-            // APK de test : signé avec la clé de debug tant qu'il n'y a pas de clé de publication (sprint 6).
-            signingConfig = signingConfigs.getByName("debug")
+            // Signée seulement si le fichier de propriétés existe ; jamais avec la clé de debug.
+            if (keystoreProperties != null) signingConfig = signingConfigs.getByName("release")
+            vcsInfo {
+                include = false
+            }
         }
     }
     compileOptions {

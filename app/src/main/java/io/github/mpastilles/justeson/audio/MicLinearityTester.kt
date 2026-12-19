@@ -19,6 +19,7 @@ import android.media.audiofx.NoiseSuppressor
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import io.github.mpastilles.justeson.BuildConfig
 import io.github.mpastilles.justeson.dsp.ToneLinearity
 import java.io.File
 import java.util.Locale
@@ -173,7 +174,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
             step(run, MicLinearityRunner.Step.ANALYSING)
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
-            saveWav(samples)
+            if (BuildConfig.DEBUG) saveWav(samples) // D29 : pas d'enregistrement brut en version publiée
             val a = ToneLinearity.analyse(samples, schedule, playStart)
             val outName = deviceName ?: fallbackOutputName(am)
             val result = MicLinearityResult(

@@ -16,6 +16,7 @@ import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.correction.Correction
+import io.github.mpastilles.justeson.correction.ImportedCorrection
 import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.devices.DeviceKey
@@ -459,8 +460,8 @@ class ImportActivity : Activity() {
     private fun correctionToSave(): Correction? {
         val now = System.currentTimeMillis()
         return when (val r = imported) {
-            is ImportResult.Response -> designed?.let { ImportLogic.correctionOf(it, target, now) }
-            is ImportResult.Profile -> ImportLogic.correctionOf(r.profile, now)
+            is ImportResult.Response -> designed?.let { ImportedCorrection.fromDesign(it, target, now) }
+            is ImportResult.Profile -> ImportedCorrection.fromProfile(r.profile, now)
             else -> null
         }
     }

@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 6).</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique.</string>
+    <string name="home_subtitle_dev">Correction de l’égaliseur par mesure acoustique. Version de développement.</string>
     <string name="home_eq">Test EQ global</string>
     <string name="home_mic">Test du micro</string>
     <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>

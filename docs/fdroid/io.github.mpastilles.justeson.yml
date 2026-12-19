@@ -1,0 +1,25 @@
+# Brouillon de métadonnées F-Droid (dépôt fdroiddata : metadata/io.github.mpastilles.justeson.yml).
+# À soumettre en merge request après publication du dépôt public et de l'étiquette v1.0.0.
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+SourceCode: https://github.com/Mpastilles/juste-son
+IssueTracker: https://github.com/Mpastilles/juste-son/issues
+
+AutoName: Juste son
+
+RepoType: git
+Repo: https://github.com/Mpastilles/juste-son.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 100
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 100

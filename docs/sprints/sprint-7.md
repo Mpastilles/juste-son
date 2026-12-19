@@ -15,6 +15,8 @@ Une version signée, testée et prête pour F-Droid (US-18).
   modifications), licence, catégories.
 - README, notice d'utilisation, guide et fiche de retour pour les testeurs.
 - Captures d'écran sur le téléphone de Mathias.
+- **Son visé modifiable sur un profil** (D35, demande de Mathias) ; « Catégorie » devient « Type
+  d’appareil ».
 
 ## Validation
 - Au moins 3 testeurs sur des téléphones de marques différentes (trouvés par Mathias).

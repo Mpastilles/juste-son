@@ -34,7 +34,7 @@ class MainActivity : Activity() {
                 true
             }
         }
-        col.add(label(R.string.home_subtitle, 14f))
+        col.add(label(if (BuildConfig.DEBUG) R.string.home_subtitle_dev else R.string.home_subtitle, 14f))
         // Carte d'état : sortie audio et profil actif
         val status = card()
         output = label() as TextView
@@ -45,9 +45,12 @@ class MainActivity : Activity() {
         col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
         col.add(button(R.string.home_import) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
         col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 8)
-        col.add(label(R.string.home_tests, 18f, bold = true), 24)
-        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { it.asTextButton() }, 0)
-        col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { it.asTextButton() }, 0)
+        // D32 : « Tests techniques » seulement en version de développement.
+        if (BuildConfig.DEBUG) {
+            col.add(label(R.string.home_tests, 18f, bold = true), 24)
+            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { it.asTextButton() }, 0)
+            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { it.asTextButton() }, 0)
+        }
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
         col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 16)
         setContentView(sv)

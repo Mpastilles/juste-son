@@ -1,0 +1,5 @@
+First public release.
+• Measurement with the phone microphone, equalizer calculation, applied to all sound
+• Per-device profiles with automatic Bluetooth switching
+• Import of earbuds and headphones (Harman targets), AutoEq profiles, microphone calibration
+• Verification measurement, Equalizer APO export
