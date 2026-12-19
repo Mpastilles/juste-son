@@ -42,3 +42,19 @@ fun LinearLayout.add(v: View, topDp: Int = 0): View {
     })
     return v
 }
+
+/** Gros bouton rouge « ARRÊT », bien visible. */
+fun Button.asStop() {
+    setBackgroundColor(android.graphics.Color.rgb(0xC6, 0x28, 0x28))
+    setTextColor(android.graphics.Color.WHITE)
+    textSize = 22f
+    setPadding(0, context.dp(24), 0, context.dp(24))
+}
+
+/** Bouton d'action principal (couleur d'accent). */
+fun Button.asPrimary() {
+    setBackgroundColor(android.graphics.Color.rgb(0x15, 0x65, 0xC0))
+    setTextColor(android.graphics.Color.WHITE)
+    textSize = 18f
+    setPadding(0, context.dp(16), 0, context.dp(16))
+}

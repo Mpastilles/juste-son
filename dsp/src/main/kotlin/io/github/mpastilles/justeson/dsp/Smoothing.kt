@@ -33,8 +33,10 @@ object Smoothing {
     fun forDisplay(response: FrequencyResponse) = fractionalOctave(response, 6.0)
 
     /** Lissage pour le calcul de la correction : 1/12 d'octave sous 300 Hz, 1/3 au-dessus. */
-    fun forCorrection(response: FrequencyResponse) =
-        fractionalOctave(response) { if (it < 300.0) 12.0 else 3.0 }
+    fun forCorrection(response: FrequencyResponse) = fractionalOctave(response, ::correctionFraction)
+
+    /** Fraction d'octave (N de 1/N) du lissage pour la correction à [f]. */
+    fun correctionFraction(f: Double): Double = if (f < 300.0) 12.0 else 3.0
 
     /** Moyenne glissante de valeurs en dB (pas en puissance), sur 1/N octave. Sert aux tendances larges. */
     fun dbAverage(freqs: DoubleArray, values: DoubleArray, fraction: Double): DoubleArray {

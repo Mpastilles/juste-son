@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.TextView
+import io.github.mpastilles.justeson.flow.MeasurePlan
+import io.github.mpastilles.justeson.flow.MeasureSession
+import io.github.mpastilles.justeson.flow.PositionId
+import io.github.mpastilles.justeson.measure.MeasureMode
+import io.github.mpastilles.justeson.measure.PointMeasurer
+import io.github.mpastilles.justeson.measure.PointResult
+import io.github.mpastilles.justeson.measure.SweepPointMeasurer
+import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.PointState
+import io.github.mpastilles.justeson.ui.PositionsView
+import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asStop
+import io.github.mpastilles.justeson.ui.button
+import io.github.mpastilles.justeson.ui.dp
+import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.screen
+import java.util.Locale
+
+/** Prise des points un par un, guidée par un schéma des positions (US-05, US-06). */
+class PointsActivity : Activity(), PointMeasurer.Listener {
+    private lateinit var measurer: PointMeasurer
+    private lateinit var view: PositionsView
+    private lateinit var header: TextView
+    private lateinit var weightGroup: RadioGroup
+    private val weightButtons = ArrayList<RadioButton>()
+    private lateinit var stepView: TextView
+    private lateinit var progress: ProgressBar
+    private lateinit var measureBtn: Button
+    private lateinit var stopBtn: Button
+    private lateinit var statusView: TextView
+    private lateinit var detailsView: TextView
+    private lateinit var redoBtn: Button
+    private lateinit var nextBtn: Button
+    private lateinit var resultBtn: Button
+    private lateinit var errorView: TextView
+
+    private var current = 0
+    private var measuring = false
+    private val entries get() = MeasureSession.entries
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        measurer = SweepPointMeasurer(this)
+        val (sv, col) = screen()
+        header = col.add(label(size = 20f, bold = true)) as TextView
+        view = PositionsView(this)
+        view.caption = getString(if (MeasureSession.mode == MeasureMode.ROOM) R.string.schema_room else R.string.schema_car)
+        view.onSlotTapped = { i -> if (!measuring) select(i) }
+        col.add(view, 4)
+
+        val wRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+        wRow.addView(TextView(this).apply { setText(R.string.weight); textSize = 16f })
+        weightGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL; setPadding(dp(12), 0, 0, 0) }
+        for (w in MeasurePlan.WEIGHTS) {
+            val rb = RadioButton(this).apply {
+                text = String.format(Locale.getDefault(), "%s", if (w == 0.5) "0,5" else w.toInt().toString())
+                id = View.generateViewId()
+                setOnClickListener { if (!measuring) entries[current].weight = w }
+            }
+            weightButtons.add(rb)
+            weightGroup.addView(rb)
+        }
+        wRow.addView(weightGroup)
+        col.add(wRow, 4)
+
+        col.add(label(R.string.point_reminder, size = 14f), 8)
+        stepView = col.add(label(size = 16f, bold = true), 8) as TextView
+        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; visibility = View.GONE }
+        col.add(progress)
+        measureBtn = col.add(button(R.string.point_measure) { onMeasureClicked() }.also { it.asPrimary() }, 8) as Button
+        stopBtn = col.add(button(R.string.mic_stop) { stopMeasure(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
+        statusView = col.add(label(size = 18f, bold = true), 8) as TextView
+        detailsView = col.add(label(size = 14f)) as TextView
+        errorView = col.add(label()) as TextView
+        errorView.setTextColor(Color.rgb(0xE5, 0x39, 0x35))
+
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        redoBtn = Button(this).apply { setText(R.string.point_redo); setOnClickListener { onMeasureClicked() } }
+        nextBtn = Button(this).apply { setText(R.string.point_next); setOnClickListener { next() } }
+        row.addView(redoBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(nextBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        col.add(row, 4)
+        resultBtn = col.add(button(R.string.point_see_result) { stopMeasure(false); openResult() }, 16) as Button
+        setContentView(sv)
+
+        current = entries.indexOfFirst { !it.valid }.takeIf { it >= 0 } ?: 0
+        refresh()
+    }
+
+    private fun labelRes(id: PositionId): Int = when (id) {
+        PositionId.CENTER -> R.string.pos_center
+        PositionId.LEFT -> R.string.pos_left
+        PositionId.RIGHT -> R.string.pos_right
+        PositionId.FRONT -> R.string.pos_front
+        PositionId.BACK -> R.string.pos_back
+        PositionId.HIGH -> R.string.pos_high
+        PositionId.LOW -> R.string.pos_low
+        PositionId.HIGH_LEFT -> R.string.pos_high_left
+        PositionId.LOW_RIGHT -> R.string.pos_low_right
+        PositionId.DRIVER_CENTER -> R.string.pos_driver_center
+        PositionId.DRIVER_LEFT -> R.string.pos_driver_left
+        PositionId.DRIVER_RIGHT -> R.string.pos_driver_right
+        PositionId.PASSENGER_CENTER -> R.string.pos_passenger_center
+        PositionId.PASSENGER_LEFT -> R.string.pos_passenger_left
+        PositionId.PASSENGER_RIGHT -> R.string.pos_passenger_right
+    }
+
+    private fun select(i: Int) {
+        current = i
+        errorView.text = ""
+        refresh()
+    }
+
+    private fun next() {
+        val n = entries.size
+        val order = (1..n).map { (current + it) % n }
+        current = order.firstOrNull { !entries[it].valid } ?: ((current + 1) % n)
+        errorView.text = ""
+        refresh()
+    }
+
+    /** Remet tout l'affichage en accord avec l'état. */
+    private fun refresh() {
+        val e = entries[current]
+        header.text = getString(R.string.point_header, current + 1, entries.size, getString(labelRes(e.slot.id)))
+        view.setData(
+            MeasureSession.mode, entries.map { it.slot },
+            entries.map { if (it.valid) PointState.OK else if (it.failed) PointState.FAILED else PointState.TODO }, current,
+        )
+        val wIdx = MeasurePlan.WEIGHTS.indexOfFirst { it == e.weight }.coerceAtLeast(1)
+        weightButtons[wIdx].isChecked = true
+        weightButtons.forEach { it.isEnabled = !measuring }
+        val r = e.result
+        measureBtn.visibility = if (!measuring && r == null) View.VISIBLE else View.GONE
+        stopBtn.visibility = if (measuring) View.VISIBLE else View.GONE
+        progress.visibility = if (measuring) View.VISIBLE else View.GONE
+        if (!measuring) stepView.text = ""
+        val showResult = !measuring && r != null
+        redoBtn.visibility = if (showResult) View.VISIBLE else View.GONE
+        nextBtn.visibility = if (showResult) View.VISIBLE else View.GONE
+        if (!measuring) {
+            if (r == null) { statusView.text = ""; detailsView.text = "" } else showPointResult(r)
+        }
+        resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)
+        resultBtn.text = getString(R.string.point_see_result_n, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
+    }
+
+    private fun showPointResult(r: PointResult) {
+        val l = Locale.getDefault()
+        if (r.ok) {
+            statusView.setTextColor(Color.rgb(0x2E, 0x7D, 0x32))
+            statusView.setText(R.string.point_valid)
+            detailsView.text = getString(R.string.point_details, String.format(l, "%.0f", r.snrDb), String.format(l, "%.0f", r.latencyMs))
+        } else {
+            statusView.setTextColor(Color.rgb(0xC6, 0x28, 0x28))
+            statusView.setText(R.string.point_to_redo)
+            detailsView.text = r.message
+        }
+    }
+
+    private fun onMeasureClicked() {
+        if (measuring) return
+        errorView.text = ""
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            errorView.setText(R.string.mic_err_permission)
+            return
+        }
+        val out = OutputGuard.current(this)
+        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
+            errorView.text = getString(R.string.mic_err_headphones, out.name)
+            return
+        }
+        measuring = true
+        entries[current].result = null
+        stepView.setText(R.string.step_preparing)
+        progress.progress = 0
+        refresh()
+        measurer.start(MeasureSession.config, this)
+    }
+
+    private fun stopMeasure(user: Boolean) {
+        measurer.stop()
+        if (measuring) {
+            measuring = false
+            refresh()
+            if (user) statusView.setText(R.string.mic_stopped)
+        }
+    }
+
+    override fun onStep(step: PointMeasurer.Step, progress: Float) {
+        stepView.setText(
+            when (step) {
+                PointMeasurer.Step.PREPARING -> R.string.step_preparing
+                PointMeasurer.Step.NOISE_FLOOR -> R.string.step_noise
+                PointMeasurer.Step.SWEEP -> R.string.step_sweep
+                PointMeasurer.Step.ANALYSING -> R.string.step_analysing
+            },
+        )
+        this.progress.progress = (progress.coerceIn(0f, 1f) * 1000).toInt()
+    }
+
+    override fun onResult(result: PointResult) {
+        measuring = false
+        entries[current].result = result
+        refresh()
+    }
+
+    override fun onError(message: String) {
+        measuring = false
+        refresh()
+        errorView.text = message
+    }
+
+    private fun openResult() {
+        startActivity(Intent(this, ResultActivity::class.java))
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (measuring) stopMeasure(true)
+    }
+
+    override fun onDestroy() {
+        measurer.stop()
+        super.onDestroy()
+    }
+}

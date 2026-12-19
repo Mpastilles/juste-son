@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 1).</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 2).</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
     <string name="home_output">Current audio output: %1$s (%2$s)</string>
@@ -62,4 +62,84 @@
     <string name="eq_channel">Test EQ</string>
     <string name="eq_notif_title">Test EQ active</string>
     <string name="eq_notif_disable">Disable</string>
+
+    <string name="home_measure">New measurement</string>
+    <string name="home_tests">Technical tests</string>
+
+    <string name="setup_title">Prepare the measurement</string>
+    <string name="setup_mode">What to measure?</string>
+    <string name="mode_room">Room</string>
+    <string name="mode_car">Car</string>
+    <string name="setup_target">Target curve</string>
+    <string name="target_room">Room</string>
+    <string name="target_flat">Flat</string>
+    <string name="target_car">Car</string>
+    <string name="setup_points">Number of points (5 to 9)</string>
+    <string name="setup_placement_title">Phone placement</string>
+    <string name="setup_placement">• Put the phone on a stable support (a stack of books, a stand) at ear height at the listening spot, microphone facing the ceiling. Do not hold it: your body and the slightest movement distort the measurement.\n• Set the speaker to your usual listening volume.\n• Do not put the phone too far from the speaker: the microphone must pick up enough sound (the app checks this in the next step).\n• Keep quiet during measurements, stay still and away from the phone.</string>
+    <string name="point_reminder">Phone on a stable support, not in your hand. Stay still, quiet and away from it.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="car_title">Measurement conditions in a car</string>
+    <string name="car_conditions">Vehicle stopped in a quiet place, engine off and ignition on (accessory mode). Doors and windows closed, ventilation off.\n\nOn the head unit: EQ flat, loudness and surround effects off, balance and fader centered, speed-dependent volume off.\n\nIf the head unit switches off with the engine off, measure with the engine idling, accepting a less reliable measurement below 60 Hz.</string>
+    <string name="car_confirm">These conditions are met</string>
+    <string name="car_must_confirm">Confirm the measurement conditions to continue.</string>
+
+    <string name="level_title">Level check</string>
+    <string name="level_intro">Place the phone at the first position. A 1 kHz tone is played to check that the microphone picks it up loud enough, without clipping or compression.</string>
+    <string name="level_start">Start the check</string>
+    <string name="level_retry">Redo the check</string>
+    <string name="level_continue">Continue to the points</string>
+    <string name="level_skip">Skip the check</string>
+    <string name="level_value">Captured level: %1$s dBFS</string>
+    <string name="advice_ok">Level is fine, you can measure.</string>
+    <string name="advice_raise">The captured sound is too quiet: raise the speaker volume (or move closer) and redo the check.</string>
+    <string name="advice_lower">The captured sound is too loud: lower the speaker volume and redo the check.</string>
+    <string name="advice_limiter_light">Slight compression in the audio chain: the sweep will be played lower (−24 dBFS). You can continue.</string>
+    <string name="advice_limiter_redo">The audio chain compresses too much: lower the volume and redo the check.</string>
+
+    <string name="schema_room">Top view (up = front)</string>
+    <string name="schema_car">Top view (up = front of the car)</string>
+    <string name="point_header">Point %1$d of %2$d · %3$s</string>
+    <string name="pos_center">Center, main seat</string>
+    <string name="pos_left">Left (≈ 50 cm)</string>
+    <string name="pos_right">Right (≈ 50 cm)</string>
+    <string name="pos_front">In front (≈ 50 cm)</string>
+    <string name="pos_back">Behind (≈ 50 cm)</string>
+    <string name="pos_high">Higher, front right</string>
+    <string name="pos_low">Lower, back left</string>
+    <string name="pos_high_left">Higher, front left</string>
+    <string name="pos_low_right">Lower, back right</string>
+    <string name="pos_driver_center">Driver, center</string>
+    <string name="pos_driver_left">Driver, left</string>
+    <string name="pos_driver_right">Driver, right</string>
+    <string name="pos_passenger_center">Passenger, center</string>
+    <string name="pos_passenger_left">Passenger, left</string>
+    <string name="pos_passenger_right">Passenger, right</string>
+    <string name="weight">Point weight:</string>
+    <string name="point_measure">Measure this point</string>
+    <string name="point_redo">Redo</string>
+    <string name="point_next">Next</string>
+    <string name="point_valid">Valid point ✓</string>
+    <string name="point_to_redo">Point to redo</string>
+    <string name="point_details">Signal-to-noise: %1$s dB · latency: %2$s ms</string>
+    <string name="point_see_result">See the result</string>
+    <string name="point_see_result_n">See the result (%1$d valid point(s), minimum %2$d)</string>
+    <string name="step_sweep">Sweep playing…</string>
+
+    <string name="result_title">Result</string>
+    <string name="result_demo">DEMO: fictitious data, no real measurement.</string>
+    <string name="result_computing">Computing…</string>
+    <string name="result_error">The analysis failed: %1$s</string>
+    <string name="curve_average">Measured (average, before)</string>
+    <string name="curve_target">Target</string>
+    <string name="curve_correction">Correction (EQ)</string>
+    <string name="curve_predicted">Expected result</string>
+    <string name="curve_band_note">The grey area is outside the correction band. The tinted area around the average shows the spread between points.</string>
+    <string name="result_preamp">Preamp: %1$s dB</string>
+    <string name="result_filters">Filters (type, frequency, gain, Q):</string>
+    <string name="result_rms">RMS error: %1$s dB before → %2$s dB after</string>
+    <string name="result_cutoff">Speaker low cutoff: about %1$s Hz</string>
+    <string name="result_uncalibrated">Uncalibrated microphone: correction limited to %1$s Hz–%2$s Hz.</string>
+    <string name="result_copy">Copy the Equalizer APO profile</string>
+    <string name="result_copied">Profile copied to the clipboard.</string>
 </resources>

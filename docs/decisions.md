@@ -129,3 +129,22 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   des sous-agents Sonnet ; les calculs acoustiques (test du micro, mesure, EQ) à des sous-agents Opus.
 - Chaque fin de sprint, le superviseur vérifie lui-même le livrable sur le téléphone de Mathias par
   ADB (Ulefone Armor X31 Pro, Android 14) avec l'enceinte Bluetooth connectée.
+
+## Décisions de la revue du sprint 2 (19/12/2026)
+
+### D23. Règle d'acceptation d'un point — Validée par Mathias
+- Un point est refusé si ses deux sweeps s'écartent, dans la bande corrigée (40 Hz–5 kHz) et à la
+  résolution de la correction (1/12 d'octave sous 300 Hz, 1/3 au-dessus), de plus de **1 dB au-delà
+  de ce que le bruit de la pièce explique** : seuil = 1 + 2·20·log10(1 + k·10^(−RSB/20)),
+  k = 3/√(2N). En pratique ≈ 1 dB au-dessus de 300 Hz, ≈ 2 dB en dessous.
+- Au-dessus de la bande corrigée, un écart est seulement signalé dans le journal.
+- RSB par fréquence ≥ 20 dB après déconvolution sur 100 Hz–5 kHz.
+- Pourquoi : un seuil fixe de 1 dB refusait de bons points dans le grave au moindre bruit de fond ;
+  un RSB de 40 dB en large bande était irréaliste dans une pièce d'habitation.
+
+### D24. Mesure téléphone posé, jamais en main — Validée par Mathias
+- Constat sur le téléphone : sur support, deux mesures au même point concordent (rms 0,31 dB) ;
+  tenu en main, rms 1,9 dB et jusqu'à 6,3 dB d'écart, et des points refusés (corps qui réfléchit et
+  absorbe, micro-mouvements qui déplacent les creux de l'aigu).
+- L'écran de préparation et l'écran de mesure demandent de poser le téléphone sur un support
+  stable (pile de livres, pied), à hauteur d'oreille, et de rester immobile, silencieux et à l'écart.

@@ -8,6 +8,14 @@ import kotlin.math.sin
 /** FFT complexe radix-2, en place, sans dépendance externe. */
 object Fft {
 
+    /** Tables cos/sin par taille, partagées entre threads (quelques Mo au plus pour 2¹⁹). */
+    private val tables = java.util.concurrent.ConcurrentHashMap<Int, Pair<DoubleArray, DoubleArray>>()
+
+    private fun twiddles(n: Int): Pair<DoubleArray, DoubleArray> = tables.getOrPut(n) {
+        val half = n / 2
+        DoubleArray(half) { cos(2.0 * PI * it / n) } to DoubleArray(half) { sin(2.0 * PI * it / n) }
+    }
+
     fun nextPowerOfTwo(n: Int): Int {
         require(n in 1..(1 shl 30)) { "taille hors limites : $n" }
         var p = 1
@@ -40,11 +48,10 @@ object Fft {
             }
         }
 
-        // Table de facteurs de rotation, calculée une fois pour la précision.
-        val half = n / 2
-        val cosTable = DoubleArray(half) { cos(2.0 * PI * it / n) }
+        // Tables de facteurs de rotation, calculées une fois par taille (précision et vitesse :
+        // sur téléphone, recalculer n sinus et cosinus à chaque appel coûtait autant que la FFT).
+        val (cosTable, sinTable) = twiddles(n)
         val sign = if (inverse) 1.0 else -1.0
-        val sinTable = DoubleArray(half) { sign * sin(2.0 * PI * it / n) }
 
         var len = 2
         while (len <= n) {
@@ -57,7 +64,7 @@ object Fft {
                     val a = start + m
                     val b = a + halfLen
                     val wr = cosTable[k]
-                    val wi = sinTable[k]
+                    val wi = sign * sinTable[k]
                     val tr = re[b] * wr - im[b] * wi
                     val ti = re[b] * wi + im[b] * wr
                     re[b] = re[a] - tr

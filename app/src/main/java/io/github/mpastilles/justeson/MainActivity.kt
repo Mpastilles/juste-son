@@ -3,9 +3,12 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.widget.TextView
+import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
@@ -17,9 +20,20 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
-        col.add(label(R.string.app_name, 32f, bold = true))
+        val title = label(R.string.app_name, 32f, bold = true)
+        col.add(title)
+        // Accès caché (build debug seulement) : écran Résultat avec des données de démonstration.
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            title.setOnLongClickListener {
+                MeasureSession.startDemo()
+                startActivity(Intent(this, ResultActivity::class.java))
+                true
+            }
+        }
         col.add(label(R.string.home_subtitle))
-        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 24)
+        col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 24)
+        col.add(label(R.string.home_tests, 14f), 24)
+        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 0)
         col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
         output = label() as TextView
         col.add(output, 24)

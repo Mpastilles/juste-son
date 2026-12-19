@@ -105,18 +105,44 @@ object Deconvolution {
                 peak = i
             }
         }
+        return extractAt(raw, sampleRate, peak, preMs, preMs, lengthMs, fadeOutFraction)
+    }
+
+    /**
+     * Fenêtre de la réponse autour du pic [peak] de [raw] (indices circulaires) : [preMs] avant le
+     * pic, dont un fondu d'entrée sur les [fadeInMs] premières, [lengthMs] au total, fondu de sortie
+     * sur la dernière fraction [fadeOutFraction]. Un [preMs] plus grand que [fadeInMs] garde intacte
+     * l'énergie qui arrive avant le pic (réponse étalée par un écart de cadence, voir [ClockDrift]).
+     */
+    fun extractAt(
+        raw: DoubleArray,
+        sampleRate: Int,
+        peak: Int,
+        preMs: Double = 5.0,
+        fadeInMs: Double = preMs,
+        lengthMs: Double = 500.0,
+        fadeOutFraction: Double = 0.2,
+    ): ImpulseResponse {
+        val n = raw.size
+        val w = window(sampleRate, preMs, fadeInMs, lengthMs, fadeOutFraction)
         val pre = (preMs * sampleRate / 1000.0).roundToInt()
+        val out = DoubleArray(w.size) { i -> raw[Math.floorMod(peak - pre + i, n)] * w[i] }
+        return ImpulseResponse(out, sampleRate, pre, peak)
+    }
+
+    /** Fenêtre appliquée par [extractAt] (pour calculer le bruit qu'elle laisse passer). */
+    fun window(sampleRate: Int, preMs: Double, fadeInMs: Double, lengthMs: Double, fadeOutFraction: Double): DoubleArray {
+        val pre = (preMs * sampleRate / 1000.0).roundToInt()
+        val fadeIn = (fadeInMs * sampleRate / 1000.0).roundToInt().coerceIn(0, pre)
         val len = (lengthMs * sampleRate / 1000.0).roundToInt().coerceAtLeast(pre + 2)
         val fadeOut = (len * fadeOutFraction).roundToInt().coerceAtLeast(1)
-        val out = DoubleArray(len) { i ->
-            val src = Math.floorMod(peak - pre + i, n)
+        return DoubleArray(len) { i ->
             var w = 1.0
-            if (i < pre) w = 0.5 * (1.0 - cos(PI * i / pre))
+            if (i < fadeIn) w = 0.5 * (1.0 - cos(PI * i / fadeIn))
             val fromEnd = len - 1 - i
             if (fromEnd < fadeOut) w *= 0.5 * (1.0 - cos(PI * fromEnd / fadeOut))
-            raw[src] * w
+            w
         }
-        return ImpulseResponse(out, sampleRate, pre, peak)
     }
 
     /** Raccourci : enregistrement → réponse impulsionnelle fenêtrée. */
@@ -134,7 +160,7 @@ object Deconvolution {
      * Version à phase minimale du gabarit [bandTaper], par la méthode du cepstre :
      * même module, phase déduite du logarithme du module.
      */
-    private fun minimumPhaseBandLimit(n: Int, fs: Double, lo: Double, hi: Double): Pair<DoubleArray, DoubleArray> {
+    internal fun minimumPhaseBandLimit(n: Int, fs: Double, lo: Double, hi: Double): Pair<DoubleArray, DoubleArray> {
         val half = n / 2
         val floor = 1e-6 // −120 dB hors bande
         val cr = DoubleArray(n)

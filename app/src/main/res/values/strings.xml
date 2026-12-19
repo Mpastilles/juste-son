@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 1).</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 2).</string>
     <string name="home_eq">Test EQ global</string>
     <string name="home_mic">Test du micro</string>
     <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>
@@ -62,4 +62,84 @@
     <string name="eq_channel">EQ de test</string>
     <string name="eq_notif_title">EQ de test actif</string>
     <string name="eq_notif_disable">Désactiver</string>
+
+    <string name="home_measure">Nouvelle mesure</string>
+    <string name="home_tests">Tests techniques</string>
+
+    <string name="setup_title">Préparer la mesure</string>
+    <string name="setup_mode">Que mesurer ?</string>
+    <string name="mode_room">Pièce</string>
+    <string name="mode_car">Voiture</string>
+    <string name="setup_target">Courbe cible</string>
+    <string name="target_room">Pièce</string>
+    <string name="target_flat">Plate</string>
+    <string name="target_car">Voiture</string>
+    <string name="setup_points">Nombre de points (5 à 9)</string>
+    <string name="setup_placement_title">Placement du téléphone</string>
+    <string name="setup_placement">• Posez le téléphone sur un support stable (pile de livres, pied), à hauteur d’oreille, à la place d’écoute, le micro vers le plafond. Ne le tenez pas en main : votre corps et le moindre mouvement faussent la mesure.\n• Réglez l’enceinte à votre volume d’écoute habituel.\n• Ne placez pas le téléphone trop loin de l’enceinte : le micro doit capter assez fort (l’application le vérifie à l’étape suivante).\n• Faites le silence pendant les mesures, restez immobile et à l’écart du téléphone.</string>
+    <string name="point_reminder">Téléphone posé sur un support stable, pas en main. Restez immobile et silencieux, à l’écart.</string>
+    <string name="setup_continue">Continuer</string>
+    <string name="car_title">Conditions de mesure en voiture</string>
+    <string name="car_conditions">Véhicule à l’arrêt, dans un endroit calme, moteur coupé et contact mis (mode accessoires). Portes et vitres fermées, ventilation coupée.\n\nSur l’autoradio : EQ à plat, loudness et effets d’ambiance désactivés, balance et fader au centre, volume asservi à la vitesse coupé.\n\nSi l’autoradio s’éteint moteur coupé, mesurez moteur au ralenti, en acceptant une mesure moins fiable sous 60 Hz.</string>
+    <string name="car_confirm">Ces conditions sont réunies</string>
+    <string name="car_must_confirm">Validez les conditions de mesure pour continuer.</string>
+
+    <string name="level_title">Contrôle du niveau</string>
+    <string name="level_intro">Placez le téléphone à la première position. Un son de 1 kHz est joué pour vérifier que le micro le capte assez fort, sans saturer ni comprimer.</string>
+    <string name="level_start">Lancer le contrôle</string>
+    <string name="level_retry">Refaire le contrôle</string>
+    <string name="level_continue">Continuer vers les points</string>
+    <string name="level_skip">Passer le contrôle</string>
+    <string name="level_value">Niveau capté : %1$s dBFS</string>
+    <string name="advice_ok">Niveau correct, vous pouvez mesurer.</string>
+    <string name="advice_raise">Le son capté est trop faible : montez le volume de l’enceinte (ou rapprochez-vous) et refaites le contrôle.</string>
+    <string name="advice_lower">Le son capté est trop fort : baissez le volume de l’enceinte et refaites le contrôle.</string>
+    <string name="advice_limiter_light">Compression légère de la chaîne : le sweep sera joué plus bas (−24 dBFS). Vous pouvez continuer.</string>
+    <string name="advice_limiter_redo">Compression trop marquée de la chaîne audio : baissez le volume et refaites le contrôle.</string>
+
+    <string name="schema_room">Vue de dessus (haut = devant)</string>
+    <string name="schema_car">Vue de dessus (haut = avant)</string>
+    <string name="point_header">Point %1$d sur %2$d · %3$s</string>
+    <string name="pos_center">Centre, place principale</string>
+    <string name="pos_left">À gauche (≈ 50 cm)</string>
+    <string name="pos_right">À droite (≈ 50 cm)</string>
+    <string name="pos_front">Devant (≈ 50 cm)</string>
+    <string name="pos_back">Derrière (≈ 50 cm)</string>
+    <string name="pos_high">Plus haut, à l’avant droit</string>
+    <string name="pos_low">Plus bas, à l’arrière gauche</string>
+    <string name="pos_high_left">Plus haut, à l’avant gauche</string>
+    <string name="pos_low_right">Plus bas, à l’arrière droit</string>
+    <string name="pos_driver_center">Conducteur, centre</string>
+    <string name="pos_driver_left">Conducteur, à gauche</string>
+    <string name="pos_driver_right">Conducteur, à droite</string>
+    <string name="pos_passenger_center">Passager, centre</string>
+    <string name="pos_passenger_left">Passager, à gauche</string>
+    <string name="pos_passenger_right">Passager, à droite</string>
+    <string name="weight">Poids du point :</string>
+    <string name="point_measure">Mesurer ce point</string>
+    <string name="point_redo">Refaire</string>
+    <string name="point_next">Suivant</string>
+    <string name="point_valid">Point valide ✓</string>
+    <string name="point_to_redo">Point à refaire</string>
+    <string name="point_details">Rapport signal/bruit : %1$s dB · latence : %2$s ms</string>
+    <string name="point_see_result">Voir le résultat</string>
+    <string name="point_see_result_n">Voir le résultat (%1$d point(s) valide(s), minimum %2$d)</string>
+    <string name="step_sweep">Sweep en cours…</string>
+
+    <string name="result_title">Résultat</string>
+    <string name="result_demo">DÉMO : données fictives, aucune mesure réelle.</string>
+    <string name="result_computing">Calcul en cours…</string>
+    <string name="result_error">L’analyse a échoué : %1$s</string>
+    <string name="curve_average">Mesuré (moyenne, avant)</string>
+    <string name="curve_target">Cible</string>
+    <string name="curve_correction">Correction (EQ)</string>
+    <string name="curve_predicted">Résultat attendu</string>
+    <string name="curve_band_note">La zone grisée est hors de la bande de correction. La zone teintée autour de la moyenne montre l’écart entre les points.</string>
+    <string name="result_preamp">Préampli : %1$s dB</string>
+    <string name="result_filters">Filtres (type, fréquence, gain, Q) :</string>
+    <string name="result_rms">Erreur RMS : %1$s dB avant → %2$s dB après</string>
+    <string name="result_cutoff">Coupure basse de l’enceinte : environ %1$s Hz</string>
+    <string name="result_uncalibrated">Micro non calibré : correction limitée à %1$s Hz–%2$s Hz.</string>
+    <string name="result_copy">Copier le profil Equalizer APO</string>
+    <string name="result_copied">Profil copié dans le presse-papiers.</string>
 </resources>

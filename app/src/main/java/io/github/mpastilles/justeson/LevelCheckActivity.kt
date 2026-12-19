@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import io.github.mpastilles.justeson.audio.MicLinearityResult
+import io.github.mpastilles.justeson.audio.MicLinearityRunner
+import io.github.mpastilles.justeson.audio.MicLinearityTester
+import io.github.mpastilles.justeson.flow.LevelAdvice
+import io.github.mpastilles.justeson.flow.LevelGuide
+import io.github.mpastilles.justeson.flow.MeasureSession
+import io.github.mpastilles.justeson.measure.PointConfig
+import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asStop
+import io.github.mpastilles.justeson.ui.button
+import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.screen
+import java.util.Locale
+
+/** Contrôle de niveau avant le premier point : le micro doit capter assez fort, sans compression. */
+class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
+    private lateinit var tester: MicLinearityRunner
+    private lateinit var startBtn: Button
+    private lateinit var stopBtn: Button
+    private lateinit var continueBtn: Button
+    private lateinit var stepView: TextView
+    private lateinit var levelView: TextView
+    private lateinit var adviceView: TextView
+    private var running = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        tester = MicLinearityTester(this)
+        val (sv, col) = screen()
+        col.add(label(R.string.level_title, 26f, bold = true))
+        col.add(label(R.string.level_intro))
+        startBtn = col.add(button(R.string.level_start) { begin() }.also { it.asPrimary() }, 16) as Button
+        stopBtn = col.add(button(R.string.mic_stop) { stopTest(true) }.also { it.asStop(); it.visibility = View.GONE }, 16) as Button
+        stepView = col.add(label(size = 18f, bold = true), 8) as TextView
+        levelView = col.add(label(size = 22f, bold = true), 12) as TextView
+        adviceView = col.add(label(), 4) as TextView
+        continueBtn = col.add(button(R.string.level_continue) { goToPoints() }.also { it.visibility = View.GONE }, 12) as Button
+        col.add(button(R.string.level_skip) { goToPoints() }, 8)
+        setContentView(sv)
+    }
+
+    private fun begin() {
+        if (running) return
+        running = true
+        levelView.text = ""
+        adviceView.text = ""
+        continueBtn.visibility = View.GONE
+        startBtn.visibility = View.GONE
+        stopBtn.visibility = View.VISIBLE
+        stepView.setText(R.string.step_preparing)
+        tester.start(this)
+    }
+
+    private fun stopTest(user: Boolean) {
+        tester.stop()
+        if (running) {
+            running = false
+            if (user) stepView.setText(R.string.mic_stopped)
+            startBtn.setText(R.string.level_retry)
+            startBtn.visibility = View.VISIBLE
+            stopBtn.visibility = View.GONE
+        }
+    }
+
+    private fun goToPoints() {
+        tester.stop()
+        startActivity(Intent(this, PointsActivity::class.java))
+        finish()
+    }
+
+    override fun onStep(step: MicLinearityRunner.Step) {
+        stepView.setText(
+            when (step) {
+                MicLinearityRunner.Step.PREPARING -> R.string.step_preparing
+                MicLinearityRunner.Step.NOISE_FLOOR -> R.string.step_noise
+                MicLinearityRunner.Step.TONE_LOW -> R.string.step_low
+                MicLinearityRunner.Step.TONE_HIGH -> R.string.step_high
+                MicLinearityRunner.Step.ANALYSING -> R.string.step_analysing
+            },
+        )
+    }
+
+    override fun onResult(result: MicLinearityResult) {
+        stopTest(false)
+        stepView.text = ""
+        val advice = LevelGuide.advise(result.verdict, result.levelHighDbfs, result.deltaDb)
+        val (color, textRes) = when (advice) {
+            LevelAdvice.OK -> Color.rgb(0x2E, 0x7D, 0x32) to R.string.advice_ok
+            LevelAdvice.RAISE -> Color.rgb(0xE6, 0x51, 0x00) to R.string.advice_raise
+            LevelAdvice.LOWER -> Color.rgb(0xE6, 0x51, 0x00) to R.string.advice_lower
+            LevelAdvice.LIMITER_LIGHT -> Color.rgb(0x2E, 0x7D, 0x32) to R.string.advice_limiter_light
+            LevelAdvice.LIMITER_REDO -> Color.rgb(0xC6, 0x28, 0x28) to R.string.advice_limiter_redo
+            LevelAdvice.INCONCLUSIVE -> Color.rgb(0x61, 0x61, 0x61) to R.string.explain_inconclusive
+        }
+        levelView.setTextColor(color)
+        levelView.text = getString(R.string.level_value, String.format(Locale.getDefault(), "%.1f", result.levelHighDbfs))
+        adviceView.setText(textRes)
+        if (advice == LevelAdvice.LIMITER_LIGHT) {
+            MeasureSession.config = PointConfig(sweepPeakDbfs = LIGHT_LIMITER_SWEEP_DBFS)
+        }
+        if (advice == LevelAdvice.OK || advice == LevelAdvice.LIMITER_LIGHT) continueBtn.visibility = View.VISIBLE
+    }
+
+    override fun onError(message: String) {
+        stopTest(false)
+        stepView.text = ""
+        levelView.setTextColor(Color.rgb(0xC6, 0x28, 0x28))
+        levelView.setText(R.string.mic_error)
+        adviceView.text = message
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (running) stopTest(true)
+    }
+
+    override fun onDestroy() {
+        tester.stop()
+        super.onDestroy()
+    }
+
+    private companion object {
+        // Mesures réelles du sprint 2 : à −24 dBFS le sweep est capté trop bas (le gain du micro dérive à
+        // bas niveau). La compression légère de la chaîne (0,6 dB à −12 dBFS) est négligeable à −18 dBFS.
+        const val LIGHT_LIMITER_SWEEP_DBFS = -18.0
+    }
+}
