@@ -219,3 +219,11 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   que dans la version de développement ; la version publiée garde un accueil simple.
 - L'app n'utilise que la méthode A (effet global, session 0) ; la méthode B (sessions annoncées par
   les lecteurs) reste un outil de diagnostic.
+
+### D33. Dépôt public à la publication — Décidé par Mathias (19/12/2026)
+- Le dépôt reste privé pendant le sprint 7 ; Mathias le rend public lui-même au moment de publier
+  la V1, après relecture. Condition pour F-Droid (code source public).
+
+### D34. Clé de signature — Décidé par Mathias (19/12/2026)
+- Mathias génère et conserve lui-même la clé de signature (avec une sauvegarde) ; le superviseur ne
+  voit jamais le mot de passe. La clé et ses paramètres restent hors du dépôt.
