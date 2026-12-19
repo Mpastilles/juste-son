@@ -1,0 +1,7 @@
+# Fins de ligne Unix partout : APK identique quel que soit le système qui construit (reproductibilité F-Droid).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary
+*.wav binary
+*.jks binary
