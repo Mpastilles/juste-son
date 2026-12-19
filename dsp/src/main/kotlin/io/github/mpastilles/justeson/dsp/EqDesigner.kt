@@ -54,6 +54,21 @@ data class EqDesignConfig(
     val boostPenalty: Double = 10.0,
     /** Coût par dB d'un filtre qui en contrarie un autre de signe opposé et proche en fréquence. */
     val fightPenalty: Double = 30.0,
+    /** Détection de la coupure basse d'une enceinte (sans objet pour des écouteurs ou un casque). */
+    val detectLowCutoff: Boolean = true,
+    /** Un boost ne dépasse pas la tendance de l'écart lissée sur une octave (pièce : aucun creux étroit rempli). */
+    val boostFollowsBroadTrend: Boolean = true,
+    /** Fréquences de départ des plateaux grave et aigu. */
+    val lowShelfHz: Double = 105.0,
+    val highShelfHz: Double = 8_000.0,
+    /** Plateaux à fréquence et Q fixes ([shelfQ]) : seul leur gain est optimisé (comme AutoEq). */
+    val fixedShelves: Boolean = false,
+    val shelfQ: Double = 0.7,
+    /** Fréquence maximale du centre des cloches, ou null (haut de la bande corrigée). */
+    val peakingMaxHz: Double? = null,
+    /** Au-dessus de cette fréquence, l'écart compte avec le poids [trebleWeight] et aucune cloche n'y est visée. */
+    val trebleWeightAboveHz: Double? = null,
+    val trebleWeight: Double = 0.3,
 ) {
     init {
         require(maxCutDb < 0 && maxBoostDb >= 0)
@@ -61,6 +76,7 @@ data class EqDesignConfig(
         require(boostRampOctaves >= 0 && cutPenalty >= 0 && boostPenalty >= 0 && fightPenalty >= 0)
         require(correctionLowHz > 0 && correctionHighHz > correctionLowHz)
         require(correctionHighHz < sampleRate / 2.0)
+        require(lowShelfHz > 0 && highShelfHz > lowShelfHz && shelfQ > 0 && trebleWeight in 0.0..1.0)
     }
 
     fun maxQAt(f: Double): Double = if (broadOnlyAboveHz != null && f > broadOnlyAboveHz) min(maxQ, maxQBroad) else maxQ
@@ -150,7 +166,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         // Normalisation sur 500 Hz–2 kHz : la zone sous la coupure n'y entre pas.
         val m = measured.normalized()
         val t = target.resample(freqs).normalized()
-        val cutoff = detectLowCutoff(m)
+        val cutoff = if (config.detectLowCutoff) detectLowCutoff(m) else null
         val evalLow = max(config.correctionLowHz, cutoff ?: 0.0)
         val evalHigh = config.correctionHighHz
         val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh }
@@ -168,9 +184,13 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             when {
                 !inBand[i] -> { desired[i] = 0.0; weights[i] = 0.05 }
                 stdDevDb != null && stdDevDb[i] > config.stdDevLimitDb -> { desired[i] = 0.0; weights[i] = 0.3 }
+                config.trebleWeightAboveHz != null && f > config.trebleWeightAboveHz -> {
+                    desired[i] = e[i].coerceIn(config.maxCutDb, config.maxBoostDb); weights[i] = config.trebleWeight
+                }
                 e[i] > 0.0 -> {
                     // Pas de boost sur un creux étroit (tendance large seulement), ni dans la chute de l'enceinte.
-                    desired[i] = minOf(e[i], max(eBroad[i], 0.0), boostCapAt(f, cutoff))
+                    val broad = if (config.boostFollowsBroadTrend) max(eBroad[i], 0.0) else Double.MAX_VALUE
+                    desired[i] = minOf(e[i], broad, boostCapAt(f, cutoff))
                     weights[i] = 1.0
                 }
                 else -> { desired[i] = max(e[i], config.maxCutDb); weights[i] = 1.0 }
@@ -187,10 +207,10 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         // cloche placée pour couper une bosse ne se retourne pas en boost pendant l'optimisation.
         val signs = mutableListOf<Int>()
         if (config.useShelves) {
-            filters += EqFilter(FilterType.LOW_SHELF, clampFreq(FilterType.LOW_SHELF, cutoff ?: 105.0), 0.0, 0.7)
+            filters += EqFilter(FilterType.LOW_SHELF, clampFreq(FilterType.LOW_SHELF, cutoff ?: config.lowShelfHz), 0.0, config.shelfQ)
             signs += if (lowShelfCutOnly) -1 else 0
             if (config.correctionHighHz > 2_000.0) {
-                filters += EqFilter(FilterType.HIGH_SHELF, clampFreq(FilterType.HIGH_SHELF, 8_000.0), 0.0, 0.7)
+                filters += EqFilter(FilterType.HIGH_SHELF, clampFreq(FilterType.HIGH_SHELF, config.highShelfHz), 0.0, config.shelfQ)
                 signs += 0
             }
             optimize(model, filters, signs)
@@ -384,8 +404,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val nyquistSafe = 0.45 * config.sampleRate
         val lo = config.correctionLowHz
         val hi = min(config.correctionHighHz, nyquistSafe)
+        val pkHi = config.peakingMaxHz?.let { min(it, hi) } ?: hi
         return when (type) {
-            FilterType.PEAKING -> max(lo, peakingLowHz).coerceAtMost(hi) to hi
+            FilterType.PEAKING -> max(lo, peakingLowHz).coerceAtMost(pkHi) to pkHi
             FilterType.LOW_SHELF -> max(lo, 20.0) to max(lo, 300.0).coerceAtMost(hi)
             FilterType.HIGH_SHELF -> min(2_000.0, hi) to min(16_000.0, hi)
         }
@@ -405,6 +426,10 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     private fun clamp(model: Model, type: FilterType, sign: Int, logF: Double, gain: Double, logQ: Double): EqFilter {
         val (fLo, fHi) = freqBounds(type, model.evalLowHz)
         val g = gain.coerceIn(if (sign > 0) 0.0 else config.maxCutDb, if (sign < 0) 0.0 else config.maxBoostDb)
+        if (config.fixedShelves && type != FilterType.PEAKING) {
+            val f0 = clampFreq(type, if (type == FilterType.LOW_SHELF) config.lowShelfHz else config.highShelfHz)
+            return EqFilter(type, f0, g, config.shelfQ)
+        }
         // Une cloche qui amplifie est centrée au-dessus de la rampe de la coupure basse.
         val fMin = if (type == FilterType.PEAKING && g > 0) max(fLo, model.boostMinHz).coerceAtMost(fHi) else fLo
         val f = exp(logF).coerceIn(fMin, fHi)

@@ -13,4 +13,8 @@
     <string name="eng_action_change">Changer de profil</string>
     <string name="eng_new_title">Nouvel appareil : %1$s</string>
     <string name="eng_new_text">Choisir sa catégorie et son profil.</string>
+    <!-- Sprint 5 (US-16) : état de la calibration du micro, à côté de result_uncalibrated (RoomResult.micCalibrated). -->
+    <string name="eng_mic_calibrated">Micro calibré : correction de %1$s Hz à %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Calibration du micro : %1$s</string>
+    <string name="eng_autoeq_attribution">Courbes cibles : AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licence MIT.</string>
 </resources>

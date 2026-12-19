@@ -13,7 +13,10 @@ import android.media.audiofx.AudioEffect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import io.github.mpastilles.justeson.dsp.EqDesignConfig
+import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.PointAnalysis
+import io.github.mpastilles.justeson.dsp.PointAnalysisConfig
 import io.github.mpastilles.justeson.dsp.PointAnalyzer
 import io.github.mpastilles.justeson.dsp.SweepPlan
 import io.github.mpastilles.justeson.dsp.Wav
@@ -193,7 +196,11 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             step(run, PointMeasurer.Step.ANALYSING, 0.0)
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
             val file = saveWav(samples, plan, playStart)
-            val analysis = PointAnalyzer(plan).analyse(samples, playStart) { p ->
+            // Calibration du micro (US-16) : contrôles du point sur la bande élargie 20 Hz–20 kHz, puis
+            // écart du micro retranché de la réponse.
+            val calibration = runCatching { MicCalibrationStore.load(context) }.getOrNull()
+            val analysisConfig = if (calibration != null) PointAnalysisConfig.forCorrection(EqDesignConfig()) else PointAnalysisConfig()
+            val analysis = PointAnalyzer(plan, analysisConfig).analyse(samples, playStart) { p ->
                 step(run, PointMeasurer.Step.ANALYSING, p)
             }
             Log.i(
@@ -205,7 +212,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             )
             Log.i(MeasureAudio.TAG, "point : RSB par fréquence (Hz:dB) ${analysis.snrSummary()} ; horloges du téléphone ${clocks.summary()}")
             if (analysis.ok) logCurve(analysis)
-            val result = toResult(analysis)
+            val result = toResult(analysis, calibration)
+            if (calibration != null) Log.i(MeasureAudio.TAG, "point : calibration du micro appliquée (20 Hz–20 kHz)")
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
@@ -217,17 +225,18 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         }
     }
 
-    private fun toResult(a: PointAnalysis) = PointResult(
+    private fun toResult(a: PointAnalysis, calibration: FrequencyResponse?) = PointResult(
         ok = a.ok,
         issues = a.problems.map { PointIssue.valueOf(it.name) },
         message = a.message,
         freqsHz = a.freqs,
-        levelDb = a.levelDb,
+        levelDb = if (calibration != null && PointIssue.NO_SIGNAL.name !in a.problems.map { it.name }) applyMicCalibration(a.freqs, a.levelDb, calibration) else a.levelDb,
         snrDb = a.snrDb,
         peakDbfs = a.peakDbfs,
         sweepMismatchDb = a.sweepMismatchDb,
         latencyMs = a.latencyMs,
         clockDriftPpm = a.clockDriftPpm,
+        micCalibrated = calibration != null,
     )
 
     /** Coupe le son tout de suite ; appeler sous run.lock. */

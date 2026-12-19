@@ -35,6 +35,8 @@ class MainActivity : Activity() {
         col.add(label(R.string.home_subtitle))
         col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 24)
         col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 12)
+        col.add(button(R.string.home_import) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
+        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 8)
         col.add(label(R.string.home_tests, 14f), 24)
         col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 0)
         col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)

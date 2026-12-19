@@ -20,6 +20,8 @@ import io.github.mpastilles.justeson.correction.CorrectionStore
 import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.eq.EqEngine
+import io.github.mpastilles.justeson.imports.ImportLogic
+import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -48,6 +50,9 @@ class CorrectionActivity : Activity() {
     private lateinit var chart: CurveChartView
     private lateinit var filtersView: TextView
     private lateinit var editedView: TextView
+    private lateinit var verifyBtn: Button
+    private lateinit var verifyNote: TextView
+    private val legendBoxes = HashMap<Curve, CheckBox>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,7 +99,7 @@ class CorrectionActivity : Activity() {
         val legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         for ((c, res) in listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
             Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)) {
-            legend.addView(CheckBox(this).apply {
+            legend.addView(CheckBox(this).also { legendBoxes[c] = it }.apply {
                 setText(res)
                 setTextColor(chart.colorOf(c))
                 isChecked = true
@@ -109,7 +114,8 @@ class CorrectionActivity : Activity() {
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
 
         col.add(button(R.string.corr_edit) { startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 12)
-        col.add(button(R.string.corr_verify) { onVerify() }, 4)
+        verifyBtn = col.add(button(R.string.corr_verify) { onVerify() }, 4) as Button
+        verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
         col.add(button(R.string.corr_export) { onExport() }, 4)
         col.add(button(R.string.corr_delete) { onDelete() }, 16)
         setContentView(sv)
@@ -137,8 +143,18 @@ class CorrectionActivity : Activity() {
     private fun refresh() {
         val c = corr ?: return
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(c.createdAtMs))
-        infoView.text = if (c.outputName.isNullOrBlank()) getString(R.string.corr_info, date)
+        val imported = c.mode == MeasureMode.IMPORT
+        infoView.text = if (imported) getString(R.string.corr_import_info, date)
+        else if (c.outputName.isNullOrBlank()) getString(R.string.corr_info, date)
         else getString(R.string.corr_info_output, date, c.outputName)
+        // Profil importé : pas de mesure de vérification ; sans mesure (ParametricEQ), pas de courbes de mesure ni de cible.
+        verifyBtn.visibility = if (imported) View.GONE else View.VISIBLE
+        verifyNote.visibility = if (imported) View.VISIBLE else View.GONE
+        val profileOnly = ImportLogic.isProfileOnly(c)
+        for (k in listOf(Curve.AVERAGE, Curve.TARGET)) {
+            legendBoxes[k]?.visibility = if (profileOnly) View.GONE else View.VISIBLE
+            chart.setVisible(k, !profileOnly && legendBoxes[k]?.isChecked != false)
+        }
         val dev = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }
         val profileName = dev?.profiles?.firstOrNull { it.id == DeviceActions.profileIdOf(intent) }?.name ?: "?"
         infoView.text = getString(R.string.corr_device_profile, dev?.name ?: "?", profileName) + "\n" + infoView.text
@@ -178,6 +194,7 @@ class CorrectionActivity : Activity() {
 
     private fun onVerify() {
         if (corr == null) return
+        if (corr?.mode == MeasureMode.IMPORT) return
         if (!live) {
             Toast.makeText(this, R.string.corr_verify_need_active, Toast.LENGTH_LONG).show()
             return

@@ -40,6 +40,8 @@
         <activity android:name=".DeviceActivity" android:exported="false" android:label="@string/device_title" android:screenOrientation="portrait" />
         <activity android:name=".CorrectionActivity" android:exported="false" android:label="@string/corr_title" android:screenOrientation="portrait" />
         <activity android:name=".FilterEditActivity" android:exported="false" android:label="@string/edit_title" android:screenOrientation="portrait" />
+        <activity android:name=".ImportActivity" android:exported="false" android:label="@string/imp_title" android:screenOrientation="portrait" />
+        <activity android:name=".SettingsActivity" android:exported="false" android:label="@string/set_title" android:screenOrientation="portrait" />
         <activity android:name=".VerificationActivity" android:exported="false" android:label="@string/verif_title" android:screenOrientation="portrait" />
         <activity android:name=".MicTestActivity" android:exported="false" android:label="@string/home_mic" />
         <activity android:name=".EqTestActivity" android:exported="false" android:label="@string/home_eq" />

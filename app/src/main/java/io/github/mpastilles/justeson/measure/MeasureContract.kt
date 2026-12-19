@@ -76,6 +76,8 @@ data class PointResult(
     val latencyMs: Double,
     /** Dérive d'horloge estimée entre lecture et capture, ppm. */
     val clockDriftPpm: Double,
+    /** Ajout sprint 5 (moteur) : réponse corrigée par la calibration du micro importée (US-16). */
+    val micCalibrated: Boolean = false,
 )
 
 /** Un point mesuré et son poids (2 pour la place principale, par exemple). */
@@ -110,6 +112,11 @@ data class RoomResult(
     val rmsErrorAfterDb: Double,
     /** Profil au format Equalizer APO. */
     val equalizerApoText: String,
+    /**
+     * Ajout sprint 5 (moteur) : tous les points ont été corrigés par une calibration du micro ; la bande
+     * corrigée est alors 20 Hz–20 kHz. Faux : micro non calibré, bande limitée (40 Hz–5 kHz).
+     */
+    val micCalibrated: Boolean = false,
 )
 
 /** Analyse multipoint et calcul de l'EQ. Implémentation : moteur acoustique. */

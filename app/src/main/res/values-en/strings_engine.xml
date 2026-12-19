@@ -12,4 +12,7 @@
     <string name="eng_action_change">Change profile</string>
     <string name="eng_new_title">New device: %1$s</string>
     <string name="eng_new_text">Choose its category and profile.</string>
+    <string name="eng_mic_calibrated">Calibrated microphone: correction from %1$s Hz to %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Microphone calibration: %1$s</string>
+    <string name="eng_autoeq_attribution">Target curves: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT licence.</string>
 </resources>

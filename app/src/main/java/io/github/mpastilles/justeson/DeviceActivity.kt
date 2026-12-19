@@ -74,6 +74,9 @@ class DeviceActivity : Activity() {
         col.add(profilesBox, 4)
 
         col.add(button(R.string.device_measure) { newMeasure() }, 16)
+        col.add(button(R.string.device_import) {
+            startActivity(Intent(this, ImportActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(key)))
+        }, 4)
         col.add(button(R.string.device_forget) { forget() }, 16)
         setContentView(sv)
     }
