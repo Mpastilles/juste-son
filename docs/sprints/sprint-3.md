@@ -1,6 +1,6 @@
 # Sprint 3 · Appliquer et régler la correction
 
-**Statut : terminé le 19/12/2026, en attente de validation par Mathias.**
+**Statut : terminé, validé par Mathias le 19/12/2026.**
 
 ## Objectif
 La correction s'applique à tout le son du téléphone et se règle.
