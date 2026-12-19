@@ -1,60 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Haut-parleur de monitoring de studio vu de face (sans marque) + courbe de fréquence turquoise qui s'aplanit.
-     Tout le dessin tient dans un disque de rayon 33 (zone sûre de 66 dp). -->
+<!-- Enceinte de monitoring de studio complète vue de face (sans marque) : caisson, tweeter, boomer à cône
+     blanc ; courbe de fréquence turquoise qui s'aplanit par-dessus. Tout tient dans la zone sûre de 66 dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Cadre du châssis -->
-    <path android:fillColor="#FF3A4147" android:pathData="M54,54m-32.5,0a32.5,32.5 0,1 1,65 0a32.5,32.5 0,1 1,-65 0" />
-    <!-- Entrefer sombre -->
-    <path android:fillColor="#FF08090A" android:pathData="M54,54m-30.5,0a30.5,30.5 0,1 1,61 0a30.5,30.5 0,1 1,-61 0" />
-    <!-- Suspension (anneau sombre) -->
-    <path android:fillColor="#FF2C3237" android:pathData="M54,54m-28.5,0a28.5,28.5 0,1 1,57 0a28.5,28.5 0,1 1,-57 0" />
-    <path android:fillColor="#FF14171A" android:pathData="M54,54m-25.5,0a25.5,25.5 0,1 1,51 0a25.5,25.5 0,1 1,-51 0" />
-    <!-- Cône blanc -->
-    <path android:pathData="M54,54m-23.5,0a23.5,23.5 0,1 1,47 0a23.5,23.5 0,1 1,-47 0">
+    <!-- Caisson -->
+    <path android:fillColor="#FF0B0D0F" android:strokeColor="#FF59636A" android:strokeWidth="1.2"
+        android:pathData="M40,26.5L68,26.5A4.5,4.5 0,0 1,72.5 31L72.5,77A4.5,4.5 0,0 1,68 81.5L40,81.5A4.5,4.5 0,0 1,35.5 77L35.5,31A4.5,4.5 0,0 1,40 26.5Z" />
+    <!-- Tweeter : pavillon, puis dôme -->
+    <path android:fillColor="#FF2C3237" android:pathData="M54,37m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0" />
+    <path android:fillColor="#FF14171A" android:pathData="M54,37m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    <path android:fillColor="#FFC9D0D4" android:pathData="M54,37m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0" />
+    <!-- Boomer : saladier, suspension, cône blanc, cache-noyau -->
+    <path android:fillColor="#FF3A4147" android:pathData="M54,63m-14.5,0a14.5,14.5 0,1 1,29 0a14.5,14.5 0,1 1,-29 0" />
+    <path android:fillColor="#FF14171A" android:pathData="M54,63m-13,0a13,13 0,1 1,26 0a13,13 0,1 1,-26 0" />
+    <path android:pathData="M54,63m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="54"
-                android:centerY="54"
-                android:gradientRadius="24">
+            <gradient android:type="radial" android:centerX="54" android:centerY="63" android:gradientRadius="11.5">
                 <item android:color="#FFFFFFFF" android:offset="0.0" />
                 <item android:color="#FFF1F4F5" android:offset="0.6" />
                 <item android:color="#FFC9D0D4" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Cache-noyau -->
-    <path android:fillColor="#FF9AA4AA" android:pathData="M54,54m-9.6,0a9.6,9.6 0,1 1,19.2 0a9.6,9.6 0,1 1,-19.2 0" />
-    <path android:pathData="M54,54m-8.6,0a8.6,8.6 0,1 1,17.2 0a8.6,8.6 0,1 1,-17.2 0">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="51"
-                android:centerY="51"
-                android:gradientRadius="12">
-                <item android:color="#FFF8FAFA" android:offset="0.0" />
-                <item android:color="#FFB4BDC2" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- Courbe : ombre sombre pour la lisibilité sur le cône blanc, puis trait turquoise -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#9908090A"
-        android:strokeWidth="6.4"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M25,55C27,43 30,43 32,54S36,67 39,56S43,44 46,52S50,60 53,54S57,51 60,53.5S65,54 70,54L83,54" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF1EE0CE"
-        android:strokeWidth="3.6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M25,55C27,43 30,43 32,54S36,67 39,56S43,44 46,52S50,60 53,54S57,51 60,53.5S65,54 70,54L83,54" />
+    <path android:fillColor="#FF9AA4AA" android:pathData="M54,63m-4.4,0a4.4,4.4 0,1 1,8.8 0a4.4,4.4 0,1 1,-8.8 0" />
+    <path android:fillColor="#FFE9EDEF" android:pathData="M54,63m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
+    <!-- Courbe : ombre puis trait turquoise -->
+    <path android:fillColor="#00000000" android:strokeColor="#CC08090A" android:strokeWidth="5.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M27,50C29,42 31,42 33,49S37,58 40,51S44,43 47,48.5S51,54 54,50S58,48 61,49.5S66,50 70,50L81,50" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF1EE0CE" android:strokeWidth="3.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M27,50C29,42 31,42 33,49S37,58 40,51S44,43 47,48.5S51,54 54,50S58,48 61,49.5S66,50 70,50L81,50" />
 </vector>
