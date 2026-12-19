@@ -205,3 +205,11 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Écouteurs et casques : cibles Harman d'AutoEq embarquées (D28). Par défaut Harman intra 2019
   (écouteurs) et Harman casque 2018 (casques) ; variantes « sans renfort de grave » proposées pour
   la neutralité la plus stricte ; champ diffus et plate en option experte.
+
+### D31. Charte graphique — Décidée par Mathias (19/12/2026)
+- Ambiance « studio sobre » : fonds neutres (gris anthracite en sombre, gris très clair en clair),
+  une seule couleur d'accent **bleu-vert / turquoise**.
+- Thème clair et sombre, qui suit le réglage du téléphone ; les deux soignés.
+- Icône : membrane d'enceinte de monitoring de studio (cône blanc, type HS7, sans marque ni logo
+  d'un fabricant) avec une courbe de fréquence par-dessus.
+- Toujours en vues natives, sans bibliothèque (D16) ; icône en vectoriel (adaptative + monochrome).
