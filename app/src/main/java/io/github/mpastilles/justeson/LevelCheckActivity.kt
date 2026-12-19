@@ -3,7 +3,6 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -18,7 +17,10 @@ import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.PointConfig
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.asStop
+import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.asValue
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
@@ -37,23 +39,23 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         tester = MicLinearityTester(this)
         val (sv, col) = screen()
         col.add(label(R.string.level_title, 26f, bold = true))
         col.add(label(R.string.level_intro))
         startBtn = col.add(button(R.string.level_start) { begin() }.also { it.asPrimary() }, 16) as Button
         stopBtn = col.add(button(R.string.mic_stop) { stopTest(true) }.also { it.asStop(); it.visibility = View.GONE }, 16) as Button
-        stepView = col.add(label(size = 18f, bold = true), 8) as TextView
-        levelView = col.add(label(size = 22f, bold = true), 12) as TextView
+        stepView = col.add(label(size = 18f, bold = true), 16) as TextView
+        levelView = col.add(label(size = 22f, bold = true).also { it.asValue(24f) }, 16) as TextView
         adviceView = col.add(label(), 4) as TextView
-        continueBtn = col.add(button(R.string.level_continue) { goToPoints() }.also { it.visibility = View.GONE }, 12) as Button
-        col.add(button(R.string.level_skip) { goToPoints() }, 8)
+        continueBtn = col.add(button(R.string.level_continue) { goToPoints() }.also { it.asPrimary(); it.visibility = View.GONE }, 16) as Button
+        col.add(button(R.string.level_skip) { goToPoints() }.also { it.asTextButton() }, 8)
         setContentView(sv)
     }
 
     private fun begin() {
         if (running) return
+        startBtn.asPrimary()
         running = true
         levelView.text = ""
         adviceView.text = ""
@@ -102,12 +104,12 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
         stepView.text = ""
         val advice = LevelGuide.advise(result.verdict, result.levelHighDbfs, result.deltaDb)
         val (color, textRes) = when (advice) {
-            LevelAdvice.OK -> Color.rgb(0x2E, 0x7D, 0x32) to R.string.advice_ok
-            LevelAdvice.RAISE -> Color.rgb(0xE6, 0x51, 0x00) to R.string.advice_raise
-            LevelAdvice.LOWER -> Color.rgb(0xE6, 0x51, 0x00) to R.string.advice_lower
-            LevelAdvice.LIMITER_LIGHT -> Color.rgb(0x2E, 0x7D, 0x32) to R.string.advice_limiter_light
-            LevelAdvice.LIMITER_REDO -> Color.rgb(0xC6, 0x28, 0x28) to R.string.advice_limiter_redo
-            LevelAdvice.INCONCLUSIVE -> Color.rgb(0x61, 0x61, 0x61) to R.string.explain_inconclusive
+            LevelAdvice.OK -> getColor(R.color.js_ok) to R.string.advice_ok
+            LevelAdvice.RAISE -> getColor(R.color.js_warn) to R.string.advice_raise
+            LevelAdvice.LOWER -> getColor(R.color.js_warn) to R.string.advice_lower
+            LevelAdvice.LIMITER_LIGHT -> getColor(R.color.js_ok) to R.string.advice_limiter_light
+            LevelAdvice.LIMITER_REDO -> getColor(R.color.js_error) to R.string.advice_limiter_redo
+            LevelAdvice.INCONCLUSIVE -> getColor(R.color.js_text2) to R.string.explain_inconclusive
         }
         levelView.setTextColor(color)
         levelView.text = getString(R.string.level_value, String.format(Locale.getDefault(), "%.1f", result.levelHighDbfs))
@@ -115,13 +117,13 @@ class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
         if (advice == LevelAdvice.LIMITER_LIGHT) {
             MeasureSession.config = PointConfig(sweepPeakDbfs = LIGHT_LIMITER_SWEEP_DBFS)
         }
-        if (advice == LevelAdvice.OK || advice == LevelAdvice.LIMITER_LIGHT) continueBtn.visibility = View.VISIBLE
+        if (advice == LevelAdvice.OK || advice == LevelAdvice.LIMITER_LIGHT) { continueBtn.visibility = View.VISIBLE; startBtn.asSecondary() }
     }
 
     override fun onError(message: String) {
         stopTest(false)
         stepView.text = ""
-        levelView.setTextColor(Color.rgb(0xC6, 0x28, 0x28))
+        levelView.setTextColor(getColor(R.color.js_error))
         levelView.setText(R.string.mic_error)
         adviceView.text = message
     }

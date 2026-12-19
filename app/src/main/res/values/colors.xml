@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Charte « studio sobre » (D31) : thème clair. Le thème sombre redéfinit les mêmes noms dans values-night. -->
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="js_bg">#F4F6F7</color>
+    <color name="js_surface">#FFFFFF</color>
+    <color name="js_surface2">#E8ECEE</color>
+    <color name="js_divider">#D5DBDF</color>
+    <color name="js_outline">#8A969D</color>
+    <color name="js_text">#14181B</color>
+    <color name="js_text2">#4A555C</color>
+    <color name="js_accent">#00736A</color>
+    <color name="js_on_accent">#FFFFFF</color>
+    <color name="js_accent_soft">#DDF1EE</color>
+    <color name="js_error">#B3261E</color>
+    <color name="js_error_soft">#F9E1DF</color>
+    <color name="js_warn">#8A5300</color>
+    <color name="js_warn_soft">#FBEBCF</color>
+    <color name="js_ok">#1B6E3C</color>
+    <color name="js_ok_soft">#DDF0E4</color>
+    <color name="js_stop">#B3261E</color>
+    <color name="js_on_stop">#FFFFFF</color>
+    <!-- Courbes -->
+    <color name="js_curve_before">#B85C00</color>
+    <color name="js_curve_after">#00736A</color>
+    <color name="js_curve_target">#4A555C</color>
+    <color name="js_curve_corr">#6747B8</color>
+    <color name="js_chart_grid">#1F000000</color>
+    <color name="js_chart_zero">#66000000</color>
+    <color name="js_chart_outband">#14000000</color>
 </resources>

@@ -33,6 +33,7 @@ class MeasureFlowTest {
     @Test fun dbRangeDefaultAndExpanded() {
         assertEquals(-20.0 to 15.0, ChartScale.dbRange(listOf(doubleArrayOf(-3.0, 4.0))))
         assertEquals(-25.0 to 20.0, ChartScale.dbRange(listOf(doubleArrayOf(-21.0, 16.5))))
+        assertEquals(-30.0 to 20.0, ChartScale.dbRange(listOf(doubleArrayOf(-62.0, 31.0))))
     }
 
     @Test fun roomSlotsCountAndLabels() {

@@ -23,13 +23,12 @@ class PositionsView(context: Context) : View(context) {
     var onSlotTapped: ((Int) -> Unit)? = null
     var caption: String = ""
 
-    private val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
-    private val ink = if (night) 0xFFE0E0E0.toInt() else 0xFF424242.toInt()
-    private val fill = if (night) 0xFF2B2B2B.toInt() else 0xFFEFEFEF.toInt()
-    private val accent = if (night) 0xFF64B5F6.toInt() else 0xFF1565C0.toInt()
-    private val green = 0xFF2E7D32.toInt()
-    private val red = 0xFFC62828.toInt()
+    private val ink = context.col(io.github.mpastilles.justeson.R.color.js_text2)
+    private val fill = context.col(io.github.mpastilles.justeson.R.color.js_surface2)
+    private val accent = context.col(io.github.mpastilles.justeson.R.color.js_accent)
+    private val glyph = context.col(io.github.mpastilles.justeson.R.color.js_bg)
+    private val green = context.col(io.github.mpastilles.justeson.R.color.js_ok)
+    private val red = context.col(io.github.mpastilles.justeson.R.color.js_error)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dotR = dp(15).toFloat()
 
@@ -44,7 +43,14 @@ class PositionsView(context: Context) : View(context) {
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
         val h = if (mode == MeasureMode.CAR) (w * 0.95f).toInt() else (w * 0.85f).toInt()
-        setMeasuredDimension(w, h)
+        // Paysage : plafonné à 65 % de la hauteur de l'écran pour laisser les boutons accessibles.
+        val cap = (context.screenHeightPx() * 0.65f).toInt()
+        setMeasuredDimension(w, minOf(h, cap).coerceAtLeast(minOf(context.dp(160), h)))
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        invalidate()
     }
 
     private fun px(s: PointSlot): Pair<Float, Float> {
@@ -67,7 +73,7 @@ class PositionsView(context: Context) : View(context) {
     }
 
     private fun drawHead(c: Canvas, cx: Float, cy: Float) {
-        val r = width * 0.14f
+        val r = minOf(width, height) * 0.14f
         p.color = fill
         c.drawCircle(cx, cy, r, p)
         p.style = Paint.Style.STROKE
@@ -115,7 +121,7 @@ class PositionsView(context: Context) : View(context) {
         p.style = Paint.Style.FILL
         p.color = when (st) { PointState.OK -> green; PointState.FAILED -> red; PointState.TODO -> if (isCurrent) accent else ink }
         c.drawCircle(x, y, dotR, p)
-        p.color = 0xFFFFFFFF.toInt()
+        p.color = glyph
         p.strokeWidth = dp(3).toFloat()
         p.style = Paint.Style.STROKE
         p.strokeCap = Paint.Cap.ROUND

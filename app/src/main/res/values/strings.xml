@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 5).</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 6).</string>
     <string name="home_eq">Test EQ global</string>
     <string name="home_mic">Test du micro</string>
     <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>
@@ -244,7 +244,7 @@
     <string name="device_rename">Renommer</string>
     <string name="device_rename_title">Nom de l’appareil</string>
     <string name="device_category">Catégorie</string>
-    <string name="device_category_hint">La catégorie choisit la courbe cible proposée pour une nouvelle mesure (enceinte et autre : pièce ; voiture : voiture ; écouteurs et casque : plate).</string>
+    <string name="device_category_hint">La catégorie choisit la courbe cible proposée pour une nouvelle mesure (enceinte et autre : pièce ; voiture : voiture ; écouteurs : Harman intra 2019 ; casque : Harman casque 2018).</string>
     <string name="device_category_unset">Choisissez une catégorie : cet appareil est encore « nouveau ».</string>
     <string name="device_enabled">Correction activée pour cet appareil</string>
     <string name="device_enabled_hint">Désactivée, la correction n’est pas appliquée à cet appareil, mais ses profils sont conservés.</string>
@@ -342,4 +342,5 @@
     <string name="set_about_autoeq">Courbes cibles : AutoEq, © 2018-2022 Jaakko Pasanen, licence MIT</string>
     <string name="set_about_mit_show">Afficher la licence MIT</string>
     <string name="set_about_mit_title">Licence MIT (AutoEq)</string>
+    <string name="mini_curve_desc">Courbe d’égalisation, %d filtres</string>
 </resources>

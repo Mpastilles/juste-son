@@ -3,7 +3,6 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
@@ -11,7 +10,12 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.chip
+import io.github.mpastilles.justeson.ui.listRow
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -27,17 +31,16 @@ class DevicesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         val (sv, col) = screen()
         col.add(label(R.string.dev_title, 26f, bold = true))
         col.add(label(R.string.dev_intro, 14f))
 
         btBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        btBox.addView(label(R.string.bt_perm_banner, 14f).also { (it as TextView).setTextColor(Color.rgb(0xE6, 0x51, 0x00)) })
+        btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
         btBox.addView(button(R.string.bt_perm_ok) {
             DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { }
-        })
-        col.add(btBox, 12)
+        }.also { it.asPrimary() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.add(btBox, 16)
 
         legacyView = col.add(label(size = 14f), 8) as TextView
         emptyView = col.add(label(R.string.dev_empty), 16) as TextView
@@ -74,34 +77,24 @@ class DevicesActivity : Activity() {
         val devices = DeviceLogic.sortForList(reg.all())
         emptyView.visibility = if (devices.isEmpty()) View.VISIBLE else View.GONE
         for (d in devices) {
-            val box = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(14), dp(10), dp(14), dp(12))
-                setBackgroundColor(0x1A808080)
-                isClickable = true
-                setOnClickListener {
-                    startActivity(Intent(this@DevicesActivity, DeviceActivity::class.java)
-                        .putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(d.key)))
-                }
+            val box = listRow {
+                startActivity(Intent(this@DevicesActivity, DeviceActivity::class.java)
+                    .putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(d.key)))
             }
-            val head = StringBuilder(d.name)
-            if (d.category == null) head.append("  ·  ").append(getString(R.string.dev_new_badge))
-            box.addView(TextView(this).apply {
-                text = head
-                textSize = 18f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                if (d.category == null) setTextColor(Color.rgb(0x15, 0x65, 0xC0))
-            })
+            box.addView(label(size = 18f, bold = true).apply { text = d.name })
             val cat = d.category?.let { getString(it.labelRes()) } ?: getString(R.string.dev_category_unset)
             val state = getString(if (d.enabled) R.string.dev_state_on else R.string.dev_state_off)
             val profile = d.activeProfile?.name ?: getString(R.string.dev_no_profile)
-            box.addView(TextView(this).apply { text = getString(R.string.dev_row_info, cat, state, profile); textSize = 14f })
-            if (d.key == current) box.addView(TextView(this).apply {
-                text = getString(R.string.dev_current_badge)
-                textSize = 13f
-                setTextColor(Color.rgb(0x2E, 0x7D, 0x32))
-            })
-            list.add(box, 10)
+            box.addView(label(size = 14f).apply { text = getString(R.string.dev_row_info, cat, state, profile) })
+            // Courbe d’égalisation du profil actif (sprint 6)
+            d.activeProfile?.let { ap -> box.addView(io.github.mpastilles.justeson.ui.MiniCurveView(this).apply { setCorrection(ap.correction) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
+            // Puces d'état : toujours un texte, jamais la couleur seule
+            val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            if (d.category == null) chips.addView(chip(getString(R.string.dev_new_badge), ChipKind.ACCENT))
+            if (d.key == current) chips.addView(chip(getString(R.string.dev_current_badge), ChipKind.OK),
+                LinearLayout.LayoutParams(-2, -2).apply { if (chips.childCount > 0) marginStart = dp(8) })
+            if (chips.childCount > 0) box.addView(chips, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(8) })
+            list.add(box, 8)
         }
     }
 

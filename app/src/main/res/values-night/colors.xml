@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Charte « studio sobre » (D31) : thème sombre. -->
+<resources>
+    <color name="js_bg">#121416</color>
+    <color name="js_surface">#1B1E21</color>
+    <color name="js_surface2">#262A2E</color>
+    <color name="js_divider">#2E3338</color>
+    <color name="js_outline">#6B767D</color>
+    <color name="js_text">#E8ECEE</color>
+    <color name="js_text2">#A3ADB3</color>
+    <color name="js_accent">#4FD1C5</color>
+    <color name="js_on_accent">#00201D</color>
+    <color name="js_accent_soft">#17332F</color>
+    <color name="js_error">#FF8F86</color>
+    <color name="js_error_soft">#3D2220</color>
+    <color name="js_warn">#E8B04A</color>
+    <color name="js_warn_soft">#3A2E16</color>
+    <color name="js_ok">#6FCF97</color>
+    <color name="js_ok_soft">#1B3426</color>
+    <color name="js_stop">#C62828</color>
+    <color name="js_on_stop">#FFFFFF</color>
+    <color name="js_curve_before">#FFA74D</color>
+    <color name="js_curve_after">#4FD1C5</color>
+    <color name="js_curve_target">#A3ADB3</color>
+    <color name="js_curve_corr">#B9A5FF</color>
+    <color name="js_chart_grid">#26FFFFFF</color>
+    <color name="js_chart_zero">#80FFFFFF</color>
+    <color name="js_chart_outband">#1FFFFFFF</color>
+</resources>

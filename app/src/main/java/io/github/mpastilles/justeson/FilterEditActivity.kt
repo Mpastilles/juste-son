@@ -22,6 +22,10 @@ import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.asValue
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -43,7 +47,6 @@ class FilterEditActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val c = store.load()
         if (c == null) { finish(); return }
@@ -55,24 +58,20 @@ class FilterEditActivity : Activity() {
         col.add(label(R.string.edit_intro, 14f))
         chart = CurveChartView(this)
         col.add(chart, 8)
-        val legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for ((cv, res) in listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
-            Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)) {
-            legend.addView(TextView(this).apply { setText(res); setTextColor(chart.colorOf(cv)); textSize = 14f })
-        }
-        col.add(legend, 4)
-        preampView = col.add(label(size = 15f, bold = true), 8) as TextView
+        col.add(curveLegend(listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
+            Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)), 8)
+        preampView = col.add(label(size = 15f, bold = true).also { it.asValue(16f) }, 16) as TextView
 
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.add(list, 8)
 
         limitView = col.add(label(R.string.edit_limit, 13f)) as TextView
-        col.add(button(R.string.edit_add_peak) { add(FilterType.PEAKING) }, 8)
-        col.add(button(R.string.edit_add_low) { add(FilterType.LOW_SHELF) }, 0)
-        col.add(button(R.string.edit_add_high) { add(FilterType.HIGH_SHELF) }, 0)
-        col.add(button(R.string.edit_reset) { reset() }, 16)
-        col.add(button(R.string.edit_save) { save() }.also { it.asPrimary() }, 8)
-        col.add(button(R.string.cancel) { finish() }, 4)
+        col.add(button(R.string.edit_add_peak) { add(FilterType.PEAKING) }, 16)
+        col.add(button(R.string.edit_add_low) { add(FilterType.LOW_SHELF) }, 8)
+        col.add(button(R.string.edit_add_high) { add(FilterType.HIGH_SHELF) }, 8)
+        col.add(button(R.string.edit_reset) { reset() }.also { it.asTextButton() }, 8)
+        col.add(button(R.string.edit_save) { save() }.also { it.asPrimary() }, 24)
+        col.add(button(R.string.cancel) { finish() }.also { it.asTextButton() }, 8)
         setContentView(sv)
         rebuild()
         update()
@@ -137,17 +136,11 @@ class FilterEditActivity : Activity() {
     }
 
     private fun rowView(index: Int, row: Row): View {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(12))
-            setBackgroundColor(0x1A808080)
-        }
+        val box = card()
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
         head.addView(
-            TextView(this).apply {
+            label(size = 16f, bold = true).apply {
                 text = getString(R.string.edit_filter_title, index + 1, getString(row.filter.type.labelRes()))
-                textSize = 16f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
             },
             LinearLayout.LayoutParams(0, -2, 1f),
         )
@@ -160,7 +153,7 @@ class FilterEditActivity : Activity() {
 
         val l = Locale.getDefault()
         fun slider(max: Int, progress: Int, text: () -> String, onChange: (Int) -> Unit) {
-            val tv = TextView(this).apply { textSize = 14f; this.text = text() }
+            val tv = label(size = 14f).apply { this.text = text() }
             box.addView(tv)
             box.addView(SeekBar(this).apply {
                 this.max = max
@@ -189,10 +182,7 @@ class FilterEditActivity : Activity() {
             { getString(R.string.edit_q, String.format(l, "%.2f", row.filter.q)) }) {
             row.filter = FilterEditing.clamp(row.filter.copy(q = FilterEditing.progressToQ(it)))
         }
-        box.addView(Button(this).apply {
-            setText(R.string.edit_remove)
-            setOnClickListener { rows.remove(row); rebuild(); update() }
-        })
+        box.addView(button(R.string.edit_remove) { rows.remove(row); rebuild(); update() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) })
         return box
     }
 }

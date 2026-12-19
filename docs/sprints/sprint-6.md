@@ -18,6 +18,9 @@ Donner à l'app son allure finale avant la publication (D27, D31).
   (Android 13+), et icône de notification.
 - Mise en page de tous les écrans.
 - Captures d'écran pour F-Droid (téléphone de Mathias, clair et sombre).
+- **Rotation de l’écran** (demande de Mathias) : plus de verrouillage en portrait ; une rotation ne
+  recrée pas l’écran et n’interrompt jamais une mesure ; graphiques et schémas se redessinent ;
+  écrans utilisables en paysage.
 
 ## Validation
 Mathias valide l'allure de chaque écran sur son téléphone, en clair et en sombre.

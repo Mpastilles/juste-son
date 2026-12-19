@@ -4,9 +4,7 @@ package io.github.mpastilles.justeson
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -27,7 +25,9 @@ import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.asStop
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
@@ -59,17 +59,16 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         measurer = SweepPointMeasurer(this)
         val (sv, col) = screen()
-        header = col.add(label(size = 20f, bold = true)) as TextView
+        header = col.add(label(size = 18f, bold = true)) as TextView
         view = PositionsView(this)
         view.caption = getString(if (MeasureSession.mode == MeasureMode.ROOM) R.string.schema_room else R.string.schema_car)
         view.onSlotTapped = { i -> if (!measuring) select(i) }
-        col.add(view, 4)
+        col.add(view, 8)
 
         val wRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
-        wRow.addView(TextView(this).apply { setText(R.string.weight); textSize = 16f })
+        wRow.addView(label(R.string.weight))
         weightGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL; setPadding(dp(12), 0, 0, 0) }
         for (w in MeasurePlan.WEIGHTS) {
             val rb = RadioButton(this).apply {
@@ -81,7 +80,7 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
             weightGroup.addView(rb)
         }
         wRow.addView(weightGroup)
-        col.add(wRow, 4)
+        col.add(wRow, 8)
 
         col.add(label(R.string.point_reminder, size = 14f), 8)
         stepView = col.add(label(size = 16f, bold = true), 8) as TextView
@@ -91,15 +90,14 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
         stopBtn = col.add(button(R.string.mic_stop) { stopMeasure(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
         statusView = col.add(label(size = 18f, bold = true), 8) as TextView
         detailsView = col.add(label(size = 14f)) as TextView
-        errorView = col.add(label()) as TextView
-        errorView.setTextColor(Color.rgb(0xE5, 0x39, 0x35))
+        errorView = col.add(notice(ChipKind.ERROR), 8) as TextView
 
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        redoBtn = Button(this).apply { setText(R.string.point_redo); setOnClickListener { onMeasureClicked() } }
-        nextBtn = Button(this).apply { setText(R.string.point_next); setOnClickListener { next() } }
-        row.addView(redoBtn, LinearLayout.LayoutParams(0, -2, 1f))
+        redoBtn = button(R.string.point_redo) { onMeasureClicked() }
+        nextBtn = button(R.string.point_next) { next() }.also { it.asPrimary() }
+        row.addView(redoBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
         row.addView(nextBtn, LinearLayout.LayoutParams(0, -2, 1f))
-        col.add(row, 4)
+        col.add(row, 8)
         resultBtn = col.add(button(R.string.point_see_result) { stopMeasure(false); openResult() }, 16) as Button
         setContentView(sv)
 
@@ -168,11 +166,11 @@ class PointsActivity : Activity(), PointMeasurer.Listener {
     private fun showPointResult(r: PointResult) {
         val l = Locale.getDefault()
         if (r.ok) {
-            statusView.setTextColor(Color.rgb(0x2E, 0x7D, 0x32))
+            statusView.setTextColor(getColor(R.color.js_ok))
             statusView.setText(R.string.point_valid)
             detailsView.text = getString(R.string.point_details, String.format(l, "%.0f", r.snrDb), String.format(l, "%.0f", r.latencyMs))
         } else {
-            statusView.setTextColor(Color.rgb(0xC6, 0x28, 0x28))
+            statusView.setTextColor(getColor(R.color.js_error))
             statusView.setText(R.string.point_to_redo)
             detailsView.text = r.message
         }

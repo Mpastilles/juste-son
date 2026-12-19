@@ -18,7 +18,12 @@ import io.github.mpastilles.justeson.devices.DeviceKey
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.devices.KnownDevice
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -46,38 +51,41 @@ class DeviceActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         key = DeviceActions.keyOf(intent) ?: run { finish(); return }
         val (sv, col) = screen()
         col.add(label(R.string.device_title, 14f))
         nameView = col.add(label(size = 26f, bold = true)) as TextView
         keyView = col.add(label(size = 12f)) as TextView
-        col.add(button(R.string.device_rename) { rename() }, 4)
+        col.add(button(R.string.device_rename) { rename() }, 8)
 
-        col.add(label(R.string.device_category, 18f, bold = true), 16)
-        categoryBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.add(categoryBox)
-        categoryNote = col.add(label(R.string.device_category_unset, 13f)) as TextView
+        col.add(label(R.string.device_category, 18f, bold = true), 24)
+        categoryBox = card()
+        col.add(categoryBox, 8)
+        categoryNote = col.add(notice(ChipKind.WARN).also { it.setText(R.string.device_category_unset) }, 8) as TextView
         col.add(label(R.string.device_category_hint, 13f))
 
         enabledSwitch = Switch(this).apply {
             setText(R.string.device_enabled)
-            textSize = 18f
+            textSize = 16f
+            setTextColor(getColor(R.color.js_text))
+            minHeight = dp(48)
             setOnCheckedChangeListener { _, on -> if (!updating) setEnabled(on) }
         }
-        col.add(enabledSwitch, 16)
-        col.add(label(R.string.device_enabled_hint, 13f))
+        val enabledCard = card()
+        enabledCard.addView(enabledSwitch)
+        col.add(enabledCard, 24)
+        col.add(label(R.string.device_enabled_hint, 13f), 4)
 
-        col.add(label(R.string.device_profiles, 18f, bold = true), 16)
+        col.add(label(R.string.device_profiles, 18f, bold = true), 24)
         col.add(label(R.string.device_profiles_hint, 13f))
         profilesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.add(profilesBox, 4)
+        col.add(profilesBox, 8)
 
-        col.add(button(R.string.device_measure) { newMeasure() }, 16)
+        col.add(button(R.string.device_measure) { newMeasure() }.also { it.asPrimary() }, 24)
         col.add(button(R.string.device_import) {
             startActivity(Intent(this, ImportActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(key)))
-        }, 4)
-        col.add(button(R.string.device_forget) { forget() }, 16)
+        }, 8)
+        col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
     }
 
@@ -131,22 +139,20 @@ class DeviceActivity : Activity() {
         })
         if (d.profiles.isEmpty()) profilesBox.addView(label(R.string.device_profiles_empty, 14f))
         for (p in d.profiles) {
-            val box = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(10), dp(4), dp(10), dp(8))
-                setBackgroundColor(0x1A808080)
-            }
+            val box = card().apply { setPadding(dp(8), dp(4), dp(8), dp(8)) }
             box.addView(RadioButton(this).apply {
                 text = p.name
-                textSize = 17f
                 isChecked = d.activeProfileId == p.id
                 setOnClickListener { change { it.copy(activeProfileId = p.id) } }
             })
             val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(p.correction.createdAtMs))
-            box.addView(TextView(this).apply { text = getString(R.string.device_profile_date, date); textSize = 13f; setPadding(dp(32), 0, 0, 0) })
+            box.addView(label(size = 13f).apply { text = getString(R.string.device_profile_date, date); setPadding(dp(32), 0, 0, dp(4)) })
+            box.addView(io.github.mpastilles.justeson.ui.MiniCurveView(this).apply { setCorrection(p.correction) }, LinearLayout.LayoutParams(-1, -2).apply { marginStart = dp(8); marginEnd = dp(8); bottomMargin = dp(4) })
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             fun small(res: Int, onClick: () -> Unit) = Button(this).apply {
                 setText(res)
+                asTextButton()
+                setPadding(dp(4), dp(8), dp(4), dp(8))
                 setOnClickListener { onClick() }
             }.also { row.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
             small(R.string.device_profile_open) {

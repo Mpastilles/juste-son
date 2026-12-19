@@ -22,7 +22,12 @@ import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.safety.NoiseWarning
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asSecondary
+import io.github.mpastilles.justeson.ui.asValue
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
@@ -55,17 +60,17 @@ class MeasureSetupActivity : Activity() {
         col.add(label(if (verify) R.string.verif_setup_title else R.string.setup_title, 26f, bold = true))
         if (verify) col.add(label(R.string.verif_setup_intro))
 
-        choices.add(col.add(label(R.string.setup_mode, 18f, bold = true), 12))
-        val modeGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        choices.add(col.add(label(R.string.setup_mode, 18f, bold = true), 16))
+        val modeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val roomRb = RadioButton(this).apply { setText(R.string.mode_room); id = View.generateViewId() }
         val carRb = RadioButton(this).apply { setText(R.string.mode_car); id = View.generateViewId() }
         modeGroup.addView(roomRb)
         modeGroup.addView(carRb)
         roomRb.isChecked = true
-        choices.add(col.add(modeGroup))
+        choices.add(col.add(card().also { it.addView(modeGroup) }, 8))
 
-        choices.add(col.add(label(R.string.setup_target, 18f, bold = true), 12))
-        targetGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        choices.add(col.add(label(R.string.setup_target, 18f, bold = true), 16))
+        targetGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val ids = HashMap<TargetKind, Int>()
         for ((k, res) in listOf(TargetKind.ROOM to R.string.target_room, TargetKind.FLAT to R.string.target_flat, TargetKind.CAR to R.string.target_car)) {
             val rb = RadioButton(this).apply { setText(res); id = View.generateViewId() }
@@ -74,26 +79,29 @@ class MeasureSetupActivity : Activity() {
         }
         targetGroup.check(ids.getValue(TargetKind.ROOM))
         targetGroup.setOnCheckedChangeListener { _, id -> target = ids.entries.first { it.value == id }.key }
-        choices.add(col.add(targetGroup))
+        choices.add(col.add(card().also { it.addView(targetGroup) }, 8))
 
-        pointsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        pointsRow.addView(TextView(this).apply { setText(R.string.setup_points); textSize = 16f }, LinearLayout.LayoutParams(0, -2, 1f))
-        pointsValue = TextView(this).apply { textSize = 20f; gravity = Gravity.CENTER; minWidth = dp(40) }
-        pointsRow.addView(Button(this).apply { text = "−"; setOnClickListener { setPoints(points - 1) } })
-        pointsRow.addView(pointsValue)
-        pointsRow.addView(Button(this).apply { text = "+"; setOnClickListener { setPoints(points + 1) } })
-        choices.add(col.add(pointsRow, 12))
+        pointsRow = card()
+        val pointsLine = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        pointsLine.addView(label(R.string.setup_points).also { it.setPadding(0, 0, 0, 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+        pointsValue = TextView(this).apply { asValue(20f); setTextColor(getColor(R.color.js_text)); gravity = Gravity.CENTER; minWidth = dp(48) }
+        pointsLine.addView(Button(this).apply { text = "−"; asSecondary(); minWidth = dp(48); contentDescription = "−"; setOnClickListener { setPoints(points - 1) } })
+        pointsLine.addView(pointsValue)
+        pointsLine.addView(Button(this).apply { text = "+"; asSecondary(); minWidth = dp(48); contentDescription = "+"; setOnClickListener { setPoints(points + 1) } })
+        pointsRow.addView(pointsLine)
+        choices.add(col.add(pointsRow, 8))
         setPoints(points)
 
-        col.add(label(R.string.setup_placement_title, 18f, bold = true), 12)
-        col.add(label(R.string.setup_placement))
+        col.add(label(R.string.setup_placement_title, 18f, bold = true), 24)
+        col.add(label(R.string.setup_placement, 14f))
 
-        carBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
+        carBox = card()
+        carBox.visibility = View.GONE
         carBox.addView(label(R.string.car_title, 18f, bold = true))
-        carBox.addView(label(R.string.car_conditions))
+        carBox.addView(label(R.string.car_conditions, 14f))
         carCheck = CheckBox(this).apply { setText(R.string.car_confirm) }
         carBox.addView(carCheck)
-        col.add(carBox, 12)
+        col.add(carBox, 16)
 
         modeGroup.setOnCheckedChangeListener { _, id ->
             mode = if (id == carRb.id) MeasureMode.CAR else MeasureMode.ROOM
@@ -103,9 +111,10 @@ class MeasureSetupActivity : Activity() {
             pointsRow.visibility = if (mode == MeasureMode.CAR) View.GONE else View.VISIBLE
         }
 
-        warnView = col.add(label(), 8) as TextView
-        errorView = col.add(label(), 4) as TextView
-        errorView.setTextColor(android.graphics.Color.rgb(0xE5, 0x39, 0x35))
+        warnView = col.add(notice(ChipKind.WARN), 16) as TextView
+        warnView.visibility = View.GONE
+        errorView = col.add(notice(ChipKind.ERROR), 8) as TextView
+        errorView.visibility = View.GONE
         col.add(button(R.string.setup_continue) { onContinue() }.also { it.asPrimary() }, 16)
         if (verified != null) {
             // Vérification : même mode, même cible et même nombre de points que la mesure d'origine.

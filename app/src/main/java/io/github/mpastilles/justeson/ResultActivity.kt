@@ -4,12 +4,10 @@ package io.github.mpastilles.justeson
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -20,7 +18,11 @@ import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.correction.FilterConversion
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.curveLegend
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.measure.RoomResult
 import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.measure.WeightedPoint
@@ -50,15 +52,25 @@ class ResultActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         target = MeasureSession.target
         val (sv, col) = screen()
         col.add(label(R.string.result_title, 26f, bold = true))
         if (MeasureSession.demo) {
-            col.add(label(R.string.result_demo, 16f, bold = true).also { (it as TextView).setTextColor(Color.rgb(0xE6, 0x51, 0x00)) })
+            col.add(notice(ChipKind.WARN).also { it.setText(R.string.result_demo) }, 8)
         }
-        col.add(label(R.string.setup_target, 16f, bold = true), 4)
-        val group = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        statusView = col.add(label(), 4) as TextView
+        chart = CurveChartView(this)
+        col.add(chart, 8)
+
+        col.add(curveLegend(
+            listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
+                Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted),
+            onToggle = { c, on -> chart.setVisible(c, on) },
+        ), 8)
+        col.add(label(R.string.curve_band_note, 13f))
+
+        col.add(label(R.string.setup_target, 18f, bold = true), 16)
+        val group = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val ids = HashMap<TargetKind, Int>()
         for ((k, res) in listOf(TargetKind.ROOM to R.string.target_room, TargetKind.FLAT to R.string.target_flat, TargetKind.CAR to R.string.target_car)) {
             val rb = RadioButton(this).apply { setText(res); id = View.generateViewId() }
@@ -71,34 +83,18 @@ class ResultActivity : Activity() {
             MeasureSession.target = target
             compute()
         }
-        col.add(group)
+        col.add(card().also { it.addView(group) }, 8)
 
-        statusView = col.add(label(), 4) as TextView
-        chart = CurveChartView(this)
-        col.add(chart, 4)
-
-        val legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for ((c, res) in listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
-            Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)) {
-            legend.addView(CheckBox(this).apply {
-                setText(res)
-                setTextColor(chart.colorOf(c))
-                isChecked = true
-                setOnCheckedChangeListener { _, on -> chart.setVisible(c, on) }
-            })
-        }
-        col.add(legend, 4)
-        col.add(label(R.string.curve_band_note, 13f))
-
-        infoView = col.add(label(size = 15f), 8) as TextView
-        applyNote = col.add(label(R.string.result_apply_replace, 14f), 12) as TextView
+        val infoCard = card()
+        infoView = label(size = 15f)
+        infoCard.addView(infoView)
+        col.add(infoCard, 16)
+        applyNote = col.add(label(R.string.result_apply_replace, 14f), 16) as TextView
         applyNote.visibility = View.GONE
-        applyBtn = col.add(button(R.string.result_apply) { applyCorrection() }.also { it.asPrimary() }, 4)
+        applyBtn = col.add(button(R.string.result_apply) { applyCorrection() }.also { it.asPrimary() }, 8)
         applyBtn.visibility = View.GONE
-        copyBtn = col.add(button(R.string.result_copy) { copyProfile() }, 12)
+        copyBtn = col.add(button(R.string.result_copy) { copyProfile() }, 8)
         copyBtn.visibility = View.GONE
-        applyBtn.visibility = View.GONE
-        applyNote.visibility = View.GONE
         setContentView(sv)
         compute()
     }
@@ -128,7 +124,7 @@ class ResultActivity : Activity() {
         applyNote.visibility = View.GONE
         infoView.text = ""
         statusView.text = getString(R.string.result_error, e.message ?: e.javaClass.simpleName)
-        statusView.setTextColor(Color.rgb(0xE5, 0x39, 0x35))
+        statusView.setTextColor(getColor(R.color.js_error))
     }
 
     private fun show(r: RoomResult) {

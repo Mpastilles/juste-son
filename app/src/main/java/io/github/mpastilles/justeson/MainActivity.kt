@@ -11,6 +11,8 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.card
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
@@ -32,18 +34,22 @@ class MainActivity : Activity() {
                 true
             }
         }
-        col.add(label(R.string.home_subtitle))
-        col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 24)
-        col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 12)
+        col.add(label(R.string.home_subtitle, 14f))
+        // Carte d'état : sortie audio et profil actif
+        val status = card()
+        output = label() as TextView
+        status.addView(output)
+        col.add(status, 16)
+        // Une seule action principale
+        col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 16)
+        col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
         col.add(button(R.string.home_import) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
         col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 8)
-        col.add(label(R.string.home_tests, 14f), 24)
-        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 0)
-        col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
-        output = label() as TextView
-        col.add(output, 24)
+        col.add(label(R.string.home_tests, 18f, bold = true), 24)
+        col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { it.asTextButton() }, 0)
+        col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { it.asTextButton() }, 0)
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
-        col.add(label().apply { text = getString(R.string.home_version, version) }, 16)
+        col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 16)
         setContentView(sv)
     }
 

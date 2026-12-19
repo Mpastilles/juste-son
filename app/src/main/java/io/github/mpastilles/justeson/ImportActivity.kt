@@ -3,7 +3,6 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -38,6 +37,9 @@ import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.curveLegend
+import io.github.mpastilles.justeson.ui.gridDp
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.describeFilters
 import io.github.mpastilles.justeson.ui.dp
@@ -99,7 +101,6 @@ class ImportActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         selectedKey = DeviceActions.keyOf(intent)
         selectedKey?.let { k -> target = ImportLogic.defaultTarget(registry.get(k)?.category) }
 
@@ -111,47 +112,43 @@ class ImportActivity : Activity() {
         defaultColors = statusView.textColors
 
         resultBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        col.add(resultBox, 8)
+        col.add(resultBox, 16)
 
         // Cible (réponses seulement)
-        targetBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        targetBox = card()
         targetBox.addView(label(R.string.imp_target_title, 18f, bold = true))
         targetBox.addView(label(R.string.imp_target_intro, 13f))
         resultBox.addView(targetBox, matchWrap(8))
 
         // Courbes et filtres
-        curvesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        curvesBox = card()
         curvesBox.addView(label(R.string.imp_result_title, 18f, bold = true))
         chart = CurveChartView(this)
         curvesBox.addView(chart, matchWrap(4))
-        val legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for ((c, res) in listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
-            Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)) {
-            legend.addView(CheckBox(this).apply {
-                setText(res); setTextColor(chart.colorOf(c)); isChecked = true
-                setOnCheckedChangeListener { _, on -> chart.setVisible(c, on) }
-            })
-        }
-        curvesBox.addView(legend)
-        rmsView = TextView(this).apply { textSize = 15f; setPadding(0, dp(6), 0, dp(6)) }
+        curvesBox.addView(curveLegend(
+            listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
+                Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted),
+            onToggle = { c, on -> chart.setVisible(c, on) },
+        ))
+        rmsView = label(size = 15f)
         curvesBox.addView(rmsView)
-        liveView = TextView(this).apply { textSize = 14f; setPadding(0, dp(4), 0, dp(6)); visibility = View.GONE }
+        liveView = label(size = 14f).apply { visibility = View.GONE }
         curvesBox.addView(liveView)
         curvesBox.addView(label(R.string.imp_filters_title, 18f, bold = true), matchWrap(8))
-        filtersView = TextView(this).apply { textSize = 15f }
+        filtersView = label(size = 15f)
         curvesBox.addView(filtersView)
         resultBox.addView(curvesBox, matchWrap(12))
 
         // Calibration de micro
-        micBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        micBox = card()
         micBox.addView(label(R.string.imp_mic_title, 18f, bold = true))
-        micInfo = TextView(this).apply { textSize = 15f; setPadding(0, dp(4), 0, dp(8)) }
+        micInfo = label(size = 15f)
         micBox.addView(micInfo)
         micBox.addView(button(R.string.imp_mic_save) { saveMicCalibration() }.also { it.asPrimary() })
         resultBox.addView(micBox, matchWrap(12))
 
         // Enregistrement comme profil
-        saveBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        saveBox = card()
         saveBox.addView(label(R.string.imp_save_title, 18f, bold = true))
         devicesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         saveBox.addView(devicesBox, matchWrap(4))
@@ -188,7 +185,7 @@ class ImportActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun matchWrap(topDp: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(topDp) }
+    private fun matchWrap(topDp: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(gridDp(topDp)) }
 
     // --- Choix et lecture du fichier ---------------------------------------------------------------
 
@@ -244,7 +241,7 @@ class ImportActivity : Activity() {
 
     private fun setStatus(text: String, error: Boolean) {
         statusView.text = text
-        if (error) statusView.setTextColor(Color.rgb(0xC6, 0x28, 0x28)) else statusView.setTextColor(defaultColors)
+        if (error) statusView.setTextColor(getColor(R.color.js_error)) else statusView.setTextColor(defaultColors)
         statusView.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
@@ -331,12 +328,11 @@ class ImportActivity : Activity() {
             val (l, d) = targetLabels(t)
             val rb = RadioButton(this).apply {
                 text = getString(l) + if (t == recommended) " (" + getString(R.string.imp_target_recommended) + ")" else ""
-                textSize = 16f
                 setOnClickListener { targetTouched = true; target = t; syncTargets(); compute() }
             }
             targetRadios[t] = rb
             targetBox.addView(rb, matchWrap(6))
-            targetBox.addView(TextView(this).apply { setText(d); textSize = 13f; setPadding(dp(32), 0, 0, 0) })
+            targetBox.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
         }
         syncTargets()
     }
@@ -424,7 +420,6 @@ class ImportActivity : Activity() {
         fun addRow(key: DeviceKey, text: String) {
             val rb = RadioButton(this).apply {
                 this.text = text
-                textSize = 16f
                 setOnClickListener { selectedKey = key; onDeviceChosen() }
             }
             deviceRadios[key] = rb

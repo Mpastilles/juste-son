@@ -4,7 +4,6 @@ package io.github.mpastilles.justeson
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -16,7 +15,13 @@ import io.github.mpastilles.justeson.audio.MicLinearityTester
 import io.github.mpastilles.justeson.audio.MicVerdict
 import io.github.mpastilles.justeson.safety.NoiseWarning
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asStop
+import io.github.mpastilles.justeson.ui.asValue
+import io.github.mpastilles.justeson.ui.notice
+import io.github.mpastilles.justeson.ui.setNoticeKind
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -40,18 +45,11 @@ class MicTestActivity : Activity(), MicLinearityRunner.Listener {
         val (sv, col) = screen()
         col.add(label(R.string.mic_title, 26f, bold = true))
         col.add(label(R.string.mic_intro))
-        startBtn = col.add(button(R.string.mic_start) { onStartClicked() }, 16) as Button
-        stopBtn = col.add(button(R.string.mic_stop) { stopTest() }, 16) as Button
-        stopBtn.apply {
-            setBackgroundColor(Color.rgb(0xC6, 0x28, 0x28))
-            setTextColor(Color.WHITE)
-            textSize = 22f
-            setPadding(0, dp(24), 0, dp(24))
-            visibility = View.GONE
-        }
-        warnView = col.add(label(), 8) as TextView
+        startBtn = col.add(button(R.string.mic_start) { onStartClicked() }.also { it.asPrimary() }, 16) as Button
+        stopBtn = col.add(button(R.string.mic_stop) { stopTest() }.also { it.asStop(); it.visibility = View.GONE }, 16) as Button
+        warnView = col.add(notice(ChipKind.WARN), 8) as TextView
         stepView = col.add(label(size = 18f, bold = true), 8) as TextView
-        verdictView = col.add(label(size = 22f, bold = true), 16) as TextView
+        verdictView = col.add(notice(ChipKind.NEUTRAL).also { it.asValue(20f) }, 16) as TextView
         verdictView.setPadding(dp(16), dp(16), dp(16), dp(16))
         verdictView.visibility = View.GONE
         explainView = col.add(label(), 8) as TextView
@@ -125,8 +123,7 @@ class MicTestActivity : Activity(), MicLinearityRunner.Listener {
         finished()
         stepView.text = ""
         verdictView.visibility = View.VISIBLE
-        verdictView.setBackgroundColor(Color.rgb(0x61, 0x61, 0x61))
-        verdictView.setTextColor(Color.WHITE)
+        verdictView.setNoticeKind(ChipKind.NEUTRAL)
         verdictView.text = getString(R.string.mic_error)
         explainView.text = msg
     }
@@ -147,15 +144,14 @@ class MicTestActivity : Activity(), MicLinearityRunner.Listener {
         finished()
         stepView.text = ""
         val (color, titleRes, explainRes) = when (result.verdict) {
-            MicVerdict.LINEAR -> Triple(Color.rgb(0x2E, 0x7D, 0x32), R.string.verdict_linear, R.string.explain_linear)
-            MicVerdict.LIMITER_DETECTED -> Triple(Color.rgb(0xC6, 0x28, 0x28), R.string.verdict_limiter, R.string.explain_limiter)
-            MicVerdict.TOO_QUIET -> Triple(Color.rgb(0xE6, 0x51, 0x00), R.string.verdict_quiet, R.string.explain_quiet)
-            MicVerdict.CLIPPING -> Triple(Color.rgb(0xE6, 0x51, 0x00), R.string.verdict_clipping, R.string.explain_clipping)
-            MicVerdict.INCONCLUSIVE -> Triple(Color.rgb(0x61, 0x61, 0x61), R.string.verdict_inconclusive, R.string.explain_inconclusive)
+            MicVerdict.LINEAR -> Triple(ChipKind.OK, R.string.verdict_linear, R.string.explain_linear)
+            MicVerdict.LIMITER_DETECTED -> Triple(ChipKind.ERROR, R.string.verdict_limiter, R.string.explain_limiter)
+            MicVerdict.TOO_QUIET -> Triple(ChipKind.WARN, R.string.verdict_quiet, R.string.explain_quiet)
+            MicVerdict.CLIPPING -> Triple(ChipKind.WARN, R.string.verdict_clipping, R.string.explain_clipping)
+            MicVerdict.INCONCLUSIVE -> Triple(ChipKind.NEUTRAL, R.string.verdict_inconclusive, R.string.explain_inconclusive)
         }
         verdictView.visibility = View.VISIBLE
-        verdictView.setBackgroundColor(color)
-        verdictView.setTextColor(Color.WHITE)
+        verdictView.setNoticeKind(color)
         verdictView.setText(titleRes)
         explainView.setText(explainRes)
         val l = Locale.getDefault()

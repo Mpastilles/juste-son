@@ -12,6 +12,8 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
@@ -28,14 +30,18 @@ class EqTestActivity : Activity() {
         col.add(label(R.string.eq_intro))
         toggle = Switch(this).apply {
             setText(R.string.eq_switch)
-            textSize = 20f
+            textSize = 18f
+            setTextColor(getColor(R.color.js_text))
+            minHeight = dp(56)
             setOnCheckedChangeListener { _, on -> if (!updating) onToggle(on) }
         }
-        col.add(toggle, 16)
-        col.add(label(R.string.eq_method_a, 18f, bold = true), 16)
-        globalView = col.add(label(), 0) as TextView
-        col.add(label(R.string.eq_method_b, 18f, bold = true), 16)
-        sessionsView = col.add(label(), 0) as TextView
+        col.add(card().also { it.addView(toggle) }, 16)
+        col.add(label(R.string.eq_method_a, 18f, bold = true), 24)
+        globalView = label()
+        col.add(card().also { it.addView(globalView) }, 8)
+        col.add(label(R.string.eq_method_b, 18f, bold = true), 24)
+        sessionsView = label()
+        col.add(card().also { it.addView(sessionsView) }, 8)
         setContentView(sv)
     }
 

@@ -1,4 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Justeson" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.Justeson" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/js_surface</item>
+        <item name="android:colorPrimaryDark">@color/js_bg</item>
+        <item name="android:colorAccent">@color/js_accent</item>
+        <item name="android:colorControlActivated">@color/js_accent</item>
+        <item name="android:colorControlNormal">@color/js_text2</item>
+        <item name="android:colorControlHighlight">#33FFFFFF</item>
+        <item name="android:colorBackground">@color/js_bg</item>
+        <item name="android:windowBackground">@color/js_bg</item>
+        <item name="android:textColorPrimary">@color/js_text</item>
+        <item name="android:textColorSecondary">@color/js_text2</item>
+        <item name="android:textColorHint">@color/js_text2</item>
+        <item name="android:statusBarColor">@color/js_bg</item>
+        <item name="android:navigationBarColor">@color/js_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:alertDialogTheme">@style/Theme.Justeson.Dialog</item>
+    </style>
+
+    <style name="Theme.Justeson.Dialog" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/js_accent</item>
+        <item name="android:colorControlActivated">@color/js_accent</item>
+        <item name="android:colorBackground">@color/js_surface</item>
+        <item name="android:windowBackground">@drawable/js_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/js_text</item>
+        <item name="android:textColorSecondary">@color/js_text2</item>
+    </style>
 </resources>

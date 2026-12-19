@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 5).</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 6).</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
     <string name="home_output">Current audio output: %1$s (%2$s)</string>
@@ -244,7 +244,7 @@
     <string name="device_rename">Rename</string>
     <string name="device_rename_title">Device name</string>
     <string name="device_category">Category</string>
-    <string name="device_category_hint">The category picks the target curve offered for a new measurement (speaker and other: room; car: car; earbuds and headphones: flat).</string>
+    <string name="device_category_hint">The category picks the target curve offered for a new measurement (speaker and other: room; car: car; earbuds: Harman in-ear 2019; headphones: Harman over-ear 2018).</string>
     <string name="device_category_unset">Choose a category: this device is still “new”.</string>
     <string name="device_enabled">Correction on for this device</string>
     <string name="device_enabled_hint">When off, no correction is applied to this device, but its profiles are kept.</string>
@@ -342,4 +342,5 @@
     <string name="set_about_autoeq">Target curves: AutoEq, © 2018-2022 Jaakko Pasanen, MIT license</string>
     <string name="set_about_mit_show">Show the MIT license</string>
     <string name="set_about_mit_title">MIT license (AutoEq)</string>
+    <string name="mini_curve_desc">Equalisation curve, %d filters</string>
 </resources>

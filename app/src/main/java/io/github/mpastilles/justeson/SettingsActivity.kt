@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.dsp.ImportFormat
@@ -16,7 +17,11 @@ import io.github.mpastilles.justeson.imports.ImportHub
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.imports.decodeImportedText
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.button
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import kotlin.concurrent.thread
@@ -30,26 +35,30 @@ class SettingsActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         val (sv, col) = screen()
         col.add(label(R.string.set_title, 26f, bold = true))
 
         col.add(label(R.string.set_mic_title, 18f, bold = true), 16)
-        col.add(label(R.string.set_mic_intro, 13f))
-        micView = col.add(label(size = 16f), 4) as TextView
-        col.add(button(R.string.set_mic_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_PICK) }, 4)
+        val micCard = card()
+        micCard.addView(label(R.string.set_mic_intro, 13f))
+        micView = label(size = 16f)
+        micCard.addView(micView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.add(micCard, 8)
+        col.add(button(R.string.set_mic_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_PICK) }.also { it.asPrimary() }, 8)
         removeBtn = col.add(button(R.string.set_mic_remove) {
             ImportHub.micCalibration(this).clear()
             Toast.makeText(this, R.string.set_mic_removed, Toast.LENGTH_SHORT).show()
             refresh()
-        }, 4) as android.widget.Button
+        }.also { it.asTextButton() }, 0) as android.widget.Button
 
         col.add(label(R.string.set_about_title, 18f, bold = true), 24)
-        col.add(label(R.string.set_about_license, 14f))
-        col.add(label(R.string.set_about_autoeq, 14f))
-        col.add(button(R.string.set_about_mit_show) { showMit() }, 4)
+        val aboutCard = card()
+        aboutCard.addView(label(R.string.set_about_license, 14f))
+        aboutCard.addView(label(R.string.set_about_autoeq, 14f))
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
-        col.add(label().apply { text = getString(R.string.home_version, version) }, 8)
+        aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
+        col.add(aboutCard, 8)
+        col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
         setContentView(sv)
     }
 

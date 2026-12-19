@@ -2,7 +2,6 @@
 package io.github.mpastilles.justeson
 
 import android.app.Activity
-import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +15,9 @@ import io.github.mpastilles.justeson.measure.WeightedPoint
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
@@ -34,20 +36,20 @@ class VerificationActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         val (sv, col) = screen()
         col.add(label(R.string.verif_title, 26f, bold = true))
         statusView = col.add(label(R.string.verif_computing), 4) as TextView
-        headView = col.add(label(size = 18f, bold = true), 4) as TextView
+        headView = col.add(label(size = 18f, bold = true), 8) as TextView
         chart = CurveChartView(this)
         col.add(chart, 4)
-        legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
-        for ((cv, res) in listOf(Curve.AVERAGE to R.string.curve_before, Curve.TARGET to R.string.curve_target, Curve.AFTER to R.string.curve_after)) {
-            legend.addView(TextView(this).apply { setText(res); setTextColor(chart.colorOf(cv)); textSize = 14f })
-        }
-        col.add(legend, 4)
-        infoView = col.add(label(size = 15f), 8) as TextView
-        col.add(button(R.string.verif_back) { finish() }, 16)
+        legend = curveLegend(listOf(Curve.AVERAGE to R.string.curve_before, Curve.TARGET to R.string.curve_target, Curve.AFTER to R.string.curve_after))
+        legend.visibility = View.GONE
+        col.add(legend, 8)
+        val infoCard = card()
+        infoView = label(size = 15f)
+        infoCard.addView(infoView)
+        col.add(infoCard, 16)
+        col.add(button(R.string.verif_back) { finish() }.also { it.asPrimary() }, 16)
         setContentView(sv)
         compute()
     }
@@ -67,13 +69,13 @@ class VerificationActivity : Activity() {
 
     private fun fail(e: Throwable) {
         statusView.text = getString(R.string.verif_error, e.message ?: e.javaClass.simpleName)
-        statusView.setTextColor(Color.rgb(0xE5, 0x39, 0x35))
+        statusView.setTextColor(getColor(R.color.js_error))
     }
 
     private fun show(r: VerificationResult) {
         statusView.text = ""
         headView.setText(if (r.improved) R.string.verif_head_ok else R.string.verif_head_ko)
-        headView.setTextColor(if (r.improved) Color.rgb(0x2E, 0x7D, 0x32) else Color.rgb(0xE6, 0x51, 0x00))
+        headView.setTextColor(if (r.improved) getColor(R.color.js_ok) else getColor(R.color.js_warn))
         val c = MeasureSession.verification
         chart.setCurves(
             r.freqsHz,

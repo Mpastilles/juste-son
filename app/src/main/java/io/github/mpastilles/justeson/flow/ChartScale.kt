@@ -35,6 +35,9 @@ class ChartScale(
         val FREQ_TICKS = doubleArrayOf(20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0)
 
         /** Axe dB : −20..+15 par défaut, élargi (multiples de 5) si les données sortent. */
+        const val MIN_DB = -30.0
+        const val MAX_DB = 20.0
+
         fun dbRange(values: List<DoubleArray>): Pair<Double, Double> {
             var lo = -20.0
             var hi = 15.0
@@ -43,7 +46,9 @@ class ChartScale(
                 if (v < lo) lo = floor(v / 5.0) * 5.0
                 if (v > hi) hi = ceil(v / 5.0) * 5.0
             }
-            return lo to hi
+            // Plafonné (sprint 6) : le grave sous la coupure d’une enceinte (−60 dB) écrasait la zone utile ;
+            // ce qui dépasse est rogné par le graphique.
+            return lo.coerceAtLeast(MIN_DB) to hi.coerceAtMost(MAX_DB)
         }
 
         fun freqLabel(f: Double): String = if (f >= 1000.0) "${(f / 1000.0).toInt()}k" else "${f.toInt()}"

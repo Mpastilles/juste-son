@@ -18,7 +18,7 @@ fun Activity.promptText(titleRes: Int, initial: String, onOk: (String) -> Unit) 
     }
     AlertDialog.Builder(this)
         .setTitle(titleRes)
-        .setView(android.widget.FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(input) })
+        .setView(android.widget.FrameLayout(this).apply { setPadding(dp(24), dp(8), dp(24), 0); addView(input) })
         .setPositiveButton(android.R.string.ok) { _, _ ->
             val t = input.text.toString().trim()
             if (t.isNotEmpty()) onOk(t.take(60))

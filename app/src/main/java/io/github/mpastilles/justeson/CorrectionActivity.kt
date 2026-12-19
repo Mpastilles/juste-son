@@ -25,6 +25,12 @@ import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asPrimary
+import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.asValue
+import io.github.mpastilles.justeson.ui.card
+import io.github.mpastilles.justeson.ui.dp
+import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.describeFilters
 import io.github.mpastilles.justeson.ui.label
@@ -56,7 +62,6 @@ class CorrectionActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val (sv, col) = screen()
         col.add(label(R.string.corr_title, 26f, bold = true))
@@ -64,9 +69,12 @@ class CorrectionActivity : Activity() {
 
         statusView = col.add(label(size = 14f), 8) as TextView
 
-        intensityView = col.add(label(size = 18f, bold = true), 12) as TextView
+        val intensityCard = card()
+        intensityView = label(size = 18f, bold = true).also { it.asValue(18f) }
+        intensityCard.addView(intensityView)
         seek = SeekBar(this).apply {
             max = 100
+            minimumHeight = dp(48)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar, progress: Int, fromUser: Boolean) {
                     if (fromUser) onIntensity(progress)
@@ -78,11 +86,13 @@ class CorrectionActivity : Activity() {
                 }
             })
         }
-        col.add(seek)
-        col.add(label(R.string.corr_intensity_hint, 13f))
+        intensityCard.addView(seek)
+        intensityCard.addView(label(R.string.corr_intensity_hint, 13f))
+        col.add(intensityCard, 16)
 
         holdBtn = Button(this).apply {
             setText(R.string.corr_ab_hold)
+            asPrimary()
             setOnTouchListener { v, ev ->
                 when (ev.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { v.isPressed = true; setBypass(true) }
@@ -91,33 +101,31 @@ class CorrectionActivity : Activity() {
                 true
             }
         }
-        col.add(holdBtn, 12)
+        col.add(holdBtn, 16)
         col.add(label(R.string.corr_ab_hint, 13f))
 
         chart = CurveChartView(this)
         col.add(chart, 16)
-        val legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for ((c, res) in listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
-            Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted)) {
-            legend.addView(CheckBox(this).also { legendBoxes[c] = it }.apply {
-                setText(res)
-                setTextColor(chart.colorOf(c))
-                isChecked = true
-                setOnCheckedChangeListener { _, on -> chart.setVisible(c, on) }
-            })
-        }
-        col.add(legend, 4)
+        col.add(curveLegend(
+            listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
+                Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted),
+            onToggle = { c, on -> chart.setVisible(c, on) },
+            onBox = { c, box -> legendBoxes[c] = box },
+        ), 8)
         col.add(label(R.string.curve_band_note, 13f))
 
-        col.add(label(R.string.corr_filters_title, 18f, bold = true), 12)
-        filtersView = col.add(label(size = 15f)) as TextView
+        col.add(label(R.string.corr_filters_title, 18f, bold = true), 16)
+        val filtersCard = card()
+        filtersView = label(size = 15f)
+        filtersCard.addView(filtersView)
+        col.add(filtersCard, 8)
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
 
-        col.add(button(R.string.corr_edit) { startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 12)
-        verifyBtn = col.add(button(R.string.corr_verify) { onVerify() }, 4) as Button
+        col.add(button(R.string.corr_edit) { startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
+        verifyBtn = col.add(button(R.string.corr_verify) { onVerify() }, 8) as Button
         verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
-        col.add(button(R.string.corr_export) { onExport() }, 4)
-        col.add(button(R.string.corr_delete) { onDelete() }, 16)
+        col.add(button(R.string.corr_export) { onExport() }, 8)
+        col.add(button(R.string.corr_delete) { onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
         setContentView(sv)
     }
 
@@ -152,7 +160,7 @@ class CorrectionActivity : Activity() {
         verifyNote.visibility = if (imported) View.VISIBLE else View.GONE
         val profileOnly = ImportLogic.isProfileOnly(c)
         for (k in listOf(Curve.AVERAGE, Curve.TARGET)) {
-            legendBoxes[k]?.visibility = if (profileOnly) View.GONE else View.VISIBLE
+            (legendBoxes[k]?.parent as? View)?.visibility = if (profileOnly) View.GONE else View.VISIBLE
             chart.setVisible(k, !profileOnly && legendBoxes[k]?.isChecked != false)
         }
         val dev = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }
