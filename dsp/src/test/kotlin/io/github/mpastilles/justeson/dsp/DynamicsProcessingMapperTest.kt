@@ -141,6 +141,32 @@ class DynamicsProcessingMapperTest {
         )
     }
 
+    @Test fun tailleDeFftSelonLaFrequenceDuMelangeur() {
+        assertEquals(8_192, DynamicsProcessingMapper.fftSizeAt(44_100))
+        assertEquals(8_192, DynamicsProcessingMapper.fftSizeAt(48_000))
+        assertEquals(16_384, DynamicsProcessingMapper.fftSizeAt(96_000))
+        assertEquals(16_384, DynamicsProcessingMapper.fftSizeAt(192_000))
+    }
+
+    /** Écouteurs LDAC : mélangeur à 96 kHz, FFT de 16384 points, dernière bande jusqu'à 48 kHz. */
+    @Test fun traductionA96kHzConformeALaSimulation() {
+        val m = DynamicsProcessingMapper.forOutput(96_000)
+        assertEquals(16_384, m.fftSize)
+        val s = m.map(roomProfile)
+        assertEquals(m.bandCount, s.bands.size)
+        assertEquals(48_000f, s.bands.last().cutoffHz)
+        assertTrue(s.bands.zipWithNext().all { (a, b) -> a.cutoffHz < b.cutoffHz })
+        assertTrue(s.inputGainDb <= 0f)
+        val err = m.fitErrorDb(roomProfile, s)
+        assertTrue(err < 0.5, "erreur rms 40 Hz–5 kHz à 96 kHz : $err dB")
+        val sim = DpSimulator(96_000, m.fftSize, s)
+        for (f in doubleArrayOf(45.0, 87.0, 130.0, 1_000.0)) {
+            val model = m.realizedDb(s, doubleArrayOf(f))[0]
+            val measured = sim.sineGainDb(f)
+            assertTrue(abs(model - measured) < 0.05, "96 kHz, $f Hz : modèle $model dB, simulation $measured dB")
+        }
+    }
+
     @Test fun dureeDeBlocDonneLaBonneTailleDeFft() {
         for (fs in intArrayOf(44_100, 48_000)) {
             val block = (DynamicsProcessingMapper.frameDurationMsFor(8_192) * fs / 1000f).toInt()

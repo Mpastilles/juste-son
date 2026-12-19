@@ -12,11 +12,13 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.correction.CorrectionStore
+import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
@@ -28,14 +30,17 @@ import io.github.mpastilles.justeson.ui.screen
 import java.text.DateFormat
 import java.util.Date
 
-/** Réglage de la correction enregistrée : activer, intensité, avant / après, courbes, filtres, export (US-09, US-12). */
+/**
+ * Réglage d'un profil d'un appareil (extras `device_key` et `profile_id`) : intensité, avant / après, courbes,
+ * filtres, vérification, export, suppression (US-09, US-12).
+ */
 class CorrectionActivity : Activity() {
-    private val store by lazy { CorrectionHub.store(this) }
+    private lateinit var store: CorrectionStore
     private var corr: Correction? = null
-    private var updating = false
+    /** Ce profil est celui qui est appliqué au son en ce moment (sortie courante, appareil activé, profil actif). */
+    private var live = false
 
     private lateinit var infoView: TextView
-    private lateinit var toggle: Switch
     private lateinit var statusView: TextView
     private lateinit var intensityView: TextView
     private lateinit var seek: SeekBar
@@ -47,17 +52,12 @@ class CorrectionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val (sv, col) = screen()
         col.add(label(R.string.corr_title, 26f, bold = true))
         infoView = col.add(label(size = 14f)) as TextView
 
-        toggle = Switch(this).apply {
-            setText(R.string.corr_switch)
-            textSize = 20f
-            setOnCheckedChangeListener { _, on -> if (!updating) onToggle(on) }
-        }
-        col.add(toggle, 12)
-        statusView = col.add(label(size = 14f)) as TextView
+        statusView = col.add(label(size = 14f), 8) as TextView
 
         intensityView = col.add(label(size = 18f, bold = true), 12) as TextView
         seek = SeekBar(this).apply {
@@ -67,7 +67,10 @@ class CorrectionActivity : Activity() {
                     if (fromUser) onIntensity(progress)
                 }
                 override fun onStartTrackingTouch(s: SeekBar) {}
-                override fun onStopTrackingTouch(s: SeekBar) { corr?.let { runCatching { store.save(it) } } }
+                override fun onStopTrackingTouch(s: SeekBar) {
+                    corr?.let { runCatching { store.save(it) } }
+                    DeviceActions.requestRefresh(this@CorrectionActivity)
+                }
             })
         }
         col.add(seek)
@@ -105,7 +108,7 @@ class CorrectionActivity : Activity() {
         filtersView = col.add(label(size = 15f)) as TextView
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
 
-        col.add(button(R.string.corr_edit) { startActivity(Intent(this, FilterEditActivity::class.java)) }, 12)
+        col.add(button(R.string.corr_edit) { startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 12)
         col.add(button(R.string.corr_verify) { onVerify() }, 4)
         col.add(button(R.string.corr_export) { onExport() }, 4)
         col.add(button(R.string.corr_delete) { onDelete() }, 16)
@@ -117,19 +120,18 @@ class CorrectionActivity : Activity() {
         val c = store.load()
         if (c == null) { finish(); return }
         corr = c
-        CorrectionHub.ensureRunning(this, c)
+        live = DeviceActions.isLive(this, intent)
         refresh()
     }
 
     override fun onPause() {
         // Ne jamais laisser la correction contournée en quittant l'écran.
-        if (EqEngine.enabled) CorrectionHub.player.setBypass(false)
+        if (live && EqEngine.enabled) CorrectionHub.player.setBypass(false)
         super.onPause()
     }
 
     private fun setBypass(on: Boolean) {
-        val c = corr ?: return
-        if (c.active && EqEngine.enabled) CorrectionHub.player.setBypass(on)
+        if (live && EqEngine.enabled) CorrectionHub.player.setBypass(on)
     }
 
     private fun refresh() {
@@ -137,12 +139,12 @@ class CorrectionActivity : Activity() {
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(c.createdAtMs))
         infoView.text = if (c.outputName.isNullOrBlank()) getString(R.string.corr_info, date)
         else getString(R.string.corr_info_output, date, c.outputName)
-        updating = true
-        toggle.isChecked = c.active
-        updating = false
-        statusView.setText(if (c.active) R.string.corr_status_on else R.string.corr_status_off)
+        val dev = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }
+        val profileName = dev?.profiles?.firstOrNull { it.id == DeviceActions.profileIdOf(intent) }?.name ?: "?"
+        infoView.text = getString(R.string.corr_device_profile, dev?.name ?: "?", profileName) + "\n" + infoView.text
+        statusView.setText(if (live) R.string.corr_live else R.string.corr_idle)
         seek.progress = Math.round(c.intensity * 100).toInt()
-        holdBtn.isEnabled = c.active
+        holdBtn.isEnabled = live
         intensityView.text = getString(R.string.corr_intensity, seek.progress)
         filtersView.text = describeFilters(c.profile.filters)
         editedView.visibility = if (c.edited) View.VISIBLE else View.GONE
@@ -160,15 +162,9 @@ class CorrectionActivity : Activity() {
         )
     }
 
-    private fun onToggle(on: Boolean) {
-        val c = corr ?: return
-        val n = c.copy(active = on)
-        corr = n
-        runCatching { store.save(n) }
-        if (on) CorrectionHub.startService(this) else CorrectionHub.stopService(this)
-        statusView.setText(if (on) R.string.corr_status_on else R.string.corr_status_off)
-        holdBtn.isEnabled = on
-    }
+    private fun withProfile(i: Intent): Intent = i
+        .putExtra(DeviceActions.EXTRA_DEVICE_KEY, intent.getStringExtra(DeviceActions.EXTRA_DEVICE_KEY))
+        .putExtra(DeviceActions.EXTRA_PROFILE_ID, intent.getStringExtra(DeviceActions.EXTRA_PROFILE_ID))
 
     private fun onIntensity(percent: Int) {
         val c = corr ?: return
@@ -176,17 +172,17 @@ class CorrectionActivity : Activity() {
         corr = n
         intensityView.text = getString(R.string.corr_intensity, percent)
         drawChart()
-        // Application en direct (le moteur ne tourne que si la correction est active).
-        if (n.active && EqEngine.enabled) CorrectionHub.applyLive(n)
+        // Application en direct, seulement si ce profil est celui qui est appliqué au son.
+        if (live && EqEngine.enabled) CorrectionHub.applyLive(n)
     }
 
     private fun onVerify() {
-        val c = corr ?: return
-        if (!c.active) {
+        if (corr == null) return
+        if (!live) {
             Toast.makeText(this, R.string.corr_verify_need_active, Toast.LENGTH_LONG).show()
             return
         }
-        startActivity(Intent(this, MeasureSetupActivity::class.java).putExtra(MeasureSetupActivity.EXTRA_VERIFY, true))
+        startActivity(withProfile(Intent(this, MeasureSetupActivity::class.java)).putExtra(MeasureSetupActivity.EXTRA_VERIFY, true))
     }
 
     private fun onExport() {
@@ -219,7 +215,7 @@ class CorrectionActivity : Activity() {
             .setMessage(R.string.corr_delete_body)
             .setPositiveButton(R.string.corr_delete_ok) { _, _ ->
                 store.clear()
-                CorrectionHub.stopService(this)
+                DeviceActions.requestRefresh(this)
                 finish()
             }
             .setNegativeButton(R.string.cancel, null)

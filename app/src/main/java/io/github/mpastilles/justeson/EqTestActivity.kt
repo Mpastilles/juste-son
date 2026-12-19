@@ -54,7 +54,8 @@ class EqTestActivity : Activity() {
 
     private fun refresh() {
         updating = true
-        toggle.isChecked = EqEngine.enabled
+        // Sprint 4 : le moteur tourne aussi pour la bascule automatique ; l'interrupteur ne montre que l'EQ de test.
+        toggle.isChecked = EqEngine.enabled && EqEngine.testMode
         updating = false
         val g = EqEngine.globalState
         globalView.text = when {

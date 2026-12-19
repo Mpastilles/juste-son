@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Audio output</string>
+    <string name="eng_no_output">no output</string>
+    <string name="eng_channel_switch">Automatic correction</string>
+    <string name="eng_channel_new">New devices</string>
+    <string name="eng_notif_on">Correction: %1$s · %2$s</string>
+    <string name="eng_notif_off">No correction for %1$s</string>
+    <string name="eng_notif_bypass">Correction paused during the measurement</string>
+    <string name="eng_action_disable">Disable</string>
+    <string name="eng_action_change">Change profile</string>
+    <string name="eng_new_title">New device: %1$s</string>
+    <string name="eng_new_text">Choose its category and profile.</string>
+</resources>

@@ -398,6 +398,26 @@ class DynamicsProcessingMapper(
          */
         fun frameDurationMsFor(fftSize: Int): Float = (0.9 * fftSize * 1000.0 / 48_000.0).toFloat()
 
+        /**
+         * Taille de FFT qu'AOSP retient pour une durée de bloc [frameDurationMs] à [sampleRate] :
+         * puissance de 2 supérieure ou égale à durée × fs / 1000, bornée à 8..16384.
+         * Avec la durée de l'effet (153,6 ms) : 8192 à 44,1 et 48 kHz, 16384 à 88,2 et 96 kHz
+         * (LDAC sans déchargement matériel), 16384 (borne) à 176,4 et 192 kHz.
+         */
+        fun fftSizeAt(sampleRate: Int, frameDurationMs: Float = frameDurationMsFor(DEFAULT_FFT_SIZE)): Int {
+            val target = (frameDurationMs.toDouble() * sampleRate / 1000.0).toInt()
+            var n = 8
+            while (n < target && n < 16_384) n *= 2
+            return n
+        }
+
+        /**
+         * Traduction pour une sortie dont le mélangeur tourne à [sampleRate], avec la taille de FFT que
+         * l'effet (créé avec [frameDurationMsFor] de [DEFAULT_FFT_SIZE]) aura réellement à cette fréquence.
+         */
+        fun forOutput(sampleRate: Int): DynamicsProcessingMapper =
+            DynamicsProcessingMapper(sampleRate = sampleRate, fftSize = fftSizeAt(sampleRate))
+
         private fun dbToLin(db: Double) = 10.0.pow(db / 20.0)
         private fun linToDb(v: Double) = 20.0 * log10(max(v, 1e-12))
         private fun normalizeInPlace(v: DoubleArray) { val s = v.sum(); for (i in v.indices) v[i] /= s }

@@ -62,6 +62,8 @@ object OutputGuard {
         val typeLabelRes: Int,
         val decision: Decision,
         val btPermissionMissing: Boolean,
+        /** Adresse de la sortie (Bluetooth : adresse matérielle ; sinon vide ou propre au système). */
+        val address: String = "",
     ) {
         val label: String get() = name
     }
@@ -116,7 +118,7 @@ object OutputGuard {
         val decision = decide(raw.type, btClass)
         val permMissing = raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP && !hasBluetoothPermission(context)
         val name = raw.name.ifBlank { context.getString(labelRes(raw.type)) }
-        return OutputInfo(name, raw.type, labelRes(raw.type), decision, permMissing)
+        return OutputInfo(name, raw.type, labelRes(raw.type), decision, permMissing, raw.address)
     }
 
     private fun labelRes(type: Int): Int = when (type) {

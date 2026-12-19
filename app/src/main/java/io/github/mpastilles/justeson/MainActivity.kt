@@ -5,10 +5,9 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import android.view.View
-import android.widget.Button
 import android.widget.TextView
-import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.asPrimary
@@ -19,7 +18,6 @@ import io.github.mpastilles.justeson.ui.screen
 
 class MainActivity : Activity() {
     private lateinit var output: TextView
-    private lateinit var correctionBtn: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,8 +33,7 @@ class MainActivity : Activity() {
             }
         }
         col.add(label(R.string.home_subtitle))
-        correctionBtn = col.add(button(R.string.home_correction) { startActivity(Intent(this, CorrectionActivity::class.java)) }, 24) as Button
-        correctionBtn.visibility = View.GONE
+        col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 24)
         col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 12)
         col.add(label(R.string.home_tests, 14f), 24)
         col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 0)
@@ -50,10 +47,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        val c = CorrectionHub.store(this).load()
-        correctionBtn.visibility = if (c != null) View.VISIBLE else View.GONE
-        CorrectionHub.ensureRunning(this, c)
         val o = OutputGuard.current(this)
-        output.text = getString(R.string.home_output, o.name, getString(o.typeLabelRes))
+        val dev = DeviceActions.currentDevice(this)
+        val profile = dev?.takeIf { it.enabled }?.activeProfile?.let { getString(R.string.home_profile_line, it.name) }
+            ?: getString(R.string.home_profile_none)
+        output.text = getString(R.string.home_output, o.name, getString(o.typeLabelRes)) + "\n" + profile
+        // La bascule tourne en permanence dès que l’app a été ouverte : un appareil connecté plus tard
+        // est ainsi pris en charge (notification « Nouvel appareil », profil appliqué).
+        runCatching { io.github.mpastilles.justeson.eq.EqService.start(this) }
     }
 }

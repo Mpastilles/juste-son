@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 3).</string>
+    <string name="home_subtitle">Correction de l’égaliseur par mesure acoustique. Version de test (sprint 4).</string>
     <string name="home_eq">Test EQ global</string>
     <string name="home_mic">Test du micro</string>
     <string name="home_output">Sortie audio actuelle : %1$s (%2$s)</string>
@@ -144,13 +144,18 @@
     <string name="result_copied">Profil copié dans le presse-papiers.</string>
 
     <!-- Sprint 3 : appliquer et régler la correction -->
-    <string name="home_correction">Ma correction</string>
+    <string name="home_devices">Mes appareils</string>
+    <string name="home_profile_line">Profil : %1$s</string>
+    <string name="home_profile_none">Aucune correction pour cette sortie</string>
     <string name="result_apply">Appliquer cette correction</string>
-    <string name="result_apply_replace">Une correction est déjà enregistrée : elle sera remplacée.</string>
+    <string name="result_apply_replace">Elle sera enregistrée comme nouveau profil de l’appareil actuel (%1$s) et appliquée tout de suite.</string>
     <string name="result_apply_error">Impossible d’enregistrer la correction : %1$s</string>
     <string name="corr_channel">Correction</string>
     <string name="corr_notif_title">Correction active</string>
-    <string name="corr_title">Ma correction</string>
+    <string name="corr_title">Profil de correction</string>
+    <string name="corr_device_profile">Appareil : %1$s · Profil : %2$s</string>
+    <string name="corr_live">Ce profil est appliqué en ce moment à tout le son du téléphone.</string>
+    <string name="corr_idle">Ce profil n’est pas appliqué en ce moment (appareil non connecté ou désactivé, ou autre profil actif). Les réglages sont enregistrés.</string>
     <string name="corr_switch">Correction active</string>
     <string name="corr_status_on">La correction est appliquée à tout le son du téléphone.</string>
     <string name="corr_status_off">La correction est désactivée : le son n’est pas modifié.</string>
@@ -164,13 +169,13 @@
     <string name="corr_edited_note">Ces filtres ont été modifiés à la main.</string>
     <string name="corr_edit">Éditer les filtres</string>
     <string name="corr_verify">Mesure de vérification</string>
-    <string name="corr_verify_need_active">Activez la correction avant la mesure de vérification : elle doit être active pour être mesurée.</string>
+    <string name="corr_verify_need_active">La mesure de vérification se fait correction active : connectez l’appareil, activez-le et choisissez ce profil comme profil actif.</string>
     <string name="corr_export">Exporter (Equalizer APO)</string>
     <string name="corr_exported">Fichier enregistré.</string>
     <string name="corr_export_error">Export impossible : %1$s</string>
-    <string name="corr_delete">Supprimer la correction</string>
-    <string name="corr_delete_title">Supprimer la correction ?</string>
-    <string name="corr_delete_body">Le son du téléphone ne sera plus corrigé. Vous pourrez refaire une mesure à tout moment.</string>
+    <string name="corr_delete">Supprimer ce profil</string>
+    <string name="corr_delete_title">Supprimer ce profil ?</string>
+    <string name="corr_delete_body">Ce profil sera supprimé ; s’il était actif, l’appareil n’aura plus de correction. Vous pourrez refaire une mesure à tout moment.</string>
     <string name="corr_delete_ok">Supprimer</string>
     <string name="curve_before">Avant (mesure d’origine)</string>
     <string name="curve_after">Après correction (mesuré)</string>
@@ -205,5 +210,58 @@
     <string name="verif_rms_before">Écart à la cible avant correction : %1$s dB</string>
     <string name="verif_rms_predicted">Écart attendu : %1$s dB</string>
     <string name="verif_rms_after">Écart mesuré avec la correction : %1$s dB</string>
-    <string name="verif_back">Retour à ma correction</string>
+    <string name="verif_back">Retour au profil</string>
+
+    <!-- Sprint 4 : profils par appareil -->
+    <string name="profile_default_name">Profil %1$d</string>
+    <string name="cat_speaker">Enceinte</string>
+    <string name="cat_car">Voiture</string>
+    <string name="cat_earbuds">Écouteurs</string>
+    <string name="cat_headphones">Casque</string>
+    <string name="cat_other">Autre</string>
+    <string name="dev_builtin_name">Haut-parleur du téléphone</string>
+    <string name="dev_wired_name">Sortie filaire</string>
+    <string name="dev_title">Mes appareils</string>
+    <string name="dev_intro">Chaque appareil audio garde ses propres profils de correction ; le bon profil se charge tout seul à la connexion.</string>
+    <string name="dev_empty">Aucun appareil pour l’instant. Faites une mesure ou connectez un appareil Bluetooth.</string>
+    <string name="dev_new_badge">NOUVEAU</string>
+    <string name="dev_current_badge">sortie actuelle</string>
+    <string name="dev_category_unset">catégorie à choisir</string>
+    <string name="dev_state_on">activé</string>
+    <string name="dev_state_off">désactivé</string>
+    <string name="dev_row_info">%1$s · %2$s · Profil : %3$s</string>
+    <string name="dev_no_profile">aucune correction</string>
+    <string name="dev_legacy_pending">Votre correction précédente sera rattachée à l’appareil « %1$s » dès qu’il sera connecté.</string>
+    <string name="bt_perm_title">Autoriser l’accès Bluetooth ?</string>
+    <string name="bt_perm_body">Android demande cette autorisation pour que Juste son reconnaisse vos appareils Bluetooth (nom et adresse) et leur applique le bon profil. Sans elle, vos appareils Bluetooth peuvent ne pas être reconnus et la bascule automatique peut ne pas fonctionner.</string>
+    <string name="bt_perm_ok">Autoriser</string>
+    <string name="bt_perm_later">Plus tard</string>
+    <string name="bt_perm_banner">Autorisation Bluetooth manquante : sans elle, vos appareils Bluetooth peuvent ne pas être reconnus et la bascule automatique peut ne pas fonctionner.</string>
+    <string name="result_unidentified">Impossible d’identifier la sortie audio actuelle (appareil Bluetooth sans adresse lisible). Autorisez l’accès Bluetooth dans « Mes appareils », puis réessayez.</string>
+    <string name="device_title">Appareil</string>
+    <string name="device_missing">Cet appareil n’existe plus.</string>
+    <string name="device_name">Nom</string>
+    <string name="device_rename">Renommer</string>
+    <string name="device_rename_title">Nom de l’appareil</string>
+    <string name="device_category">Catégorie</string>
+    <string name="device_category_hint">La catégorie choisit la courbe cible proposée pour une nouvelle mesure (enceinte et autre : pièce ; voiture : voiture ; écouteurs et casque : plate).</string>
+    <string name="device_category_unset">Choisissez une catégorie : cet appareil est encore « nouveau ».</string>
+    <string name="device_enabled">Correction activée pour cet appareil</string>
+    <string name="device_enabled_hint">Désactivée, la correction n’est pas appliquée à cet appareil, mais ses profils sont conservés.</string>
+    <string name="device_profiles">Profils</string>
+    <string name="device_profiles_hint">Le profil coché est chargé à chaque connexion.</string>
+    <string name="device_profile_none">Aucune correction</string>
+    <string name="device_profiles_empty">Aucun profil. Faites une mesure pour en créer un.</string>
+    <string name="device_profile_date">Mesure du %1$s</string>
+    <string name="device_profile_open">Ouvrir</string>
+    <string name="device_profile_rename">Renommer</string>
+    <string name="device_profile_rename_title">Nom du profil</string>
+    <string name="device_profile_delete">Supprimer</string>
+    <string name="device_profile_delete_title">Supprimer ce profil ?</string>
+    <string name="device_profile_delete_body">Le profil « %1$s » sera supprimé définitivement.</string>
+    <string name="device_measure">Nouvelle mesure pour cet appareil</string>
+    <string name="device_not_current">Cet appareil n’est pas la sortie audio actuelle. Connectez-le et envoyez-lui le son du téléphone, puis relancez la mesure.</string>
+    <string name="device_forget">Oublier cet appareil</string>
+    <string name="device_forget_title">Oublier cet appareil ?</string>
+    <string name="device_forget_body">L’appareil « %1$s » et tous ses profils seront supprimés.</string>
 </resources>

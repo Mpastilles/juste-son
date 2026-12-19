@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
@@ -35,6 +36,8 @@
         <activity android:name=".LevelCheckActivity" android:exported="false" android:label="@string/level_title" android:screenOrientation="portrait" />
         <activity android:name=".PointsActivity" android:exported="false" android:label="@string/home_measure" android:screenOrientation="portrait" />
         <activity android:name=".ResultActivity" android:exported="false" android:label="@string/result_title" android:screenOrientation="portrait" />
+        <activity android:name=".DevicesActivity" android:exported="false" android:label="@string/dev_title" android:screenOrientation="portrait" />
+        <activity android:name=".DeviceActivity" android:exported="false" android:label="@string/device_title" android:screenOrientation="portrait" />
         <activity android:name=".CorrectionActivity" android:exported="false" android:label="@string/corr_title" android:screenOrientation="portrait" />
         <activity android:name=".FilterEditActivity" android:exported="false" android:label="@string/edit_title" android:screenOrientation="portrait" />
         <activity android:name=".VerificationActivity" android:exported="false" android:label="@string/verif_title" android:screenOrientation="portrait" />
@@ -47,8 +50,18 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Egaliseur de test applique a la sortie audio du telephone" />
+                android:value="Correction acoustique (egaliseur) appliquee en permanence a la sortie audio du telephone, profil choisi selon l appareil connecte" />
         </service>
+
+        <!-- Relance de la bascule automatique au démarrage du téléphone et après une mise à jour (moteur, sprint 4). -->
+        <receiver
+            android:name=".devices.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

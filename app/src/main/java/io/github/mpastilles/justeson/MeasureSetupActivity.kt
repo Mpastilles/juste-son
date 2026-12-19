@@ -15,7 +15,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import io.github.mpastilles.justeson.correction.Correction
-import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.MeasureMode
@@ -48,7 +48,7 @@ class MeasureSetupActivity : Activity() {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
         val verify = intent.getBooleanExtra(EXTRA_VERIFY, false)
-        val verified = if (verify) CorrectionHub.store(this).load() else null
+        val verified = if (verify) DeviceActions.storeFor(this, intent)?.load() else null
         if (verify && verified == null) { finish(); return }
         verifying = verified
         val choices = ArrayList<View>()
@@ -113,6 +113,11 @@ class MeasureSetupActivity : Activity() {
             target = verified.target
             if (verified.pointCount > 0) setPoints(verified.pointCount)
             choices.forEach { it.visibility = View.GONE }
+        }
+        // Nouvelle mesure pour un appareil : la catégorie fixe la cible (voiture : mode voiture).
+        if (verified == null) {
+            val t = runCatching { TargetKind.valueOf(intent.getStringExtra(DeviceActions.EXTRA_TARGET) ?: "") }.getOrNull()
+            if (t == TargetKind.CAR) carRb.isChecked = true else if (t != null) targetGroup.check(ids.getValue(t))
         }
         setContentView(sv)
     }

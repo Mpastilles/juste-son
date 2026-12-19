@@ -15,7 +15,8 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
-import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.correction.FilterConversion
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
@@ -45,6 +46,7 @@ class ResultActivity : Activity() {
     private var target = TargetKind.ROOM
     private var job = 0
     private var destroyed = false
+    private var btAsked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,7 +137,8 @@ class ResultActivity : Activity() {
         chart.setData(r)
         copyBtn.visibility = View.VISIBLE
         applyBtn.visibility = View.VISIBLE
-        applyNote.visibility = if (CorrectionHub.store(this).load() != null) View.VISIBLE else View.GONE
+        applyNote.text = getString(R.string.result_apply_replace, OutputGuard.current(this).name)
+        applyNote.visibility = View.VISIBLE
         val l = Locale.getDefault()
         fun f(v: Double) = String.format(l, "%.1f", v)
         val sb = StringBuilder()
@@ -151,17 +154,38 @@ class ResultActivity : Activity() {
         infoView.text = sb.toString()
     }
 
-    /** Enregistre la correction calculée, démarre le service qui l'applique, puis ouvre l'écran de correction. */
+    /**
+     * Enregistre la correction calculée comme nouveau profil de l'appareil en sortie, le rend actif, demande au
+     * service de l'appliquer, puis ouvre l'écran du profil. Pour un appareil Bluetooth, l'autorisation
+     * BLUETOOTH_CONNECT est d'abord expliquée et demandée (refusée : on continue, en mode dégradé).
+     */
     private fun applyCorrection() {
+        if (result == null) return
+        val o = OutputGuard.current(this)
+        val bluetooth = DeviceLogic.keyOf(o.type, o.address)?.kind == io.github.mpastilles.justeson.devices.OutputKind.BLUETOOTH ||
+            o.btPermissionMissing
+        if (bluetooth && DeviceActions.needsBluetoothPermission(this) && !btAsked) {
+            btAsked = true
+            DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { saveAndOpen() }
+        } else {
+            saveAndOpen()
+        }
+    }
+
+    private fun saveAndOpen() {
         val r = result ?: return
-        try {
+        val added = try {
             val c = FilterConversion.correctionOf(
                 r, MeasureSession.mode, target, MeasureSession.entries.size,
                 OutputGuard.current(this).name, System.currentTimeMillis(),
             )
-            CorrectionHub.store(this).save(c)
+            DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name, 0).substringBeforeLast(" "), System.currentTimeMillis())
         } catch (e: Exception) {
             Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            return
+        }
+        if (added == null) {
+            Toast.makeText(this, R.string.result_unidentified, Toast.LENGTH_LONG).show()
             return
         }
         if (android.os.Build.VERSION.SDK_INT >= 33 &&
@@ -169,8 +193,15 @@ class ResultActivity : Activity() {
         ) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 3)
         }
-        CorrectionHub.startService(this)
-        startActivity(android.content.Intent(this, CorrectionActivity::class.java))
+        DeviceActions.requestRefresh(this)
+        startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, added.first, added.second.id))
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_BT) saveAndOpen() // accordée ou refusée : on enregistre dans les deux cas
     }
 
     private fun copyProfile() {
@@ -182,5 +213,9 @@ class ResultActivity : Activity() {
     override fun onDestroy() {
         destroyed = true
         super.onDestroy()
+    }
+
+    private companion object {
+        const val REQ_BT = 4
     }
 }

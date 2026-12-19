@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Juste son</string>
-    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 3).</string>
+    <string name="home_subtitle">Equalizer correction by acoustic measurement. Test version (sprint 4).</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
     <string name="home_output">Current audio output: %1$s (%2$s)</string>
@@ -144,13 +144,18 @@
     <string name="result_copied">Profile copied to the clipboard.</string>
 
     <!-- Sprint 3: apply and tune the correction -->
-    <string name="home_correction">My correction</string>
+    <string name="home_devices">My devices</string>
+    <string name="home_profile_line">Profile: %1$s</string>
+    <string name="home_profile_none">No correction for this output</string>
     <string name="result_apply">Apply this correction</string>
-    <string name="result_apply_replace">A correction is already saved: it will be replaced.</string>
+    <string name="result_apply_replace">It will be saved as a new profile of the current device (%1$s) and applied right away.</string>
     <string name="result_apply_error">Could not save the correction: %1$s</string>
     <string name="corr_channel">Correction</string>
     <string name="corr_notif_title">Correction active</string>
-    <string name="corr_title">My correction</string>
+    <string name="corr_title">Correction profile</string>
+    <string name="corr_device_profile">Device: %1$s · Profile: %2$s</string>
+    <string name="corr_live">This profile is being applied to all sound on the phone right now.</string>
+    <string name="corr_idle">This profile is not applied right now (device not connected or turned off, or another profile is active). Your settings are saved.</string>
     <string name="corr_switch">Correction on</string>
     <string name="corr_status_on">The correction is applied to all sound on the phone.</string>
     <string name="corr_status_off">The correction is off: sound is not modified.</string>
@@ -164,13 +169,13 @@
     <string name="corr_edited_note">These filters were edited by hand.</string>
     <string name="corr_edit">Edit the filters</string>
     <string name="corr_verify">Verification measurement</string>
-    <string name="corr_verify_need_active">Turn the correction on before the verification measurement: it must be active to be measured.</string>
+    <string name="corr_verify_need_active">The verification measurement is made with the correction on: connect the device, turn it on and make this its active profile.</string>
     <string name="corr_export">Export (Equalizer APO)</string>
     <string name="corr_exported">File saved.</string>
     <string name="corr_export_error">Export failed: %1$s</string>
-    <string name="corr_delete">Delete the correction</string>
-    <string name="corr_delete_title">Delete the correction?</string>
-    <string name="corr_delete_body">The phone’s sound will no longer be corrected. You can measure again at any time.</string>
+    <string name="corr_delete">Delete this profile</string>
+    <string name="corr_delete_title">Delete this profile?</string>
+    <string name="corr_delete_body">This profile will be deleted; if it was active, the device will have no correction. You can measure again at any time.</string>
     <string name="corr_delete_ok">Delete</string>
     <string name="curve_before">Before (original measurement)</string>
     <string name="curve_after">After correction (measured)</string>
@@ -205,5 +210,58 @@
     <string name="verif_rms_before">Distance to target before correction: %1$s dB</string>
     <string name="verif_rms_predicted">Expected distance: %1$s dB</string>
     <string name="verif_rms_after">Measured distance with the correction: %1$s dB</string>
-    <string name="verif_back">Back to my correction</string>
+    <string name="verif_back">Back to the profile</string>
+
+    <!-- Sprint 4: per-device profiles -->
+    <string name="profile_default_name">Profile %1$d</string>
+    <string name="cat_speaker">Speaker</string>
+    <string name="cat_car">Car</string>
+    <string name="cat_earbuds">Earbuds</string>
+    <string name="cat_headphones">Headphones</string>
+    <string name="cat_other">Other</string>
+    <string name="dev_builtin_name">Phone speaker</string>
+    <string name="dev_wired_name">Wired output</string>
+    <string name="dev_title">My devices</string>
+    <string name="dev_intro">Each audio device keeps its own correction profiles; the right profile loads by itself when it connects.</string>
+    <string name="dev_empty">No device yet. Make a measurement or connect a Bluetooth device.</string>
+    <string name="dev_new_badge">NEW</string>
+    <string name="dev_current_badge">current output</string>
+    <string name="dev_category_unset">category to choose</string>
+    <string name="dev_state_on">on</string>
+    <string name="dev_state_off">off</string>
+    <string name="dev_row_info">%1$s · %2$s · Profile: %3$s</string>
+    <string name="dev_no_profile">no correction</string>
+    <string name="dev_legacy_pending">Your previous correction will be attached to the device “%1$s” as soon as it connects.</string>
+    <string name="bt_perm_title">Allow Bluetooth access?</string>
+    <string name="bt_perm_body">Android asks for this permission so that Juste son can recognise your Bluetooth devices (name and address) and apply the right profile to them. Without it, your Bluetooth devices may not be recognised and automatic switching may not work.</string>
+    <string name="bt_perm_ok">Allow</string>
+    <string name="bt_perm_later">Later</string>
+    <string name="bt_perm_banner">Bluetooth permission missing: without it, your Bluetooth devices may not be recognised and automatic switching may not work.</string>
+    <string name="result_unidentified">The current audio output cannot be identified (Bluetooth device with no readable address). Allow Bluetooth access in “My devices”, then try again.</string>
+    <string name="device_title">Device</string>
+    <string name="device_missing">This device no longer exists.</string>
+    <string name="device_name">Name</string>
+    <string name="device_rename">Rename</string>
+    <string name="device_rename_title">Device name</string>
+    <string name="device_category">Category</string>
+    <string name="device_category_hint">The category picks the target curve offered for a new measurement (speaker and other: room; car: car; earbuds and headphones: flat).</string>
+    <string name="device_category_unset">Choose a category: this device is still “new”.</string>
+    <string name="device_enabled">Correction on for this device</string>
+    <string name="device_enabled_hint">When off, no correction is applied to this device, but its profiles are kept.</string>
+    <string name="device_profiles">Profiles</string>
+    <string name="device_profiles_hint">The selected profile is loaded every time the device connects.</string>
+    <string name="device_profile_none">No correction</string>
+    <string name="device_profiles_empty">No profile. Make a measurement to create one.</string>
+    <string name="device_profile_date">Measured on %1$s</string>
+    <string name="device_profile_open">Open</string>
+    <string name="device_profile_rename">Rename</string>
+    <string name="device_profile_rename_title">Profile name</string>
+    <string name="device_profile_delete">Delete</string>
+    <string name="device_profile_delete_title">Delete this profile?</string>
+    <string name="device_profile_delete_body">The profile “%1$s” will be permanently deleted.</string>
+    <string name="device_measure">New measurement for this device</string>
+    <string name="device_not_current">This device is not the current audio output. Connect it and send the phone’s sound to it, then start the measurement again.</string>
+    <string name="device_forget">Forget this device</string>
+    <string name="device_forget_title">Forget this device?</string>
+    <string name="device_forget_body">The device “%1$s” and all its profiles will be deleted.</string>
 </resources>

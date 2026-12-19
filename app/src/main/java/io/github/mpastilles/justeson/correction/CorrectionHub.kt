@@ -27,7 +27,7 @@ object CorrectionHub {
 
     private val mappers = HashMap<Int, AndroidEqMapper>()
 
-    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) { DynamicsProcessingMapper(sampleRate = rate) }
+    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) { DynamicsProcessingMapper.forOutput(rate) /* FFT de 16384 points à 88,2/96 kHz (sprint 4, moteur) */ }
 
     /** Fréquence du mélangeur de la sortie musique actuelle (48 kHz si inconnue). */
     fun outputSampleRate(): Int =

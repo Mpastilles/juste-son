@@ -12,6 +12,8 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.correction.CorrectionStore
+import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.correction.FilterEditing
 import io.github.mpastilles.justeson.dsp.EqFilter
 import io.github.mpastilles.justeson.dsp.FilterType
@@ -31,7 +33,7 @@ import java.util.Locale
 class FilterEditActivity : Activity() {
     private class Row(var filter: EqFilter, var enabled: Boolean = true)
 
-    private val store by lazy { CorrectionHub.store(this) }
+    private lateinit var store: CorrectionStore
     private lateinit var corr: Correction
     private val rows = ArrayList<Row>()
     private lateinit var chart: CurveChartView
@@ -42,6 +44,7 @@ class FilterEditActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val c = store.load()
         if (c == null) { finish(); return }
         corr = c
@@ -105,7 +108,8 @@ class FilterEditActivity : Activity() {
             Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
             return
         }
-        if (n.active && EqEngine.enabled) CorrectionHub.applyLive(n)
+        if (DeviceActions.isLive(this, intent) && EqEngine.enabled) CorrectionHub.applyLive(n)
+        DeviceActions.requestRefresh(this)
         Toast.makeText(this, R.string.edit_saved, Toast.LENGTH_SHORT).show()
         finish()
     }
