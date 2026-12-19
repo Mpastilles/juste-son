@@ -59,6 +59,7 @@ object MeasurePlan {
     fun slots(mode: MeasureMode, roomPoints: Int): List<PointSlot> = when (mode) {
         MeasureMode.ROOM -> ROOM_ALL.take(roomPoints.coerceIn(ROOM_MIN_POINTS, ROOM_MAX_POINTS))
         MeasureMode.CAR -> CAR_ALL
+        MeasureMode.IMPORT -> emptyList()
     }
 
     /** Nombre minimal de points valides pour voir le résultat. */

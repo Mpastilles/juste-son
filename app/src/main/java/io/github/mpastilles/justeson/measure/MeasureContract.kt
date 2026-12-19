@@ -7,10 +7,15 @@ package io.github.mpastilles.justeson.measure
  */
 
 /** Mode de mesure : pièce (5 à 9 points autour de la tête) ou voiture (conducteur + passager). */
-enum class MeasureMode { ROOM, CAR }
+/** IMPORT : réponse importée d’un fichier (écouteurs, casque), pas mesurée par l’app (sprint 5). */
+enum class MeasureMode { ROOM, CAR, IMPORT }
 
 /** Courbe cible de la correction. */
-enum class TargetKind { ROOM, FLAT, CAR }
+enum class TargetKind {
+    ROOM, FLAT, CAR,
+    // Cibles pour écouteurs et casques (sprint 5), sur mesure de coupleur avec pavillon.
+    HARMAN_IN_EAR_2019, HARMAN_OVER_EAR_2018, DIFFUSE_FIELD,
+}
 
 /** Réglages d'une mesure en un point. Niveau par défaut −18 dBFS crête (revue du sprint 1). */
 data class PointConfig(

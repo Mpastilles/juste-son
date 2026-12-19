@@ -185,3 +185,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   sombre, captures pour F-Droid. Toujours en vues natives sans bibliothèque (D16).
 - Placé après le sprint 5 pour que tous les écrans existent, et avant la publication pour que les
   testeurs et les captures F-Droid voient l'app finale.
+
+### D28. Données AutoEq — Appliquée (sprint 5), à confirmer par Mathias
+- Les courbes cibles (Harman intra 2019, Harman casque 2018, champ diffus) viennent du dépôt AutoEq,
+  sous licence MIT (compatible GPL) : embarquées avec la mention de copyright et la licence.
+- Les mesures d'écouteurs du dépôt (oratory1990, crinacle, Rtings…) ont une licence non précisée :
+  pas embarquées, pas versionnées ; l'utilisateur importe le fichier qu'il a téléchargé (spec).
