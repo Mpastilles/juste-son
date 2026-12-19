@@ -191,3 +191,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   sous licence MIT (compatible GPL) : embarquées avec la mention de copyright et la licence.
 - Les mesures d'écouteurs du dépôt (oratory1990, crinacle, Rtings…) ont une licence non précisée :
   pas embarquées, pas versionnées ; l'utilisateur importe le fichier qu'il a téléchargé (spec).
+
+### D29. Enregistrements bruts des mesures — Décidé par Mathias (19/12/2026)
+- Version de développement (téléphone de Mathias) : tous les enregistrements WAV sont conservés
+  (`Android/data/<app>/files/points/`, ≈ 2 Mo par point), sans limite.
+- Version publiée : aucun enregistrement conservé ; seules les courbes et les profils sont gardés
+  (quelques Ko). À mettre en place avant la V1 (sprint 7).
