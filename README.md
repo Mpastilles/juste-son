@@ -1,86 +1,130 @@
 # Juste son
 
-**Mesurez votre enceinte avec le micro de votre téléphone, corrigez le son partout.**
+**Mesurez votre enceinte avec le micro de votre téléphone. Corrigez le son partout.**
 
-Juste son est une application Android libre qui mesure un système audio Bluetooth (enceinte, chaîne,
-voiture) dans son environnement, calcule un égaliseur correctif et l'applique à tout le son du téléphone.
-Chaque appareil garde son profil, chargé automatiquement à la connexion. Elle génère aussi le profil
-d'écouteurs ou de casques à partir de mesures importées.
+Juste son est une application Android libre qui mesure une enceinte Bluetooth, une chaîne ou l'autoradio de
+votre voiture **là où vous l'écoutez**, calcule un égaliseur correctif et l'applique à **tout le son du
+téléphone** (Spotify, YouTube, podcasts…). Chaque appareil garde son profil, rechargé automatiquement à la
+connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la correction a changé.
 
-*English summary — Juste son is a free Android app that measures a Bluetooth speaker, hi-fi or car with
-the phone's microphone, computes a corrective EQ and applies it system-wide (Spotify, YouTube…), with one
-profile per device loaded automatically when it connects. It also builds headphone/earbud profiles from
-imported measurements (AutoEq/Harman targets). No ads, no trackers, no Internet permission. GPL-3.0-or-later.
-See the English text in the Fastlane description and the [user guide](docs/notice.md) (French).*
+[English version](README.en.md) · [Notice d'utilisation](docs/notice.md) ·
+[Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
 
-## Captures d'écran
+| Mes appareils | Profil et courbes | Son visé | Import casque / écouteurs |
+| :---: | :---: | :---: | :---: |
+| <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="200" alt="Liste des appareils"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="200" alt="Profil de correction avec courbes avant, cible et résultat"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="200" alt="Choix du son visé"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="200" alt="Import d'un profil de casque"> |
 
-<!-- Captures ajoutées par le mainteneur dans fastlane/metadata/android/fr-FR/images/phoneScreenshots/ -->
-Voir `fastlane/metadata/android/fr-FR/images/phoneScreenshots/` (et `en-US/…`).
+## Pourquoi
 
-## Fonctions
+Une enceinte ne sonne jamais comme sur sa fiche technique : la pièce ajoute des bosses de 10 à 15 dB dans
+le grave, l'habitacle d'une voiture encore plus. Les solutions de correction existent, mais elles sont
+liées à une marque (Sonos, WiiM, Bose…), demandent un ordinateur et un micro de mesure (REW, Dirac Live,
+SoundID), ou se règlent à l'oreille (égaliseurs Android). Juste son fait tout sur le téléphone, pour
+n'importe quelle enceinte.
 
-- Mesure guidée de 5 à 9 points (pièce) ou conducteur et passager (voiture), avec contrôle du niveau et du bruit.
-- Calcul de l'égaliseur, courbes avant / après / cible, intensité réglable, comparaison avant / après.
-- Édition des filtres, mesure de vérification, export Equalizer APO.
-- Mes appareils : profils par appareil, bascule automatique à la connexion Bluetooth.
-- Import d'écouteurs et casques (cibles Harman d'AutoEq), de profils ParametricEQ, calibration du micro du téléphone.
-  Pour trouver la mesure de votre modèle de casque ou d'écouteurs : voir [la notice, section 6](docs/notice.md#où-trouver-la-mesure-de-votre-casque-ou-de-vos-écouteurs).
-- Principe : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire le rendu d'enceintes neutres dans une bonne pièce.
+## Ce que fait l'app
+
+- **Mesure guidée** : 5 à 9 emplacements autour de la place d'écoute, ou conducteur et passager en voiture.
+  Sweeps sinusoïdaux, contrôle du niveau, du bruit et de la cohérence de chaque point.
+- **Correction** : égaliseur paramétrique (jusqu'à 2 plateaux et 10 cloches) qui rapproche la moyenne des
+  points d'une courbe cible, en coupant les bosses plutôt qu'en remplissant les creux. Intensité réglable,
+  comparaison avant / après, édition des filtres.
+- **Partout, automatiquement** : la correction s'applique à tout le son du téléphone et change toute seule
+  quand vous connectez un autre appareil. Interrupteur général pour tout couper.
+- **Vérification** : une nouvelle mesure, correction active, compare l'écart à la cible avant, attendu et
+  obtenu.
+- **Casques et écouteurs** : import des mesures AutoEq (cibles Harman) ou d'un profil ParametricEQ.
+- **Exports** : Equalizer APO pour un ordinateur, sauvegarde et restauration des profils.
+- **Français et anglais**, thème clair et sombre.
+
+## Une correction qu'on peut vérifier
+
+Exemple réel, enceinte Bose Solo dans une pièce d’habitation, téléphone Ulefone Armor X31 Pro, 7 points :
+
+| Écart à la cible, 50 Hz–5 kHz | |
+| --- | --- |
+| Avant correction | 4,9 dB |
+| Attendu (calcul de l'app) | 2,7 dB |
+| **Mesuré avec la correction** | **2,6 dB** |
+
+Les résonances de la pièce entre 120 et 200 Hz (jusqu'à +15 dB) tombent vers +5 dB.
+
+## Ce qu'elle ne prétend pas faire
+
+L'app préfère corriger moins que corriger à tort :
+
+- **Bande limitée à ce qui est fiable.** Le micro d'un téléphone n'est juste qu'entre 40 Hz et 5 kHz
+  environ : sans calibration, la correction s'arrête là. Elle s'arrête aussi là où la mesure est noyée
+  dans le bruit (rapport signal/bruit sous 20 dB sur un seul des points), et sous la coupure basse de
+  l'enceinte, qu'on ne pousse jamais.
+- **Avertissements** quand le volume a changé entre deux points ou depuis la mesure d'origine.
+- **Amplitude seulement** : ni la phase, ni le temps, ni les creux d'annulation de la pièce, qu'aucun
+  égaliseur ne peut combler.
+- Tous les biais connus sont décrits dans la [méthode de mesure](docs/methode-de-mesure.md)
+  ([English](docs/measurement-method.md)), avec les sources dans le code.
+
+## Confidentialité
+
+Aucune publicité, aucun traceur, aucune télémétrie, **aucune permission Internet** : rien ne quitte le
+téléphone. Le micro ne sert que pendant les mesures, et la version publiée ne garde aucun enregistrement :
+seulement les courbes et les profils, dans l'espace privé de l'app.
+
+Permissions : micro (mesure), Bluetooth (reconnaître l'appareil connecté), notification et service au
+premier plan (garder la correction active), démarrage du téléphone (la relancer), réglages audio.
 
 ## Installation
 
-- **F-Droid** : recherchez « Juste son » (une fois la V1 publiée).
-- **APK** : téléchargez le fichier `.apk` de la dernière version dans les *Releases* du dépôt, puis ouvrez-le
-  sur le téléphone (autorisez l'installation depuis cette source).
+- **APK** : fichier `.apk` de la dernière version dans les *Releases* du dépôt, à ouvrir sur le téléphone
+  (autoriser l'installation depuis cette source). Environ 500 Ko.
+- **F-Droid** : à venir.
+
+Empreinte SHA-256 du certificat de signature, pour vérifier que l'APK vient bien de l'auteur :
+
+```
+48:E0:8A:BC:69:13:72:CB:53:BA:6A:E6:29:84:2F:0A:A8:33:72:69:8E:2D:24:4E:33:A6:E6:03:B7:2A:9A:91
+```
 
 ## Utilisation rapide
 
 1. Connectez l'enceinte, ouvrez l'app, touchez **Nouvelle mesure**.
-2. Posez le téléphone sur un support stable à la place d'écoute, suivez les points proposés (restez silencieux).
-3. Consultez le résultat, puis **Appliquer cette correction** : elle agit sur tout le son du téléphone.
-4. Réglez l'intensité, comparez avant / après, vérifiez par une mesure de vérification.
+2. Posez le téléphone sur un support stable à la place d'écoute, suivez les emplacements proposés, restez
+   silencieux et gardez le même volume.
+3. Consultez le résultat, puis **Appliquer cette correction**.
+4. Réglez l'intensité, comparez avant / après, lancez une **mesure de vérification**.
 
-Guide complet : [docs/notice.md](docs/notice.md). Testeurs : [docs/testeurs.md](docs/testeurs.md).
-
-## Confidentialité
-
-Aucune publicité, aucun traceur, aucune télémétrie, aucune permission Internet : rien ne quitte le
-téléphone. Le micro n'est utilisé que pendant les mesures. Les enregistrements bruts des mesures ne sont pas
-conservés dans la version publiée ; seuls les courbes et les profils sont gardés, dans l'espace privé de l'app.
+Guide complet : [notice](docs/notice.md). Testeurs : [docs/testeurs.md](docs/testeurs.md).
 
 ## Compatibilité et limites connues
 
 - Android 9 (API 28) ou plus récent.
-- La correction est un **effet global** d'Android (DynamicsProcessing, session 0) : certaines applications
-  ou certains téléphones peuvent le contourner ou le refuser.
-- Sans calibration, le micro du téléphone n'est fiable que de **40 Hz à 5 kHz** environ : la correction est
-  limitée à cette bande (calibration du micro du téléphone possible dans Réglages).
+- La correction passe par l'effet global d'Android (`DynamicsProcessing`, session 0) : certaines
+  applications ou certains téléphones peuvent le contourner ou le refuser.
+- Cet effet ajoute environ 170 ms de latence, en plus de celle du Bluetooth : sans importance pour la
+  musique, parfois visible sur la synchronisation des lèvres en vidéo.
 - Un léger clic est possible au changement d'appareil Bluetooth.
-- Les mesures d'écouteurs ne sont pas fournies : on importe le fichier de son choix.
-
-## Licence
-
-GPL v3 ou ultérieure (voir `LICENSE`). Les courbes cibles viennent d'[AutoEq](https://github.com/jaakkopasanen/AutoEq),
-© Jaakko Pasanen, licence MIT (voir `docs/licences/`).
+- La mesure de casques et d'écouteurs au micro du téléphone n'est pas possible : on importe une mesure faite
+  sur coupleur.
 
 ## Construire
 
-JDK 17 ou plus récent, SDK Android (compileSdk 37).
+JDK 17 ou plus récent, SDK Android (compileSdk 37). Aucune dépendance externe.
 
 ```sh
 ./gradlew :dsp:test :app:testDebugUnitTest      # tests
-./gradlew :app:assembleDebug                    # APK de développement (garde les enregistrements, écrans de test)
-./gradlew :app:assembleRelease                  # APK publiée (non signée sans clé, voir docs/signature.md)
+./gradlew :app:assembleDebug                    # version de développement (garde les enregistrements, écrans de test)
+./gradlew :app:assembleRelease                  # version publiée, non signée (voir docs/signature.md)
 ```
 
-La construction de la version publiée est reproductible (deux constructions donnent la même APK).
-
-## Structure
+La construction de la version publiée est reproductible : deux constructions donnent la même APK.
 
 | Dossier | Rôle |
 | --- | --- |
-| `dsp/` | Cœur de calcul en Kotlin pur, sans Android (sweep, déconvolution, lissage, moyenne spatiale, filtres, calcul de l'EQ, import) |
-| `app/` | Application Android (vues natives, zéro dépendance) |
-| `docs/` | Décisions, sprints, signature, notice, guide des testeurs |
-| `fastlane/` | Métadonnées pour F-Droid |
+| `dsp/` | Cœur de calcul en Kotlin pur, sans Android : sweep, déconvolution, lissage, moyenne spatiale, filtres, calcul de l'EQ, import |
+| `app/` | Application Android (vues natives, aucune bibliothèque) |
+| `docs/` | Notice, méthode de mesure, décisions, sprints, signature, guide des testeurs |
+| `fastlane/` | Description et captures pour F-Droid |
+
+## Licence
+
+GPL v3 ou ultérieure (voir [`LICENSE`](LICENSE)). Les courbes cibles viennent
+d'[AutoEq](https://github.com/jaakkopasanen/AutoEq), © Jaakko Pasanen, licence MIT (voir `docs/licences/`).
