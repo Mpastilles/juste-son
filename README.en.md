@@ -26,19 +26,19 @@ A verification measurement shows, with numbers, what the correction actually cha
 [Measurement method (technical document)](docs/measurement-method.md) · [License GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Home: current audio output, loaded profile, automatic correction">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="30%" alt="Measurement setup: room or car, target curve, number of points, placement tips">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="30%" alt="Measurement: map of the spots around the listening position, point weight">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home: current audio output, loaded profile, automatic correction">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_setup.png" width="30%" alt="Measurement setup: room or car, target curve, number of points, placement tips">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_room_points.png" width="30%" alt="Measurement: map of the spots around the listening position, point weight">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_voiture.png" width="30%" alt="Car measurement: spots at the driver and passenger seats">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_appareils.png" width="30%" alt="My devices: each device with its profile and correction curve">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_profil.png" width="30%" alt="Correction profile: intensity, before / after listening, target sound">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_car_points.png" width="30%" alt="Car measurement: spots at the driver and passenger seats">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_devices.png" width="30%" alt="My devices: each device with its profile and correction curve">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_profile.png" width="30%" alt="Correction profile: intensity, before / after listening, target sound">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_courbes.png" width="30%" alt="Measured, target, correction and expected result curves, corrected band, filters">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/8_import.png" width="30%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/9_reglages.png" width="30%" alt="Settings: language, microphone calibration, profile backup">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_curves.png" width="30%" alt="Measured, target, correction and expected result curves, corrected band, filters">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_import.png" width="30%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9_settings.png" width="30%" alt="Settings: language, microphone calibration, profile backup">
 </p>
 
 <p align="center"><sub>Screenshots of the French interface; the app is fully available in English.</sub></p>
