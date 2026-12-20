@@ -271,6 +271,13 @@ volume and, slightly, the distance.
 - **Effect**: none. The point stays accepted and the correction computation is unchanged; the user
   decides whether to redo the points at the same volume. The raw level and the deviation appear in the
   logs.
+- **"The volume did not change"**: a point nearer or further from the speaker can exceed 3 dB without
+  any volume change. This button, under the warning of the point or of the result, hides it for the
+  points concerned (`PointEntry.volumeConfirmed`, `MeasureSession.confirmVolume`); redoing a point clears
+  its confirmation. It changes nothing in the computation.
+- **Refused points** (clipping, insufficient SNR): the message never advises changing the volume for that
+  point alone. Make the room quiet and redo the point; if the volume really needs changing, change it and
+  start the whole measurement again, level check included.
 
 ## 4. Multiple measurement points
 

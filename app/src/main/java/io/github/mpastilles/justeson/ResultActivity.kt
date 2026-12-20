@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -30,6 +31,7 @@ import io.github.mpastilles.justeson.measure.WeightedPoint
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
@@ -44,6 +46,7 @@ class ResultActivity : LocalizedActivity() {
     private lateinit var statusView: TextView
     /** Non-blocking warning: level too variable between the points (volume changed?). */
     private lateinit var levelView: TextView
+    private lateinit var levelOkBtn: Button
     private lateinit var copyBtn: View
     private lateinit var applyBtn: View
     private lateinit var applyNote: TextView
@@ -63,6 +66,13 @@ class ResultActivity : LocalizedActivity() {
         }
         statusView = col.add(label(), 4) as TextView
         levelView = col.add(notice(ChipKind.WARN), 8) as TextView
+        // Level deviations due to the positions only (points further from the speaker…): the user says so, the
+        // warning goes. Informs only: the correction does not change.
+        levelOkBtn = col.add(button(R.string.point_level_confirm) {
+            MeasureSession.confirmVolume()
+            levelView.text = ""
+            levelOkBtn.visibility = View.GONE
+        }.also { it.asTextButton(); it.visibility = View.GONE }) as Button
         chart = CurveChartView(this)
         col.add(chart, 8)
 
@@ -128,6 +138,7 @@ class ResultActivity : LocalizedActivity() {
         applyNote.visibility = View.GONE
         infoView.text = ""
         levelView.text = ""
+        levelOkBtn.visibility = View.GONE
         statusView.text = getString(R.string.result_error, e.message ?: e.javaClass.simpleName)
         statusView.setTextColor(getColor(R.color.js_error))
     }
@@ -135,9 +146,12 @@ class ResultActivity : LocalizedActivity() {
     private fun show(r: RoomResult) {
         result = r
         statusView.text = ""
-        // Volume check between points (DefaultRoomAnalyzer.levelCheck): informs only.
-        levelView.text = if (r.levelWarning)
+        // Volume check between points (DefaultRoomAnalyzer.levelCheck): informs only; hidden once the user has
+        // confirmed that the volume did not change for every deviating point.
+        val levelWarn = r.levelWarning && MeasureSession.unconfirmedLevelWarning()
+        levelView.text = if (levelWarn)
             UiMessages.resultLevel(this, LevelConsistency.MAX_DEVIATION_DB, r.maxLevelDeviationDb) else ""
+        levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
         chart.setData(r)
         copyBtn.visibility = View.VISIBLE
         applyBtn.visibility = View.VISIBLE

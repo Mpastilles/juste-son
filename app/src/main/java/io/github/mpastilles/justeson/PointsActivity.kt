@@ -34,6 +34,7 @@ import io.github.mpastilles.justeson.ui.Countdown
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.asStop
+import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -59,6 +60,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var detailsView: TextView
     /** Non-blocking warning: level of the point away from the others (volume changed?). */
     private lateinit var levelView: TextView
+    private lateinit var levelOkBtn: Button
     private lateinit var redoBtn: Button
     private lateinit var nextBtn: Button
     private lateinit var resultBtn: Button
@@ -112,6 +114,11 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         statusView = col.add(label(size = 18f, bold = true), 8) as TextView
         detailsView = col.add(label(size = 14f)) as TextView
         levelView = col.add(notice(ChipKind.WARN), 8) as TextView
+        // Level deviation due to the position only (further from the speaker…): the user says so, the warning goes.
+        levelOkBtn = col.add(button(R.string.point_level_confirm) {
+            entries.getOrNull(current)?.volumeConfirmed = true
+            refresh()
+        }.also { it.asTextButton(); it.visibility = View.GONE }) as Button
         errorView = col.add(notice(ChipKind.ERROR), 8) as TextView
 
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -191,7 +198,9 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         }
         // Volume check (LevelConsistency): informs only, changes neither the point's state nor the calculation.
         val deviation = if (!measuring && r != null) MeasureSession.levelDeviationDb(current) else Double.NaN
-        levelView.text = if (LevelConsistency.warns(deviation)) UiMessages.pointLevel(this, deviation) else ""
+        val levelWarn = LevelConsistency.warns(deviation) && entries.getOrNull(current)?.volumeConfirmed != true
+        levelView.text = if (levelWarn) UiMessages.pointLevel(this, deviation) else ""
+        levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
         resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)
         resultBtn.text = getString(R.string.point_see_result_n, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
     }

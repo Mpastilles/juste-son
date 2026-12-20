@@ -273,6 +273,13 @@ un peu, la distance.
   le seuil (même règle, sur les points utilisés).
 - **Effet** : aucun. Le point reste accepté, le calcul de la correction est inchangé ; l'utilisateur
   décide de refaire les points au même volume. Le niveau brut et l'écart figurent dans les journaux.
+- **« Le volume n'a pas changé »** : un point plus près ou plus loin de l'enceinte peut dépasser 3 dB
+  sans changement de volume. Ce bouton, sous l'avertissement du point ou du résultat, le masque pour les
+  points concernés (`PointEntry.volumeConfirmed`, `MeasureSession.confirmVolume`) ; refaire un point efface sa
+  confirmation. Il ne change rien au calcul.
+- **Points refusés** (saturation, RSB insuffisant) : le message ne conseille jamais de changer le volume
+  pour ce seul point. Il faut faire le silence et refaire le point ; si le volume est vraiment à revoir,
+  on le change et on recommence toute la mesure, contrôle de niveau compris.
 
 ## 4. Plusieurs points de mesure
 

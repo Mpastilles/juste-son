@@ -12,7 +12,15 @@ import io.github.mpastilles.justeson.measure.TargetKind
 
 /** A point of the session: result (null = not measured yet) and weight. */
 class PointEntry(val slot: PointSlot) {
+    /** A new result (point redone) clears [volumeConfirmed]. */
     var result: PointResult? = null
+        set(v) { field = v; volumeConfirmed = false }
+
+    /**
+     * The user confirmed that the volume did not change for this point: its level deviation comes from its
+     * position (further from the speaker…). Hides the volume warning only; never enters the calculation.
+     */
+    var volumeConfirmed: Boolean = false
     var weight: Double = slot.defaultWeight
     val valid: Boolean get() = result?.ok == true
     val failed: Boolean get() = result?.ok == false
@@ -76,4 +84,20 @@ object MeasureSession {
         val others = list.filterIndexed { i, e -> i != index && e.valid && e.weight > 0.0 }.mapNotNull { it.result?.rawLevelDb }
         return LevelConsistency.deviationDb(r.rawLevelDb, others)
     }
+
+    /** Points used by the analysis (valid, weight > 0), as in [DefaultRoomAnalyzer]. */
+    private fun used(list: List<PointEntry>) = list.filter { it.valid && it.weight > 0.0 }
+
+    /** Points used whose level deviates beyond the threshold (same rule as the analysis, [DefaultRoomAnalyzer.levelCheck]). */
+    private fun deviating(list: List<PointEntry>): List<PointEntry> {
+        val u = used(list)
+        val dev = LevelConsistency.deviations(u.map { it.result!!.rawLevelDb })
+        return u.filterIndexed { i, _ -> LevelConsistency.warns(dev[i]) }
+    }
+
+    /** True if a point used deviates in level and the user has not confirmed that the volume did not change. */
+    fun unconfirmedLevelWarning(list: List<PointEntry> = entries): Boolean = deviating(list).any { !it.volumeConfirmed }
+
+    /** The user confirms that the volume did not change for all the deviating points (result screen). */
+    fun confirmVolume(list: List<PointEntry> = entries) = deviating(list).forEach { it.volumeConfirmed = true }
 }

@@ -666,13 +666,16 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
                     "Aucun sweep n'a été détecté dans l'enregistrement. Vérifiez que l'enceinte est allumée, " +
                         "connectée au téléphone et que son volume n'est pas à zéro, puis refaites le point."
                 PointProblem.CLIPPING ->
-                    "Le son capté sature (pic à ${fr(peakDbfs)} dBFS, −3 dBFS au plus). Baissez le volume de " +
-                        "l'enceinte ou éloignez le téléphone, puis refaites le point."
+                    "Le son capté sature (pic à ${fr(peakDbfs)} dBFS, −3 dBFS au plus). " +
+                        "Ne changez pas le volume entre les points : " +
+                        "baissez-le, puis recommencez toute la mesure (contrôle de niveau compris)."
                 PointProblem.LOW_SNR ->
                     "Le sweep ne dépasse le bruit de fond que de ${fr(snrDb, 0)} dB" +
                         (if (snrAtHz.isNaN()) "" else " vers ${hz(snrAtHz)}") +
                         " (${fr(minSnrDb, 0)} dB nécessaires de 100 Hz à 5 kHz). " +
-                        "Montez le volume de l'enceinte ou faites le silence autour, puis refaites le point."
+                        "Faites le silence autour (ventilation, TV, conversation) et refaites le point, sans toucher au " +
+                        "volume. Si le point reste refusé, le volume est trop bas pour toute la mesure : montez-le, puis " +
+                        "recommencez toute la mesure (contrôle de niveau compris)."
                 PointProblem.SWEEPS_MISMATCH ->
                     "Les deux sweeps diffèrent de ${fr(mismatchDb)} dB (vers ${hz(mismatchAtHz)}) : un bruit ou un " +
                         "mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point."

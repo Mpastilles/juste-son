@@ -47,6 +47,31 @@ class VolumeCheckTest {
         ),
     )
 
+    // --- "The volume did not change" (deviation due to the position only) ---
+
+    @Test fun `confirming the volume hides the warning until the point is redone`() {
+        val entries = MeasurePlan.slots(MeasureMode.ROOM, 5).map { PointEntry(it) }
+        val levels = listOf(-30.0, -30.8, -29.5, -26.0, -34.5)
+        entries.forEachIndexed { i, e -> e.result = point("P$i", raw(levels[i])).result }
+        // Points 4 (+4 dB) and 5 (−4.5 dB) deviate (same rule as the analysis).
+        assertTrue(MeasureSession.unconfirmedLevelWarning(entries))
+        entries[3].volumeConfirmed = true
+        assertTrue("point 5 still unconfirmed", MeasureSession.unconfirmedLevelWarning(entries))
+        MeasureSession.confirmVolume(entries)
+        assertFalse(MeasureSession.unconfirmedLevelWarning(entries))
+        assertFalse("only deviating points are confirmed", entries[0].volumeConfirmed)
+        // Redoing point 5 at a still deviating level: its confirmation is cleared, the warning comes back.
+        entries[4].result = point("P4", raw(-34.5)).result
+        assertFalse(entries[4].volumeConfirmed)
+        assertTrue(MeasureSession.unconfirmedLevelWarning(entries))
+    }
+
+    @Test fun `no deviating point, no warning to confirm`() {
+        val entries = MeasurePlan.slots(MeasureMode.ROOM, 5).map { PointEntry(it) }
+        entries.forEachIndexed { i, e -> e.result = point("P$i", raw(-30.0 + 0.3 * i)).result }
+        assertFalse(MeasureSession.unconfirmedLevelWarning(entries))
+    }
+
     // --- During the measurement (PointsActivity) ---
 
     @Test fun `regle du point face aux autres points valides de la session`() {

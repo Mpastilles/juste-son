@@ -116,7 +116,8 @@ class PointAnalyzerTest {
         val rec = sc.record().map { it.coerceIn(-1.0, 1.0) }.toDoubleArray()
         val a = analyse(sc, rec)
         assertTrue(PointProblem.CLIPPING in a.problems, a.summary())
-        assertTrue(a.message.contains("Baissez le volume"), a.message)
+        // Since 20/12/2026: never change the volume between the points; lower it and start the whole measurement again.
+        assertTrue(a.message.contains("baissez-le, puis recommencez toute la mesure"), a.message)
         // The same figures, as data, to write it in another language.
         assertEquals(a.problems, a.messageArgs.problems)
         assertEquals(a.peakDbfs, a.messageArgs.peakDbfs)
@@ -129,7 +130,8 @@ class PointAnalyzerTest {
         println("bruit blanc fort : ${a.summary()}\n  rsb ${a.snrSummary()}")
         assertTrue(PointProblem.LOW_SNR in a.problems, a.summary())
         assertTrue(a.snrDb in 5.0..20.0, a.summary())
-        assertTrue(a.message.contains("Montez le volume"), a.message)
+        // Since 20/12/2026: silence first, without touching the volume; raising it means starting the whole measurement again.
+        assertTrue(a.message.contains("sans toucher au volume"), a.message)
         assertTrue(a.message.contains("20 dB nécessaires"), a.message)
     }
 
