@@ -82,6 +82,50 @@ class FileDeviceRegistryTest {
         assertEquals(listOf("p1"), d.profiles.map { it.id })
     }
 
+    @Test fun `unknown line or field from a newer version keeps the devices and the original file`() {
+        val (f, legacy) = files()
+        val good = DeviceCodec.encode(RegistryData(listOf(device("AA:BB:CC:DD:EE:01", profiles = 1), device("AA:BB:CC:DD:EE:02", profiles = 1))))
+        val lines = good.lines().toMutableList()
+        val variants = listOf(
+            lines.toMutableList().also { it.add(1, "studio=1") },                        // unknown top-level field
+            lines.toMutableList().also { it.add(1, "stray line") },                      // line without '='
+            lines.toMutableList().also { it.add(3, "colour=red") },                     // unknown device field
+            lines.map { it.replace("category=SPEAKER", "category=STUDIO") },             // unknown category
+        )
+        for ((n, v) in variants.withIndex()) {
+            val dir = tmp.newFolder("v$n")
+            val file = File(dir, "devices.txt")
+            val text = v.joinToString("\n")
+            file.writeText(text)
+            var t = 1L
+            val reg = FileDeviceRegistry(file, null, clock = { t++ })
+            assertEquals("variant $n", 2, reg.all().size)
+            assertEquals("variant $n", listOf(1, 1), reg.all().map { it.profiles.size })
+            // the startup save that used to wipe everything
+            reg.save(device("AA:BB:CC:DD:EE:09", profiles = 0))
+            assertEquals("variant $n", 3, FileDeviceRegistry(file, null).all().size)
+            val kept = dir.listFiles()!!.filter { it.name.startsWith("devices.txt.kept-") }
+            assertEquals("variant $n", 1, kept.size)
+            assertEquals("variant $n", text, kept.single().readText())
+        }
+    }
+
+    @Test fun `unreadable file is kept aside before being overwritten`() {
+        val (f, legacy) = files()
+        f.writeText("justeson-devices 9\ndevice=BLUETOOTH%7CAA\n")
+        val reg = FileDeviceRegistry(f, legacy, clock = { 42L })
+        assertTrue(reg.all().isEmpty())
+        reg.save(device("AA:BB:CC:DD:EE:01"))
+        assertEquals("justeson-devices 9\ndevice=BLUETOOTH%7CAA\n", File(tmp.root, "devices.txt.kept-42").readText())
+    }
+
+    @Test fun `complete file leaves no copy`() {
+        val (f, legacy) = files()
+        f.writeText(DeviceCodec.encode(RegistryData(listOf(device("AA:BB:CC:DD:EE:01")))))
+        FileDeviceRegistry(f, legacy).save(device("AA:BB:CC:DD:EE:02"))
+        assertTrue(tmp.root.listFiles()!!.none { it.name.contains(".kept-") })
+    }
+
     @Test fun `deux appareils du meme nom restent distincts`() {
         val (f, legacy) = files()
         val reg = FileDeviceRegistry(f, legacy)

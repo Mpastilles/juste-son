@@ -12,7 +12,9 @@ import java.io.File
  * - A single instance per file in the app ([of]); all methods are synchronized, hence safe
  *   from the service and the interface at the same time. To chain read + write without interleaving:
  *   `synchronized(registry) { … }`.
- * - Atomic writing (temporary file then rename). Unreadable file → empty registry, without exception.
+ * - Atomic writing (temporary file then rename). Tolerant reading ([DeviceCodec.decodeChecked]): what is not
+ *   understood is skipped, an unreadable file gives an empty registry, without exception. In both cases the
+ *   original file is first copied to `devices.txt.kept-<ms>`, so that the next save never destroys it.
  * - Sprint 3 migration: on first access, the old [legacyFile] (`correction.txt`) is read, stored in
  *   the registry (`legacy` field, see [RegistryData.legacy]) then deleted. It did not save the address of
  *   the measured device, only its name: [claimLegacy] attaches it on the first connection of a
@@ -30,13 +32,29 @@ class FileDeviceRegistry(
     @Synchronized private fun state(): RegistryData {
         data?.let { return it }
         var d = try {
-            if (file.isFile) DeviceCodec.decode(file.readText(Charsets.UTF_8)) else null
+            if (file.isFile) {
+                val r = DeviceCodec.decodeChecked(file.readText(Charsets.UTF_8))
+                // Not everything understood (file from a newer version, damaged): the next save would
+                // overwrite it, so the original is kept aside first, never deleted.
+                if (r == null || !r.complete) keepOriginal()
+                r?.data
+            } else null
         } catch (e: Exception) {
+            keepOriginal()
             null
         } ?: RegistryData()
         d = migrate(d)
         data = d
         return d
+    }
+
+    /** Copy of the file as it is, next to it (`devices.txt.kept-<ms>`); a failed copy is not fatal. */
+    private fun keepOriginal() {
+        try {
+            if (file.isFile && file.length() > 0) file.copyTo(File(file.parentFile, file.name + ".kept-" + clock()), overwrite = false)
+        } catch (e: Exception) {
+            // nothing more can be done; the registry stays usable
+        }
     }
 
     private fun migrate(d: RegistryData): RegistryData {
