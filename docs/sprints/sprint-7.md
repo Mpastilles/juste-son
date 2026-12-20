@@ -23,7 +23,7 @@ Une version signée, testée et prête pour F-Droid (US-18).
 - Aucun traceur (analyse Exodus Privacy), aucune permission Internet, aucune dépendance non libre.
 - Le dépôt devient public à la fin du sprint, par Mathias, après relecture (D33).
 
-## Revue (20/12/2026) · à valider par Mathias
+## Revue (20/12/2026) · sprint laissé ouvert par Mathias (testeurs, Exodus, release)
 
 ### Livré
 - **Version publiée allégée** : aucun enregistrement brut gardé hors version de développement (D29,
