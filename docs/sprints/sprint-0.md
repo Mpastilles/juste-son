@@ -9,7 +9,7 @@ l'avance. Les choix faits sont listés dans le journal (D8 à D15) pour validati
 Disposer du calcul complet de la mesure et de la correction, testé sans téléphone.
 
 ## Livré
-- Module `dsp` en Kotlin pur ([README](../../README.md) pour le détail des fichiers).
+- Module `dsp` en Kotlin pur ([README](../../README.fr.md) pour le détail des fichiers).
 - 27 tests automatiques, tous verts.
 - CI GitHub Actions qui lance les tests à chaque push et chaque PR.
 

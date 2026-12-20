@@ -4,165 +4,164 @@
 
 <h1 align="center">Juste son</h1>
 
-<p align="center">Mesurez votre enceinte avec le micro de votre téléphone.<br>Corrigez le son partout, sans traceur.</p>
+<p align="center">Measure your speaker with your phone's microphone.<br>Correct the sound everywhere, with no tracker.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licence GPL v3 ou ultérieure" src="https://img.shields.io/badge/licence-GPL%20v3%2B-0E9F93?style=flat-square"></a>
-  <img alt="Android 9 ou plus récent" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
+  <a href="LICENSE"><img alt="License GPL v3 or later" src="https://img.shields.io/badge/license-GPL%20v3%2B-0E9F93?style=flat-square"></a>
+  <img alt="Android 9 or newer" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
   <a href="CHANGELOG.md"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-0E9F93?style=flat-square"></a>
-  <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-0E9F93?style=flat-square">
-  <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-0E9F93?style=flat-square">
-  <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-0E9F93?style=flat-square">
-  <img alt="APK de 474 Ko" src="https://img.shields.io/badge/APK-474%20Ko-0E9F93?style=flat-square">
-  <a href="README.en.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-0E9F93?style=flat-square"></a>
+  <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-0E9F93?style=flat-square">
+  <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-0E9F93?style=flat-square">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-0E9F93?style=flat-square">
+  <img alt="474 KB APK" src="https://img.shields.io/badge/APK-474%20KB-0E9F93?style=flat-square">
+  <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-0E9F93?style=flat-square"></a>
 </p>
 
-Juste son est une application Android libre qui mesure une enceinte Bluetooth, une chaîne ou l'autoradio de
-votre voiture **là où vous l'écoutez**, calcule un égaliseur correctif et l'applique à **tout le son du
-téléphone** (Spotify, YouTube, podcasts…). Chaque appareil garde son profil, rechargé automatiquement à la
-connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la correction a changé.
+Juste son is a free Android app that measures a Bluetooth speaker, a hi-fi system or your car stereo
+**where you actually listen**, computes a corrective equalizer and applies it to **all the phone's sound**
+(Spotify, YouTube, podcasts…). Each device keeps its own profile, reloaded automatically when it connects.
+A verification measurement shows, with numbers, what the correction actually changed.
 
-[English version](README.en.md) · [Notice d'utilisation](docs/notice.md) ·
-[Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
+[Version française](README.fr.md) · [User guide (French)](docs/notice.md) ·
+[Measurement method (technical document)](docs/measurement-method.md) · [License GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Accueil : sortie audio actuelle, profil chargé, correction automatique">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="30%" alt="Préparer la mesure : pièce ou voiture, courbe cible, nombre de points, conseils de placement">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="30%" alt="Mesure : plan des emplacements autour de la place d’écoute, poids du point">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home: current audio output, loaded profile, automatic correction">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_setup.png" width="30%" alt="Measurement setup: room or car, target curve, number of points, placement tips">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_room_points.png" width="30%" alt="Measurement: map of the spots around the listening position, point weight">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_voiture.png" width="30%" alt="Mesure en voiture : emplacements au conducteur et au passager">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_appareils.png" width="30%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_profil.png" width="30%" alt="Profil de correction : intensité, écoute avant / après, son visé">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_car_points.png" width="30%" alt="Car measurement: spots at the driver and passenger seats">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_devices.png" width="30%" alt="My devices: each device with its profile and correction curve">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_profile.png" width="30%" alt="Correction profile: intensity, before / after listening, target sound">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_courbes.png" width="30%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée, filtres">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/8_import.png" width="30%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/9_reglages.png" width="30%" alt="Réglages : langue, calibration du micro, sauvegarde des profils">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_curves.png" width="30%" alt="Measured, target, correction and expected result curves, corrected band, filters">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_import.png" width="30%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9_settings.png" width="30%" alt="Settings: language, microphone calibration, profile backup">
 </p>
 
-## Pourquoi
+<p align="center"><sub>Screenshots of the French interface; the app is fully available in English.</sub></p>
 
-Une enceinte ne sonne jamais comme sur sa fiche technique : la pièce ajoute des bosses de 10 à 15 dB dans
-le grave, l'habitacle d'une voiture encore plus. Les solutions de correction existent, mais elles sont
-liées à une marque (Sonos, WiiM, Bose…), demandent un ordinateur et un micro de mesure (REW, Dirac Live,
-SoundID), ou se règlent à l'oreille (égaliseurs Android). Juste son fait tout sur le téléphone, pour
-n'importe quelle enceinte.
+## Why
 
-## Ce que fait l'app
+A speaker never sounds like its spec sheet: the room adds 10 to 15 dB bumps in the bass, a car cabin even
+more. Correction tools exist, but they are tied to one brand (Sonos, WiiM, Bose…), need a computer and a
+measurement microphone (REW, Dirac Live, SoundID), or are set by ear (Android equalizers). Juste son does
+everything on the phone, for any speaker.
 
-- **Mesure guidée** : 5 à 9 emplacements autour de la place d'écoute, ou conducteur et passager en voiture.
-  Sweeps sinusoïdaux, contrôle du niveau, du bruit et de la cohérence de chaque point.
-- **Correction** : égaliseur paramétrique (jusqu'à 2 plateaux et 10 cloches) qui rapproche la moyenne des
-  points d'une courbe cible, en coupant les bosses plutôt qu'en remplissant les creux. Intensité réglable,
-  comparaison avant / après, édition des filtres.
-- **Partout, automatiquement** : la correction s'applique à tout le son du téléphone et change toute seule
-  quand vous connectez un autre appareil. Interrupteur général pour tout couper.
-- **Vérification** : une nouvelle mesure, correction active, compare l'écart à la cible avant, attendu et
-  obtenu.
-- **Casques et écouteurs** : import des mesures AutoEq (cibles Harman) ou d'un profil ParametricEQ.
-- **Exports** : Equalizer APO pour un ordinateur, sauvegarde et restauration des profils.
-- **Français et anglais**, thème clair et sombre.
+## What the app does
 
-## Une correction qu'on peut vérifier
+- **Guided measurement**: 5 to 9 spots around the listening position, or driver and passenger in a car.
+  Sine sweeps, with level, noise and consistency checks on every point.
+- **Correction**: parametric equalizer (up to 2 shelves and 10 peaking filters) that brings the average of
+  the points closer to a target curve, cutting bumps rather than filling dips. Adjustable intensity,
+  before / after comparison, filter editing.
+- **Everywhere, automatically**: the correction applies to all the phone's sound and switches by itself
+  when you connect another device. A master switch turns everything off.
+- **Verification**: a new measurement, with the correction on, compares the distance to the target
+  before, expected and obtained.
+- **Headphones and earbuds**: import of AutoEq measurements (Harman targets) or of a ParametricEQ profile.
+- **Exports**: Equalizer APO for a computer, profile backup and restore.
+- **French and English**, light and dark theme.
 
-Exemple réel, enceinte Bose Solo dans une pièce d’habitation, téléphone Ulefone Armor X31 Pro, 7 points :
+## A correction you can check
 
-| Écart à la cible, 50 Hz–5 kHz | |
+Real example, Bose Solo speaker in a living space, Ulefone Armor X31 Pro phone, 7 points:
+
+| Distance to the target, 50 Hz–5 kHz | |
 | --- | --- |
-| Avant correction | 4,9 dB |
-| Attendu (calcul de l'app) | 2,7 dB |
-| **Mesuré avec la correction** | **2,6 dB** |
+| Before correction | 4.9 dB |
+| Expected (app's computation) | 2.7 dB |
+| **Measured with the correction** | **2.6 dB** |
 
-Les résonances de la pièce entre 120 et 200 Hz (jusqu'à +15 dB) tombent vers +5 dB.
+The room resonances between 120 and 200 Hz (up to +15 dB) drop to about +5 dB.
 
-## Ce qu'elle ne prétend pas faire
+## What it does not claim to do
 
-L'app préfère corriger moins que corriger à tort :
+The app would rather correct less than correct wrongly:
 
-- **Bande limitée à ce qui est fiable.** Le micro d'un téléphone n'est juste qu'entre 40 Hz et 5 kHz
-  environ : sans calibration, la correction s'arrête là. Elle s'arrête aussi là où la mesure est noyée
-  dans le bruit (rapport signal/bruit sous 20 dB sur un seul des points), et sous la coupure basse de
-  l'enceinte, qu'on ne pousse jamais.
-- **Avertissements** quand le volume a changé entre deux points ou depuis la mesure d'origine.
-- **Amplitude seulement** : ni la phase, ni le temps, ni les creux d'annulation de la pièce, qu'aucun
-  égaliseur ne peut combler.
-- Tous les biais connus sont décrits dans la [méthode de mesure](docs/methode-de-mesure.md)
-  ([English](docs/measurement-method.md)), avec les sources dans le code.
+- **Band limited to what is reliable.** A phone microphone is only accurate between about 40 Hz and 5 kHz:
+  without calibration, the correction stops there. It also stops where the measurement is buried in noise
+  (signal-to-noise ratio below 20 dB on any single point), and below the speaker's low-frequency cutoff,
+  which is never pushed.
+- **Warnings** when the volume changed between two points or since the original measurement.
+- **Magnitude only**: neither phase, nor time, nor the room's cancellation dips, which no equalizer can
+  fill.
+- All known biases are described in the [measurement method](docs/measurement-method.md), with the sources
+  in the code.
 
 ## Documentation
 
-| Document | Contenu |
+| Document | Content |
 | --- | --- |
-| [Méthode de mesure](docs/methode-de-mesure.md) ([English](docs/measurement-method.md)) | Pour les ingénieurs du son et acousticiens : chaîne de mesure (sweep, déconvolution, latence, dérive d'horloge), contrôles de validité, calcul de la correction, application dans Android, calibration, vérification, biais et limites, exemple réel chiffré, sources dans le code. |
-| [Notice d'utilisation](docs/notice.md) | Mode d'emploi complet, dépannage. |
-| [Spécification de la V1](Spécification%20application%20de%20correction%20EQ%20par%20mesure%20acoustique.md) | Besoin d'origine. |
-| [Journal des décisions](docs/decisions.md) | Choix du projet et leurs raisons (prioritaire sur la spécification). |
-| [Guide des testeurs](docs/testeurs.md) | Ce qu'on attend des testeurs et comment signaler un problème. |
-| [Journal des versions](CHANGELOG.md) | Nouveautés de chaque version. |
+| [Measurement method](docs/measurement-method.md) ([français](docs/methode-de-mesure.md)) | For sound engineers and acousticians: measurement chain (sweep, deconvolution, latency, clock drift), validity checks, correction design, application in Android, calibration, verification, biases and limitations, real worked example, sources in the code. |
+| [User guide](docs/notice.md) (French) | Complete instructions, troubleshooting. |
+| [V1 specification](Spécification%20application%20de%20correction%20EQ%20par%20mesure%20acoustique.md) (French) | Original requirements. |
+| [Decision log](docs/decisions.md) (French) | Project choices and their reasons (takes precedence over the specification). |
+| [Tester guide](docs/testeurs.md) (French) | What is expected from testers and how to report a problem. |
+| [Changelog](CHANGELOG.md) | What's new in each version. |
 
-## Confidentialité
+## Privacy
 
-Aucune publicité, aucun traceur, aucune télémétrie, **aucune permission Internet** : rien ne quitte le
-téléphone. Le micro ne sert que pendant les mesures, et la version publiée ne garde aucun enregistrement :
-seulement les courbes et les profils, dans l'espace privé de l'app.
+No ads, no trackers, no telemetry, **no Internet permission**: nothing leaves the phone. The microphone is
+only used during measurements, and the published version keeps no recordings: only curves and profiles,
+in the app's private storage.
 
-Permissions : micro (mesure), Bluetooth (reconnaître l'appareil connecté), notification et service au
-premier plan (garder la correction active), démarrage du téléphone (la relancer), réglages audio.
+Permissions: microphone (measurement), Bluetooth (recognize the connected device), notification and
+foreground service (keep the correction running), boot (restart it), audio settings.
 
 ## Installation
 
-- **APK** : fichier `.apk` de la dernière version dans les *Releases* du dépôt, à ouvrir sur le téléphone
-  (autoriser l'installation depuis cette source). Environ 500 Ko.
-- **F-Droid** : à venir.
+- **APK**: `.apk` file of the latest version in the repository's *Releases*, to open on the phone (allow
+  installs from that source). About 500 KB.
+- **F-Droid**: coming.
 
-Empreinte SHA-256 du certificat de signature, pour vérifier que l'APK vient bien de l'auteur :
+SHA-256 fingerprint of the signing certificate, to check that the APK comes from the author:
 
 ```
 48:E0:8A:BC:69:13:72:CB:53:BA:6A:E6:29:84:2F:0A:A8:33:72:69:8E:2D:24:4E:33:A6:E6:03:B7:2A:9A:91
 ```
 
-## Utilisation rapide
+## Quick start
 
-1. Connectez l'enceinte, ouvrez l'app, touchez **Nouvelle mesure**.
-2. Posez le téléphone sur un support stable à la place d'écoute, suivez les emplacements proposés, restez
-   silencieux et gardez le même volume.
-3. Consultez le résultat, puis **Appliquer cette correction**.
-4. Réglez l'intensité, comparez avant / après, lancez une **mesure de vérification**.
+1. Connect the speaker, open the app, tap **New measurement**.
+2. Put the phone on a stable stand at the listening position, follow the suggested spots, stay quiet and
+   keep the same volume.
+3. Look at the result, then **Apply this correction**.
+4. Adjust the intensity, compare before / after, run a **verification measurement**.
 
-Guide complet : [notice](docs/notice.md). Testeurs : [docs/testeurs.md](docs/testeurs.md).
+## Compatibility and known limitations
 
-## Compatibilité et limites connues
+- Android 9 (API 28) or newer.
+- The correction uses Android's global effect (`DynamicsProcessing`, session 0): some apps or phones may
+  bypass or refuse it.
+- This effect adds about 170 ms of latency, on top of Bluetooth's: irrelevant for music, sometimes visible
+  as lip-sync offset in videos.
+- A slight click may occur when switching Bluetooth devices.
+- Headphones and earbuds cannot be measured with the phone's microphone: import a measurement made on a
+  coupler instead.
 
-- Android 9 (API 28) ou plus récent.
-- La correction passe par l'effet global d'Android (`DynamicsProcessing`, session 0) : certaines
-  applications ou certains téléphones peuvent le contourner ou le refuser.
-- Cet effet ajoute environ 170 ms de latence, en plus de celle du Bluetooth : sans importance pour la
-  musique, parfois visible sur la synchronisation des lèvres en vidéo.
-- Un léger clic est possible au changement d'appareil Bluetooth.
-- La mesure de casques et d'écouteurs au micro du téléphone n'est pas possible : on importe une mesure faite
-  sur coupleur.
+## Build
 
-## Construire
-
-JDK 17 ou plus récent, SDK Android (compileSdk 37). Aucune dépendance externe.
+JDK 17 or newer, Android SDK (compileSdk 37). No external dependencies.
 
 ```sh
 ./gradlew :dsp:test :app:testDebugUnitTest      # tests
-./gradlew :app:assembleDebug                    # version de développement (garde les enregistrements, écrans de test)
-./gradlew :app:assembleRelease                  # version publiée, non signée : signée ensuite par l’auteur (docs/signature.md)
+./gradlew :app:assembleDebug                    # development build (keeps recordings, test screens)
+./gradlew :app:assembleRelease                  # published build, unsigned: then signed by the author (docs/signature.md, French)
 ```
 
-La construction de la version publiée est reproductible : deux constructions donnent la même APK.
+The published build is reproducible: two builds produce the same APK.
 
-| Dossier | Rôle |
+| Folder | Role |
 | --- | --- |
-| `dsp/` | Cœur de calcul en Kotlin pur, sans Android : sweep, déconvolution, lissage, moyenne spatiale, filtres, calcul de l'EQ, import |
-| `app/` | Application Android (vues natives, aucune bibliothèque) |
-| `docs/` | Notice, méthode de mesure, décisions, sprints, signature, guide des testeurs |
-| `fastlane/` | Description et captures pour F-Droid |
+| `dsp/` | Computation core in pure Kotlin, no Android: sweep, deconvolution, smoothing, spatial averaging, filters, EQ design, import |
+| `app/` | Android app (native views, no libraries) |
+| `docs/` | User guide, measurement method, decisions, sprints, signing, tester guide (mostly in French) |
+| `fastlane/` | Description and screenshots for F-Droid |
 
-## Licence
+## License
 
-GPL v3 ou ultérieure (voir [`LICENSE`](LICENSE)). Les courbes cibles viennent
-d'[AutoEq](https://github.com/jaakkopasanen/AutoEq), © Jaakko Pasanen, licence MIT (voir `docs/licences/`).
+GPL v3 or later (see [`LICENSE`](LICENSE)). Target curves come from
+[AutoEq](https://github.com/jaakkopasanen/AutoEq), © Jaakko Pasanen, MIT license (see `docs/licences/`).

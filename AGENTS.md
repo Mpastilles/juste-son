@@ -1,7 +1,7 @@
 # Consignes pour les agents (IA) qui travaillent sur Juste son
 
 Ce fichier s'adresse à tout agent de code (assistant IA). Il complète le
-[README](README.md) ; en cas de doute, la spécification et le journal des décisions font foi.
+[README](README.fr.md) ([English](README.md)) ; en cas de doute, la spécification et le journal des décisions font foi.
 
 ## Le projet en bref
 
