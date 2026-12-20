@@ -38,13 +38,24 @@ indicates where to check them. Notation: decimal point, dBFS = digital level rel
 | Sampling rate | 48 kHz | playback and capture requested at 48 kHz |
 | Duration of one sweep | 6 s | 50 ms raised-cosine fades at the start and end |
 | Level | −18 dBFS peak (default) | i.e. −21 dBFS RMS for a sine |
-| Sweeps per point | 2 | separated by 1.5 s of silence |
+| Sweeps per point | 3, or 4 after a point with a tight SNR (D47) | separated by 1.5 s of silence |
 | Channel | mono | a stereo speaker receives the same signal on both channels |
 
 Sequence for one point, in the played signal: 1 s of silence (waking the Bluetooth A2DP link), 2 s of
-silence for the background noise, sweep 1, 1.5 s of silence, sweep 2, 0.5 s of waiting (room tail),
-1.5 s of silence for the background noise afterwards. That makes 18.5 s of playback. Recording starts
-0.25 s before playback and continues 2 s after its end (latency searched up to 2 s): 20.75 s in total.
+silence for the background noise, sweep 1, 1.5 s of silence, sweep 2, and so on up to the last sweep,
+0.5 s of waiting (room tail), 1.5 s of silence for the background noise afterwards. That makes 26 s of
+playback with 3 sweeps, 33.5 s with 4 (18.5 s with the 2 sweeps used before D47). Recording starts
+0.25 s before playback and continues 2 s after its end (latency searched up to 2 s): 28.25 s or
+35.75 s in total.
+
+**Number of sweeps** (decision D47, `dsp/SweepCount.kt`): 3 by default. The next point plays 4 if the SNR
+of **one** sweep of the previous point (minimum over 100 Hz–5 kHz, `sweepSnrDb` field) is less than 3 dB
+above what 3 sweeps need (18.2 dB, see 3.1), i.e. below 21.2 dB; it goes back to 3 as soon as a point
+has enough margin. Each new measurement starts again at 3. Justification of the margin in the code: on
+the real measurements of one session (19/12, same room, same level), this SNR varies from 19.7 to
+29.4 dB from one point to the next. The sweep level is **never** raised to gain SNR: the test Bose
+speaker already compresses at −12 dBFS (section 10), and a louder sweep would trade a refused point for
+a wrong one.
 
 The −18 dBFS level (rather than −12 dBFS as in the initial specification) was chosen after the sprint 1
 linearity test, which showed compression by the test speaker at −12 dBFS (see section 10). In
@@ -85,8 +96,8 @@ inverse filter.
   −120 dB. The minimum phase avoids pre-ringing before the peak, which would be cut by the window and
   would distort the bass.
 - Each excerpt covers 0.1 s before the expected position of the sweep, the whole searched latency (2 s),
-  the sweep (6 s) and 0.5 s of response: 8.6 s, i.e. a 2¹⁹-point FFT. The two sweeps are deconvolved in
-  a single pair of FFTs (real part and imaginary part). The edges of the excerpt receive a 10 ms fade.
+  the sweep (6 s) and 0.5 s of response: 8.6 s, i.e. a 2¹⁹-point FFT. The sweeps are deconvolved two
+  at a time, each pair in a single FFT (real part and imaginary part); a remaining sweep is done alone. The edges of the excerpt receive a 10 ms fade.
 - The decision log (D11, in French) reports, in simulation, an error below 0.1 dB from 25 Hz to 19 kHz
   with the minimum phase, against 0.6 dB below 30 Hz without it.
 
@@ -97,7 +108,7 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
 ### 2.4 Peak detection and windowing
 
 - The peak of sweep 1 is searched from −50 ms to +2 s around its expected position without latency;
-  that of sweep 2 within ±0.1 s of the same relative position.
+  those of the following sweeps within ±0.1 s of the same relative position.
 - **Prominence**: ratio (dB) between the square of the peak and the mean power of the response before it
   (up to 5 ms before the peak). Below 20 dB for either sweep, the point is declared `NO_SIGNAL`.
   Justification in the code: for noise alone, the maximum of 10⁵ Gaussian samples lies about 14 dB above
@@ -114,8 +125,9 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
   the recording index at which `play()` was called. This instant is a lower bound: the logged latency
   includes the output and input buffers, the Bluetooth link, the processing block of the correction
   effect if it is running, and the acoustic path. It does not need to be known in advance.
-- **Rate between sweeps** (`cadence` field of the log): measured delay between the peaks of the two
-  sweeps, compared with their nominal spacing (7.5 s, i.e. 360,000 samples), expressed in ppm. The delay
+- **Rate between sweeps** (`cadence` field of the log): measured delay between the peak of sweep 1 and
+  those of the following ones, compared with their nominal spacings (7.5 s per sweep, i.e. 360,000
+  samples) by least squares, expressed in ppm. The delay
   is refined to a fraction of a sample by the phase slope of the cross-spectrum of the two responses
   (2,048-point Hann window, 200 Hz–8 kHz). Sign: positive if the recording is longer than expected
   (slower playback or faster capture).
@@ -126,7 +138,7 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
   exact. The `compensée=false` field of the log (`compensée` = compensated) records this.
 - **Distortion** (`déformation=… ms`, `déformation` = warping): for each sweep after the first, the
   relative delay at high frequencies (4–10 kHz) minus the relative delay at mid frequencies
-  (300 Hz–1 kHz). Close to 0 if the rate stayed constant during the two sweeps; different from 0 if it
+  (300 Hz–1 kHz). Close to 0 if the rate stayed constant during the sweeps; different from 0 if it
   varied.
 - **Phone clock probe** (diagnostic only): the playback rate and the capture rate are estimated
   separately from the Android timestamps (`AudioTrack.getTimestamp`, `AudioRecord.getTimestamp`)
@@ -139,7 +151,8 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
 
 1. FFT of each windowed response (zero-padded to at least 65,536 points), power per bin, interpolated
    onto a logarithmic grid of **1/48 octave from 20 Hz to 20 kHz** (479 points). No weighting (Z).
-2. **Energy** average of the two sweeps (average of the powers, not of the dB).
+2. **Energy** average of the kept sweeps (average of the powers, not of the dB): all of them, or all but
+   one disturbed sweep (section 3.3).
 3. Normalization: the curve is shifted so that the mean of the dB over **500 Hz–2 kHz** is 0 dB. The
    distance to the speaker and the volume therefore do not matter.
 4. If a microphone calibration is stored, it is subtracted at each frequency, then the curve is
@@ -156,9 +169,9 @@ accepted points enter the average.
 | Problem | Criterion | Band | Blocking |
 | --- | --- | --- | --- |
 | `NO_SIGNAL` | peak prominence < 20 dB | — | yes |
-| `CLIPPING` | captured sample peak > −3 dBFS (from 0.2 s before sweep 1 to 0.5 s after the end of sweep 2) | wideband | yes |
-| `LOW_SNR` | SNR per frequency (1/6 oct) < 20 dB at any point | 100 Hz–5 kHz | yes |
-| `SWEEPS_MISMATCH` | difference between the two sweeps > tolerance (see 3.3) | correction band | yes |
+| `CLIPPING` | captured sample peak > −3 dBFS (from 0.2 s before sweep 1 to 0.5 s after the end of the last one) | wideband | yes |
+| `LOW_SNR` | SNR per frequency (1/6 oct) of the average, referred to 2 sweeps (3.1), < 20 dB at any point | 100 Hz–5 kHz | yes |
+| `SWEEPS_MISMATCH` | difference between two kept sweeps > tolerance (see 3.3) | correction band | yes |
 | `GAIN_MOVED` | background noise before and after the sweeps differing by more than 1 dB, in either direction | 500 Hz–8 kHz | yes |
 
 ### 3.1 SNR per frequency
@@ -177,6 +190,14 @@ abandoned, decision D23, in French) but **after deconvolution, frequency by freq
 - Order of magnitude given by the code: at 20 dB, the noise is 0.1 times the response in amplitude, i.e.
   at worst 0.8 dB of error on an isolated bin, and less than 0.4 dB after 1/6-octave smoothing and
   averaging of two sweeps.
+- **Credit for averaging** (D47): averaging N sweeps divides the noise power in the estimate by N; its
+  SNR is that of one sweep + 10·log10(N). As the 20 dB threshold was set for the average of 2 sweeps,
+  the SNR checked (and logged as `rsbMin`) is that of one sweep + 10·log10(N/2), N being the number of
+  **kept** sweeps: +1.8 dB with 3, +3.0 dB with 4, 0 with 2. The guaranteed accuracy is the same as
+  before D47; one sweep needs 18.2 dB with 3 sweeps, 17.0 dB with 4. The power bias of the noise
+  (+0.04 dB at 20 dB, 3.2) does not shrink with averaging but stays below 0.1 dB at 17 dB. The same SNR
+  is used for the reliable band (3.2). The tolerance between sweeps (3.3) compares two single sweeps:
+  it keeps the SNR of one sweep.
 
 Limitation: this SNR assumes stationary noise. A brief noise during a sweep (door, voice) does not appear
 in the background-noise estimate; if it is loud enough, it is detected by the difference between sweeps.
@@ -201,7 +222,8 @@ power and the measured level is **overestimated** (+0.04 dB at 20 dB SNR, +0.4 d
 
 ### 3.3 Difference between sweeps
 
-The two sweeps of a given point should differ only by noise. Their difference is checked **at the
+The sweeps of a given point should differ only by noise. Their difference is checked **pair by
+pair**, **at the
 resolution used by the correction computation** (1/12 octave below 300 Hz, 1/3 above) and **in the
 correction band only** (40 Hz–5 kHz without calibration, 20 Hz–20 kHz with).
 
@@ -218,6 +240,16 @@ Above the correction band (up to 16 kHz), the difference is computed at 1/3 octa
 a warning if it exceeds the treble tolerance. The code cites real differences of up to 3.7 dB at 1/6
 octave around 13–16 kHz with an SNR ≥ 40 dB, while the core stayed below 0.9 dB: wavelengths of 2 to
 7 cm, which a millimetre-scale movement changes.
+
+**Sweep set aside** (D47, `PointAnalyzer.keptSweeps`): from 3 sweeps, if a pair exceeds its tolerance but
+removing **one** sweep makes all the remaining pairs respect it, that sweep is set aside and the point
+is kept with the average of the others (the best removal if several work). A brief noise (door, voice)
+only hits one sweep; the others, which agree, tell which one. At most one sweep is set aside: the kept
+sweeps stay a majority. Otherwise the point is refused, as with 2 sweeps, where nothing tells which one
+is right. The tolerances are taken on the SNR of the average of **all** the sweeps: a disturbed sweep
+only raises this average slightly, which makes the tolerance slightly stricter, never looser. The log
+gives the kept sweeps (`sweepsGardés=1,3/3`); the reported difference (`écartSweeps`) is the worst
+between kept sweeps.
 
 ### 3.4 Microphone gain check
 

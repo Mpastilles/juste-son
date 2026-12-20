@@ -299,6 +299,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         CorrectionHub.endMeasure()
         endMeasuring()
         entries[current].result = result
+        MeasureSession.noteResult(result)
         refresh()
         // Person outside during the countdown: rising = point accepted, falling = point to redo.
         ChimePlayer.play(result.ok)

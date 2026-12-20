@@ -418,9 +418,9 @@
     <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">No sweep was detected in the recording. Check that the speaker is on, connected to the phone and that its volume is not at zero, then redo the point.</string>
     <string name="point_msg_clipping">The captured sound is clipping (peak at %1$s dBFS). Lower the volume and start the whole measurement again.</string>
-    <string name="point_msg_low_snr">The sweep is only %1$s dB above the background noise%2$s (%3$s dB needed). Make the room quiet and redo the point without touching the volume. Still refused: turn the volume up and start the whole measurement again.</string>
+    <string name="point_msg_low_snr">The measurement is only %1$s dB above the background noise%2$s (%3$s dB needed). Make the room quiet and redo the point without touching the volume. Still refused: turn the volume up and start the whole measurement again.</string>
     <string name="point_msg_low_snr_near">" near %1$s"</string>
-    <string name="point_msg_mismatch">The two sweeps differ by %1$s dB (near %2$s): a noise or a movement disturbed the measurement. Keep the phone still, keep quiet and redo the point.</string>
+    <string name="point_msg_mismatch">The sweeps differ by %1$s dB (near %2$s): a noise or a movement disturbed the measurement. Keep the phone still, keep quiet and redo the point.</string>
     <string name="point_msg_noise_up">The background noise went up by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
     <string name="point_msg_noise_down">The background noise went down by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
 

@@ -17,11 +17,14 @@ enum class TargetKind {
     HARMAN_IN_EAR_2019, HARMAN_IN_EAR_2019_NO_BASS, HARMAN_OVER_EAR_2018, HARMAN_OVER_EAR_2018_NO_BASS, DIFFUSE_FIELD,
 }
 
-/** Settings of a one-point measurement. Default level −18 dBFS peak (sprint 1 review). */
+/**
+ * Settings of a one-point measurement. Default level −18 dBFS peak (sprint 1 review). [sweepsPerPoint]: 3 by default,
+ * 4 after a point with little SNR margin ([io.github.mpastilles.justeson.dsp.SweepCount], D47).
+ */
 data class PointConfig(
     val sweepPeakDbfs: Double = -18.0,
     val sweepDurationS: Double = 6.0,
-    val sweepsPerPoint: Int = 2,
+    val sweepsPerPoint: Int = io.github.mpastilles.justeson.dsp.SweepCount.NORMAL,
 )
 
 /** Measurement of one point: 2 s of background noise, then the sweeps, then analysis (US-04). */
@@ -109,6 +112,11 @@ data class PointResult(
      * calculation. NaN = unknown (demo, tests, no signal): no check.
      */
     val rawLevelDb: Double = Double.NaN,
+    /**
+     * Added in sprint 7 (D47): minimum SNR of ONE sweep over 100 Hz–5 kHz ([io.github.mpastilles.justeson.dsp.PointAnalysis.sweepSnrDb]),
+     * chooses the number of sweeps of the next point. NaN = unknown (no signal, demo, tests).
+     */
+    val sweepSnrDb: Double = Double.NaN,
 )
 
 /** A measured point and its weight (2 for the main seat, for example). */

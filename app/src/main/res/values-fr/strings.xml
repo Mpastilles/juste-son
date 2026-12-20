@@ -418,9 +418,9 @@
     <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">Aucun sweep n\'a été détecté dans l\'enregistrement. Vérifiez que l\'enceinte est allumée, connectée au téléphone et que son volume n\'est pas à zéro, puis refaites le point.</string>
     <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS). Baissez le volume et recommencez toute la mesure.</string>
-    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
+    <string name="point_msg_low_snr">La mesure ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
     <string name="point_msg_low_snr_near">" vers %1$s"</string>
-    <string name="point_msg_mismatch">Les deux sweeps diffèrent de %1$s dB (vers %2$s) : un bruit ou un mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point.</string>
+    <string name="point_msg_mismatch">Les sweeps diffèrent de %1$s dB (vers %2$s) : un bruit ou un mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point.</string>
     <string name="point_msg_noise_up">Le bruit de fond a augmenté de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
     <string name="point_msg_noise_down">Le bruit de fond a baissé de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
 

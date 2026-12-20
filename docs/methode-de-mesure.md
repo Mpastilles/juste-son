@@ -36,13 +36,24 @@ numérique par rapport à la pleine échelle, « 1/N oct » = lissage par fenêt
 | Fréquence d'échantillonnage | 48 kHz | lecture et capture demandées à 48 kHz |
 | Durée d'un sweep | 6 s | fondus en cosinus surélevé de 50 ms en entrée et en sortie |
 | Niveau | −18 dBFS crête (défaut) | soit −21 dBFS efficaces pour un sinus |
-| Sweeps par point | 2 | séparés de 1,5 s de silence |
+| Sweeps par point | 3, ou 4 après un point au RSB juste (D47) | séparés de 1,5 s de silence |
 | Canal | mono | une enceinte stéréo reçoit le même signal sur ses deux voies |
 
 Déroulé d'un point, dans le signal joué : 1 s de silence (réveil du lien Bluetooth A2DP), 2 s de
-silence pour le bruit de fond, sweep 1, 1,5 s de silence, sweep 2, 0,5 s d'attente (queue de la pièce),
-1,5 s de silence pour le bruit de fond après. Soit 18,5 s de lecture. L'enregistrement démarre 0,25 s
-avant la lecture et continue 2 s après sa fin (latence cherchée jusqu'à 2 s) : 20,75 s au total.
+silence pour le bruit de fond, sweep 1, 1,5 s de silence, sweep 2, et ainsi de suite jusqu'au dernier
+sweep, 0,5 s d'attente (queue de la pièce), 1,5 s de silence pour le bruit de fond après. Soit 26 s de
+lecture avec 3 sweeps, 33,5 s avec 4 (18,5 s avec les 2 sweeps d'avant D47). L'enregistrement démarre
+0,25 s avant la lecture et continue 2 s après sa fin (latence cherchée jusqu'à 2 s) : 28,25 s ou
+35,75 s au total.
+
+**Nombre de sweeps** (décision D47, `dsp/SweepCount.kt`) : 3 par défaut. Le point suivant en joue 4 si le
+RSB d'**un** sweep du point précédent (minimum sur 100 Hz–5 kHz, champ `sweepSnrDb`) est à moins de 3 dB
+de ce qu'exigent 3 sweeps (18,2 dB, voir 3.1), soit sous 21,2 dB ; il revient à 3 dès qu'un point a
+assez de marge. Chaque nouvelle mesure repart à 3. Justification de la marge dans le code : sur les
+mesures réelles d'une même séance (19/12, même pièce, même niveau), ce RSB varie de 19,7 à 29,4 dB
+d'un point à l'autre. Le niveau du sweep n'est **jamais** monté pour gagner du RSB : la Bose de test
+compresse déjà à −12 dBFS (section 10), et un sweep plus fort échangerait un point refusé contre un
+point faux.
 
 Le niveau de −18 dBFS (et non −12 dBFS comme dans la spécification initiale) a été retenu après le
 test de linéarité du sprint 1, qui a montré une compression de l'enceinte de test à −12 dBFS
@@ -83,8 +94,9 @@ classique de Farina.
   plancher à −120 dB. La phase minimale évite une pré-oscillation avant le pic, qui serait coupée par la
   fenêtre et fausserait le grave.
 - Chaque extrait couvre 0,1 s avant la position prévue du sweep, toute la latence cherchée (2 s), le
-  sweep (6 s) et 0,5 s de réponse : 8,6 s, soit une FFT de 2¹⁹ points. Les deux sweeps sont déconvolués
-  en une seule paire de FFT (partie réelle et partie imaginaire). Les bords de l'extrait reçoivent un
+  sweep (6 s) et 0,5 s de réponse : 8,6 s, soit une FFT de 2¹⁹ points. Les sweeps sont déconvolués
+  deux par deux, chaque paire en une seule FFT (partie réelle et partie imaginaire) ; un sweep restant
+  seul l'est à part. Les bords de l'extrait reçoivent un
   fondu de 10 ms.
 - Le journal des décisions (D11) indique, en simulation, une erreur sous 0,1 dB de 25 Hz à 19 kHz
   avec la phase minimale, contre 0,6 dB sous 30 Hz sans.
@@ -96,8 +108,8 @@ quantifie pas.
 
 ### 2.4 Repérage du pic et fenêtrage
 
-- Le pic du sweep 1 est cherché de −50 ms à +2 s autour de sa position prévue sans latence ; celui du
-  sweep 2 à ±0,1 s de la même position relative.
+- Le pic du sweep 1 est cherché de −50 ms à +2 s autour de sa position prévue sans latence ; ceux des
+  sweeps suivants à ±0,1 s de la même position relative.
 - **Proéminence** : rapport (dB) entre le carré du pic et la puissance moyenne de la réponse avant lui
   (jusqu'à 5 ms avant le pic). Sous 20 dB pour l'un des sweeps, le point est déclaré `NO_SIGNAL`.
   Justification du code : pour du bruit seul, le maximum de 10⁵ échantillons gaussiens se situe vers
@@ -115,8 +127,9 @@ quantifie pas.
   l'index d'enregistrement où `play()` a été appelé. Cet instant est une borne basse : la latence
   journalisée inclut les tampons de sortie et d'entrée, le lien Bluetooth, l'éventuel bloc de l'effet
   de correction s'il tourne, et le trajet acoustique. Elle n'a pas besoin d'être connue à l'avance.
-- **Cadence entre sweeps** (champ `cadence` du journal) : retard mesuré entre les pics des deux sweeps,
-  comparé à leur écart nominal (7,5 s, soit 360 000 échantillons), exprimé en ppm. Le retard est affiné
+- **Cadence entre sweeps** (champ `cadence` du journal) : retard mesuré entre le pic du sweep 1 et ceux
+  des suivants, comparé à leurs écarts nominaux (7,5 s par sweep, soit 360 000 échantillons) par moindres
+  carrés, exprimé en ppm. Le retard est affiné
   à une fraction d'échantillon par la pente de phase de l'interspectre des deux réponses (fenêtre de
   Hann de 2048 points, 200 Hz–8 kHz). Signe : positif si l'enregistrement est plus long que prévu
   (lecture plus lente ou capture plus rapide).
@@ -127,7 +140,7 @@ quantifie pas.
   le module exact. Le champ `compensée=false` du journal le rappelle.
 - **Déformation** (`déformation=… ms`) : pour chaque sweep après le premier, retard relatif dans l'aigu
   (4–10 kHz) moins retard relatif dans le médium (300 Hz–1 kHz). Proche de 0 si la cadence est restée
-  constante pendant les deux sweeps ; différent de 0 si elle a varié.
+  constante pendant les sweeps ; différent de 0 si elle a varié.
 - **Sonde d'horloges du téléphone** (diagnostic seulement) : la cadence de lecture et celle de capture
   sont estimées séparément à partir des horodatages Android (`AudioTrack.getTimestamp`,
   `AudioRecord.getTimestamp`) comparés à l'horloge monotone, par moindres carrés, et rapportées au débit
@@ -141,7 +154,8 @@ quantifie pas.
 1. FFT de chaque réponse fenêtrée (complétée par des zéros jusqu'à 65 536 points au moins), puissance
    par raie, interpolée sur une grille logarithmique de **1/48 d'octave de 20 Hz à 20 kHz** (479 points).
    Aucune pondération (Z).
-2. Moyenne **en énergie** des deux sweeps (moyenne des puissances, pas des dB).
+2. Moyenne **en énergie** des sweeps gardés (moyenne des puissances, pas des dB) : tous, ou tous sauf
+   un sweep perturbé (section 3.3).
 3. Normalisation : la courbe est décalée pour que la moyenne des dB sur **500 Hz–2 kHz** soit 0 dB.
    La distance à l'enceinte et le volume n'interviennent donc pas.
 4. Si une calibration du micro est enregistrée, elle est retranchée à chaque fréquence, puis la courbe
@@ -158,9 +172,9 @@ Un point est accepté s'il ne présente aucun des problèmes ci-dessous. Tout pr
 | Problème | Critère | Bande | Bloquant |
 | --- | --- | --- | --- |
 | `NO_SIGNAL` | proéminence du pic < 20 dB | — | oui |
-| `CLIPPING` | pic d'échantillon capté > −3 dBFS (de 0,2 s avant le sweep 1 à 0,5 s après la fin du sweep 2) | large bande | oui |
-| `LOW_SNR` | RSB par fréquence (1/6 oct) < 20 dB en un point quelconque | 100 Hz–5 kHz | oui |
-| `SWEEPS_MISMATCH` | écart entre les deux sweeps > tolérance (voir 3.3) | bande corrigée | oui |
+| `CLIPPING` | pic d'échantillon capté > −3 dBFS (de 0,2 s avant le sweep 1 à 0,5 s après la fin du dernier) | large bande | oui |
+| `LOW_SNR` | RSB par fréquence (1/6 oct) de la moyenne, ramené à 2 sweeps (3.1), < 20 dB en un point quelconque | 100 Hz–5 kHz | oui |
+| `SWEEPS_MISMATCH` | écart entre deux sweeps gardés > tolérance (voir 3.3) | bande corrigée | oui |
 | `GAIN_MOVED` | bruit de fond avant et après les sweeps différant de plus de 1 dB, dans un sens ou dans l'autre | 500 Hz–8 kHz | oui |
 
 ### 3.1 RSB par fréquence
@@ -179,6 +193,14 @@ spécification a été abandonné, décision D23) mais **après déconvolution, 
 - Ordre de grandeur donné par le code : à 20 dB, le bruit vaut 0,1 fois la réponse en amplitude, soit au
   pire 0,8 dB d'erreur sur une raie isolée, et moins de 0,4 dB après lissage 1/6 d'octave et moyenne de
   deux sweeps.
+- **Crédit de la moyenne** (D47) : moyenner N sweeps divise par N la puissance du bruit dans
+  l'estimation ; son RSB est celui d'un sweep + 10·log10(N). Le seuil de 20 dB ayant été posé pour la
+  moyenne de 2 sweeps, le RSB contrôlé (et journalisé `rsbMin`) est celui d'un sweep + 10·log10(N/2),
+  N étant le nombre de sweeps **gardés** : +1,8 dB avec 3, +3,0 dB avec 4, 0 avec 2. La précision
+  garantie est la même qu'avant D47 ; il faut 18,2 dB par sweep avec 3 sweeps, 17,0 dB avec 4. Le
+  biais de puissance du bruit (+0,04 dB à 20 dB, 3.2) ne diminue pas avec la moyenne mais reste sous
+  0,1 dB à 17 dB. Le même RSB sert à la bande fiable (3.2). La tolérance entre sweeps (3.3) compare deux
+  sweeps isolés : elle garde le RSB d'un seul sweep.
 
 Limite : ce RSB suppose un bruit stationnaire. Un bruit bref pendant un sweep (porte, voix) n'apparaît
 pas dans l'estimation du bruit de fond ; il est détecté, s'il est assez fort, par l'écart entre sweeps.
@@ -203,7 +225,8 @@ Biais corrigé par cette règle : là où le bruit n'est pas au moins 20 dB sous
 
 ### 3.3 Écart entre sweeps
 
-Les deux sweeps d'un même point ne doivent différer que par le bruit. Leur écart est contrôlé **à la
+Les sweeps d'un même point ne doivent différer que par le bruit. Leur écart est contrôlé **paire par
+paire**, **à la
 résolution utilisée par le calcul de la correction** (1/12 d'octave sous 300 Hz, 1/3 au-dessus) et
 **dans la bande corrigée seulement** (40 Hz–5 kHz sans calibration, 20 Hz–20 kHz avec).
 
@@ -221,6 +244,16 @@ Au-dessus de la bande corrigée (jusqu'à 16 kHz), l'écart est calculé au 1/3 
 journalisé, avec un avertissement s'il dépasse la tolérance des aigus. Le code cite des écarts réels
 jusqu'à 3,7 dB au 1/6 d'octave vers 13–16 kHz avec un RSB ≥ 40 dB, alors que le cœur restait sous
 0,9 dB : longueurs d'onde de 2 à 7 cm, qu'un mouvement millimétrique modifie.
+
+**Sweep écarté** (D47, `PointAnalyzer.keptSweeps`) : à partir de 3 sweeps, si une paire dépasse sa
+tolérance mais qu'en retirant **un** sweep toutes les paires restantes la respectent, ce sweep est
+écarté et le point est gardé avec la moyenne des autres (le meilleur retrait si plusieurs conviennent).
+Un bruit bref (porte, voix) ne touche qu'un sweep ; les autres, qui concordent, désignent lequel. Un
+seul sweep au plus est écarté : les sweeps gardés restent majoritaires. Sinon le point est refusé,
+comme avec 2 sweeps, où rien ne dit lequel est juste. Les tolérances sont prises sur le RSB de la
+moyenne de **tous** les sweeps : un sweep perturbé ne fait que monter un peu cette moyenne, ce qui
+resserre légèrement la tolérance, jamais l'inverse. Le journal donne les sweeps gardés
+(`sweepsGardés=1,3/3`) ; l'écart rapporté (`écartSweeps`) est le pire entre sweeps gardés.
 
 ### 3.4 Contrôle du gain du micro
 

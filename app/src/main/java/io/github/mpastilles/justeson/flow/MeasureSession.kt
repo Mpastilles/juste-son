@@ -36,6 +36,9 @@ object MeasureSession {
     var mode: MeasureMode = MeasureMode.ROOM
     var target: TargetKind = TargetKind.ROOM
     var config: PointConfig = PointConfig()
+
+    /** One-sweep SNR of the last analysed point of the session (null: none yet): sweeps of the next one (D47). */
+    var lastSweepSnrDb: Double? = null
     var entries: List<PointEntry> = emptyList()
     var analyzer: RoomAnalyzer = DefaultRoomAnalyzer()
     var demo: Boolean = false
@@ -47,6 +50,7 @@ object MeasureSession {
         this.mode = mode
         this.target = target
         config = PointConfig()
+        lastSweepSnrDb = null
         analyzer = DefaultRoomAnalyzer()
         demo = false
         verification = null
@@ -60,12 +64,18 @@ object MeasureSession {
      * never exceeds 0 dB, so the output does not exceed the calibration level. Ceiling −6 dBFS.
      */
     fun pointConfig(): PointConfig {
-        val c = verification ?: return config
+        val base = config.copy(sweepsPerPoint = io.github.mpastilles.justeson.dsp.SweepCount.next(lastSweepSnrDb))
+        val c = verification ?: return base
         val inputGain = runCatching {
             io.github.mpastilles.justeson.correction.CorrectionHub.mapper.map(c.profile, c.intensity).inputGainDb.toDouble()
         }.getOrDefault(0.0)
         val peak = (config.sweepPeakDbfs - inputGain.coerceAtMost(0.0)).coerceAtMost(-6.0)
-        return config.copy(sweepPeakDbfs = peak)
+        return base.copy(sweepPeakDbfs = peak)
+    }
+
+    /** Notes the SNR of an analysed point: 3 or 4 sweeps for the next one (D47). A point without signal changes nothing. */
+    fun noteResult(result: PointResult) {
+        if (!result.sweepSnrDb.isNaN()) lastSweepSnrDb = result.sweepSnrDb
     }
 
     fun startDemo() {

@@ -326,3 +326,22 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Les profils enregistrés gardent leurs filtres ; seuls les nouveaux calculs et les changements de cible
   suivent la règle. Mesures réelles de la Bose : grave inchangé, aigu au-dessus de 5 kHz sous 0,2 dB.
 - Code : `dsp/EqDesigner.kt` (`covered`, `detectLowCutoff`) ; tests `EqDesignerTest` ; méthode §5.3, 5.4, 5.7.
+
+### D47. 3 ou 4 sweeps par point, un sweep perturbé écarté — Décidé par Mathias (20/12/2026)
+- Constat : beaucoup de points refusés lors des essais, surtout pour le bruit. Sur les 18 points réels de la
+  Bose au niveau actuel (−18 dBFS) : 2 refusés pour un RSB de 20,0 et 19,7 dB (20 exigés), 2 pour un écart
+  entre sweeps de 1,9 et 2,2 dB (bruit bref pendant l'un des deux). Beaucoup de points acceptés sont à
+  22–25 dB.
+- **Choix** : 3 sweeps par point ; 4 quand le point précédent avait un RSB d'un sweep à moins de 3 dB de ce
+  qu'exigent 3 sweeps (marge proposée par l'agent) ; retour à 3 dès qu'un point a de la marge, et à chaque
+  nouvelle mesure. À partir de 3 sweeps, un seul sweep qui ne concorde pas avec les autres est écarté et le
+  point est gardé avec la moyenne des autres ; si aucun retrait d'un seul sweep ne suffit, le point est
+  refusé comme avant.
+- Le RSB contrôlé tient compte du nombre de sweeps moyennés : RSB d'un sweep + 10·log10(N/2). Le seuil de
+  20 dB, posé pour la moyenne de 2 sweeps, garde la même précision (18,2 dB par sweep avec 3, 17,0 dB avec 4).
+- Option écartée : monter le niveau du sweep selon le bruit de fond. La marge n'est que de +6 dB (−12 dBFS),
+  niveau où la Bose compresse déjà (sprint 1) : un point accepté mais faux, contre la justesse (D30).
+- Coût : un point dure 26 s de lecture avec 3 sweeps (18,5 s avant), 33,5 s avec 4.
+- Code : `dsp/PointAnalyzer.kt` (`keptSweeps`, `averagingGainDb`, `PairDeviation`), `dsp/SweepCount.kt`,
+  `flow/MeasureSession.kt` (`pointConfig`, `noteResult`) ; tests `SweepRejectionTest`, `SweepsPerPointTest` ;
+  méthode §2.1, 3.1, 3.3.

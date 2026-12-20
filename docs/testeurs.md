@@ -51,7 +51,7 @@ courbes montre ce qui n'est pas corrigé. Détails : [méthode de mesure](method
 **Un message dit que le volume a changé entre deux points.**
 Gardez le même volume (téléphone et enceinte) pendant toute la mesure, puis refaites le point concerné.
 
-**Un point est refusé (« ne dépasse le bruit de fond que de… », « les deux sweeps diffèrent… »).**
+**Un point est refusé (« ne dépasse le bruit de fond que de… », « les sweeps diffèrent… »).**
 Coupez ce qui fait du bruit (ventilation, télévision), ne bougez pas pendant les sweeps, rapprochez le
 téléphone de l'enceinte ou montez un peu le volume, puis refaites le point. « Le son capté sature » :
 baissez le volume de l'enceinte.

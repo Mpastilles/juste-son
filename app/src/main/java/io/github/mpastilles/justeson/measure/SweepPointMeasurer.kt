@@ -263,6 +263,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         reliableHighHz = minOf(if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz, calBand?.second ?: Double.MAX_VALUE),
         // Level of the capture, before normalization and before calibration: volume check between points only.
         rawLevelDb = a.rawLevelDb,
+        sweepSnrDb = if (a.problems.contains(io.github.mpastilles.justeson.dsp.PointProblem.NO_SIGNAL)) Double.NaN else a.sweepSnrDb,
     )
 
     /** Cuts the sound right away; call under run.lock. */

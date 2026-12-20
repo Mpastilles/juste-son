@@ -138,6 +138,41 @@ data class PointAnalysisConfig(
     }
 }
 
+/**
+ * Deviation between two sweeps of a point, over the corrected band and above it (see [PointAnalyzer.mismatchToleranceDb]):
+ * in the core (100 Hz–5 kHz, SNR ≥ 20 dB) the largest deviation [coreDb] and the one closest to (or furthest beyond) its
+ * tolerance, [coreMargin] = deviation − tolerance; elsewhere in the corrected band the same with [outsideMargin]; above
+ * it, third-octave information only.
+ */
+data class PairDeviation(
+    val coreDb: Double = 0.0,
+    val coreAtHz: Double = Double.NaN,
+    val coreMargin: Double = Double.NEGATIVE_INFINITY,
+    val coreWorstDb: Double = 0.0,
+    val coreWorstAtHz: Double = Double.NaN,
+    val outsideDb: Double = 0.0,
+    val outsideAtHz: Double = Double.NaN,
+    val outsideMargin: Double = Double.NEGATIVE_INFINITY,
+    val aboveDb: Double = 0.0,
+    val aboveAtHz: Double = Double.NaN,
+    val aboveWarning: Boolean = false,
+) {
+    /** > 0: this pair alone refuses the point. */
+    val margin: Double get() = max(coreMargin, outsideMargin)
+
+    companion object {
+        /** The worst of each figure over several pairs ([PairDeviation()] if none: a single sweep). */
+        fun worst(pairs: Collection<PairDeviation>): PairDeviation = pairs.fold(PairDeviation()) { w, p ->
+            var r = w
+            if (p.coreDb > r.coreDb) r = r.copy(coreDb = p.coreDb, coreAtHz = p.coreAtHz)
+            if (p.coreMargin > r.coreMargin) r = r.copy(coreMargin = p.coreMargin, coreWorstDb = p.coreWorstDb, coreWorstAtHz = p.coreWorstAtHz)
+            if (p.outsideMargin > r.outsideMargin) r = r.copy(outsideMargin = p.outsideMargin, outsideDb = p.outsideDb, outsideAtHz = p.outsideAtHz)
+            if (p.aboveDb > r.aboveDb) r = r.copy(aboveDb = p.aboveDb, aboveAtHz = p.aboveAtHz)
+            r.copy(aboveWarning = r.aboveWarning || p.aboveWarning)
+        }
+    }
+}
+
 /** Result of the analysis of a point. All curves on [freqs] (1/48 octave, 20 Hz–20 kHz). */
 class PointAnalysis(
     val problems: List<PointProblem>,
@@ -158,7 +193,11 @@ class PointAnalysis(
      * never in the calculation. NaN if NO_SIGNAL.
      */
     val rawLevelDb: Double,
-    /** Minimum SNR (dB) over 100 Hz–5 kHz, per frequency after deconvolution, smoothed 1/6 octave. */
+    /**
+     * Minimum SNR (dB) over 100 Hz–5 kHz, per frequency after deconvolution, smoothed 1/6 octave, of the average of
+     * the [keptSweeps], referred to the average of 2 sweeps for which the 20 dB threshold was set: SNR of one sweep
+     * + [averagingGainDb] (D47). Same for [snrByFreqDb] and the reliable band.
+     */
     val snrDb: Double,
     /** Frequency of this minimum. */
     val snrAtHz: Double,
@@ -207,6 +246,10 @@ class PointAnalysis(
      * (same constant); ≠ 0 if it varies during the measurement (Bluetooth link).
      */
     val warpMs: DoubleArray,
+    /** Sweeps averaged into the point (indices from 0): all of them, or all but one disturbed sweep (D47). */
+    val keptSweeps: IntArray,
+    /** 10·log10(N/2) for N kept sweeps (D47): what [snrDb] adds to the SNR of one sweep. 0 for 2 sweeps. */
+    val averagingGainDb: Double = 0.0,
     /** RMS level of the captured sweep in the level band, dBFS. */
     val sweepLevelDbfs: Double,
     /** Background noise before the sweeps in the level band, dBFS. */
@@ -222,6 +265,9 @@ class PointAnalysis(
 ) {
     val ok: Boolean get() = problems.isEmpty()
 
+    /** Minimum SNR of ONE sweep over 100 Hz–5 kHz (dB): chooses the number of sweeps of the next point ([SweepCount]). */
+    val sweepSnrDb: Double get() = snrDb - averagingGainDb
+
     /** Wideband SNR of the raw signal (diagnostics only, old criterion). */
     val broadbandSnrDb: Double get() =
         if (sweepLevelDbfs.isNaN() || noiseDbfs.isNaN()) Double.NaN
@@ -232,7 +278,8 @@ class PointAnalysis(
         fun f(v: Double) = String.format(Locale.ROOT, "%.2f", v)
         fun hz(v: Double) = if (v.isNaN()) "?" else v.roundToInt().toString()
         return "problèmes=$problems latence=${f(latencyMs)} ms cadence=${f(clockDriftPpm)} ppm " +
-            "(compensée=$driftCompensated) déformation=${warpMs.joinToString(",") { f(it) }} ms " +
+            "(compensée=$driftCompensated) sweepsGardés=${keptSweeps.joinToString(",") { (it + 1).toString() }}/${sweepResponses.size} " +
+            "gainMoyenne=${f(averagingGainDb)} dB déformation=${warpMs.joinToString(",") { f(it) }} ms " +
             "rsbMin=${f(snrDb)} dB à ${hz(snrAtHz)} Hz bandeFiable=${hz(reliableLowHz)}–${hz(reliableHighHz)} Hz " +
             "rsbLargeBande=${f(broadbandSnrDb)} dB sweep=${f(sweepLevelDbfs)} dBFS bruit=${f(noiseDbfs)} dBFS " +
             "niveauBrut=${f(rawLevelDb)} dB (500 Hz–2 kHz, avant normalisation) " +
@@ -339,17 +386,15 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         }
         onProgress(0.75)
 
-        // 4. Frequency responses of each sweep, then energy average.
+        // 4. Frequency responses of each sweep (their energy average comes after step 6, which may set one aside).
         val irs = (0 until count).map { k ->
             Deconvolution.extractAt(
                 raws[k], fs, peaks[k], preMs = config.irPreMs, fadeInMs = config.irFadeInMs, lengthMs = config.irLengthMs,
             )
         }
         val responses = irs.map { FrequencyResponse.fromImpulse(it, grid) }
-        val mean = if (responses.size == 1) responses[0] else SpatialAverage.average(responses).mean
-        val level = mean.normalized()
-        // Level that the normalization subtracts: volume check between points only.
-        val rawLevel = mean.meanDb(LevelConsistency.LEVEL_LO_HZ, LevelConsistency.LEVEL_HI_HZ)
+        fun average(kept: List<Int>) =
+            if (kept.size == 1) responses[kept[0]] else SpatialAverage.average(kept.map { responses[it] }).mean
         val warp = DoubleArray(count - 1) { warpMs(irs[0], irs[it + 1]) }
         val arrivals = IntArray(count) { starts[it] + peaks[it] }
         onProgress(0.85)
@@ -364,22 +409,51 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             NoiseSpectrum.welch(recording, noiseFrom, noiseTo, fs),
             NoiseSpectrum.welch(recording, afterFrom, afterTo, fs),
         )
-        // SNR at two resolutions: 1/6 octave (LOW_SNR check, reliable band) and that of the correction
-        // calculation (tolerance of the deviation between sweeps, compared at this same resolution).
-        var snrForCorrection = DoubleArray(grid.size) { Double.POSITIVE_INFINITY }
-        val snr = if (noise == null) DoubleArray(grid.size) { Double.POSITIVE_INFINITY } else {
+        // SNR of ONE sweep, per frequency, at a given smoothing: 1/6 octave (LOW_SNR check, reliable band) or that
+        // of the correction calculation (tolerance of the deviation between two sweeps, compared at this resolution).
+        val noiseResponse = noise?.let { nz ->
             val w = Deconvolution.window(fs, config.irPreMs, config.irFadeInMs, config.irLengthMs, 0.2)
             val wEnergy = w.sumOf { it * it }
-            val noiseResponse = FrequencyResponse(
-                grid, DoubleArray(grid.size) { FrequencyResponse.powerToDb(wEnergy * noise.at(grid[it]) * nominal.gainSquaredAt(grid[it])) },
+            FrequencyResponse(
+                grid, DoubleArray(grid.size) { FrequencyResponse.powerToDb(wEnergy * nz.at(grid[it]) * nominal.gainSquaredAt(grid[it])) },
             )
-            val sc = Smoothing.forCorrection(mean)
-            val nc = Smoothing.forCorrection(noiseResponse)
-            snrForCorrection = DoubleArray(grid.size) { sc.db[it] - nc.db[it] }
-            val s = Smoothing.forDisplay(mean)
-            val nz = Smoothing.forDisplay(noiseResponse)
-            DoubleArray(grid.size) { s.db[it] - nz.db[it] }
         }
+        fun snrOf(m: FrequencyResponse, smooth: (FrequencyResponse) -> FrequencyResponse): DoubleArray {
+            val n = noiseResponse ?: return DoubleArray(grid.size) { Double.POSITIVE_INFINITY }
+            val s = smooth(m)
+            val nz = smooth(n)
+            return DoubleArray(grid.size) { s.db[it] - nz.db[it] }
+        }
+        // Tolerances taken on the average of ALL the sweeps (before any is set aside: a disturbed sweep only
+        // raises this average slightly, which makes the tolerance slightly stricter, never looser).
+        val snrForCorrection = snrOf(average((0 until count).toList()), Smoothing::forCorrection)
+
+        // 6. Deviation between sweeps, PAIR BY PAIR, at the resolution of the correction calculation ([pairDeviation]).
+        //    Only the corrected band can refuse the point: 1 dB beyond what the noise explains (see
+        //    [mismatchToleranceDb]); above it, the third-octave deviation is only recorded for the logs.
+        //    From 3 sweeps, ONE sweep disturbed by a transient noise (door, voice, movement) is set aside when all the
+        //    others agree with each other ([keptSweeps], D47); otherwise the point is refused as before.
+        val smoothed = responses.map { Smoothing.forCorrection(it) }
+        // Above the corrected band: third octave (tonal balance, not narrow interferences).
+        val third = responses.map { Smoothing.fractionalOctave(it, 3.0) }
+        val pairs = HashMap<Pair<Int, Int>, PairDeviation>()
+        for (a in 0 until count) for (b in a + 1 until count) {
+            pairs[a to b] = pairDeviation(smoothed[a], smoothed[b], third[a], third[b], snrForCorrection)
+        }
+        val kept = keptSweeps(count, pairs)
+        val dev = PairDeviation.worst(pairs.filterKeys { it.first in kept && it.second in kept }.values)
+        val coreMargin = dev.coreMargin
+        val outsideMargin = dev.outsideMargin
+
+        // Energy average of the kept sweeps. Averaging N sweeps divides the noise power of the estimate by N: its
+        // SNR is that of one sweep + 10·log10(N). The 20 dB threshold was set for the average of 2 sweeps: the
+        // SNR checked is the one-sweep SNR + 10·log10(N/2), i.e. the same accuracy as 2 sweeps at 20 dB (D47).
+        val mean = average(kept)
+        val level = mean.normalized()
+        // Level that the normalization subtracts: volume check between points only.
+        val rawLevel = mean.meanDb(LevelConsistency.LEVEL_LO_HZ, LevelConsistency.LEVEL_HI_HZ)
+        val averagingGain = averagingGainDb(kept.size)
+        val snr = snrOf(mean, Smoothing::forDisplay).let { one -> DoubleArray(grid.size) { one[it] + averagingGain } }
         var snrMin = Double.POSITIVE_INFINITY
         var snrAt = Double.NaN
         for (i in grid.indices) {
@@ -387,48 +461,6 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             if (snr[i] < snrMin) { snrMin = snr[i]; snrAt = grid[i] }
         }
         val (reliableLo, reliableHi) = reliableBand(snr)
-
-        // 6. Deviation between sweeps, at the resolution of the correction calculation. Only the corrected band
-        //    can refuse the point: 1 dB beyond what the noise explains (see [mismatchToleranceDb]);
-        //    above it, the third-octave deviation is only recorded for the logs.
-        var mismatch = 0.0
-        var mismatchAt = Double.NaN
-        var coreMargin = Double.NEGATIVE_INFINITY
-        var coreWorst = 0.0 to Double.NaN
-        var outside = 0.0
-        var outsideAt = Double.NaN
-        var outsideMargin = Double.NEGATIVE_INFINITY
-        var above = 0.0
-        var aboveAt = Double.NaN
-        var aboveWarning = false
-        if (responses.size >= 2) {
-            val smoothed = responses.map { Smoothing.forCorrection(it) }
-            // Above the corrected band: third octave (tonal balance, not narrow interferences).
-            val third = responses.map { Smoothing.fractionalOctave(it, 3.0) }
-            for (k in 1 until smoothed.size) {
-                for (i in grid.indices) {
-                    val f = grid[i]
-                    if (f < config.correctionLowHz) continue
-                    if (f > config.correctionHighHz) {
-                        if (f > config.mismatchHiHz) break
-                        val d = abs(third[0].db[i] - third[k].db[i])
-                        if (d > above) { above = d; aboveAt = f }
-                        if (d > mismatchToleranceDb(f, snrForCorrection[i], 3.0)) aboveWarning = true
-                        continue
-                    }
-                    val d = abs(smoothed[0].db[i] - smoothed[k].db[i])
-                    val m = d - mismatchToleranceDb(f, snrForCorrection[i], Smoothing.correctionFraction(f))
-                    val core = f >= config.snrCoreLoHz && f <= config.snrCoreHiHz && snrForCorrection[i] >= config.minSnrDb
-                    if (core) {
-                        if (d > mismatch) { mismatch = d; mismatchAt = f }
-                        if (m > coreMargin) { coreMargin = m; coreWorst = d to f }
-                    } else if (m > outsideMargin) {
-                        // Point closest to its tolerance (or furthest beyond).
-                        outsideMargin = m; outside = d; outsideAt = f
-                    }
-                }
-            }
-        }
 
         val coreFails = coreMargin > 0.0
         val outsideFails = outsideMargin > 0.0
@@ -453,7 +485,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         ) problems += PointProblem.GAIN_MOVED
         onProgress(1.0)
 
-        val shownMismatch = if (coreFails) coreWorst else outside to outsideAt
+        val shownMismatch = if (coreFails) dev.coreWorstDb to dev.coreWorstAtHz else dev.outsideDb to dev.outsideAtHz
         val latencyMs = (arrivals[0] - (playStartIndex + plan.sweepStart(0))) * 1000.0 / fs
         val args = PointMessageArgs(
             problems, peakDbfs, snrMin, snrAt, config.minSnrDb, shownMismatch.first, shownMismatch.second, after - before,
@@ -472,18 +504,20 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             reliableLowHz = reliableLo,
             reliableHighHz = reliableHi,
             peakDbfs = peakDbfs,
-            sweepMismatchDb = mismatch,
-            mismatchAtHz = mismatchAt,
-            mismatchOutsideDb = outside,
-            mismatchOutsideAtHz = outsideAt,
-            mismatchAboveDb = above,
-            mismatchAboveAtHz = aboveAt,
-            mismatchAboveWarning = aboveWarning,
+            sweepMismatchDb = dev.coreDb,
+            mismatchAtHz = dev.coreAtHz,
+            mismatchOutsideDb = dev.outsideDb,
+            mismatchOutsideAtHz = dev.outsideAtHz,
+            mismatchAboveDb = dev.aboveDb,
+            mismatchAboveAtHz = dev.aboveAtHz,
+            mismatchAboveWarning = dev.aboveWarning,
             sweepMismatchMarginDb = max(coreMargin, outsideMargin),
             latencyMs = latencyMs,
             clockDriftPpm = driftPpm,
             driftCompensated = compensated,
             warpMs = warp,
+            keptSweeps = kept.toIntArray(),
+            averagingGainDb = averagingGain,
             sweepLevelDbfs = dbfs(sweepP),
             noiseDbfs = dbfs(noiseP),
             noiseBeforeDbfs = before,
@@ -511,6 +545,40 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val k = 3.0 / kotlin.math.sqrt(2.0 * lines)
         return (if (f > config.snrCoreHiHz) config.mismatchHighBaseDb else config.maxMismatchDb) +
             2 * 20 * log10(1 + k * 10.0.pow(-max(snrDb, -20.0) / 20))
+    }
+
+    /**
+     * Deviation between sweeps [a] and [b] ([smoothed]: resolution of the correction calculation; [third]: third
+     * octave, above the corrected band), with the tolerances of [mismatchToleranceDb] on the one-sweep SNR
+     * [snrForCorrection].
+     */
+    private fun pairDeviation(
+        smoothedA: FrequencyResponse, smoothedB: FrequencyResponse, thirdA: FrequencyResponse, thirdB: FrequencyResponse,
+        snrForCorrection: DoubleArray,
+    ): PairDeviation {
+        var r = PairDeviation()
+        for (i in grid.indices) {
+            val f = grid[i]
+            if (f < config.correctionLowHz) continue
+            if (f > config.correctionHighHz) {
+                if (f > config.mismatchHiHz) break
+                val d = abs(thirdA.db[i] - thirdB.db[i])
+                if (d > r.aboveDb) r = r.copy(aboveDb = d, aboveAtHz = f)
+                if (d > mismatchToleranceDb(f, snrForCorrection[i], 3.0)) r = r.copy(aboveWarning = true)
+                continue
+            }
+            val d = abs(smoothedA.db[i] - smoothedB.db[i])
+            val m = d - mismatchToleranceDb(f, snrForCorrection[i], Smoothing.correctionFraction(f))
+            val core = f >= config.snrCoreLoHz && f <= config.snrCoreHiHz && snrForCorrection[i] >= config.minSnrDb
+            if (core) {
+                if (d > r.coreDb) r = r.copy(coreDb = d, coreAtHz = f)
+                if (m > r.coreMargin) r = r.copy(coreMargin = m, coreWorstDb = d, coreWorstAtHz = f)
+            } else if (m > r.outsideMargin) {
+                // Point closest to its tolerance (or furthest beyond).
+                r = r.copy(outsideMargin = m, outsideDb = d, outsideAtHz = f)
+            }
+        }
+        return r
     }
 
     /** Deconvolution of the excerpts [starts] by [inverse], two at a time. */
@@ -594,6 +662,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         mismatchAboveAtHz = Double.NaN,
         mismatchAboveWarning = false,
         sweepMismatchMarginDb = Double.NEGATIVE_INFINITY,
+        keptSweeps = IntArray(0),
         latencyMs = 0.0,
         clockDriftPpm = 0.0,
         driftCompensated = false,
@@ -654,6 +723,24 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
     private fun dbfs(p: Double) = if (p.isNaN()) Double.NaN else 10 * log10(max(p, 1e-30))
 
     companion object {
+        /**
+         * Sweeps to average (D47). All of them if every pair agrees. Otherwise, from 3 sweeps, the sweep whose removal
+         * leaves all the other pairs within their tolerance is set aside (the best margin if several do): a
+         * transient noise disturbs one sweep, and the others, which agree, tell which one. At most ONE sweep is set
+         * aside, so the kept ones are always a majority; if no single removal is enough, all are kept and the point is
+         * refused (SWEEPS_MISMATCH), as with 2 sweeps, where nothing tells which one is right.
+         */
+        internal fun keptSweeps(count: Int, pairs: Map<Pair<Int, Int>, PairDeviation>): List<Int> {
+            val all = (0 until count).toList()
+            if (count < 3 || pairs.values.none { it.margin > 0.0 }) return all
+            val best = all.map { r -> r to pairs.filterKeys { r != it.first && r != it.second }.values.maxOf { it.margin } }
+                .minByOrNull { it.second } ?: return all
+            return if (best.second <= 0.0) all - best.first else all
+        }
+
+        /** 10·log10(N/2): SNR gained by averaging N sweeps, relative to the 2 sweeps of the 20 dB threshold (D47). */
+        fun averagingGainDb(sweeps: Int): Double = 10 * log10(sweeps / 2.0)
+
         private fun fr(v: Double, decimals: Int = 1): String =
             String.format(Locale.FRANCE, "%.${decimals}f", v).replace('-', '−')
 
@@ -670,14 +757,14 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
                         "Ne changez pas le volume entre les points : " +
                         "baissez-le, puis recommencez toute la mesure (contrôle de niveau compris)."
                 PointProblem.LOW_SNR ->
-                    "Le sweep ne dépasse le bruit de fond que de ${fr(snrDb, 0)} dB" +
+                    "La mesure ne dépasse le bruit de fond que de ${fr(snrDb, 0)} dB" +
                         (if (snrAtHz.isNaN()) "" else " vers ${hz(snrAtHz)}") +
                         " (${fr(minSnrDb, 0)} dB nécessaires de 100 Hz à 5 kHz). " +
                         "Faites le silence autour (ventilation, TV, conversation) et refaites le point, sans toucher au " +
                         "volume. Si le point reste refusé, le volume est trop bas pour toute la mesure : montez-le, puis " +
                         "recommencez toute la mesure (contrôle de niveau compris)."
                 PointProblem.SWEEPS_MISMATCH ->
-                    "Les deux sweeps diffèrent de ${fr(mismatchDb)} dB (vers ${hz(mismatchAtHz)}) : un bruit ou un " +
+                    "Les sweeps diffèrent de ${fr(mismatchDb)} dB (vers ${hz(mismatchAtHz)}) : un bruit ou un " +
                         "mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point."
                 PointProblem.GAIN_MOVED ->
                     "Le bruit de fond a ${if (noiseChangeDb > 0) "augmenté" else "baissé"} de ${fr(abs(noiseChangeDb))} dB " +
