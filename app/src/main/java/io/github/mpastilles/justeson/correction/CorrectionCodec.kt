@@ -36,6 +36,12 @@ object CorrectionCodec {
         line("targetDb", c.targetDb.joinToString(","))
         c.designInputDb?.let { line("designInput", it.joinToString(",")) }
         c.stdDevDb?.let { line("stdDev", it.joinToString(",")) }
+        // Sprint 7 : lignes facultatives (absentes d'un ancien fichier).
+        if (c.reliableLowHz != null && c.reliableHighHz != null) {
+            line("reliableLow", c.reliableLowHz)
+            line("reliableHigh", c.reliableHighHz)
+        }
+        c.micCalibrated?.let { line("micCalibrated", it) }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
@@ -97,6 +103,10 @@ object CorrectionCodec {
         // Courbes du recalcul (sprint 7) : facultatives ; ignorées si absentes ou incohérentes.
         fun optArr(k: String): DoubleArray? = if (!single.containsKey(k)) null
             else runCatching { arr(k) }.getOrNull()?.takeIf { a -> a.size == freqs.size && a.all { it.isFinite() } }
+        // Bande fiable (sprint 7) : facultative ; ignorée (pas de restriction) si absente ou incohérente.
+        val relLo = single["reliableLow"]?.toDoubleOrNull()
+        val relHi = single["reliableHigh"]?.toDoubleOrNull()
+        val reliable = relLo != null && relHi != null && relLo.isFinite() && relHi.isFinite() && relLo > 0 && relHi > relLo
         val orig = if (single.containsKey("origPreamp")) profile("origPreamp", "origSampleRate", origFilters) else null
         val c = Correction(
             profile = profile,
@@ -115,6 +125,9 @@ object CorrectionCodec {
             pointCount = single["pointCount"]?.toInt() ?: 0,
             designInputDb = optArr("designInput"),
             stdDevDb = optArr("stdDev"),
+            reliableLowHz = if (reliable) relLo else null,
+            reliableHighHz = if (reliable) relHi else null,
+            micCalibrated = single["micCalibrated"]?.let { parseBool(it) },
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

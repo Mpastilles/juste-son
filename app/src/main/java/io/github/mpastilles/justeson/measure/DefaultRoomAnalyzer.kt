@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.measure
 
+import android.util.Log
 import io.github.mpastilles.justeson.dsp.EqDesignConfig
 import io.github.mpastilles.justeson.dsp.FilterType
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
+import io.github.mpastilles.justeson.dsp.ReliableBand
 import io.github.mpastilles.justeson.dsp.RoomAnalysis
 import io.github.mpastilles.justeson.dsp.TargetCurve
+import kotlin.math.roundToInt
 
 /**
  * Analyse multipoint et calcul de l'EQ : simple conversion vers le module dsp ([RoomAnalysis],
@@ -14,6 +17,10 @@ import io.github.mpastilles.justeson.dsp.TargetCurve
  *
  * Sprint 5 (US-16) : si tous les points ont été corrigés par la calibration du micro, la bande corrigée
  * s'élargit à 20 Hz–20 kHz ; un seul point non calibré ramène à 40 Hz–5 kHz.
+ *
+ * Sprint 7 : cette bande de base est réduite à l'intersection des bandes fiables des points utilisés
+ * (RSB ≥ 20 dB, [PointResult.reliableLowHz]) : l'EQ ne corrige pas là où la mesure est noyée dans le bruit
+ * (règle et cas limites : [ReliableBand]). La coupure basse de l'enceinte s'applique ensuite par-dessus.
  */
 class DefaultRoomAnalyzer : RoomAnalyzer {
 
@@ -22,13 +29,17 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         val usable = points.filter { PointIssue.NO_SIGNAL !in it.result.issues && it.weight > 0.0 }
         require(usable.isNotEmpty()) { "Aucun point exploitable" }
         val calibrated = usable.all { it.result.micCalibrated }
+        val base = designConfig(calibrated)
+        val band = reliableBand(base, usable)
+        val config = ReliableBand.apply(base, band)
         val r = RoomAnalysis.analyse(
             points = usable.map { FrequencyResponse(it.result.freqsHz, it.result.levelDb) },
             weights = usable.map { it.weight },
             // Les cibles casque (sprint 5) ne concernent pas une pièce : cible pièce par défaut.
             target = runCatching { TargetCurve.valueOf(target.name) }.getOrDefault(TargetCurve.ROOM),
-            config = designConfig(calibrated),
+            config = config,
         )
+        runCatching { Log.i(TAG, bandLog(base, usable, band, r.design.lowCutoffHz, r.design.evalLowHz, r.design.evalHighHz)) }
         val profile = r.profile
         return RoomResult(
             freqsHz = r.freqs,
@@ -50,13 +61,45 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             equalizerApoText = profile.toEqualizerApo(),
             micCalibrated = calibrated,
             averageForCorrectionDb = r.averageForCorrectionDb,
+            reliableLowHz = config.correctionLowHz,
+            reliableHighHz = config.correctionHighHz,
+            reliableBandRestricted = band.restricted,
+            reliableBandFallback = band.fallback,
         )
     }
 
     companion object {
+        private const val TAG = "JusteSon/Measure"
+
         /** Règles de l'EQ : micro calibré → 20 Hz–20 kHz, sinon micro interne → 40 Hz–5 kHz. */
         fun designConfig(micCalibrated: Boolean): EqDesignConfig =
             if (micCalibrated) EqDesignConfig() else EqDesignConfig.uncalibratedInternalMic()
+
+        /**
+         * Bande retenue pour [usable] sur la bande de base de [base]. Un point à bande inconnue (NaN des deux
+         * côtés : démo, tests, outils) n'apporte aucune restriction ; la mesure réelle remplit toujours la bande
+         * (le cœur 100 Hz–5 kHz si le RSB manque à 1 kHz, voir [PointResult.reliableLowHz]).
+         */
+        fun reliableBand(base: EqDesignConfig, usable: List<WeightedPoint>): ReliableBand.Result =
+            ReliableBand.intersect(
+                base.correctionLowHz, base.correctionHighHz,
+                usable.filter { !(it.result.reliableLowHz.isNaN() && it.result.reliableHighHz.isNaN()) }
+                    .map { it.result.reliableLowHz to it.result.reliableHighHz },
+            )
+
+        /** Ligne de journal : bande de base, bandes fiables par point, bande retenue, coupure basse. */
+        fun bandLog(
+            base: EqDesignConfig, usable: List<WeightedPoint>, band: ReliableBand.Result,
+            cutoffHz: Double?, evalLowHz: Double, evalHighHz: Double,
+        ): String {
+            fun hz(v: Double) = if (v.isNaN()) "?" else v.roundToInt().toString()
+            val points = usable.joinToString(" ") { "${it.label}=${hz(it.result.reliableLowHz)}–${hz(it.result.reliableHighHz)}" }
+            return "analyse : bandeBase=${hz(base.correctionLowHz)}–${hz(base.correctionHighHz)} Hz " +
+                "bandesFiables[$points] bandeRetenue=${hz(band.lowHz)}–${hz(band.highHz)} Hz" +
+                (if (band.restricted) " (réduite par le bruit)" else "") +
+                (if (band.fallback) " REPLI 100 Hz–5 kHz (bandes fiables incompatibles)" else "") +
+                " coupureBasse=${cutoffHz?.let { hz(it) } ?: "aucune"} bandeCorrigée=${hz(evalLowHz)}–${hz(evalHighHz)} Hz"
+        }
     }
 
     private fun typeName(t: FilterType) = when (t) {

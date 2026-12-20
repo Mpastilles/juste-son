@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson.correction
 
 import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.dsp.DefaultHeadphoneEqDesign
+import io.github.mpastilles.justeson.dsp.EqDesignConfig
 import io.github.mpastilles.justeson.dsp.EqDesigner
 import io.github.mpastilles.justeson.dsp.EqProfile
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
@@ -23,8 +24,9 @@ import kotlin.math.sqrt
  * quelques centaines de ms (hors du thread principal).
  *
  * Le calcul est refait comme à l'origine, depuis la courbe d'entrée enregistrée ([Correction.designInputDb]) :
- * - pièce / voiture : [EqDesigner] avec les réglages de [DefaultRoomAnalyzer] (micro calibré ou non, déduit de la
- *   bande enregistrée), même moyenne lissée, même écart-type entre points, donc même coupure basse détectée ;
+ * - pièce / voiture : [EqDesigner] avec les réglages de [DefaultRoomAnalyzer] (micro calibré ou non, bande fiable
+ *   enregistrée ; anciens profils : micro calibré déduit de la bande enregistrée), même moyenne lissée, même
+ *   écart-type entre points, donc même coupure basse détectée ;
  * - import avec mesure : [DefaultHeadphoneEqDesign] sur la mesure non lissée.
  * Profils enregistrés avant le sprint 7 (sans courbe d'entrée) : la courbe d'affichage (lissée 1/6 d'octave)
  * sert de source, relissée comme pour le calcul ; le résultat est proche, pas identique ([Result.exactInput]).
@@ -89,7 +91,24 @@ object CorrectionRetarget {
     private fun headphoneInput(c: Correction): Pair<DoubleArray, Boolean> =
         c.designInputDb?.takeIf { it.size == c.freqsHz.size }?.let { it to true } ?: (c.measuredDb to false)
 
-    private fun calibrated(c: Correction) = c.correctionHighHz > UNCALIBRATED_HIGH_HZ + 1.0
+    /**
+     * Mesure faite micro calibré : mémorisé depuis le sprint 7 ([Correction.micCalibrated]). Ancien fichier : déduit
+     * de la bande enregistrée (sans restriction de bande fiable à l'époque, elle montait à 20 kHz si calibré).
+     */
+    private fun calibrated(c: Correction) = c.micCalibrated ?: (c.correctionHighHz > UNCALIBRATED_HIGH_HZ + 1.0)
+
+    /**
+     * Règles du calcul d'origine : bande de base (micro calibré ou non) réduite à la bande fiable enregistrée, pour
+     * ne pas rouvrir une bande où la mesure était noyée dans le bruit. Sans bande enregistrée (ancien fichier) ou
+     * bande incohérente : bande de base, comme avant.
+     */
+    internal fun roomConfig(c: Correction): EqDesignConfig {
+        val base = DefaultRoomAnalyzer.designConfig(calibrated(c))
+        val lo = c.reliableLowHz ?: return base
+        val hi = c.reliableHighHz ?: return base
+        if (!(lo > 0 && hi > lo && hi < base.sampleRate / 2.0)) return base
+        return base.copy(correctionLowHz = lo, correctionHighHz = hi)
+    }
 
     private fun room(c: Correction, target: TargetKind): Outcome {
         if (target !in roomTargets) return UnsupportedTarget
@@ -97,13 +116,13 @@ object CorrectionRetarget {
         val (input, exact) = roomInput(c)
         val std = c.stdDevDb?.takeIf { it.size == freqs.size }
         val tgt = RoomAnalysis.target(TargetCurve.valueOf(target.name), freqs)
-        val design = EqDesigner(DefaultRoomAnalyzer.designConfig(calibrated(c))).design(FrequencyResponse(freqs, input), tgt, std)
+        val design = EqDesigner(roomConfig(c)).design(FrequencyResponse(freqs, input), tgt, std)
         val profile = design.profile
         val filters = profile.filtersResponseDb(freqs)
         val n = c.copy(
             profile = profile, originalProfile = profile, edited = false, target = target,
             targetDb = tgt.db,
-            correctionLowHz = design.evalLowHz, correctionHighHz = design.evalHighHz,
+            correctionLowHz = design.evalLowHz, correctionHighHz = design.evalHighHz, micCalibrated = calibrated(c),
             rmsErrorBeforeDb = design.rmsErrorBeforeDb,
         )
         return Result(n, design.rmsErrorBeforeDb, design.rmsErrorAfterDb,

@@ -30,7 +30,8 @@ enum class PointProblem { CLIPPING, LOW_SNR, SWEEPS_MISMATCH, GAIN_MOVED, NO_SIG
  *   cœur de la bande de correction. Entre 40 et 100 Hz (souvent sous la coupure de l'enceinte) et
  *   au-dessus de 5 kHz (hors correction, micro non calibré), un RSB plus faible ne fait pas échouer
  *   le point : la bande fiable ([PointAnalysis.reliableLowHz]–[PointAnalysis.reliableHighHz]) est
- *   exposée et l'EQ ne corrige pas en dehors.
+ *   exposée, transmise avec le résultat du point, et le calcul de l'EQ limite sa bande corrigée à
+ *   l'intersection des bandes fiables de tous les points utilisés ([ReliableBand]).
  *   Le RSB rapporté ([PointAnalysis.snrDb]) est le MINIMUM sur 100 Hz–5 kHz, pas la médiane : la
  *   médiane serait confortable même si une octave entière était noyée dans le bruit, alors que la
  *   correction a besoin de toutes les fréquences de la bande. Le lissage 1/6 d'octave évite qu'une

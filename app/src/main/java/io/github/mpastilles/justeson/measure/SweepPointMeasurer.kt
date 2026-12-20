@@ -19,6 +19,7 @@ import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.PointAnalysis
 import io.github.mpastilles.justeson.dsp.PointAnalysisConfig
 import io.github.mpastilles.justeson.dsp.PointAnalyzer
+import io.github.mpastilles.justeson.dsp.ReliableBand
 import io.github.mpastilles.justeson.dsp.SweepPlan
 import io.github.mpastilles.justeson.dsp.Wav
 import java.io.File
@@ -239,6 +240,10 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         latencyMs = a.latencyMs,
         clockDriftPpm = a.clockDriftPpm,
         micCalibrated = calibration != null,
+        // RSB insuffisant à 1 kHz même (bande NaN) : seul le cœur 100 Hz–5 kHz est garanti par LOW_SNR, et le
+        // point est de toute façon refusé. NaN est réservé à « inconnue » (démo, tests).
+        reliableLowHz = if (a.reliableLowHz.isNaN()) ReliableBand.CORE_LOW_HZ else a.reliableLowHz,
+        reliableHighHz = if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz,
     )
 
     /** Coupe le son tout de suite ; appeler sous run.lock. */

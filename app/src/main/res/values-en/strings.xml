@@ -141,6 +141,8 @@
     <string name="result_rms">RMS error: %1$s dB before → %2$s dB after</string>
     <string name="result_cutoff">Speaker low cutoff: about %1$s Hz</string>
     <string name="result_uncalibrated">Uncalibrated microphone: correction limited to %1$s Hz–%2$s Hz.</string>
+    <string name="result_reliable_band">Measurement too noisy outside %1$s Hz–%2$s Hz (signal-to-noise ratio below 20 dB): no correction is applied beyond.</string>
+    <string name="result_reliable_fallback">Reliable bands of the points do not overlap: correction conservatively limited to %1$s Hz–%2$s Hz.</string>
     <string name="result_copy">Copy the Equalizer APO profile</string>
     <string name="result_copied">Profile copied to the clipboard.</string>
 

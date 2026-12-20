@@ -70,7 +70,10 @@ data class PointResult(
     val snrDb: Double,
     /** Pic d'échantillon capté, dBFS. */
     val peakDbfs: Double,
-    /** Plus grand écart entre les sweeps (dB, lissé 1/6 d'octave, sur 100 Hz–5 kHz). */
+    /**
+     * Plus grand écart entre les sweeps (dB) sur 100 Hz–5 kHz là où le RSB suffit, courbes lissées comme pour
+     * le calcul de l'EQ (1/12 d'octave sous 300 Hz, 1/3 au-dessus).
+     */
     val sweepMismatchDb: Double,
     /** Latence de la chaîne (Bluetooth compris), ms. */
     val latencyMs: Double,
@@ -78,6 +81,15 @@ data class PointResult(
     val clockDriftPpm: Double,
     /** Ajout sprint 5 (moteur) : réponse corrigée par la calibration du micro importée (US-16). */
     val micCalibrated: Boolean = false,
+    /**
+     * Ajout sprint 7 : bande fiable du point, bande continue autour de 1 kHz où le RSB par fréquence (lissé
+     * 1/6 d'octave) atteint 20 dB, Hz. La correction ne s'applique que dans l'intersection des bandes fiables
+     * des points ([io.github.mpastilles.justeson.dsp.ReliableBand]). Si le RSB manque à 1 kHz même, la mesure
+     * remplit le cœur 100 Hz–5 kHz (seule bande garantie par LOW_SNR). NaN = inconnue (données de démo,
+     * tests) : pas de restriction.
+     */
+    val reliableLowHz: Double = Double.NaN,
+    val reliableHighHz: Double = Double.NaN,
 )
 
 /** Un point mesuré et son poids (2 pour la place principale, par exemple). */
@@ -102,7 +114,8 @@ data class RoomResult(
     val filters: List<FilterInfo>,
     /**
      * Bande utile, où la correction s'applique et où l'écart est évalué : 40 Hz–5 kHz sans calibration
-     * du micro, relevée à la coupure basse de l'enceinte si elle est au-dessus de 40 Hz.
+     * du micro (20 Hz–20 kHz avec), réduite à la bande fiable de la mesure ([reliableLowHz]–[reliableHighHz]),
+     * puis relevée à la coupure basse de l'enceinte si elle est au-dessus.
      */
     val correctionLowHz: Double,
     val correctionHighHz: Double,
@@ -122,6 +135,17 @@ data class RoomResult(
      * entrée exacte de l'EQ ; enregistrée avec le profil pour pouvoir changer de cible sans nouvelle mesure.
      */
     val averageForCorrectionDb: DoubleArray? = null,
+    /**
+     * Ajout sprint 7 : bande donnée au calcul de l'EQ, AVANT la coupure basse de l'enceinte : bande de base
+     * (micro calibré ou non) ∩ bandes fiables des points ([io.github.mpastilles.justeson.dsp.ReliableBand]).
+     * NaN = inconnue (démo). [correctionLowHz] en est le maximum avec la coupure basse.
+     */
+    val reliableLowHz: Double = Double.NaN,
+    val reliableHighHz: Double = Double.NaN,
+    /** Ajout sprint 7 : la bande a été réduite par une mesure trop bruitée (plus étroite que la bande de base). */
+    val reliableBandRestricted: Boolean = false,
+    /** Ajout sprint 7 : bandes fiables incompatibles (intersection < 1 octave) : repli sur 100 Hz–5 kHz. */
+    val reliableBandFallback: Boolean = false,
 )
 
 /** Analyse multipoint et calcul de l'EQ. Implémentation : moteur acoustique. */

@@ -48,6 +48,16 @@ data class Correction(
     val designInputDb: DoubleArray? = null,
     /** Ajout sprint 7 (D35) : écart-type entre points (pièce / voiture), sur [freqsHz] ; null = inconnu. */
     val stdDevDb: DoubleArray? = null,
+    /**
+     * Ajout sprint 7 : bande donnée au calcul (pièce / voiture), avant la coupure basse : bande de base ∩ bandes
+     * fiables des points ([io.github.mpastilles.justeson.measure.RoomResult.reliableLowHz]). Reprise par
+     * [CorrectionRetarget] pour qu'un changement de cible ne rouvre pas une bande où la mesure était noyée dans
+     * le bruit. null = inconnue (ancien fichier, import, démo) : bande de base, comme avant.
+     */
+    val reliableLowHz: Double? = null,
+    val reliableHighHz: Double? = null,
+    /** Ajout sprint 7 : mesure faite micro calibré (pièce / voiture). null = ancien fichier (déduit de la bande). */
+    val micCalibrated: Boolean? = null,
 )
 
 /** Enregistrement de la correction (fichier privé de l'app). Implémentation : interface. */

@@ -49,6 +49,9 @@ object FilterConversion {
             rmsErrorBeforeDb = r.rmsErrorBeforeDb, edited = false, outputName = outputName, createdAtMs = nowMs,
             originalProfile = p, pointCount = pointCount,
             designInputDb = r.averageForCorrectionDb, stdDevDb = r.stdDevDb,
+            reliableLowHz = r.reliableLowHz.takeIf { it.isFinite() && r.reliableHighHz.isFinite() },
+            reliableHighHz = r.reliableHighHz.takeIf { it.isFinite() && r.reliableLowHz.isFinite() },
+            micCalibrated = r.micCalibrated,
         )
     }
 }

@@ -141,6 +141,8 @@
     <string name="result_rms">Erreur RMS : %1$s dB avant → %2$s dB après</string>
     <string name="result_cutoff">Coupure basse de l’enceinte : environ %1$s Hz</string>
     <string name="result_uncalibrated">Micro non calibré : correction limitée à %1$s Hz–%2$s Hz.</string>
+    <string name="result_reliable_band">Mesure trop bruitée hors de %1$s Hz–%2$s Hz (rapport signal/bruit sous 20 dB) : la correction ne s’applique pas au-delà.</string>
+    <string name="result_reliable_fallback">Bandes fiables des points incompatibles : correction limitée par prudence à %1$s Hz–%2$s Hz.</string>
     <string name="result_copy">Copier le profil Equalizer APO</string>
     <string name="result_copied">Profil copié dans le presse-papiers.</string>
 

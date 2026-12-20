@@ -146,6 +146,11 @@ class ResultActivity : Activity() {
         }
         sb.append('\n').append(getString(R.string.result_rms, f(r.rmsErrorBeforeDb), f(r.rmsErrorAfterDb)))
         r.speakerLowCutoffHz?.let { sb.append("\n").append(getString(R.string.result_cutoff, String.format(l, "%.0f", it))) }
+        // Bande réduite par une mesure trop bruitée (bande fiable des points, voir DefaultRoomAnalyzer).
+        if (r.reliableBandRestricted) sb.append("\n").append(getString(
+            if (r.reliableBandFallback) R.string.result_reliable_fallback else R.string.result_reliable_band,
+            String.format(l, "%.0f", r.reliableLowHz), String.format(l, "%.0f", r.reliableHighHz),
+        ))
         sb.append("\n\n").append(getString(if (r.micCalibrated) R.string.eng_mic_calibrated else R.string.result_uncalibrated, String.format(l, "%.0f", r.correctionLowHz), String.format(l, "%.0f", r.correctionHighHz)))
         infoView.text = sb.toString()
     }
