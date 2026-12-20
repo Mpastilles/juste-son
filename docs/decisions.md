@@ -311,3 +311,18 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   écouteurs et casque ; mains libres ou autre → rien) ; l'utilisateur le confirme ou en choisit un autre.
 - Code : `safety/OutputGuard.kt` (`decide`), `devices/DeviceLogic.kt` (`declaredCategory`),
   `DeviceActivity.kt` ; tests `OutputGuardTest`, `DeclaredCategoryTest`.
+
+### D46. La correction reste à plat hors de la bande fiable — Décidé par Mathias (20/12/2026)
+- Constat (chasse aux bugs) : hors de la bande corrigée, le calcul ne visait 0 dB qu'avec un poids de 0,05 ;
+  les cloches posées au bord de la bande débordaient là où rien de fiable n'a été mesuré (bande
+  99 Hz–5 kHz, grave à −4 dB : +2,8 dB à 80 Hz, −1,5 dB jusqu'à 20 kHz), contre l'esprit de D42. La
+  coupure basse était cherchée dès 20 Hz, donc aussi dans le bruit sous la bande.
+- **Choix (option 1)** : hors de la bande, 0 dB visé avec un poids plein ; aucune cloche n'y est posée ;
+  la coupure basse n'est cherchée qu'à partir du bas de la bande. Un débordement dû à la pente des filtres
+  reste (+1,4 dB à 80 Hz dans l'exemple) ; l'écart dans la bande passe de 0,57 à 0,77 dB.
+- Options écartées : interdire seulement les renforts hors bande (les coupes débordent encore, le plateau
+  aigu aussi) ; strict ±0,5 dB hors bande (le bas de la bande ne serait plus corrigé : moins juste là où
+  l'on sait).
+- Les profils enregistrés gardent leurs filtres ; seuls les nouveaux calculs et les changements de cible
+  suivent la règle. Mesures réelles de la Bose : grave inchangé, aigu au-dessus de 5 kHz sous 0,2 dB.
+- Code : `dsp/EqDesigner.kt` (`covered`, `detectLowCutoff`) ; tests `EqDesignerTest` ; méthode §5.3, 5.4, 5.7.

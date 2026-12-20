@@ -173,4 +173,34 @@ class EqDesignerTest {
         assertEquals(-1.7, half.filters[1].gainDb, 1e-9)
         assertEquals("Preamp: 0.0 dB\n", EqProfile(-0.0, emptyList()).toEqualizerApo())
     }
+
+    // --- D46: held flat outside the corrected (reliable) band ---
+
+    private fun bandDesign(measured: (Double) -> Double): EqDesignResult {
+        val m = FrequencyResponse(grid, DoubleArray(grid.size) { measured(grid[it]) })
+        return EqDesigner(EqDesignConfig(correctionLowHz = 99.0, correctionHighHz = 5_000.0)).design(m, TargetCurves.room(grid))
+    }
+
+    @Test
+    fun correctionStaysFlatOutsideTheReliableBand() {
+        // Bass 4 dB short below 250 Hz, reliable band 99 Hz–5 kHz (example of D42). Before D46 the bells placed
+        // near 100 Hz spilled +2.8 dB at 80 Hz and +1.3 dB at 60 Hz, and the high shelf −1.5 dB up to 20 kHz.
+        val r = bandDesign { f -> if (f < 250.0) -4.0 else 0.0 }
+        val at = r.profile.filtersResponseDb(doubleArrayOf(40.0, 60.0, 80.0, 150.0, 10_000.0, 16_000.0))
+        assertTrue(abs(at[0]) < 0.3 && abs(at[1]) < 0.6, "40/60 Hz: ${at[0]} ${at[1]}\n${r.profile.toEqualizerApo()}")
+        assertTrue(at[2] < 1.6, "80 Hz: ${at[2]} (only the slope of a filter at the band edge)")
+        assertTrue(at[3] > 4.0, "150 Hz still corrected: ${at[3]}")
+        assertTrue(abs(at[4]) < 0.3 && abs(at[5]) < 0.3, "treble: ${at[4]} ${at[5]}")
+        assertTrue(r.rmsErrorAfterDb < 1.0, "in-band deviation ${r.rmsErrorAfterDb}")
+    }
+
+    @Test
+    fun lowCutoffIsOnlySearchedInsideTheBand() {
+        // Noise below the 99 Hz band edge, dropping under −10 dB at 20 Hz: it used to give a « cutoff » at 20 Hz.
+        val noisy = bandDesign { f -> if (f < 99.0) -4.0 + 8.0 * kotlin.math.sin(kotlin.math.log2(f) * 23.0) else if (f < 250.0) -4.0 else 0.0 }
+        assertEquals(null, noisy.lowCutoffHz)
+        // A real cutoff inside the band is still found.
+        val rolled = bandDesign { f -> if (f < 130.0) -15.0 else 0.0 }
+        assertTrue(rolled.lowCutoffHz != null && rolled.lowCutoffHz!! in 120.0..135.0, "cutoff ${rolled.lowCutoffHz}")
+    }
 }

@@ -29,12 +29,16 @@ data class EqDesignConfig(
     /** Above this frequency, only wide corrections (room mode). null to disable. */
     val broadOnlyAboveHz: Double? = 500.0,
     val maxQBroad: Double = 2.0,
-    /** Corrected band. Built-in microphone without calibration: 40 Hz to 5 kHz. */
+    /**
+     * Corrected band (reliable band of the measurement, D42). Built-in microphone without calibration: 40 Hz to
+     * 5 kHz. Outside it the filters are held flat with full weight (D46): a bell placed at the edge of the band
+     * no longer spills freely where nothing reliable was measured.
+     */
     val correctionLowHz: Double = 20.0,
     val correctionHighHz: Double = 20_000.0,
     /**
      * Range where the measurement holds real data (imported file covering only part of the spectrum); null =
-     * the whole grid. Outside it the filters are held flat (deviation 0, full weight), no bell is placed
+     * the corrected band. Outside it the filters are held flat (deviation 0, full weight), no bell is placed
      * there and the rms deviations ignore it: no correction where nothing was measured.
      */
     val dataLowHz: Double? = null,
@@ -177,8 +181,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val evalLow = max(config.correctionLowHz, cutoff ?: 0.0)
         val evalHigh = config.correctionHighHz
         val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh }
+        // Held flat outside the corrected band (D46) and outside the data of an imported file.
         val covered = BooleanArray(freqs.size) {
-            freqs[it] >= (config.dataLowHz ?: 0.0) && freqs[it] <= (config.dataHighHz ?: Double.MAX_VALUE)
+            freqs[it] >= (config.dataLowHz ?: config.correctionLowHz) && freqs[it] <= (config.dataHighHz ?: config.correctionHighHz)
         }
 
         val e = DoubleArray(freqs.size) { t.db[it] - m.db[it] }
@@ -375,13 +380,16 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     /**
      * −[EqDesignConfig.lowCutoffDropDb] dB point: going up from the bottom of the grid, first
      * frequency that goes back above the threshold (a room dip in the upper bass does not count
-     * as a cutoff). null if the response is above the threshold from the bottom of the grid.
+     * as a cutoff). null if the response is above the threshold from the bottom of the band.
+     * Searched from the bottom of the corrected band only (D46): below it the curve is noise, which could invent
+     * a cutoff or hide a real one. A cutoff below the band is not seen; the band is held flat there anyway.
      */
     fun detectLowCutoff(normalized: FrequencyResponse): Double? {
         val f = normalized.freqs
         val limit = f.indexOfLast { it <= 200.0 }
-        if (limit < 0 || normalized.db[0] >= -config.lowCutoffDropDb) return null
-        for (i in 1..limit) {
+        val start = f.indexOfFirst { it >= max(config.correctionLowHz, config.dataLowHz ?: 0.0) * (1 - 1e-9) }
+        if (limit < 0 || start < 0 || start > limit || normalized.db[start] >= -config.lowCutoffDropDb) return null
+        for (i in start + 1..limit) {
             if (normalized.db[i] >= -config.lowCutoffDropDb) return f[i - 1]
         }
         return f[limit]

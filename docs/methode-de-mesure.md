@@ -330,11 +330,13 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
 
 - Bande nominale : **40 Hz–5 kHz** sans calibration, **20 Hz–20 kHz** avec (tous les points doivent être
   calibrés ; un seul point non calibré ramène à 40 Hz–5 kHz).
-- **Coupure basse de l'enceinte** : sur la moyenne normalisée, si la première fréquence de la grille
-  (20 Hz) est à plus de 10 dB sous la référence 500 Hz–2 kHz, on remonte la grille jusqu'à la première
+- **Coupure basse de l'enceinte** : sur la moyenne normalisée, si le bas de la bande corrigée est à plus
+  de 10 dB sous la référence 500 Hz–2 kHz, on remonte la grille jusqu'à la première
   fréquence qui repasse au-dessus de −10 dB ; la coupure est la fréquence précédente. La recherche
   s'arrête à 200 Hz. Remonter depuis le bas évite de prendre un creux de pièce du haut grave pour une
-  coupure.
+  coupure. La recherche part du bas de la bande, pas de 20 Hz (D46) : en dessous, la courbe n'est que du
+  bruit, qui pourrait inventer une coupure ou en cacher une ; une coupure plus basse que la bande n'est
+  donc pas vue, mais la correction y reste de toute façon à plat (5.7).
 - **Bande fiable** : la bande nominale est d'abord réduite à l'intersection des bandes fiables (3.2) de
   tous les points utilisés (poids > 0) : bas = maximum des bas, haut = minimum des hauts. Il suffit
   qu'un point soit bruité dans le grave pour que la correction s'y arrête, puisque la moyenne en
@@ -357,7 +359,8 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
 
 | Zone | Correction visée | Poids |
 | --- | --- | --- |
-| hors bande utile | 0 dB | 0,05 |
+| hors bande corrigée (bande fiable, plage de la calibration) | 0 dB | 1 (D46) |
+| dans la bande, sous la coupure basse | 0 dB, sans amplification | 0,05 |
 | écart-type entre points > 6 dB | 0 dB | 0,3 |
 | bosse (e < 0) | max(e, −12 dB) | 1 |
 | creux (e > 0) | min(e, tendance de e lissée sur une octave, plafond de boost local) | 1 |
@@ -403,11 +406,18 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
 
 ### 5.7 Résidu en dehors de la bande
 
-La correction visée est nulle hors bande, mais les filtres n'y ont pas une réponse nulle : les flancs
-des cloches et les plateaux débordent (poids 0,05 seulement hors bande). Sans calibration, un plateau
-aigu placé vers 5 kHz agit aussi au-dessus de 5 kHz. De même, sous le bas de la bande retenue (5.3),
-un plateau grave ou une cloche voisine agit encore un peu : la correction n'y vise rien, mais elle ne
-s'y annule pas exactement.
+Hors de la bande corrigée (bande fiable, plage de la calibration), la correction visée est nulle **avec
+un poids plein** (D46) : le calcul y tient la courbe à plat au même titre qu'il suit la cible dans la
+bande, aucune cloche n'y est posée et les écarts affichés ne la comptent pas (`EqDesigner.kt`, `covered`).
+Avant D46 ce poids était de 0,05 : une cloche posée au bord de la bande débordait librement (exemple :
+bande 99 Hz–5 kHz, grave à −4 dB, +2,8 dB à 80 Hz et −1,5 dB jusqu'à 20 kHz).
+
+Un filtre a une pente : une correction posée juste au bord de la bande déborde encore un peu au-delà
+(dans l'exemple : +1,4 dB à 80 Hz, +0,4 dB à 60 Hz, −0,1 dB à 10 kHz ; écart dans la bande 0,77 dB au
+lieu de 0,57). C'est le prix de ne pas corriger là où rien de fiable n'a été mesuré. Sur les mesures
+réelles de l'enceinte de test (bande 50 Hz–5 kHz), le grave est inchangé et le plateau aigu, qui
+débordait de ±1 dB au-dessus de 5 kHz, y reste sous 0,2 dB (comparaison faite le 20/12/2026 sur les
+enregistrements de développement, non versionnés ; l'exemple ci-dessus est le test `EqDesignerTest`).
 
 ## 6. Application dans Android
 

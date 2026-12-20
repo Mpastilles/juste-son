@@ -328,10 +328,13 @@ target, taken from AutoEq, apply only to imported earphone and headphone profile
 
 - Nominal band: **40 Hz–5 kHz** without calibration, **20 Hz–20 kHz** with (all points must be
   calibrated; a single uncalibrated point brings it back to 40 Hz–5 kHz).
-- **Speaker low-frequency cutoff**: on the normalized average, if the first frequency of the grid
-  (20 Hz) is more than 10 dB below the 500 Hz–2 kHz reference, the grid is walked up to the first
+- **Speaker low-frequency cutoff**: on the normalized average, if the bottom of the corrected band is
+  more than 10 dB below the 500 Hz–2 kHz reference, the grid is walked up to the first
   frequency that goes back above −10 dB; the cutoff is the previous frequency. The search stops at
-  200 Hz. Walking up from the bottom avoids mistaking an upper-bass room dip for a cutoff.
+  200 Hz. Walking up from the bottom avoids mistaking an upper-bass room dip for a cutoff. The search
+  starts at the bottom of the band, not at 20 Hz (D46): below it the curve is only noise, which could invent
+  a cutoff or hide one; a cutoff lower than the band is therefore not seen, but the correction is held flat
+  there anyway (5.7).
 - **Reliable band**: the nominal band is first reduced to the intersection of the reliable bands (3.2)
   of all the points used (weight > 0): low edge = maximum of the low edges, high edge = minimum of the
   high edges. It is enough for one point to be noisy in the bass for the correction to stop there, since
@@ -354,7 +357,8 @@ At each frequency, error e = target − measurement, then:
 
 | Zone | Target correction | Weight |
 | --- | --- | --- |
-| outside useful band | 0 dB | 0.05 |
+| outside the corrected band (reliable band, calibration range) | 0 dB | 1 (D46) |
+| inside the band, below the low-frequency cutoff | 0 dB, no amplification | 0.05 |
 | standard deviation between points > 6 dB | 0 dB | 0.3 |
 | peak (e < 0) | max(e, −12 dB) | 1 |
 | dip (e > 0) | min(e, one-octave trend of e, local boost ceiling) | 1 |
@@ -401,11 +405,18 @@ At each frequency, error e = target − measurement, then:
 
 ### 5.7 Residual outside the band
 
-The target correction is zero outside the band, but the filters do not have a zero response there: the
-skirts of the peaking filters and the shelves spill over (weight 0.05 only outside the band). Without
-calibration, a high shelf placed around 5 kHz also acts above 5 kHz. Likewise, below the low edge of the
-retained band (5.3), a low shelf or a neighbouring peaking filter still acts a little: the correction
-targets nothing there, but it does not cancel out exactly.
+Outside the corrected band (reliable band, calibration range), the target correction is zero **with full
+weight** (D46): the computation holds the curve flat there just as it follows the target inside the band,
+no peaking filter is placed there and the displayed differences do not count it (`EqDesigner.kt`,
+`covered`). Before D46 this weight was 0.05: a peaking filter placed at the edge of the band spilled over
+freely (example: band 99 Hz–5 kHz, bass at −4 dB, +2.8 dB at 80 Hz and −1.5 dB up to 20 kHz).
+
+A filter has a slope: a correction placed right at the edge of the band still spills a little beyond it
+(in the example: +1.4 dB at 80 Hz, +0.4 dB at 60 Hz, −0.1 dB at 10 kHz; in-band difference 0.77 dB
+instead of 0.57). That is the price of not correcting where nothing reliable was measured. On the real
+measurements of the test speaker (band 50 Hz–5 kHz), the bass is unchanged and the high shelf, which
+spilled ±1 dB above 5 kHz, stays below 0.2 dB there (comparison made on 2026-12-20 on the development
+recordings, not versioned; the example above is the `EqDesignerTest` test).
 
 ## 6. Application in Android
 
