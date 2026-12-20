@@ -354,26 +354,45 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         var raws = deconvolveAll(nominal, recording, starts, extractLength)
         onProgress(0.55)
 
-        // 2. Peak of sweep 1 over the whole latency range, then of the following ones around the same position.
+        // 2. Peak of each sweep over the whole latency range, on its own. The reference is the clear sweep (prominence
+        //    ≥ threshold) whose relative position is shared by the most sweeps (±0.1 s), the clearest one if tied; the
+        //    peaks of the others are then searched around that position. A sweep whose sound did not arrive where the
+        //    others did is illegible there: seen on the phone (20/12), a Bluetooth link renegotiation (role change)
+        //    during sweep 3 of 4 made the point NO_SIGNAL (prominence 12.9 dB) although the other sweeps were clean.
+        //    From 3 sweeps, ONE illegible sweep is the disturbed sweep of D47: set aside, and the others must then all
+        //    agree (no second removal). NO_SIGNAL is kept when no sweep, or not enough of them, can be read.
         val searchFrom = max(margin - sec(0.05), 0)
         val searchTo = margin + sec(plan.maxLatencyS)
-        val peaks = IntArray(count)
-        peaks[0] = peak(raws[0], searchFrom, searchTo)
-        var minProminence = prominenceDb(raws[0], peaks[0], searchFrom)
-        if (minProminence < config.minProminenceDb) return noSignal(recording, minProminence, t0)
-        for (k in 1 until count) {
-            peaks[k] = peak(raws[k], peaks[0] - sec(0.1), peaks[0] + sec(0.1))
-            minProminence = min(minProminence, prominenceDb(raws[k], peaks[k], searchFrom))
+        val peaks = IntArray(count) { peak(raws[it], searchFrom, searchTo) }
+        val prominence = DoubleArray(count) { prominenceDb(raws[it], peaks[it], searchFrom) }
+        val clear = (0 until count).filter { prominence[it] >= config.minProminenceDb }
+        if (clear.isEmpty()) return noSignal(recording, prominence.maxOrNull() ?: 0.0, t0)
+        val ref = clear.maxWithOrNull(
+            compareBy<Int>({ c -> clear.count { abs(peaks[it] - peaks[c]) <= sec(0.1) } }, { prominence[it] }),
+        )!!
+        for (k in 0 until count) {
+            if (k == ref) continue
+            peaks[k] = peak(raws[k], peaks[ref] - sec(0.1), peaks[ref] + sec(0.1))
+            prominence[k] = prominenceDb(raws[k], peaks[k], searchFrom)
         }
-        if (minProminence < config.minProminenceDb) return noSignal(recording, minProminence, t0)
+        val legible = (0 until count).filter { prominence[it] >= config.minProminenceDb }
+        val illegible = count - legible.size
+        if (illegible > 0 && (count < 3 || illegible > 1)) {
+            return noSignal(recording, (0 until count).minOf { prominence[it] }, t0)
+        }
+        // An illegible sweep has no reliable peak: placed at the reference's relative position (noise windows only).
+        for (k in 0 until count) if (k !in legible) peaks[k] = peaks[ref]
+        val minProminence = legible.minOf { prominence[it] }
+        val first = legible.first()
 
-        // 3. Average rate: fine delay between the peak of sweep 1 and those of the following ones.
+        // 3. Average rate: fine delay between the peak of the first legible sweep and those of the following ones.
         var driftPpm = 0.0
-        if (count >= 2) {
-            val spacings = DoubleArray(count - 1) { (plan.sweepStart(it + 1) - plan.sweepStart(0)).toDouble() }
-            val delays = DoubleArray(count - 1) { j ->
-                val k = j + 1
-                ClockDrift.delaySamples(raws[0], peaks[0], raws[k], peaks[k], fs) + (starts[k] - starts[0])
+        if (legible.size >= 2) {
+            val others = legible.drop(1)
+            val spacings = DoubleArray(others.size) { (plan.sweepStart(others[it]) - plan.sweepStart(first)).toDouble() }
+            val delays = DoubleArray(others.size) { j ->
+                val k = others[j]
+                ClockDrift.delaySamples(raws[first], peaks[first], raws[k], peaks[k], fs) + (starts[k] - starts[first])
             }
             driftPpm = ClockDrift.driftPpm(spacings, delays)
         }
@@ -395,7 +414,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val responses = irs.map { FrequencyResponse.fromImpulse(it, grid) }
         fun average(kept: List<Int>) =
             if (kept.size == 1) responses[kept[0]] else SpatialAverage.average(kept.map { responses[it] }).mean
-        val warp = DoubleArray(count - 1) { warpMs(irs[0], irs[it + 1]) }
+        val warp = legible.drop(1).map { warpMs(irs[first], irs[it]) }.toDoubleArray()
         val arrivals = IntArray(count) { starts[it] + peaks[it] }
         onProgress(0.85)
 
@@ -424,9 +443,9 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             val nz = smooth(n)
             return DoubleArray(grid.size) { s.db[it] - nz.db[it] }
         }
-        // Tolerances taken on the average of ALL the sweeps (before any is set aside: a disturbed sweep only
+        // Tolerances taken on the average of ALL the legible sweeps (before any is set aside: a disturbed sweep only
         // raises this average slightly, which makes the tolerance slightly stricter, never looser).
-        val snrForCorrection = snrOf(average((0 until count).toList()), Smoothing::forCorrection)
+        val snrForCorrection = snrOf(average(legible), Smoothing::forCorrection)
 
         // 6. Deviation between sweeps, PAIR BY PAIR, at the resolution of the correction calculation ([pairDeviation]).
         //    Only the corrected band can refuse the point: 1 dB beyond what the noise explains (see
@@ -437,10 +456,11 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         // Above the corrected band: third octave (tonal balance, not narrow interferences).
         val third = responses.map { Smoothing.fractionalOctave(it, 3.0) }
         val pairs = HashMap<Pair<Int, Int>, PairDeviation>()
-        for (a in 0 until count) for (b in a + 1 until count) {
+        for (a in legible) for (b in legible) if (b > a) {
             pairs[a to b] = pairDeviation(smoothed[a], smoothed[b], third[a], third[b], snrForCorrection)
         }
-        val kept = keptSweeps(count, pairs)
+        // An illegible sweep already counts as the one set aside: the legible ones must all agree.
+        val kept = if (illegible > 0) legible else keptSweeps(count, pairs)
         val dev = PairDeviation.worst(pairs.filterKeys { it.first in kept && it.second in kept }.values)
         val coreMargin = dev.coreMargin
         val outsideMargin = dev.outsideMargin
@@ -486,7 +506,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         onProgress(1.0)
 
         val shownMismatch = if (coreFails) dev.coreWorstDb to dev.coreWorstAtHz else dev.outsideDb to dev.outsideAtHz
-        val latencyMs = (arrivals[0] - (playStartIndex + plan.sweepStart(0))) * 1000.0 / fs
+        val latencyMs = (arrivals[first] - (playStartIndex + plan.sweepStart(first))) * 1000.0 / fs
         val args = PointMessageArgs(
             problems, peakDbfs, snrMin, snrAt, config.minSnrDb, shownMismatch.first, shownMismatch.second, after - before,
         )

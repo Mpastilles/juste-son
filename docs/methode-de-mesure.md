@@ -108,10 +108,17 @@ quantifie pas.
 
 ### 2.4 Repérage du pic et fenêtrage
 
-- Le pic du sweep 1 est cherché de −50 ms à +2 s autour de sa position prévue sans latence ; ceux des
-  sweeps suivants à ±0,1 s de la même position relative.
+- Le pic de chaque sweep est d'abord cherché seul, de −50 ms à +2 s autour de sa position prévue sans
+  latence. La **référence** est le sweep net (proéminence ≥ 20 dB) dont la position relative est partagée,
+  à ±0,1 s, par le plus de sweeps ; à égalité, le plus net. Les pics des autres sont ensuite cherchés à
+  ±0,1 s de cette position. Constat qui a motivé la règle (téléphone de test, 20/12) : une renégociation de
+  la liaison Bluetooth pendant le sweep 3 sur 4 a retardé le son ; avant, tout le point était déclaré
+  `NO_SIGNAL` (proéminence 12,9 dB) alors que les autres sweeps étaient propres.
 - **Proéminence** : rapport (dB) entre le carré du pic et la puissance moyenne de la réponse avant lui
-  (jusqu'à 5 ms avant le pic). Sous 20 dB pour l'un des sweeps, le point est déclaré `NO_SIGNAL`.
+  (jusqu'à 5 ms avant le pic). Un sweep sous 20 dB est **illisible**. À partir de 3 sweeps, un seul
+  sweep illisible compte comme le sweep écarté de D47 (3.3) : il sort de la moyenne et les autres doivent
+  tous concorder. Sinon (aucun sweep net, un sweep illisible sur 2, ou plus d'un), le point est déclaré
+  `NO_SIGNAL`. La latence et la cadence sont alors mesurées sur les sweeps lisibles.
   Justification du code : pour du bruit seul, le maximum de 10⁵ échantillons gaussiens se situe vers
   14 dB au-dessus de leur valeur efficace.
 - **Fenêtre de la réponse impulsionnelle** : 500 ms au total, dont 40 ms avant le pic (fondu d'entrée sur
@@ -251,7 +258,7 @@ tolérance mais qu'en retirant **un** sweep toutes les paires restantes la respe
 Un bruit bref (porte, voix) ne touche qu'un sweep ; les autres, qui concordent, désignent lequel. Un
 seul sweep au plus est écarté : les sweeps gardés restent majoritaires. Sinon le point est refusé,
 comme avec 2 sweeps, où rien ne dit lequel est juste. Les tolérances sont prises sur le RSB de la
-moyenne de **tous** les sweeps : un sweep perturbé ne fait que monter un peu cette moyenne, ce qui
+moyenne de **tous** les sweeps lisibles : un sweep perturbé ne fait que monter un peu cette moyenne, ce qui
 resserre légèrement la tolérance, jamais l'inverse. Le journal donne les sweeps gardés
 (`sweepsGardés=1,3/3`) ; l'écart rapporté (`écartSweeps`) est le pire entre sweeps gardés.
 

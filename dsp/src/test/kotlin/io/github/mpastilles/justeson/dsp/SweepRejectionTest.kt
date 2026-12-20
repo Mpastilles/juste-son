@@ -89,6 +89,38 @@ class SweepRejectionTest {
         assertTrue(four.reliableLowHz <= two.reliableLowHz || two.reliableLowHz.isNaN())
     }
 
+    /** Playback interrupted for 0.3 s just before sweep [k] (Bluetooth link renegotiated): it and the next ones arrive late. */
+    private fun delayedFrom(n: Int, k: Int): PointScenario {
+        val p = plan(n)
+        return PointScenario(plan = p, gaps = listOf(p.sweepStart(k).toDouble() / p.sampleRate - 0.5 to 0.3))
+    }
+
+    @Test
+    fun aLateLastSweepIsSetAsideInsteadOfNoSignal() {
+        val sc = delayedFrom(3, 2)
+        val a = analyse(sc)
+        assertTrue(a.ok, a.summary())
+        assertContentEquals(intArrayOf(0, 1), a.keptSweeps, a.summary())
+        assertTrue(maxError(a, sc) < 0.5, "erreur ${maxError(a, sc)}")
+    }
+
+    @Test
+    fun theMajorityPositionWinsWhenTheFirstSweepIsTheOddOne() {
+        // Delay before sweep 2: sweeps 2 and 3 agree on a later position, sweep 1 is the odd one.
+        val sc = delayedFrom(3, 1)
+        val a = analyse(sc)
+        assertTrue(a.ok, a.summary())
+        assertContentEquals(intArrayOf(1, 2), a.keptSweeps, a.summary())
+        assertTrue(maxError(a, sc) < 0.5, "erreur ${maxError(a, sc)}")
+    }
+
+    @Test
+    fun withTwoSweepsOrTwoLateSweepsItStaysNoSignal() {
+        assertEquals(listOf(PointProblem.NO_SIGNAL), analyse(delayedFrom(2, 1)).problems)
+        // 4 sweeps, delay before sweep 3: two at each position, nothing tells which pair is right.
+        assertEquals(listOf(PointProblem.NO_SIGNAL), analyse(delayedFrom(4, 2)).problems)
+    }
+
     @Test
     fun averagingGain() {
         assertEquals(0.0, PointAnalyzer.averagingGainDb(2), 1e-12)

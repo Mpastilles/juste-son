@@ -107,10 +107,17 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
 
 ### 2.4 Peak detection and windowing
 
-- The peak of sweep 1 is searched from −50 ms to +2 s around its expected position without latency;
-  those of the following sweeps within ±0.1 s of the same relative position.
+- The peak of each sweep is first searched on its own, from −50 ms to +2 s around its expected position
+  without latency. The **reference** is the clear sweep (prominence ≥ 20 dB) whose relative position is
+  shared, within ±0.1 s, by the most sweeps; if tied, the clearest one. The peaks of the others are then
+  searched within ±0.1 s of that position. Finding behind the rule (test phone, 20/12): a renegotiation of
+  the Bluetooth link during sweep 3 of 4 delayed the sound; before, the whole point was declared
+  `NO_SIGNAL` (prominence 12.9 dB) although the other sweeps were clean.
 - **Prominence**: ratio (dB) between the square of the peak and the mean power of the response before it
-  (up to 5 ms before the peak). Below 20 dB for either sweep, the point is declared `NO_SIGNAL`.
+  (up to 5 ms before the peak). A sweep below 20 dB is **illegible**. From 3 sweeps, a single illegible
+  sweep counts as the sweep set aside of D47 (3.3): it leaves the average and the others must all agree.
+  Otherwise (no clear sweep, one illegible sweep out of 2, or more than one), the point is declared
+  `NO_SIGNAL`. Latency and rate are then measured on the legible sweeps.
   Justification in the code: for noise alone, the maximum of 10⁵ Gaussian samples lies about 14 dB above
   their RMS value.
 - **Impulse response window**: 500 ms in total, including 40 ms before the peak (fade-in over the first
@@ -246,7 +253,7 @@ removing **one** sweep makes all the remaining pairs respect it, that sweep is s
 is kept with the average of the others (the best removal if several work). A brief noise (door, voice)
 only hits one sweep; the others, which agree, tell which one. At most one sweep is set aside: the kept
 sweeps stay a majority. Otherwise the point is refused, as with 2 sweeps, where nothing tells which one
-is right. The tolerances are taken on the SNR of the average of **all** the sweeps: a disturbed sweep
+is right. The tolerances are taken on the SNR of the average of **all** the legible sweeps: a disturbed sweep
 only raises this average slightly, which makes the tolerance slightly stricter, never looser. The log
 gives the kept sweeps (`sweepsGardés=1,3/3`); the reported difference (`écartSweeps`) is the worst
 between kept sweeps.

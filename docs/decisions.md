@@ -342,6 +342,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Option écartée : monter le niveau du sweep selon le bruit de fond. La marge n'est que de +6 dB (−12 dBFS),
   niveau où la Bose compresse déjà (sprint 1) : un point accepté mais faux, contre la justesse (D30).
 - Coût : un point dure 26 s de lecture avec 3 sweeps (18,5 s avant), 33,5 s avec 4.
+- Complément (essais du 20/12) : un sweep **illisible** (son arrivé ailleurs que les autres, ici après une
+  renégociation de la liaison Bluetooth) compte comme le sweep écarté, au lieu de déclarer tout le point
+  « aucun signal ». La position de référence est celle où concordent le plus de sweeps.
 - Code : `dsp/PointAnalyzer.kt` (`keptSweeps`, `averagingGainDb`, `PairDeviation`), `dsp/SweepCount.kt`,
   `flow/MeasureSession.kt` (`pointConfig`, `noteResult`) ; tests `SweepRejectionTest`, `SweepsPerPointTest` ;
   méthode §2.1, 3.1, 3.3.
