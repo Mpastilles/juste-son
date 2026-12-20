@@ -1,5 +1,6 @@
 # Brouillon de métadonnées F-Droid (dépôt fdroiddata : metadata/io.github.mpastilles.justeson.yml).
-# À soumettre en merge request après publication du dépôt public et de l'étiquette v1.0.0.
+# À soumettre en merge request après publication du dépôt public, de l'étiquette v1.0.0 et de la release
+# GitHub contenant juste-son-1.0.0.apk signée par Mathias (D43, docs/signature.md).
 Categories:
   - Multimedia
 License: GPL-3.0-or-later
@@ -10,6 +11,9 @@ AutoName: Juste son
 
 RepoType: git
 Repo: https://github.com/Mpastilles/juste-son.git
+# Construction reproductible : F-Droid compare sa construction à l'APK de la release et publie celle-ci,
+# signée avec la clé de l'auteur (empreinte SHA-256 du certificat, minuscules sans deux-points).
+Binaries: https://github.com/Mpastilles/juste-son/releases/download/v%v/juste-son-%v.apk
 
 Builds:
   - versionName: 1.0.0
@@ -18,6 +22,8 @@ Builds:
     subdir: app
     gradle:
       - yes
+
+AllowedAPKSigningKeys: 48e08abc691372cb53ba6ae629842f0aa83372698e2d244e33a6e603b72a9a91
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags

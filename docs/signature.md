@@ -1,13 +1,25 @@
 # Signature de la version publiée
 
 La clé de signature est générée et gardée **par Mathias seul** (D34). Elle ne va jamais dans le dépôt
-(`.gitignore` exclut `*.jks`, `*.keystore` et `keystore.properties`). Sans clé, la version publiée se
-construit quand même, **non signée** : c'est ce qu'il faut pour F-Droid, qui signe avec sa propre clé.
-Une APK signée avec votre clé sert aux testeurs et aux publications hors F-Droid (GitHub).
+(`.gitignore` exclut `*.jks`, `*.keystore` et `keystore.properties`). **Toutes les APK publiées sont signées
+avec cette clé**, y compris celles de F-Droid (D43) : l'app installée depuis F-Droid, depuis GitHub ou envoyée
+aux testeurs a la même identité, et chacune se met à jour par-dessus l'autre.
 
 > Une clé perdue = impossible de publier une mise à jour qui s'installe par-dessus l'ancienne version.
 
-## 1. Créer la clé (une seule fois)
+## Principe : construction reproductible, signature à part
+
+`:app:assembleRelease` construit une APK **non signée** et **reproductible** (deux constructions du même
+commit donnent exactement les mêmes octets). On la signe ensuite à la main avec `apksigner`, qui demande le
+mot de passe dans le terminal : il n'est écrit nulle part.
+
+F-Droid s'appuie sur cette reproductibilité : il reconstruit l'app depuis le code source, télécharge l'APK
+signée de la release GitHub (`Binaries` dans ses métadonnées), vérifie qu'elle est identique à sa
+construction à la signature près, puis publie **l'APK signée avec votre clé** (`AllowedAPKSigningKeys` =
+empreinte du certificat). Si les deux diffèrent, F-Droid ne publie pas cette version : il faut alors trouver
+ce qui change (JDK, build-tools…), jamais la signer autrement.
+
+## 1. Créer la clé (une seule fois, fait le 20/12/2026)
 
 Dans PowerShell :
 
@@ -18,45 +30,56 @@ mkdir "$env:USERPROFILE\.justeson"
   -alias justeson -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-`keytool` demande un mot de passe du fichier de clés, puis votre nom et organisation (facultatifs ; vous
-pouvez répondre « Mathias », « Juste son »…), puis un mot de passe de la clé (Entrée = le même).
-Choisissez un mot de passe long, **que vous seul connaissez**.
+`keytool` demande un mot de passe du fichier de clés, puis votre nom et organisation (facultatifs), puis un
+mot de passe de la clé (Entrée = le même). Choisissez un mot de passe long, **que vous seul connaissez**.
 
-## 2. Fichier de paramètres (hors du dépôt)
+Empreinte SHA-256 du certificat de Juste son :
 
-Créez `%USERPROFILE%\.justeson\keystore.properties` (ou n'importe où, en donnant son chemin dans la
-variable d'environnement `JUSTESON_KEYSTORE_PROPERTIES`) :
-
-```properties
-storeFile=C:/Users/allou/.justeson/justeson-release.jks
-storePassword=VOTRE_MOT_DE_PASSE
-keyAlias=justeson
-keyPassword=VOTRE_MOT_DE_PASSE
+```
+48:E0:8A:BC:69:13:72:CB:53:BA:6A:E6:29:84:2F:0A:A8:33:72:69:8E:2D:24:4E:33:A6:E6:03:B7:2A:9A:91
 ```
 
-Adaptez le chemin de `storeFile` (barres obliques `/`, même sous Windows).
+## 2. Construire l'APK non signée
 
-## 3. Construire l'APK signée
-
-Dans Git Bash, à la racine du dépôt :
+Dans Git Bash, à la racine du dépôt, sur le commit de la version (étiquette `vX.Y.Z`) :
 
 ```sh
 export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
-./gradlew --no-daemon :app:assembleRelease
+./gradlew --no-daemon clean :app:assembleRelease
 ```
 
-Résultat : `app/build/outputs/apk/release/app-release.apk` (signée si le fichier de paramètres existe,
-sinon `app-release-unsigned.apk`).
+Résultat : `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
-## 4. Vérifier la signature
+## 3. La signer (vous seul)
+
+Dans PowerShell, à la racine du dépôt (remplacez `1.0.0` par la version) :
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" sign `
+  --ks "$env:USERPROFILE\.justeson\justeson-release.jks" --ks-key-alias justeson `
+  --out app\build\outputs\apk\release\juste-son-1.0.0.apk `
+  app\build\outputs\apk\release\app-release-unsigned.apk
+```
+
+`apksigner` demande le mot de passe (rien ne s'affiche pendant la saisie). Aucun message = signature réussie.
+Le fichier `.idsig` créé à côté ne sert pas : ne le publiez pas.
+
+## 4. Vérifier
 
 ```sh
-"$LOCALAPPDATA/Android/Sdk/build-tools/<version>/apksigner.bat" verify --print-certs app/build/outputs/apk/release/app-release.apk
+"$LOCALAPPDATA/Android/Sdk/build-tools/36.0.0/apksigner.bat" verify --print-certs app/build/outputs/apk/release/juste-son-1.0.0.apk
 ```
 
-(`<version>` : le dossier présent dans `Sdk\build-tools`.) Il doit afficher « Verified using v2 scheme… » ou
-v3, et l'empreinte `SHA-256` du certificat. **Notez cette empreinte** : c'est l'identité de votre app.
-Pour afficher l'empreinte de la clé elle-même : `keytool -list -v -keystore justeson-release.jks -alias justeson`.
+L'empreinte `SHA-256` affichée doit être celle du paragraphe 1. C'est ce fichier qu'on publie dans la release
+GitHub, sous le nom attendu par F-Droid (`juste-son-<version>.apk`).
+
+## Variante : signature par Gradle (déconseillée)
+
+La construction sait aussi signer seule si un fichier `keystore.properties` existe (`~/.justeson/` ou chemin
+dans `JUSTESON_KEYSTORE_PROPERTIES`), avec les clés `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
+Le mot de passe y est alors écrit en clair, à côté de la clé : préférez la signature à la main. Un fichier
+incomplet fait échouer la construction ; supprimez-le si vous ne vous en servez pas.
 
 ## 5. Sauvegarder (important)
 

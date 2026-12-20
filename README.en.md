@@ -149,7 +149,7 @@ JDK 17 or newer, Android SDK (compileSdk 37). No external dependencies.
 ```sh
 ./gradlew :dsp:test :app:testDebugUnitTest      # tests
 ./gradlew :app:assembleDebug                    # development build (keeps recordings, test screens)
-./gradlew :app:assembleRelease                  # published build, unsigned (see docs/signature.md, in French)
+./gradlew :app:assembleRelease                  # published build, unsigned: then signed by the author (docs/signature.md, French)
 ```
 
 The published build is reproducible: two builds produce the same APK.

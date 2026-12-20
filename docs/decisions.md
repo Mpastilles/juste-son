@@ -277,3 +277,14 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   30–80 Hz : correction 99 Hz–5 kHz au lieu de 50 Hz–5 kHz.
 - Même jour : la calibration ne vaut que pour le micro du téléphone (textes UMIK corrigés) ; FAQ dans l'app
   reportée avant la publication ; document technique `docs/methode-de-mesure.md` (anglais après validation).
+
+### D43. F-Droid publie l'APK signée par Mathias (construction reproductible) — Décidé par Mathias (20/12/2026)
+- Toutes les APK publiées (testeurs, GitHub, F-Droid) portent la clé de Mathias : une seule identité, mises à
+  jour possibles d'une source à l'autre. F-Droid reconstruit l'app, la compare à l'APK de la release GitHub
+  (`Binaries`) et publie celle-ci si elles sont identiques à la signature près (`AllowedAPKSigningKeys`).
+- La construction reste non signée et reproductible ; la signature se fait à la main avec `apksigner`, mot de
+  passe saisi au terminal, jamais écrit dans un fichier (préféré au `keystore.properties`).
+- Autre option écartée : laisser F-Droid signer avec sa propre clé (deux identités : impossible de passer de
+  l'APK GitHub à celle de F-Droid sans désinstaller).
+- Risque : si F-Droid n'obtient pas exactement les mêmes octets (JDK, build-tools…), la version n'est pas
+  publiée tant que la différence n'est pas corrigée.
