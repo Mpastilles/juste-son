@@ -90,6 +90,11 @@ data class PointResult(
      */
     val reliableLowHz: Double = Double.NaN,
     val reliableHighHz: Double = Double.NaN,
+    /**
+     * Ajout traduction : les chiffres derrière [message], pour l'écrire dans la langue de l'app
+     * ([io.github.mpastilles.justeson.UiMessages.point]). null = pas de données (démo, tests) : on montre [message].
+     */
+    val messageArgs: io.github.mpastilles.justeson.dsp.PointMessageArgs? = null,
 )
 
 /** Un point mesuré et son poids (2 pour la place principale, par exemple). */

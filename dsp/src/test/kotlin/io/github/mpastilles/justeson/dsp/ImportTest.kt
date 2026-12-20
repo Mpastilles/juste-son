@@ -144,6 +144,22 @@ class ImportTest {
     }
 
     @Test
+    fun refusalsAndWarningsCarryTheirCauseForTranslation() {
+        // Chaque refus porte sa cause structurée, et son texte français par défaut est celui du message.
+        val failure = assertIs<ImportResult.Failure>(importer.import("vide.csv", "  \n"))
+        assertEquals(ImportIssue.Empty, failure.issue)
+        assertEquals(failure.issue!!.french, failure.message)
+        val tooFew = assertIs<ImportResult.Failure>(importer.import("court.csv", "100,1\n1000,2\n5000,3", ImportFormat.FREQUENCY_RESPONSE))
+        assertEquals(ImportIssue.TooFewPoints(3, TextFileImporter.MIN_POINTS), tooFew.issue)
+        // Avertissements : mêmes données structurées que les textes français.
+        val pts = freqs(100, 100.0, 10_000.0)
+        val r = importer.import("partiel.csv", pts.joinToString("\n") { "$it,${20 * log10(it / 1_000.0)}" })
+        assertEquals(r.warnings, r.warningIssues.map { it.french })
+        assertTrue(r.warningIssues.any { it is ImportIssue.StartsAt && it.subject == ImportIssue.Subject.MEASUREMENT })
+        assertTrue(r.warningIssues.any { it is ImportIssue.EndsAt })
+    }
+
+    @Test
     fun partialRangeIsHeldNotExtrapolated() {
         // Données de 100 Hz à 10 kHz, pente forte : le niveau est maintenu aux bords, pas prolongé.
         val pts = freqs(100, 100.0, 10_000.0)

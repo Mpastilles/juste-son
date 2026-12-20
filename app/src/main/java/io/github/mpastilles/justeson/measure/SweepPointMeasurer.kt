@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import io.github.mpastilles.justeson.BuildConfig
+import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.dsp.EqDesignConfig
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.PointAnalysis
@@ -89,7 +90,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         val effects = mutableListOf<AudioEffect>()
         try {
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                fail(run, "La mesure a besoin d'accéder au micro. Autorisez le micro pour Juste son, puis relancez la mesure.")
+                fail(run, context.getString(R.string.rec_err_perm_measure))
                 return
             }
             step(run, PointMeasurer.Step.PREPARING, 0.0)
@@ -110,7 +111,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
             val capture = MeasureAudio.openCapture(SAMPLE_RATE, unprocessedSupported)
             if (capture == null) {
-                fail(run, "Impossible d'ouvrir le micro (il est peut-être utilisé par une autre application).")
+                fail(run, context.getString(R.string.rec_err_open))
                 return
             }
             record = capture.record
@@ -138,7 +139,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                fail(run, "Le micro n'a pas pu démarrer (il est peut-être utilisé par une autre application).")
+                fail(run, context.getString(R.string.rec_err_start))
                 return
             }
             step(run, PointMeasurer.Step.NOISE_FLOOR, 0.0)
@@ -220,7 +221,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
-            fail(run, "La mesure a échoué : ${e.message ?: e.javaClass.simpleName}")
+            fail(run, context.getString(R.string.rec_err_measure_failed, e.message ?: e.javaClass.simpleName))
         } finally {
             synchronized(run.lock) { releaseTrack(run) }
             for (fx in effects) runCatching { fx.release() }
@@ -232,6 +233,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         ok = a.ok,
         issues = a.problems.map { PointIssue.valueOf(it.name) },
         message = a.message,
+        messageArgs = a.messageArgs,
         freqsHz = a.freqs,
         levelDb = if (calibration != null && PointIssue.NO_SIGNAL.name !in a.problems.map { it.name }) applyMicCalibration(a.freqs, a.levelDb, calibration) else a.levelDb,
         snrDb = a.snrDb,
@@ -257,8 +259,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
     private fun describe(d: AudioDeviceInfo?): String? = when {
         d == null -> null
-        d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Haut-parleur du téléphone"
-        else -> d.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Sortie de type ${d.type}"
+        d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.out_phone_speaker)
+        else -> d.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.out_type, d.type)
     }
 
     // --- Diagnostic ---

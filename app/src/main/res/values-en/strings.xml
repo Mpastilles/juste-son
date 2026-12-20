@@ -29,7 +29,7 @@
     <string name="mic_start">Start</string>
     <string name="mic_stop">STOP</string>
     <string name="mic_stopped">Test stopped.</string>
-    <string name="mic_error">Test impossible</string>
+    <string name="mic_error">Test failed</string>
     <string name="mic_err_permission">Microphone permission is required for this test.</string>
     <string name="mic_err_headphones">The current audio output (%1$s) is a headset or earphones: the test will not play a loud sound on it. Connect a speaker or use the phone speaker.</string>
     <string name="mic_warn_unverified">Cannot verify that “%1$s” is a speaker and not a headset (Bluetooth permission denied or unknown device). Make sure you are not wearing earphones.</string>
@@ -396,4 +396,62 @@
     <string name="set_report_copy">Copy info for a bug report</string>
     <string name="set_report_copied">Info copied: paste it into your message.</string>
     <string name="pos_car_front">Front</string>
+
+    <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
+    <string name="point_msg_no_signal">No sweep was detected in the recording. Check that the speaker is on, connected to the phone and that its volume is not at zero, then redo the point.</string>
+    <string name="point_msg_clipping">The captured sound is clipping (peak at %1$s dBFS, −3 dBFS at most). Lower the speaker volume or move the phone away, then redo the point.</string>
+    <string name="point_msg_low_snr">The sweep is only %1$s dB above the background noise%2$s (%3$s dB needed from 100 Hz to 5 kHz). Turn the speaker volume up or make the room quieter, then redo the point.</string>
+    <string name="point_msg_low_snr_near">" near %1$s"</string>
+    <string name="point_msg_mismatch">The two sweeps differ by %1$s dB (near %2$s): a noise or a movement disturbed the measurement. Keep the phone still, keep quiet and redo the point.</string>
+    <string name="point_msg_noise_up">The background noise went up by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
+    <string name="point_msg_noise_down">The background noise went down by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
+
+    <string name="verif_msg_ko">The corrected measurement is not closer to the target: distance %1$s before, %2$s after (%3$s). Check that the correction is on and that the speaker, its position and the volume have not changed, then measure again at the same spots.</string>
+    <string name="verif_msg_partial">The correction brings the sound closer to the target: distance %1$s before, %2$s after (%3$s), but less than expected (%4$s). The room, the speaker position or the measurement spots may have changed since the first measurement.</string>
+    <string name="verif_msg_ok">The correction works: the distance to the target goes from %1$s to %2$s (%3$s; expected: %4$s).</string>
+    <string name="verif_band">from %1$s to %2$s</string>
+
+    <string name="imp_issue_too_big">File too big (%1$d KB): %2$d KB at most for a text measurement.</string>
+    <string name="imp_issue_empty">The file is empty.</string>
+    <string name="imp_issue_unknown_format">Unrecognised format: expected a text file with one frequency (Hz) and one level (dB) per line, a ParametricEQ.txt or a microphone calibration.</string>
+    <string name="imp_issue_unreadable">Unreadable file.</string>
+    <string name="imp_issue_no_1k">The measurement does not cover 1 kHz: it cannot be normalised (data from %1$s to %2$s).</string>
+    <string name="imp_issue_cal_invalid">Invalid calibration: deviation of %1$s dB, a measurement microphone is off by a few dB at most.</string>
+    <string name="imp_issue_preamp_unreadable">Unreadable preamp: “%1$s”.</string>
+    <string name="imp_issue_filter_unreadable">Filter %1$s unreadable: “%2$s”.</string>
+    <string name="imp_issue_filter_freq">Filter %1$s: frequency %2$s outside 10 Hz–%3$s.</string>
+    <string name="imp_issue_filter_gain">Filter %1$s: gain of %2$s dB, beyond ±30 dB.</string>
+    <string name="imp_issue_filter_q_missing">Filter %1$s: Q missing.</string>
+    <string name="imp_issue_filter_q_invalid">Filter %1$s: invalid Q (%2$s).</string>
+    <string name="imp_issue_no_filter">No filter or preamp found in this ParametricEQ.</string>
+    <string name="imp_issue_too_many_filters">Too many filters (%1$d): %2$d at most.</string>
+    <string name="imp_issue_no_data">No data in the file.</string>
+    <string name="imp_issue_too_many_lines">Too many data lines: %1$d at most.</string>
+    <string name="imp_issue_no_readable_line">No readable “frequency level” line in the file.</string>
+    <string name="imp_issue_bad_freq">Zero or negative frequency: the first column must be the frequency in Hz.</string>
+    <string name="imp_issue_bad_level">Absurd level (beyond ±250 dB): the level column must be in dB.</string>
+    <string name="imp_issue_too_few_points">Too few points between 20 Hz and 20 kHz (%1$d): at least %2$d are needed.</string>
+    <string name="imp_issue_channel">Per-channel settings ignored: the same profile applies to both ears.</string>
+    <string name="imp_issue_filter_type">Filter %1$s (%2$s) ignored: unsupported type (only PK, LSC, HSC, LS and HS are supported).</string>
+    <string name="imp_issue_filter_slope">Filter %1$s: the imposed slope is approximated by a standard shelf.</string>
+    <string name="imp_issue_preamp_added">No preamp in the file: %1$s dB added to avoid clipping.</string>
+    <string name="imp_issue_preamp_raised">Preamp of %1$s dB is not enough: raised to %2$s dB to avoid clipping.</string>
+    <string name="imp_issue_skipped_lines">%1$d unreadable line(s) ignored.</string>
+    <string name="imp_issue_dup_freqs">%1$d duplicate frequency(ies) ignored.</string>
+    <string name="imp_issue_out_of_band">%1$d point(s) outside 20 Hz–20 kHz ignored.</string>
+    <string name="imp_issue_starts_measure">The measurement starts at %1$s: below that, the level at %1$s is held.</string>
+    <string name="imp_issue_ends_measure">The measurement stops at %1$s: above that, the level at %1$s is held.</string>
+    <string name="imp_issue_starts_cal">The calibration starts at %1$s: below that, the level at %1$s is held.</string>
+    <string name="imp_issue_ends_cal">The calibration stops at %1$s: above that, the level at %1$s is held.</string>
+    <string name="imp_not_calibration">This file is not a microphone calibration.</string>
+
+    <string name="rec_err_perm_test">The test needs access to the microphone. Allow the microphone for Juste son, then run the test again.</string>
+    <string name="rec_err_perm_measure">The measurement needs access to the microphone. Allow the microphone for Juste son, then measure again.</string>
+    <string name="rec_err_open">Unable to open the microphone (it may be in use by another app).</string>
+    <string name="rec_err_start">The microphone could not start (it may be in use by another app).</string>
+    <string name="rec_err_test_failed">The microphone test failed: %1$s</string>
+    <string name="rec_err_measure_failed">The measurement failed: %1$s</string>
+    <string name="out_phone_speaker">Phone speaker</string>
+    <string name="out_type">Output of type %1$d</string>
+    <string name="out_unknown">Unknown output</string>
 </resources>

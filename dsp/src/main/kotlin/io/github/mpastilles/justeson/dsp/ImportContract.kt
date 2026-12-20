@@ -20,21 +20,30 @@ enum class ImportFormat {
     MIC_CALIBRATION,
 }
 
-/** Résultat d'un import. Les avertissements sont en français, prêts à afficher. */
+/**
+ * Résultat d'un import. [warnings] est le texte français par défaut (journaux, tests) ; l'application affiche
+ * plutôt [warningIssues], traduits dans la langue choisie.
+ */
 sealed class ImportResult {
     abstract val warnings: List<String>
+    abstract val warningIssues: List<ImportIssue>
 
     /** Réponse en fréquence sur la grille 1/48 d'octave 20 Hz–20 kHz, normalisée à 0 dB à 1 kHz. */
-    data class Response(val format: ImportFormat, val response: FrequencyResponse, override val warnings: List<String>) : ImportResult()
+    data class Response(val format: ImportFormat, val response: FrequencyResponse, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
     /** Profil déjà calculé (ParametricEQ.txt). */
-    data class Profile(val profile: EqProfile, override val warnings: List<String>) : ImportResult()
+    data class Profile(val profile: EqProfile, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
     /** Calibration de micro sur la grille (dB à retrancher de la mesure), sensibilité éventuelle. */
-    data class Calibration(val response: FrequencyResponse, val sensitivityDb: Double?, override val warnings: List<String>) : ImportResult()
+    data class Calibration(val response: FrequencyResponse, val sensitivityDb: Double?, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
-    /** Fichier illisible ou incohérent : [message] dit pourquoi. */
-    data class Failure(val message: String, override val warnings: List<String> = emptyList()) : ImportResult()
+    /** Fichier illisible ou incohérent : [message] (français) dit pourquoi ; [issue] porte la cause pour la traduire. */
+    data class Failure(
+        val message: String,
+        override val warnings: List<String> = emptyList(),
+        override val warningIssues: List<ImportIssue> = emptyList(),
+        val issue: ImportIssue? = null,
+    ) : ImportResult()
 }
 
 /** Lecture des fichiers. [fileName] sert d'indice (extension) ; [hint] force le format. */

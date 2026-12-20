@@ -279,7 +279,7 @@ class ImportActivity : LocalizedActivity() {
     private fun onImported(r: ImportResult, detected: ImportFormat?) {
         imported = r
         if (r is ImportResult.Failure) {
-            showError(getString(R.string.imp_err_import, r.message) + warningsText(r.warnings))
+            showError(getString(R.string.imp_err_import, UiMessages.importFailure(this, r)) + warningsText(UiMessages.importWarnings(this, r)))
             return
         }
         val format = when (r) {
@@ -289,7 +289,7 @@ class ImportActivity : LocalizedActivity() {
             else -> detected
         }
         val head = getString(R.string.imp_file_line, fileName) + "\n" + getString(R.string.imp_format_line, getString(formatLabel(format)))
-        val warn = warningsText(r.warnings)
+        val warn = warningsText(UiMessages.importWarnings(this, r))
         setStatus(head + warn, false)
         resultBox.visibility = View.VISIBLE
 

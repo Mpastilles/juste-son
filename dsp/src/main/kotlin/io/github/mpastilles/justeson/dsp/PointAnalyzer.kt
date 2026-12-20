@@ -15,6 +15,22 @@ import kotlin.math.roundToInt
 enum class PointProblem { CLIPPING, LOW_SNR, SWEEPS_MISMATCH, GAIN_MOVED, NO_SIGNAL }
 
 /**
+ * Ce qu'il faut pour écrire le message d'un point : les problèmes et les chiffres cités. [mismatchDb] et
+ * [mismatchAtHz] : l'écart entre sweeps montré (cœur de bande s'il échoue, sinon ailleurs) ; [noiseChangeDb] :
+ * bruit après − avant ; [snrAtHz] NaN si inconnue.
+ */
+data class PointMessageArgs(
+    val problems: List<PointProblem>,
+    val peakDbfs: Double,
+    val snrDb: Double,
+    val snrAtHz: Double,
+    val minSnrDb: Double,
+    val mismatchDb: Double,
+    val mismatchAtHz: Double,
+    val noiseChangeDb: Double,
+)
+
+/**
  * Seuils des contrôles d'un point (US-04 CA2). Justification :
  * - [maxPeakDbfs] −3 dBFS : marge de capture de la spec ; au-delà, un écrêtage du micro ou du
  *   convertisseur est probable sur les crêtes.
@@ -125,8 +141,10 @@ data class PointAnalysisConfig(
 /** Résultat de l'analyse d'un point. Toutes les courbes sur [freqs] (1/48 d'octave, 20 Hz–20 kHz). */
 class PointAnalysis(
     val problems: List<PointProblem>,
-    /** Message en français prêt à afficher (vide si aucun problème). */
+    /** Message en français prêt à afficher (vide si aucun problème) : texte par défaut, voir [messageArgs]. */
     val message: String,
+    /** Les mêmes informations en données, pour que l'application écrive le message dans la langue choisie. */
+    val messageArgs: PointMessageArgs,
     val freqs: DoubleArray,
     /** Moyenne en énergie des sweeps, non lissée, normalisée à 0 dB sur 500 Hz–2 kHz (zéros si NO_SIGNAL). */
     val levelDb: DoubleArray,
@@ -426,12 +444,13 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
 
         val shownMismatch = if (coreFails) coreWorst else outside to outsideAt
         val latencyMs = (arrivals[0] - (playStartIndex + plan.sweepStart(0))) * 1000.0 / fs
+        val args = PointMessageArgs(
+            problems, peakDbfs, snrMin, snrAt, config.minSnrDb, shownMismatch.first, shownMismatch.second, after - before,
+        )
         return PointAnalysis(
             problems = problems,
-            message = message(
-                problems, peakDbfs, snrMin, shownMismatch.first, shownMismatch.second, after - before,
-                snrAtHz = snrAt, minSnrDb = config.minSnrDb,
-            ),
+            message = message(args),
+            messageArgs = args,
             freqs = grid,
             levelDb = level.db,
             sweepResponses = responses,
@@ -543,7 +562,8 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
 
     private fun noSignal(recording: DoubleArray, prominence: Double, t0: Long) = PointAnalysis(
         problems = listOf(PointProblem.NO_SIGNAL),
-        message = message(listOf(PointProblem.NO_SIGNAL), 0.0, 0.0, 0.0, 0.0, 0.0),
+        message = message(NO_SIGNAL_ARGS),
+        messageArgs = NO_SIGNAL_ARGS,
         freqs = grid,
         levelDb = DoubleArray(grid.size),
         sweepResponses = emptyList(),
@@ -624,17 +644,10 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         private fun fr(v: Double, decimals: Int = 1): String =
             String.format(Locale.FRANCE, "%.${decimals}f", v).replace('-', '−')
 
+        private val NO_SIGNAL_ARGS = PointMessageArgs(listOf(PointProblem.NO_SIGNAL), 0.0, 0.0, Double.NaN, 20.0, 0.0, 0.0, 0.0)
+
         /** Message en français, une phrase par problème, avec l'action à faire. */
-        fun message(
-            problems: List<PointProblem>,
-            peakDbfs: Double,
-            snrDb: Double,
-            mismatchDb: Double,
-            mismatchAtHz: Double,
-            noiseChangeDb: Double,
-            snrAtHz: Double = Double.NaN,
-            minSnrDb: Double = 20.0,
-        ): String = problems.joinToString(" ") { p ->
+        fun message(args: PointMessageArgs): String = with(args) { problems.joinToString(" ") { p ->
             when (p) {
                 PointProblem.NO_SIGNAL ->
                     "Aucun sweep n'a été détecté dans l'enregistrement. Vérifiez que l'enceinte est allumée, " +
@@ -655,7 +668,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
                         "entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. " +
                         "Refaites le point dans le calme."
             }
-        }
+        } }
 
         private fun hz(f: Double) = if (f.isNaN()) "?" else if (f >= 1_000.0) "${fr(f / 1_000.0)} kHz" else "${f.roundToInt()} Hz"
     }

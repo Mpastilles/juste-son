@@ -20,6 +20,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import io.github.mpastilles.justeson.BuildConfig
+import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.dsp.ToneLinearity
 import java.io.File
 import java.util.Locale
@@ -83,7 +84,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
         val effects = mutableListOf<AudioEffect>()
         try {
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                fail(run, "Le test a besoin d'accéder au micro. Autorisez le micro pour Juste son, puis relancez le test.")
+                fail(run, context.getString(R.string.rec_err_perm_test))
                 return
             }
             step(run, MicLinearityRunner.Step.PREPARING)
@@ -94,7 +95,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
             val capture = openCapture(unprocessedSupported)
             if (capture == null) {
-                fail(run, "Impossible d'ouvrir le micro (il est peut-être utilisé par une autre application).")
+                fail(run, context.getString(R.string.rec_err_open))
                 return
             }
             record = capture.record
@@ -124,7 +125,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                fail(run, "Le micro n'a pas pu démarrer (il est peut-être utilisé par une autre application).")
+                fail(run, context.getString(R.string.rec_err_start))
                 return
             }
             step(run, MicLinearityRunner.Step.NOISE_FLOOR)
@@ -193,7 +194,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(TAG, "échec du test du micro", e)
-            fail(run, "Le test du micro a échoué : ${e.message ?: e.javaClass.simpleName}")
+            fail(run, context.getString(R.string.rec_err_test_failed, e.message ?: e.javaClass.simpleName))
         } finally {
             synchronized(run.lock) { releaseTrack(run) }
             for (fx in effects) runCatching { fx.release() }
@@ -286,14 +287,14 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
     private fun describe(d: AudioDeviceInfo?): String? = when {
         d == null -> null
-        d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Haut-parleur du téléphone"
-        else -> d.productName?.toString()?.takeIf { it.isNotBlank() } ?: "Sortie de type ${d.type}"
+        d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> context.getString(R.string.out_phone_speaker)
+        else -> d.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.out_type, d.type)
     }
 
     private fun fallbackOutputName(am: AudioManager): String {
         val outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         val bt = outs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-        return describe(bt) ?: "Sortie inconnue"
+        return describe(bt) ?: context.getString(R.string.out_unknown)
     }
 
     // --- Diagnostic ---

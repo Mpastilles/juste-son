@@ -158,9 +158,9 @@ class SettingsActivity : LocalizedActivity() {
                     when (val r = ImportHub.importer.import(name, text, ImportFormat.MIC_CALIBRATION)) {
                         is ImportResult.Calibration -> {
                             ImportHub.micCalibration(this).save(name, text)
-                            getString(R.string.imp_mic_saved) + (if (r.warnings.isEmpty()) "" else "\n" + r.warnings.joinToString("\n")) to true
+                            getString(R.string.imp_mic_saved) + UiMessages.importWarnings(this, r).let { if (it.isEmpty()) "" else "\n" + it.joinToString("\n") } to true
                         }
-                        is ImportResult.Failure -> getString(R.string.imp_err_import, r.message) to false
+                        is ImportResult.Failure -> getString(R.string.imp_err_import, UiMessages.importFailure(this, r)) to false
                         else -> getString(R.string.imp_err_import, getString(R.string.imp_format_mic)) to false
                     }
                 }

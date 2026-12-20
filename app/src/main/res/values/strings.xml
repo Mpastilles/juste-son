@@ -396,4 +396,62 @@
     <string name="set_report_copy">Copier les infos pour un signalement</string>
     <string name="set_report_copied">Infos copiées : collez-les dans votre message.</string>
     <string name="pos_car_front">Avant</string>
+
+    <!-- Textes venus du moteur de calcul (PointMessages, ImportMessages, VerificationMessages) et de l'audio -->
+    <string name="point_msg_no_signal">Aucun sweep n\'a été détecté dans l\'enregistrement. Vérifiez que l\'enceinte est allumée, connectée au téléphone et que son volume n\'est pas à zéro, puis refaites le point.</string>
+    <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS, −3 dBFS au plus). Baissez le volume de l\'enceinte ou éloignez le téléphone, puis refaites le point.</string>
+    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires de 100 Hz à 5 kHz). Montez le volume de l\'enceinte ou faites le silence autour, puis refaites le point.</string>
+    <string name="point_msg_low_snr_near">" vers %1$s"</string>
+    <string name="point_msg_mismatch">Les deux sweeps diffèrent de %1$s dB (vers %2$s) : un bruit ou un mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point.</string>
+    <string name="point_msg_noise_up">Le bruit de fond a augmenté de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
+    <string name="point_msg_noise_down">Le bruit de fond a baissé de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
+
+    <string name="verif_msg_ko">La mesure corrigée n’est pas plus proche de la cible : écart %1$s avant, %2$s après (%3$s). Vérifiez que la correction est active, que l’enceinte, sa position et le volume n’ont pas changé, puis refaites la mesure aux mêmes emplacements.</string>
+    <string name="verif_msg_partial">La correction rapproche le son de la cible : écart %1$s avant, %2$s après (%3$s), mais moins que prévu (%4$s). La pièce, la position de l’enceinte ou les emplacements de mesure ont peut-être changé depuis la première mesure.</string>
+    <string name="verif_msg_ok">La correction fonctionne : l’écart à la cible passe de %1$s à %2$s (%3$s ; attendu : %4$s).</string>
+    <string name="verif_band">de %1$s à %2$s</string>
+
+    <string name="imp_issue_too_big">Fichier trop gros (%1$d Ko) : %2$d Ko au plus pour une mesure en texte.</string>
+    <string name="imp_issue_empty">Le fichier est vide.</string>
+    <string name="imp_issue_unknown_format">Format non reconnu : il faut un fichier texte avec une fréquence (Hz) et un niveau (dB) par ligne, un ParametricEQ.txt ou une calibration de micro.</string>
+    <string name="imp_issue_unreadable">Fichier illisible.</string>
+    <string name="imp_issue_no_1k">La mesure ne couvre pas 1 kHz : impossible de la normaliser (données de %1$s à %2$s).</string>
+    <string name="imp_issue_cal_invalid">Calibration invalide : écart de %1$s dB, un micro de mesure s\'écarte de quelques dB au plus.</string>
+    <string name="imp_issue_preamp_unreadable">Préampli illisible : « %1$s ».</string>
+    <string name="imp_issue_filter_unreadable">Filtre %1$s illisible : « %2$s ».</string>
+    <string name="imp_issue_filter_freq">Filtre %1$s : fréquence %2$s hors de 10 Hz–%3$s.</string>
+    <string name="imp_issue_filter_gain">Filtre %1$s : gain de %2$s dB, au-delà de ±30 dB.</string>
+    <string name="imp_issue_filter_q_missing">Filtre %1$s : Q manquant.</string>
+    <string name="imp_issue_filter_q_invalid">Filtre %1$s : Q invalide (%2$s).</string>
+    <string name="imp_issue_no_filter">Aucun filtre ni préampli trouvé dans ce ParametricEQ.</string>
+    <string name="imp_issue_too_many_filters">Trop de filtres (%1$d) : %2$d au plus.</string>
+    <string name="imp_issue_no_data">Aucune donnée dans le fichier.</string>
+    <string name="imp_issue_too_many_lines">Trop de lignes de données : %1$d au plus.</string>
+    <string name="imp_issue_no_readable_line">Aucune ligne « fréquence niveau » lisible dans le fichier.</string>
+    <string name="imp_issue_bad_freq">Fréquence nulle ou négative : la 1re colonne doit être la fréquence en Hz.</string>
+    <string name="imp_issue_bad_level">Niveau aberrant (au-delà de ±250 dB) : la colonne de niveau doit être en dB.</string>
+    <string name="imp_issue_too_few_points">Trop peu de points entre 20 Hz et 20 kHz (%1$d) : il en faut au moins %2$d.</string>
+    <string name="imp_issue_channel">Réglages par canal ignorés : le même profil s\'applique aux deux oreilles.</string>
+    <string name="imp_issue_filter_type">Filtre %1$s (%2$s) ignoré : type non géré (seuls PK, LSC, HSC, LS et HS le sont).</string>
+    <string name="imp_issue_filter_slope">Filtre %1$s : pente imposée approchée par un plateau standard.</string>
+    <string name="imp_issue_preamp_added">Pas de préampli dans le fichier : %1$s dB ajouté pour éviter la saturation.</string>
+    <string name="imp_issue_preamp_raised">Préampli de %1$s dB insuffisant : porté à %2$s dB pour éviter la saturation.</string>
+    <string name="imp_issue_skipped_lines">%1$d ligne(s) illisible(s) ignorée(s).</string>
+    <string name="imp_issue_dup_freqs">%1$d fréquence(s) en double ignorée(s).</string>
+    <string name="imp_issue_out_of_band">%1$d point(s) hors de 20 Hz–20 kHz ignoré(s).</string>
+    <string name="imp_issue_starts_measure">La mesure commence à %1$s : en dessous, le niveau de %1$s est maintenu.</string>
+    <string name="imp_issue_ends_measure">La mesure s\'arrête à %1$s : au-dessus, le niveau de %1$s est maintenu.</string>
+    <string name="imp_issue_starts_cal">La calibration commence à %1$s : en dessous, le niveau de %1$s est maintenu.</string>
+    <string name="imp_issue_ends_cal">La calibration s\'arrête à %1$s : au-dessus, le niveau de %1$s est maintenu.</string>
+    <string name="imp_not_calibration">Ce fichier n\'est pas une calibration de micro.</string>
+
+    <string name="rec_err_perm_test">Le test a besoin d\'accéder au micro. Autorisez le micro pour Juste son, puis relancez le test.</string>
+    <string name="rec_err_perm_measure">La mesure a besoin d\'accéder au micro. Autorisez le micro pour Juste son, puis relancez la mesure.</string>
+    <string name="rec_err_open">Impossible d\'ouvrir le micro (il est peut-être utilisé par une autre application).</string>
+    <string name="rec_err_start">Le micro n\'a pas pu démarrer (il est peut-être utilisé par une autre application).</string>
+    <string name="rec_err_test_failed">Le test du micro a échoué : %1$s</string>
+    <string name="rec_err_measure_failed">La mesure a échoué : %1$s</string>
+    <string name="out_phone_speaker">Haut-parleur du téléphone</string>
+    <string name="out_type">Sortie de type %1$d</string>
+    <string name="out_unknown">Sortie inconnue</string>
 </resources>

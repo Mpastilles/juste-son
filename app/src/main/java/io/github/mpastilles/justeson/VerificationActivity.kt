@@ -90,7 +90,7 @@ class VerificationActivity : LocalizedActivity() {
             getString(R.string.verif_rms_predicted, f(r.rmsErrorPredictedDb)),
             getString(R.string.verif_rms_after, f(r.rmsErrorAfterDb)),
             "",
-            r.message,
+            UiMessages.verification(this, r, c?.correctionLowHz ?: 0.0, c?.correctionHighHz ?: 0.0),
         ).joinToString("\n")
     }
 

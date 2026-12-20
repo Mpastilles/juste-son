@@ -172,7 +172,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         } else {
             statusView.setTextColor(getColor(R.color.js_error))
             statusView.setText(R.string.point_to_redo)
-            detailsView.text = r.message
+            detailsView.text = UiMessages.point(this, r)
         }
     }
 

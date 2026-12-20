@@ -117,6 +117,10 @@ class PointAnalyzerTest {
         val a = analyse(sc, rec)
         assertTrue(PointProblem.CLIPPING in a.problems, a.summary())
         assertTrue(a.message.contains("Baissez le volume"), a.message)
+        // Les mêmes chiffres, en données, pour l'écrire dans une autre langue.
+        assertEquals(a.problems, a.messageArgs.problems)
+        assertEquals(a.peakDbfs, a.messageArgs.peakDbfs)
+        assertEquals(a.message, PointAnalyzer.message(a.messageArgs))
     }
 
     @Test
