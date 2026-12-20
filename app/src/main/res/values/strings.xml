@@ -229,9 +229,9 @@
     <string name="dev_builtin_name">Phone speaker</string>
     <string name="dev_wired_name">Wired output</string>
     <string name="dev_title">My devices</string>
-    <string name="dev_intro">Each audio device keeps its own correction profiles; the right profile loads by itself when it connects.</string>
+    <string name="dev_intro">Each audio device keeps its own correction profiles; the right profile loads by itself when it connects. A device you just connected is not shown? Tap “Refresh list”.</string>
     <string name="dev_empty">No device yet. Make a measurement or connect a Bluetooth device.</string>
-    <string name="dev_refresh">Refresh (newly connected device)</string>
+    <string name="dev_refresh">Refresh list</string>
     <string name="dev_new_badge">NEW</string>
     <string name="dev_current_badge">current output</string>
     <string name="dev_category_unset">device type to choose</string>

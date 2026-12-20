@@ -229,9 +229,9 @@
     <string name="dev_builtin_name">Haut-parleur du téléphone</string>
     <string name="dev_wired_name">Sortie filaire</string>
     <string name="dev_title">Mes appareils</string>
-    <string name="dev_intro">Chaque appareil audio garde ses propres profils de correction ; le bon profil se charge tout seul à la connexion.</string>
+    <string name="dev_intro">Chaque appareil audio garde ses propres profils de correction ; le bon profil se charge tout seul à la connexion. Un appareil qui vient d’être connecté n’apparaît pas ? Touchez « Actualiser la liste ».</string>
     <string name="dev_empty">Aucun appareil pour l’instant. Faites une mesure ou connectez un appareil Bluetooth.</string>
-    <string name="dev_refresh">Actualiser (appareil qui vient d’être connecté)</string>
+    <string name="dev_refresh">Actualiser la liste</string>
     <string name="dev_new_badge">NOUVEAU</string>
     <string name="dev_current_badge">sortie actuelle</string>
     <string name="dev_category_unset">type d’appareil à choisir</string>
