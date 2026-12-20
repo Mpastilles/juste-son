@@ -502,7 +502,6 @@ class ImportActivity : LocalizedActivity() {
         val name = nameInput.text.toString().trim().ifEmpty { getString(R.string.imp_default_name) }.take(60)
         val activate = activateCheck.isChecked
         val profile = DeviceProfile(DeviceLogic.newProfileId(), name, correction.copy(active = true))
-        saved = true
         try {
             synchronized(registry) {
                 val existing = registry.get(key)
@@ -519,6 +518,8 @@ class ImportActivity : LocalizedActivity() {
             Toast.makeText(this, getString(R.string.imp_save_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
             return
         }
+        // Only once really saved: on failure, leaving the screen must still remove the preview.
+        saved = true
         DeviceActions.requestRefresh(this)
         startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, key, profile.id))
         finish()
