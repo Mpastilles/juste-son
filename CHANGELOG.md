@@ -5,7 +5,8 @@
 Première version publique.
 
 - Mesure d'une enceinte, d'une chaîne ou d'une voiture avec le micro du téléphone (sweep, 5 à 9 points
-  guidés, compte à rebours avant chaque son, contrôles du niveau, du bruit et de la saturation).
+  guidés, compte à rebours avant chaque son et mélodie de fin, contrôles du niveau, du bruit et de la
+  saturation).
 - Calcul d'un égaliseur correctif (cible pièce, plate ou voiture) et application à tout le son du téléphone.
 - Intensité réglable, comparaison avant / après, édition manuelle des filtres, mesure de vérification.
 - Mes appareils : un ou plusieurs profils par appareil, bascule automatique à la connexion Bluetooth.

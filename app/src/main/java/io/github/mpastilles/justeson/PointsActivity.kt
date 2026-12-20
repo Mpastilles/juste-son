@@ -15,6 +15,7 @@ import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import io.github.mpastilles.justeson.audio.ChimePlayer
 import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.flow.MeasurePlan
@@ -270,6 +271,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         endMeasuring()
         entries[current].result = result
         refresh()
+        // Person outside during the countdown: rising = point accepted, falling = point to redo.
+        ChimePlayer.play(result.ok)
     }
 
     override fun onError(message: String) {
@@ -277,6 +280,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         endMeasuring()
         refresh()
         errorView.text = message
+        ChimePlayer.play(false)
     }
 
     private fun openResult() {

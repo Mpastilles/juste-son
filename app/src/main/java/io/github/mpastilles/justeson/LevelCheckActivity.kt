@@ -9,6 +9,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import io.github.mpastilles.justeson.audio.ChimePlayer
 import io.github.mpastilles.justeson.audio.MicLinearityResult
 import io.github.mpastilles.justeson.audio.MicLinearityRunner
 import io.github.mpastilles.justeson.audio.MicLinearityTester
@@ -146,6 +147,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
             MeasureSession.config = PointConfig(sweepPeakDbfs = LIGHT_LIMITER_SWEEP_DBFS)
         }
         if (advice == LevelAdvice.OK || advice == LevelAdvice.LIMITER_LIGHT) { continueBtn.visibility = View.VISIBLE; startBtn.asSecondary() }
+        // Person outside during the countdown: rising = we can go on, falling = come back and adjust the volume.
+        ChimePlayer.play(advice == LevelAdvice.OK || advice == LevelAdvice.LIMITER_LIGHT)
     }
 
     override fun onError(message: String) {
@@ -154,6 +157,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         levelView.setTextColor(getColor(R.color.js_error))
         levelView.setText(R.string.mic_error)
         adviceView.text = message
+        ChimePlayer.play(false)
     }
 
     // Light/dark switch: new colours, but never by cutting a sound (uiMode is handled here, see nightBits).

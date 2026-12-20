@@ -19,7 +19,8 @@ d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
    indiquée ; le premier point est votre place d’écoute principale (là où vous vous asseyez d’habitude, téléphone
    à hauteur d’oreilles), les autres se placent autour. Touchez **Mesurer ce point** : un compte à rebours de
    10 s laisse le temps de s’éloigner ou de sortir de la pièce (**Lancer maintenant** pour ne pas attendre),
-   puis attendez la fin du sweep. Le contrôle de niveau commence de la même façon.
+   puis attendez la fin du sweep. Une petite mélodie annonce la fin : montante si le point est bon, descendante
+   s’il est à refaire. Le contrôle de niveau commence et finit de la même façon.
    Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. Vous pouvez régler le poids de
    chaque point. Il faut au moins 3 points valides.
 7. En voiture : véhicule à l'arrêt, moteur coupé, contact mis, portes et vitres fermées, ventilation coupée,
