@@ -79,6 +79,19 @@ object MeasureSession {
 
     val validCount: Int get() = entries.count { it.valid }
 
+    /**
+     * The session only lives in memory: after the process was killed by the system (app in the background
+     * during a measurement, one-time microphone permission withdrawn…) Android recreates the measurement
+     * screens with no points. They then close themselves ([leaveLost]) instead of crashing.
+     */
+    val lost: Boolean get() = !demo && entries.isEmpty()
+
+    /** Closes a measurement screen whose session is [lost], with a message; the screen below does the same. */
+    fun leaveLost(activity: android.app.Activity) {
+        android.widget.Toast.makeText(activity, io.github.mpastilles.justeson.R.string.measure_session_lost, android.widget.Toast.LENGTH_LONG).show()
+        activity.finish()
+    }
+
     /** Whether the computed correction may be saved on the current output (see [outputMatch]). */
     enum class OutputMatch { SAME, OTHER, MIXED }
 

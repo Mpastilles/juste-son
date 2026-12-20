@@ -73,6 +73,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Process killed by the system during the measurement: the session (memory only) is gone.
+        if (MeasureSession.lost) { MeasureSession.leaveLost(this); return }
         shownNight = nightBits(resources.configuration)
         measurer = SweepPointMeasurer(this)
         val (sv, col) = screen()
@@ -318,9 +320,10 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     }
 
     override fun onDestroy() {
-        countdown.cancel()
+        // Not initialized when the screen closed itself at creation (session lost).
+        if (::countdown.isInitialized) countdown.cancel()
         CorrectionHub.endMeasure()
-        measurer.stop()
+        if (::measurer.isInitialized) measurer.stop()
         super.onDestroy()
     }
 }

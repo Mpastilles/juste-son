@@ -58,6 +58,8 @@ class ResultActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Process killed by the system during the measurement: the session (memory only) is gone.
+        if (MeasureSession.lost) { MeasureSession.leaveLost(this); return }
         target = MeasureSession.target
         val (sv, col) = screen()
         col.add(label(R.string.result_title, 26f, bold = true))

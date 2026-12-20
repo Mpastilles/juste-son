@@ -87,4 +87,15 @@ class MeasureFlowTest {
             assertTrue(r.equalizerApoText.startsWith("Preamp:"))
         }
     }
+
+    @Test fun lostSessionAfterProcessDeath() {
+        MeasureSession.start(MeasureMode.ROOM, io.github.mpastilles.justeson.measure.TargetKind.ROOM, 5)
+        assertFalse(MeasureSession.lost)
+        MeasureSession.startDemo()
+        assertFalse(MeasureSession.lost) // the demo has no points but is not lost
+        // What a recreated process sees: the object is new, no points, no demo.
+        MeasureSession.demo = false
+        MeasureSession.entries = emptyList()
+        assertTrue(MeasureSession.lost)
+    }
 }

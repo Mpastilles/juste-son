@@ -40,6 +40,8 @@ class VerificationActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Process killed by the system during the measurement: the session (memory only) is gone.
+        if (MeasureSession.lost) { MeasureSession.leaveLost(this); return }
         val (sv, col) = screen()
         col.add(label(R.string.verif_title, 26f, bold = true))
         statusView = col.add(label(R.string.verif_computing), 4) as TextView

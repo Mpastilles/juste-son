@@ -248,6 +248,7 @@
     <string name="bt_perm_banner">Autorisation Bluetooth manquante : sans elle, vos appareils Bluetooth peuvent ne pas être reconnus et la bascule automatique peut ne pas fonctionner.</string>
     <string name="result_other_output">Cette mesure a été faite sur %1$s, mais la sortie actuelle est %2$s. Reconnectez l’appareil mesuré pour enregistrer sa correction.</string>
     <string name="result_mixed_outputs">Les points n’ont pas tous été mesurés sur la même sortie : refaites la mesure sur un seul appareil.</string>
+    <string name="measure_session_lost">La mesure a été interrompue : l’app a été fermée par le système. Recommencez-la.</string>
     <string name="result_unidentified">Impossible d’identifier la sortie audio actuelle (appareil Bluetooth sans adresse lisible). Autorisez l’accès Bluetooth dans « Mes appareils », puis réessayez.</string>
     <string name="device_title">Appareil</string>
     <string name="device_missing">Cet appareil n’existe plus.</string>
