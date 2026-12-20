@@ -30,7 +30,8 @@ class PositionsView(context: Context) : View(context) {
     private val green = context.col(io.github.mpastilles.justeson.R.color.js_ok)
     private val red = context.col(io.github.mpastilles.justeson.R.color.js_error)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val dotR = dp(15).toFloat()
+    /** Rayon des points : plus petit en voiture, où trois points se serrent autour de chaque tête. */
+    private val dotR get() = dp(if (mode == MeasureMode.CAR) 10 else 15).toFloat()
 
     fun setData(mode: MeasureMode, slots: List<PointSlot>, states: List<PointState>, current: Int) {
         this.mode = mode
@@ -68,7 +69,8 @@ class PositionsView(context: Context) : View(context) {
         p.textSize = dp(12).toFloat()
         p.textAlign = Paint.Align.LEFT
         p.style = Paint.Style.FILL
-        c.drawText(caption, dp(8).toFloat(), dp(16).toFloat(), p)
+        // En voiture, « ▲ Avant » sur le capot remplace la légende (qui chevaucherait la carrosserie).
+        if (mode != MeasureMode.CAR) c.drawText(caption, dp(8).toFloat(), dp(16).toFloat(), p)
         slots.forEachIndexed { i, s -> drawDot(c, i, s) }
     }
 
@@ -89,23 +91,85 @@ class PositionsView(context: Context) : View(context) {
         c.drawRoundRect(RectF(cx + r - dp(1), cy - r * 0.3f, cx + r + dp(5), cy + r * 0.3f), dp(3).toFloat(), dp(3).toFloat(), p)
     }
 
+    /**
+     * Voiture vue de dessus, avant en haut : carrosserie effilée, roues, rétroviseurs, vitres teintées,
+     * volant à gauche, deux sièges avant (assise + dossier + appui-tête), console, banquette arrière.
+     * Les points de mesure (y ≈ 0,43 de la hauteur) tombent à hauteur de tête, sur le haut du dossier.
+     */
     private fun drawCar(c: Canvas) {
-        val body = RectF(width * 0.14f, height * 0.04f, width * 0.86f, height * 0.96f)
-        p.color = fill
-        c.drawRoundRect(body, dp(40).toFloat(), dp(40).toFloat(), p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = dp(2).toFloat()
-        p.color = ink
-        c.drawRoundRect(body, dp(40).toFloat(), dp(40).toFloat(), p)
-        // Pare-brise (avant en haut), sièges avant, banquette arrière
-        c.drawLine(width * 0.22f, height * 0.2f, width * 0.78f, height * 0.2f, p)
-        val seatW = width * 0.26f
-        for (sx in floatArrayOf(width * 0.31f, width * 0.69f)) {
-            c.drawRoundRect(RectF(sx - seatW / 2, height * 0.42f, sx + seatW / 2, height * 0.62f), dp(8).toFloat(), dp(8).toFloat(), p)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val stroke = dp(2).toFloat()
+        fun rr(l: Float, t: Float, r: Float, b: Float, rad: Float, fillCol: Int, outline: Boolean = true) {
+            val rect = RectF(w * l, h * t, w * r, h * b)
+            p.style = Paint.Style.FILL; p.color = fillCol
+            c.drawRoundRect(rect, rad, rad, p)
+            if (outline) { p.style = Paint.Style.STROKE; p.strokeWidth = stroke * 0.75f; p.color = ink; c.drawRoundRect(rect, rad, rad, p) }
         }
-        c.drawRoundRect(RectF(width * 0.2f, height * 0.72f, width * 0.8f, height * 0.88f), dp(8).toFloat(), dp(8).toFloat(), p)
-        // Volant côté conducteur (à gauche)
-        c.drawCircle(width * 0.31f, height * 0.3f, dp(9).toFloat(), p)
+
+        // Roues (dessous de la carrosserie : seule leur partie extérieure dépasse)
+        for (wy in floatArrayOf(0.14f, 0.73f)) {
+            rr(0.085f, wy, 0.16f, wy + 0.12f, dp(4).toFloat(), ink, outline = false)
+            rr(0.84f, wy, 0.915f, wy + 0.12f, dp(4).toFloat(), ink, outline = false)
+        }
+        // Rétroviseurs
+        for (side in floatArrayOf(-1f, 1f)) {
+            val x0 = w * (0.5f + side * 0.37f)
+            val mirror = Path().apply {
+                moveTo(x0, h * 0.27f); lineTo(x0 + side * w * 0.07f, h * 0.285f)
+                lineTo(x0 + side * w * 0.07f, h * 0.315f); lineTo(x0, h * 0.32f); close()
+            }
+            p.style = Paint.Style.FILL; p.color = fill; c.drawPath(mirror, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = stroke * 0.75f; p.color = ink; c.drawPath(mirror, p)
+        }
+        // Carrosserie : capot arrondi en haut, coffre plus carré en bas
+        val body = Path().apply {
+            addRoundRect(RectF(w * 0.13f, h * 0.02f, w * 0.87f, h * 0.98f),
+                floatArrayOf(w * 0.2f, h * 0.12f, w * 0.2f, h * 0.12f, w * 0.1f, h * 0.06f, w * 0.1f, h * 0.06f), Path.Direction.CW)
+        }
+        p.style = Paint.Style.FILL; p.color = fill; c.drawPath(body, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = stroke; p.color = ink; c.drawPath(body, p)
+
+        // Vitres teintées : pare-brise (trapèze) et lunette arrière
+        val glass = (accent and 0x00FFFFFF) or 0x33000000
+        fun trapezoid(top: Float, bottom: Float, topHalf: Float, bottomHalf: Float) {
+            val t = Path().apply {
+                moveTo(w * (0.5f - topHalf), h * top); lineTo(w * (0.5f + topHalf), h * top)
+                lineTo(w * (0.5f + bottomHalf), h * bottom); lineTo(w * (0.5f - bottomHalf), h * bottom); close()
+            }
+            p.style = Paint.Style.FILL; p.color = glass; c.drawPath(t, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = stroke * 0.75f; p.color = ink; c.drawPath(t, p)
+        }
+        trapezoid(0.115f, 0.185f, 0.25f, 0.32f)
+        trapezoid(0.88f, 0.935f, 0.31f, 0.26f)
+
+        // Volant (côté conducteur, à gauche) : couronne et trois branches
+        val wx = w * 0.325f
+        val wy = h * 0.25f
+        val wr = w * 0.055f
+        p.style = Paint.Style.STROKE; p.strokeWidth = stroke * 1.5f; p.color = ink
+        c.drawCircle(wx, wy, wr, p)
+        p.strokeWidth = stroke
+        c.drawLine(wx - wr, wy, wx + wr, wy, p)
+        c.drawLine(wx, wy, wx, wy + wr, p)
+
+        // Console centrale
+        rr(0.465f, 0.24f, 0.535f, 0.5f, dp(4).toFloat(), fill)
+        // Sièges avant : assise (vers l'avant), dossier, appui-tête
+        for (sx in floatArrayOf(0.325f, 0.675f)) {
+            rr(sx - 0.105f, 0.31f, sx + 0.105f, 0.42f, dp(6).toFloat(), fill)
+            rr(sx - 0.115f, 0.42f, sx + 0.115f, 0.49f, dp(6).toFloat(), fill)
+            rr(sx - 0.05f, 0.49f, sx + 0.05f, 0.525f, dp(4).toFloat(), fill)
+        }
+        // Banquette arrière : assise et dossier
+        rr(0.19f, 0.66f, 0.81f, 0.76f, dp(8).toFloat(), fill)
+        rr(0.18f, 0.76f, 0.82f, 0.82f, dp(8).toFloat(), fill)
+
+        // « Avant » avec une flèche, sur le capot
+        p.style = Paint.Style.FILL; p.color = ink
+        p.textAlign = Paint.Align.CENTER
+        p.textSize = dp(12).toFloat()
+        c.drawText("▲ " + context.getString(io.github.mpastilles.justeson.R.string.pos_car_front), w * 0.5f, h * 0.075f, p)
     }
 
     private fun drawDot(c: Canvas, i: Int, s: PointSlot) {
@@ -116,7 +180,7 @@ class PositionsView(context: Context) : View(context) {
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp(4).toFloat()
             p.color = accent
-            c.drawCircle(x, y, dotR + dp(5), p)
+            c.drawCircle(x, y, dotR + dp(if (mode == MeasureMode.CAR) 3 else 5), p)
         }
         p.style = Paint.Style.FILL
         p.color = when (st) { PointState.OK -> green; PointState.FAILED -> red; PointState.TODO -> if (isCurrent) accent else ink }
@@ -138,8 +202,8 @@ class PositionsView(context: Context) : View(context) {
             PointState.TODO -> {
                 p.style = Paint.Style.FILL
                 p.textAlign = Paint.Align.CENTER
-                p.textSize = dp(14).toFloat()
-                c.drawText("${i + 1}", x, y + dp(5), p)
+                p.textSize = dotR * 0.95f
+                c.drawText("${i + 1}", x, y + dotR * 0.33f, p)
             }
         }
         p.strokeCap = Paint.Cap.BUTT

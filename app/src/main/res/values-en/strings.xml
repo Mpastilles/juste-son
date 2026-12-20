@@ -395,4 +395,5 @@
     <string name="set_backup_restored">Import done: %1$d devices and %2$d profiles added.</string>
     <string name="set_report_copy">Copy info for a bug report</string>
     <string name="set_report_copied">Info copied: paste it into your message.</string>
+    <string name="pos_car_front">Front</string>
 </resources>
