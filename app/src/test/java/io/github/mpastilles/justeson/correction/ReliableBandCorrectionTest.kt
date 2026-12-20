@@ -155,4 +155,21 @@ class ReliableBandCorrectionTest {
         assertEquals(4_000.0, n.correctionHighHz, 0.0)
         assertEquals(true, n.micCalibrated)
     }
+
+    /** Calibration partielle (fichier 100 Hz–5 kHz → 40 Hz–5 kHz) : bande limitée, mais pas présentée comme bruit. */
+    @Test fun partialCalibrationLimitsBandWithoutNoiseWarning() {
+        fun cal(seed: Int) = point(speaker(seed), 40.0, 5_000.0, calibrated = true).let {
+            it.copy(result = it.result.copy(calibrationLowHz = 40.0, calibrationHighHz = 5_000.0))
+        }
+        val r = analyse(listOf(cal(1), cal(2), cal(3)))
+        assertTrue(r.correctionHighHz <= 5_000.0)
+        assertFalse(r.reliableBandRestricted)
+    }
+
+    /** Bruit au-dessus de la bande de base (bande fiable qui s'arrête à 3 kHz) : avertissement montré. */
+    @Test fun noiseBelowBaseHighShowsWarning() {
+        val r = analyse(listOf(point(speaker(1), 40.0, 3_000.0), point(speaker(2), 40.0, 3_000.0)))
+        assertEquals(3_000.0, r.correctionHighHz, 1.0)
+        assertTrue(r.reliableBandRestricted)
+    }
 }

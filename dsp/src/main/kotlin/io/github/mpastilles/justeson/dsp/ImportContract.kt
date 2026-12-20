@@ -35,7 +35,15 @@ sealed class ImportResult {
     data class Profile(val profile: EqProfile, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
     /** Calibration de micro sur la grille (dB à retrancher de la mesure), sensibilité éventuelle. */
-    data class Calibration(val response: FrequencyResponse, val sensitivityDb: Double?, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
+    data class Calibration(
+        val response: FrequencyResponse,
+        val sensitivityDb: Double?,
+        override val warnings: List<String>,
+        override val warningIssues: List<ImportIssue> = emptyList(),
+        /** Plage réellement couverte par le fichier (Hz) ; hors de cette plage, la courbe prolonge la valeur du bord. */
+        val coverageLowHz: Double = 20.0,
+        val coverageHighHz: Double = 20_000.0,
+    ) : ImportResult()
 
     /** Fichier illisible ou incohérent : [message] (français) dit pourquoi ; [issue] porte la cause pour la traduire. */
     data class Failure(

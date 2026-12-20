@@ -200,10 +200,17 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
             // D29 : l'enregistrement brut n'est gardé qu'en version de développement ; l'analyse travaille en mémoire.
             val file = if (BuildConfig.DEBUG) saveWav(samples, plan, playStart) else null
-            // Calibration du micro (US-16) : contrôles du point sur la bande élargie 20 Hz–20 kHz, puis
-            // écart du micro retranché de la réponse.
+            // Calibration du micro (US-16) : contrôles du point sur la bande élargie, limitée à la plage que couvre
+            // le fichier (MicCalibrationBand : jamais plus étroite que 40 Hz–5 kHz), puis écart du micro retranché.
             val calibration = runCatching { MicCalibrationStore.load(context) }.getOrNull()
-            val analysisConfig = if (calibration != null) PointAnalysisConfig.forCorrection(EqDesignConfig()) else PointAnalysisConfig()
+            val calBand = if (calibration != null) runCatching { MicCalibrationStore.correctionBand(context) }.getOrNull() else null
+            val analysisConfig = if (calibration != null) {
+                val wide = EqDesignConfig()
+                PointAnalysisConfig.forCorrection(wide.copy(
+                    correctionLowHz = calBand?.first ?: wide.correctionLowHz,
+                    correctionHighHz = calBand?.second ?: wide.correctionHighHz,
+                ))
+            } else PointAnalysisConfig()
             val analysis = PointAnalyzer(plan, analysisConfig).analyse(samples, playStart) { p ->
                 step(run, PointMeasurer.Step.ANALYSING, p)
             }
@@ -216,8 +223,12 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             )
             Log.i(MeasureAudio.TAG, "point : RSB par fréquence (Hz:dB) ${analysis.snrSummary()} ; horloges du téléphone ${clocks.summary()}")
             if (analysis.ok) logCurve(analysis)
-            val result = toResult(analysis, calibration)
-            if (calibration != null) Log.i(MeasureAudio.TAG, "point : calibration du micro appliquée (20 Hz–20 kHz)")
+            val result = toResult(analysis, calibration, calBand)
+            if (calibration != null) {
+                val lo = calBand?.first?.toInt() ?: 20
+                val hi = calBand?.second?.toInt() ?: 20_000
+                Log.i(MeasureAudio.TAG, "point : calibration du micro appliquée (bande permise $lo Hz–$hi Hz)")
+            }
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
@@ -229,7 +240,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         }
     }
 
-    private fun toResult(a: PointAnalysis, calibration: FrequencyResponse?) = PointResult(
+    private fun toResult(a: PointAnalysis, calibration: FrequencyResponse?, calBand: Pair<Double, Double>?) = PointResult(
         ok = a.ok,
         issues = a.problems.map { PointIssue.valueOf(it.name) },
         message = a.message,
@@ -242,10 +253,14 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         latencyMs = a.latencyMs,
         clockDriftPpm = a.clockDriftPpm,
         micCalibrated = calibration != null,
+        calibrationLowHz = if (calibration != null) calBand?.first ?: Double.NaN else Double.NaN,
+        calibrationHighHz = if (calibration != null) calBand?.second ?: Double.NaN else Double.NaN,
         // RSB insuffisant à 1 kHz même (bande NaN) : seul le cœur 100 Hz–5 kHz est garanti par LOW_SNR, et le
         // point est de toute façon refusé. NaN est réservé à « inconnue » (démo, tests).
-        reliableLowHz = if (a.reliableLowHz.isNaN()) ReliableBand.CORE_LOW_HZ else a.reliableLowHz,
-        reliableHighHz = if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz,
+        // Calibration partielle : la bande fiable est aussi bornée à la bande que permet le fichier ([calBand]) ;
+        // l'analyse de la pièce, l'enregistrement et le changement de cible la respectent donc sans autre code.
+        reliableLowHz = maxOf(if (a.reliableLowHz.isNaN()) ReliableBand.CORE_LOW_HZ else a.reliableLowHz, calBand?.first ?: 0.0),
+        reliableHighHz = minOf(if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz, calBand?.second ?: Double.MAX_VALUE),
     )
 
     /** Coupe le son tout de suite ; appeler sous run.lock. */

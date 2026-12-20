@@ -473,13 +473,17 @@ constructeur n'a pas remplacé l'implémentation AOSP de l'effet.
 - Convention : la valeur du fichier est l'écart du micro, **retranché** de la mesure à chaque fréquence ;
   la courbe est ensuite renormalisée sur 500 Hz–2 kHz.
 - La calibration est appliquée après l'analyse du point : les contrôles de validité (section 3) portent
-  sur la réponse non calibrée, mais sur la bande élargie 20 Hz–20 kHz pour l'écart entre sweeps.
+  sur la réponse non calibrée, mais sur la bande élargie (voir 7.3) pour l'écart entre sweeps.
 
 ### 7.3 Ce qu'elle corrige, et la condition pour qu'elle ait un sens
 
 La calibration corrige la réponse en fréquence du micro dans l'axe où elle a été établie, et rien
-d'autre (ni la directivité dans un autre axe, ni le niveau absolu). Elle déverrouille la bande
-20 Hz–20 kHz pour la correction.
+d'autre (ni la directivité dans un autre axe, ni le niveau absolu). Elle élargit la bande de correction
+à 20 Hz–20 kHz, **dans la limite de la plage couverte par le fichier** : la valeur maintenue au-delà des
+données ne dit rien du micro. Bande permise = 20 Hz–20 kHz ∩ plage du fichier, jamais plus étroite que la
+bande sans calibration (40 Hz–5 kHz) : un fichier 100 Hz–5 kHz laisse 40 Hz–5 kHz, un fichier 30 Hz–12 kHz
+donne 30 Hz–12 kHz (`MicCalibrationBand`). Cette bande borne la bande fiable de chaque point (section 3.2),
+donc aussi la correction enregistrée et le changement de cible.
 
 **En V1, la mesure se fait avec le micro qu'Android route par défaut, en pratique celui du téléphone :
 l'app ne sait pas utiliser un micro USB de façon délibérée.** Une calibration n'a donc de sens que si

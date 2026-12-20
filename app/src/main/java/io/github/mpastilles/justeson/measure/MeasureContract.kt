@@ -91,6 +91,13 @@ data class PointResult(
     val reliableLowHz: Double = Double.NaN,
     val reliableHighHz: Double = Double.NaN,
     /**
+     * Bande que permet la calibration du micro de ce point ([io.github.mpastilles.justeson.dsp.MicCalibrationBand],
+     * limitée à la plage du fichier), Hz ; NaN = pas de calibration ou inconnue. Sert de bande de base à
+     * l'analyse de la pièce, pour ne pas présenter comme « trop bruitée » une limite due à la calibration.
+     */
+    val calibrationLowHz: Double = Double.NaN,
+    val calibrationHighHz: Double = Double.NaN,
+    /**
      * Ajout traduction : les chiffres derrière [message], pour l'écrire dans la langue de l'app
      * ([io.github.mpastilles.justeson.UiMessages.point]). null = pas de données (démo, tests) : on montre [message].
      */

@@ -96,7 +96,10 @@ class TextFileImporter : FileImporter {
             throw ImportException(ImportIssue.CalibrationInvalid(maxAbs))
         }
         val r = toGrid(table.points, warnings, ImportIssue.Subject.CALIBRATION)
-        return ImportResult.Calibration(r, sensitivity, warnings.map { it.french }, warnings)
+        return ImportResult.Calibration(
+            r, sensitivity, warnings.map { it.french }, warnings,
+            coverageLowHz = table.points.first().first, coverageHighHz = table.points.last().first,
+        )
     }
 
     // --- ParametricEQ.txt ---
@@ -264,7 +267,7 @@ class TextFileImporter : FileImporter {
         return n.toDoubleOrNull()
     }
 
-    /** Ramène des points (triés, dans 20 Hz–20 kHz) sur la grille, sans extrapoler. */
+    /** Ramène des points (triés, dans 20 Hz–20 kHz) sur la grille ; hors de leur plage, la valeur du bord est prolongée (signalé par un avertissement). */
     private fun toGrid(points: List<Pair<Double, Double>>, warnings: MutableList<ImportIssue>, what: ImportIssue.Subject): FrequencyResponse {
         val grid = LogGrid.create()
         val src = FrequencyResponse(DoubleArray(points.size) { points[it].first }, DoubleArray(points.size) { points[it].second })

@@ -340,7 +340,7 @@
     <string name="set_lang_change">Change language</string>
     <string name="set_title">Settings</string>
     <string name="set_mic_title">Microphone calibration</string>
-    <string name="set_mic_intro">Calibration file describing this phone’s microphone: the correction then covers 20 Hz–20 kHz. A USB measurement mic file (UMIK…) does not apply: the measurement uses the phone’s microphone. Without calibration, the correction is limited to the band where this microphone is reliable.</string>
+    <string name="set_mic_intro">Calibration file describing this phone’s microphone: the correction can then cover 20 Hz–20 kHz, within the range of the file. A USB measurement mic file (UMIK…) does not apply: the measurement uses the phone’s microphone. Without calibration, the correction is limited to the band where this microphone is reliable.</string>
     <string name="set_mic_current">Loaded calibration: %1$s</string>
     <string name="set_mic_none">Loaded calibration: none</string>
     <string name="set_mic_import">Import a calibration</string>

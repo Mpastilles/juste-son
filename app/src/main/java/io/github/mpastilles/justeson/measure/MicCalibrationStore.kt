@@ -4,6 +4,7 @@ package io.github.mpastilles.justeson.measure
 import android.content.Context
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.ImportResult
+import io.github.mpastilles.justeson.dsp.MicCalibrationBand
 import java.io.File
 import java.util.Locale
 
@@ -21,7 +22,14 @@ object MicCalibrationStore {
 
     private const val FILE_NAME = "mic_calibration.dat"
 
-    private class Entry(val name: String, val sensitivityDb: Double?, val response: FrequencyResponse)
+    private class Entry(
+        val name: String,
+        val sensitivityDb: Double?,
+        val response: FrequencyResponse,
+        /** Plage couverte par le fichier importé ; 20 Hz–20 kHz pour un ancien enregistrement sans `range=`. */
+        val coverageLowHz: Double = 20.0,
+        val coverageHighHz: Double = 20_000.0,
+    )
 
     /** Cache mémoire ; [loaded] faux tant que le fichier n'a pas été lu. */
     @Volatile private var cache: Entry? = null
@@ -38,12 +46,17 @@ object MicCalibrationStore {
     /** Sensibilité indiquée par le fichier (« Sens Factor »), pour information. */
     fun sensitivityDb(ctx: Context): Double? = entry(ctx)?.sensitivityDb
 
+    /** Bande de correction permise par la calibration enregistrée ([MicCalibrationBand]), ou null sans calibration. */
+    fun correctionBand(ctx: Context): Pair<Double, Double>? =
+        entry(ctx)?.let { MicCalibrationBand.limits(it.coverageLowHz, it.coverageHighHz) }
+
     @Synchronized
     fun save(ctx: Context, cal: ImportResult.Calibration, name: String) {
         val clean = name.replace('\n', ' ').replace('\r', ' ').trim().ifEmpty { "Calibration" }.take(120)
         val text = buildString {
             append("name=").append(clean).append('\n')
             cal.sensitivityDb?.let { append("sens=").append(String.format(Locale.ROOT, "%.4f", it)).append('\n') }
+            append(String.format(Locale.ROOT, "range=%.4f %.4f", cal.coverageLowHz, cal.coverageHighHz)).append('\n')
             for (i in cal.response.freqs.indices) {
                 append(String.format(Locale.ROOT, "%.4f %.4f", cal.response.freqs[i], cal.response.db[i])).append('\n')
             }
@@ -52,7 +65,7 @@ object MicCalibrationStore {
         val tmp = File(f.parentFile, "$FILE_NAME.tmp")
         tmp.writeText(text, Charsets.UTF_8)
         if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
-        cache = Entry(clean, cal.sensitivityDb, cal.response)
+        cache = Entry(clean, cal.sensitivityDb, cal.response, cal.coverageLowHz, cal.coverageHighHz)
         loaded = true
     }
 
@@ -78,10 +91,17 @@ object MicCalibrationStore {
         var sens: Double? = null
         val freqs = ArrayList<Double>()
         val db = ArrayList<Double>()
+        var range: Pair<Double, Double>? = null
         f.forEachLine(Charsets.UTF_8) { line ->
             when {
                 line.startsWith("name=") -> name = line.substring(5)
                 line.startsWith("sens=") -> sens = line.substring(5).toDoubleOrNull()
+                line.startsWith("range=") -> {
+                    val p = line.substring(6).trim().split(' ')
+                    val lo = p.getOrNull(0)?.toDoubleOrNull()
+                    val hi = p.getOrNull(1)?.toDoubleOrNull()
+                    if (lo != null && hi != null && hi > lo) range = lo to hi
+                }
                 line.isNotBlank() -> {
                     val p = line.trim().split(' ')
                     val fr = p.getOrNull(0)?.toDoubleOrNull()
@@ -91,7 +111,9 @@ object MicCalibrationStore {
             }
         }
         if (name == null || freqs.size < 2) return null
-        return Entry(name!!, sens, FrequencyResponse(freqs.toDoubleArray(), db.toDoubleArray()))
+        val r = range
+        return if (r == null) Entry(name!!, sens, FrequencyResponse(freqs.toDoubleArray(), db.toDoubleArray()))
+        else Entry(name!!, sens, FrequencyResponse(freqs.toDoubleArray(), db.toDoubleArray()), r.first, r.second)
     }
 }
 

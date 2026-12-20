@@ -470,13 +470,17 @@ not replaced the AOSP implementation of the effect.
 - Convention: the value in the file is the microphone's deviation, **subtracted** from the measurement
   at each frequency; the curve is then renormalized over 500 Hz–2 kHz.
 - The calibration is applied after the analysis of the point: the validity checks (section 3) apply to
-  the uncalibrated response, but over the widened 20 Hz–20 kHz band for the difference between sweeps.
+  the uncalibrated response, but over the widened band (see 7.3) for the difference between sweeps.
 
 ### 7.3 What it corrects, and the condition for it to make sense
 
 The calibration corrects the microphone's frequency response on the axis on which it was established,
-and nothing else (neither directivity on another axis, nor absolute level). It unlocks the 20 Hz–20 kHz
-band for the correction.
+and nothing else (neither directivity on another axis, nor absolute level). It widens the correction band
+to 20 Hz–20 kHz, **within the range actually covered by the file**: the value held beyond the data says
+nothing about the microphone. Allowed band = 20 Hz–20 kHz ∩ file range, never narrower than the band
+without calibration (40 Hz–5 kHz): a 100 Hz–5 kHz file leaves 40 Hz–5 kHz, a 30 Hz–12 kHz file gives
+30 Hz–12 kHz (`MicCalibrationBand`). This band bounds the reliable band of each point (section 3.2), and
+therefore also the saved correction and target changes.
 
 **In V1, the measurement is made with the microphone that Android routes by default, in practice the
 phone's own: the app cannot deliberately use a USB microphone.** A calibration therefore makes sense only

@@ -29,7 +29,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         val usable = points.filter { PointIssue.NO_SIGNAL !in it.result.issues && it.weight > 0.0 }
         require(usable.isNotEmpty()) { "Aucun point exploitable" }
         val calibrated = usable.all { it.result.micCalibrated }
-        val base = designConfig(calibrated)
+        val base = baseConfig(calibrated, usable)
         val band = reliableBand(base, usable)
         val config = ReliableBand.apply(base, band)
         val r = RoomAnalysis.analyse(
@@ -63,7 +63,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             averageForCorrectionDb = r.averageForCorrectionDb,
             reliableLowHz = config.correctionLowHz,
             reliableHighHz = config.correctionHighHz,
-            reliableBandRestricted = band.restricted,
+            reliableBandRestricted = noiseLimits(base, band, r.design.lowCutoffHz),
             reliableBandFallback = band.fallback,
         )
     }
@@ -74,6 +74,34 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         /** Règles de l'EQ : micro calibré → 20 Hz–20 kHz, sinon micro interne → 40 Hz–5 kHz. */
         fun designConfig(micCalibrated: Boolean): EqDesignConfig =
             if (micCalibrated) EqDesignConfig() else EqDesignConfig.uncalibratedInternalMic()
+
+        /**
+         * Vrai si le bruit limite réellement la bande corrigée : la bande fiable est plus étroite que la base ET,
+         * côté grave, au-dessus de la coupure de l'enceinte (sinon c'est la coupure qui fixe la limite, et un
+         * RSB faible sous une enceinte qui ne descend pas n'est pas une mesure « trop bruitée »).
+         */
+        fun noiseLimits(base: EqDesignConfig, band: ReliableBand.Result, cutoffHz: Double?): Boolean {
+            if (band.fallback) return true
+            val low = band.lowHz > base.correctionLowHz * 1.01 && (cutoffHz == null || cutoffHz < band.lowHz)
+            val high = band.highHz < base.correctionHighHz / 1.01
+            return low || high
+        }
+
+        /**
+         * Bande de base de l'analyse : [designConfig], et avec calibration la bande que permet le fichier de
+         * chaque point ([PointResult.calibrationLowHz], plage couverte, jamais plus étroite que 40 Hz–5 kHz).
+         * Ainsi la bande fiable ne réduit la base que pour cause de bruit, et l'écran ne parle de mesure
+         * « trop bruitée » que dans ce cas. Points sans bande de calibration connue : pas de limite.
+         */
+        fun baseConfig(micCalibrated: Boolean, usable: List<WeightedPoint>): EqDesignConfig {
+            val base = designConfig(micCalibrated)
+            if (!micCalibrated) return base
+            val known = usable.filter { it.result.calibrationLowHz.isFinite() && it.result.calibrationHighHz.isFinite() }
+            if (known.isEmpty()) return base
+            val lo = maxOf(base.correctionLowHz, known.maxOf { it.result.calibrationLowHz })
+            val hi = minOf(base.correctionHighHz, known.minOf { it.result.calibrationHighHz })
+            return if (hi > lo) base.copy(correctionLowHz = lo, correctionHighHz = hi) else base
+        }
 
         /**
          * Bande retenue pour [usable] sur la bande de base de [base]. Un point à bande inconnue (NaN des deux
@@ -96,7 +124,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             val points = usable.joinToString(" ") { "${it.label}=${hz(it.result.reliableLowHz)}–${hz(it.result.reliableHighHz)}" }
             return "analyse : bandeBase=${hz(base.correctionLowHz)}–${hz(base.correctionHighHz)} Hz " +
                 "bandesFiables[$points] bandeRetenue=${hz(band.lowHz)}–${hz(band.highHz)} Hz" +
-                (if (band.restricted) " (réduite par le bruit)" else "") +
+                (if (noiseLimits(base, band, cutoffHz)) " (limitée par le bruit)" else if (band.restricted) " (bruit sous la coupure : sans effet)" else "") +
                 (if (band.fallback) " REPLI 100 Hz–5 kHz (bandes fiables incompatibles)" else "") +
                 " coupureBasse=${cutoffHz?.let { hz(it) } ?: "aucune"} bandeCorrigée=${hz(evalLowHz)}–${hz(evalHighHz)} Hz"
         }
