@@ -182,4 +182,14 @@ class ImportTest {
         val hi = d.freqs.indices.filter { d.freqs[it] > 5_000.0 }
         assertTrue(hi.all { abs(d.db[it]) < 1.0 }, "aigu moyenné")
     }
+
+    @Test
+    fun parametricEqAcceptsAnExplicitPlusSign() {
+        // « Gain +3.0 dB » and « Preamp: +2 dB » were refused as unreadable.
+        val r = importer.import("eq.txt", "Preamp: +2 dB\nFilter 1: ON PK Fc +100 Hz Gain +3.0 dB Q +1.41", ImportFormat.PARAMETRIC_EQ)
+        val p = (r as ImportResult.Profile).profile
+        assertEquals(3.0, p.filters.single().gainDb, 1e-9)
+        assertEquals(100.0, p.filters.single().freqHz, 1e-9)
+        assertEquals(1.41, p.filters.single().q, 1e-9)
+    }
 }

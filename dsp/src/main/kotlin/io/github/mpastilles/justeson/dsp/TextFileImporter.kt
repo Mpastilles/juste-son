@@ -171,7 +171,7 @@ class TextFileImporter : FileImporter {
     }
 
     private fun param(params: String, name: String): Double? {
-        val m = Regex("(?i)\\b${Regex.escape(name)}\\s*[:=]?\\s*(-?[0-9]+(?:[.,][0-9]+)?)").find(params) ?: return null
+        val m = Regex("(?i)\\b${Regex.escape(name)}\\s*[:=]?\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)").find(params) ?: return null
         return number(m.groupValues[1])
     }
 
@@ -320,10 +320,10 @@ class TextFileImporter : FileImporter {
         /** Deviation tolerated at the grid edges before warning (octave). */
         private const val EDGE_TOLERANCE_OCT = 1.0 / 24.0
         private val VALUE_NAMES = listOf("raw", "spl", "db", "magnitude", "level", "gain", "amplitude", "mag", "value", "response")
-        private val PREAMP = Regex("(?i)^\\s*preamp\\s*:\\s*(-?[0-9]+(?:[.,][0-9]+)?)\\s*(db)?\\s*$")
+        private val PREAMP = Regex("(?i)^\\s*preamp\\s*:\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)\\s*(db)?\\s*$")
         private val FILTER = Regex("(?i)^\\s*filter\\s*([0-9]*)\\s*:\\s*(ON|OFF)\\b")
         private val SLOPE = Regex("(?i)^[0-9]+\\s*dB\\b")
-        private val SENS =Regex("(?i)sens(?:itivity)?\\s*factor\\s*[=:]\\s*(-?[0-9]+(?:[.,][0-9]+)?)")
+        private val SENS =Regex("(?i)sens(?:itivity)?\\s*factor\\s*[=:]\\s*([-+]?[0-9]+(?:[.,][0-9]+)?)")
         private val NUMBER = Regex("[-+]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][-+]?[0-9]+)?")
         private val DOT_DECIMAL = Regex("[0-9]\\.[0-9]")
         private val WS_SEMI_TAB = Regex("[;\\t ]+")
