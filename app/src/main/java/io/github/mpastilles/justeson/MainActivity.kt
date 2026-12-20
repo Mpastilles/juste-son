@@ -79,6 +79,8 @@ class MainActivity : LocalizedActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Noms par défaut du haut-parleur et de la sortie filaire dans la langue actuelle (si elle a changé).
+        io.github.mpastilles.justeson.devices.DeviceActions.ensureBuiltins(this)
         // La bascule tourne en permanence dès que l’app a été ouverte (un appareil connecté plus tard est
         // pris en charge), sauf si l’interrupteur général est en pause : start() ne fait alors rien.
         runCatching { io.github.mpastilles.justeson.eq.EqService.start(this) }

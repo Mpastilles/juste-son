@@ -21,4 +21,13 @@ class DefaultNameTest {
     @Test fun nomChoisiParLUtilisateurGarde() {
         assertNull(DeviceLogic.relabelDefault("Mon téléphone", defaults, "Phone speaker"))
     }
+
+    /** Une sauvegarde exportée en français se relit, et son nom par défaut sera traduit (ensureBuiltins). */
+    @Test fun ancienneSauvegardeEnFrancais() {
+        val key = DeviceKey(OutputKind.BUILTIN_SPEAKER, DeviceLogic.BUILTIN_ADDRESS)
+        val old = KnownDevice(key, "Haut-parleur du téléphone", DeviceCategory.OTHER, emptyList(), null, false, 1)
+        val back = ProfileBackup.read(ProfileBackup.export(listOf(old)))!!.single()
+        assertEquals(key, back.key)
+        assertEquals("Phone speaker", DeviceLogic.relabelDefault(back.name, defaults, "Phone speaker"))
+    }
 }
