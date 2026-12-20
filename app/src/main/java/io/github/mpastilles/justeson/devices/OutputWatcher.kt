@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.devices
 
+import android.Manifest
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -48,6 +51,9 @@ import io.github.mpastilles.justeson.R
  * Sans la permission BLUETOOTH_CONNECT, Android 14+ peut anonymiser l'adresse
  * (« XX:XX:XX:XX:AB:CD ») : elle reste stable pour un appareil mais deux appareils peuvent
  * partager les 4 derniers chiffres. Journalisé ; la permission est déjà demandée par l'app.
+ * Une fois la permission accordée, Android garde l'adresse masquée en cache dans le processus jusqu'à
+ * la prochaine reconnexion : [read] retrouve alors la vraie parmi les appareils appairés
+ * ([DeviceLogic.resolveAnonymized]).
  *
  * À créer et utiliser sur le thread principal. [onChange] reçoit la nouvelle sortie (ou null) et
  * l'instant (`SystemClock.elapsedRealtime`) du déclencheur qui a lancé la détection.
@@ -160,8 +166,8 @@ class OutputWatcher(
     /** Sortie musique actuelle, lue à l'instant. */
     fun read(): CurrentOutput? {
         val d = musicDevice() ?: return null
-        val key = keyFor(d.type, d.address)
-        if (key.kind == OutputKind.BLUETOOTH && key.address.startsWith("XX:")) {
+        val key = resolveAnonymized(keyFor(d.type, d.address), d.name)
+        if (DeviceLogic.isAnonymized(key)) {
             Log.w(TAG, "adresse Bluetooth anonymisée (${key.address}) : permission BLUETOOTH_CONNECT refusée ?")
         }
         val rate = mixerRate()
@@ -173,6 +179,26 @@ class OutputWatcher(
             ctx.getString(if (key.kind == OutputKind.WIRED) R.string.dev_wired_name else R.string.eng_unknown_name)
         }
         return CurrentOutput(key, name, rate)
+    }
+
+    /**
+     * Adresse masquée alors que la permission est accordée (cache d'Android jusqu'à la reconnexion) : vraie
+     * adresse retrouvée parmi les appareils appairés, si elle est sans ambiguïté. Sinon la clé reste telle quelle.
+     */
+    private fun resolveAnonymized(key: DeviceKey, name: String): DeviceKey {
+        if (!DeviceLogic.isAnonymized(key)) return key
+        if (Build.VERSION.SDK_INT >= 31 &&
+            ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) return key
+        val bonded = try {
+            ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices
+                ?.map { it.address.orEmpty() to it.name.orEmpty() }
+        } catch (_: SecurityException) {
+            null
+        } ?: return key
+        val real = DeviceLogic.resolveAnonymized(key.address, name, bonded) ?: return key
+        Log.i(TAG, "adresse Bluetooth masquée résolue par les appareils appairés (${key.address})")
+        return key.copy(address = real)
     }
 
     private class Device(val type: Int, val address: String, val name: String, val info: AudioDeviceInfo?)

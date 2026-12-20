@@ -61,6 +61,8 @@ class DevicesActivity : LocalizedActivity() {
         if (requestCode == REQ_BT) {
             refresh()
             DeviceActions.requestRefresh(this)
+            // Le moteur fusionne l'entrée à adresse masquée dans l'appareil réel : liste relue une fois fait.
+            window.decorView.postDelayed({ if (!isFinishing && !isDestroyed) refresh() }, 1_500)
         }
     }
 

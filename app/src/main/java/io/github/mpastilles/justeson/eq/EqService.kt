@@ -29,6 +29,7 @@ import io.github.mpastilles.justeson.devices.CurrentOutput
 import io.github.mpastilles.justeson.devices.DefaultProfileSelector
 import io.github.mpastilles.justeson.devices.DeviceHub
 import io.github.mpastilles.justeson.devices.DeviceKey
+import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.DeviceProfile
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.devices.KnownDevice
@@ -230,6 +231,12 @@ class EqService : Service() {
         val reg = DeviceHub.registry(this)
         var isNew = false
         synchronized(reg) {
+            // Appareil enregistré sous son adresse masquée (avant l'autorisation Bluetooth) : fusionné dans l'appareil réel.
+            DeviceLogic.mergeAnonymized(output.key, output.name, reg.all())?.let { m ->
+                m.remove.forEach { reg.remove(it) }
+                reg.save(m.save)
+                Log.i(EqEngine.TAG, "appareil à adresse masquée fusionné : ${output.name} (${m.remove.size} entrée(s))")
+            }
             // Correction du sprint 3 en attente : rattachée à l'enceinte qui porte le nom mesuré.
             (reg as? FileDeviceRegistry)?.claimLegacy(output.key, output.name)
             if (DefaultProfileSelector.find(output.key, reg) == null) {
