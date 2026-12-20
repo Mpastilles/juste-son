@@ -274,7 +274,7 @@
     <string name="home_settings">Réglages</string>
     <string name="device_import">Importer un profil pour cet appareil</string>
     <string name="imp_title">Importer un profil</string>
-    <string name="imp_intro">Importez un fichier téléchargé ou exporté : la mesure d’un casque ou d’écouteurs (CSV, TXT, export REW, FRD), un profil déjà calculé (ParametricEQ.txt d’Equalizer APO ou AutoEq) ou la calibration d’un micro.</string>
+    <string name="imp_intro">Importez un fichier téléchargé ou exporté : la mesure d’un casque ou d’écouteurs (CSV, TXT, export REW, FRD), un profil déjà calculé (ParametricEQ.txt d’Equalizer APO ou AutoEq), la calibration d’un micro ou une sauvegarde de vos profils.</string>
     <string name="imp_choose">Choisir un fichier</string>
     <string name="imp_choose_other">Choisir un autre fichier</string>
     <string name="imp_reading">Lecture du fichier…</string>

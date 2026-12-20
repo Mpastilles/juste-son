@@ -24,6 +24,7 @@ import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.DeviceProfile
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.devices.KnownDevice
+import io.github.mpastilles.justeson.devices.ProfileBackup
 import io.github.mpastilles.justeson.dsp.EqProfile
 import io.github.mpastilles.justeson.dsp.HeadphoneEqResult
 import io.github.mpastilles.justeson.dsp.HeadphoneTarget
@@ -237,6 +238,17 @@ class ImportActivity : LocalizedActivity() {
                 else Triple(name, decodeImportedText(bytes), null)
             } catch (e: Throwable) {
                 Triple("", "", getString(R.string.imp_err_read, e.message ?: e.javaClass.simpleName))
+            }
+            // Sauvegarde des profils (Réglages → Exporter) choisie ici par erreur : on propose de la restaurer.
+            val backup = if (outcome.third == null) runCatching { ProfileBackup.read(outcome.second) }.getOrNull() else null
+            if (backup != null) {
+                main.post {
+                    if (destroyed || my != job) return@post
+                    chooseBtn.isEnabled = true
+                    setStatus("", false)
+                    DeviceActions.confirmRestore(this, backup) { finish() }
+                }
+                return@thread
             }
             val result = if (outcome.third == null) runCatching { ImportHub.importer.import(outcome.first, outcome.second) }
                 .getOrElse { ImportResult.Failure(it.message ?: it.javaClass.simpleName) } else null

@@ -107,6 +107,34 @@ object DeviceActions {
         }
     }
 
+    // --- Restauration d'une sauvegarde -------------------------------------------------------------
+
+    /**
+     * Demande confirmation puis ajoute les appareils et profils absents de la sauvegarde (rien n'est effacé ni
+     * remplacé). Appelée depuis Réglages et depuis l'écran d'import, qui reconnaît aussi ce fichier.
+     */
+    fun confirmRestore(activity: Activity, backup: List<KnownDevice>, onDone: () -> Unit = {}) {
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.set_backup_import)
+            .setMessage(activity.getString(R.string.set_backup_confirm, backup.size, backup.sumOf { it.profiles.size }))
+            .setPositiveButton(R.string.set_backup_restore_ok) { _, _ ->
+                val reg = DeviceHub.registry(activity)
+                val m = synchronized(reg) {
+                    val r = ProfileBackup.merge(reg.all(), backup)
+                    r.devices.forEach { reg.save(it) }
+                    r
+                }
+                requestRefresh(activity)
+                android.widget.Toast.makeText(
+                    activity, activity.getString(R.string.set_backup_restored, m.addedDevices, m.addedProfiles),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+                onDone()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     // --- Autorisation BLUETOOTH_CONNECT -------------------------------------------------------------
 
     fun needsBluetoothPermission(context: Context): Boolean = !OutputGuard.hasBluetoothPermission(context)

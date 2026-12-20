@@ -199,21 +199,7 @@ class SettingsActivity : LocalizedActivity() {
             main.post {
                 if (destroyed) return@post
                 if (backup == null) { Toast.makeText(this, R.string.set_backup_invalid, Toast.LENGTH_LONG).show(); return@post }
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.set_backup_import)
-                    .setMessage(getString(R.string.set_backup_confirm, backup.size, backup.sumOf { it.profiles.size }))
-                    .setPositiveButton(R.string.set_backup_restore_ok) { _, _ ->
-                        val reg = io.github.mpastilles.justeson.devices.DeviceHub.registry(this)
-                        val m = synchronized(reg) {
-                            val r = io.github.mpastilles.justeson.devices.ProfileBackup.merge(reg.all(), backup)
-                            r.devices.forEach { reg.save(it) }
-                            r
-                        }
-                        io.github.mpastilles.justeson.devices.DeviceActions.requestRefresh(this)
-                        Toast.makeText(this, getString(R.string.set_backup_restored, m.addedDevices, m.addedProfiles), Toast.LENGTH_LONG).show()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                io.github.mpastilles.justeson.devices.DeviceActions.confirmRestore(this, backup)
             }
         }
     }
