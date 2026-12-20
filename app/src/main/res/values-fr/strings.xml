@@ -408,8 +408,8 @@
 
     <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">Aucun sweep n\'a été détecté dans l\'enregistrement. Vérifiez que l\'enceinte est allumée, connectée au téléphone et que son volume n\'est pas à zéro, puis refaites le point.</string>
-    <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS, −3 dBFS au plus). Ne changez pas le volume entre les points : baissez-le, puis recommencez toute la mesure (contrôle de niveau compris).</string>
-    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires de 100 Hz à 5 kHz). Faites le silence autour (ventilation, TV, conversation) et refaites le point, sans toucher au volume. Si le point reste refusé, le volume est trop bas pour toute la mesure : montez-le, puis recommencez toute la mesure (contrôle de niveau compris).</string>
+    <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS). Baissez le volume et recommencez toute la mesure.</string>
+    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
     <string name="point_msg_low_snr_near">" vers %1$s"</string>
     <string name="point_msg_mismatch">Les deux sweeps diffèrent de %1$s dB (vers %2$s) : un bruit ou un mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point.</string>
     <string name="point_msg_noise_up">Le bruit de fond a augmenté de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
@@ -421,9 +421,9 @@
     <string name="verif_band">de %1$s à %2$s</string>
 
     <!-- Volume check between points (non-blocking warnings) -->
-    <string name="point_level_louder">Ce point est %1$s dB plus fort que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume. Sinon (point plus près de l’enceinte, par exemple), touchez « Le volume n’a pas changé ».</string>
-    <string name="point_level_quieter">Ce point est %1$s dB plus faible que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume. Sinon (point plus loin de l’enceinte, par exemple), touchez « Le volume n’a pas changé ».</string>
-    <string name="result_level_warning">Le niveau varie de plus de %1$s dB entre les points (écart maximal %2$s dB : volume changé ?) : la correction peut être faussée. Refaites les points au même volume. Si le volume n’a pas changé (points plus ou moins loin de l’enceinte), touchez « Le volume n’a pas changé ».</string>
+    <string name="point_level_louder">Ce point est %1$s dB plus fort que les autres : volume changé ? Si oui, refaites tous les points.</string>
+    <string name="point_level_quieter">Ce point est %1$s dB plus faible que les autres : volume changé ? Si oui, refaites tous les points.</string>
+    <string name="result_level_warning">Écart de niveau de %2$s dB entre les points (plus de %1$s dB) : volume changé ? Si oui, refaites les points.</string>
     <string name="point_level_confirm">Le volume n’a pas changé</string>
     <string name="verif_volume_warning">Volume différent de la mesure d’origine (%1$s dB) : la comparaison avant/après peut être faussée. Refaites la vérification au même volume.</string>
 
