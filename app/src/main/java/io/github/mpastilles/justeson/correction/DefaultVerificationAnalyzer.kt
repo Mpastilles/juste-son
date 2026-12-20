@@ -30,7 +30,7 @@ class DefaultVerificationAnalyzer(
 
     override fun verify(correction: Correction, points: List<WeightedPoint>): VerificationResult {
         val usable = points.filter { PointIssue.NO_SIGNAL !in it.result.issues && it.weight > 0.0 }
-        require(usable.isNotEmpty()) { "Aucun point exploitable" }
+        if (usable.isEmpty()) throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.NO_USABLE_POINT)
         val freqs = correction.freqsHz
         val normalized = usable.map { FrequencyResponse(it.result.freqsHz, it.result.levelDb).normalized() }
         val mean = SpatialAverage.average(normalized, usable.map { it.weight }).mean

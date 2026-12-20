@@ -41,7 +41,7 @@ private class StoreMicCalibration(private val ctx: Context) : MicCalibrationAcce
         when (val r = ImportHub.importer.import(fileName, text, ImportFormat.MIC_CALIBRATION)) {
             is ImportResult.Calibration -> MicCalibrationStore.save(ctx, r, fileName)
             is ImportResult.Failure -> throw IllegalArgumentException(r.message)
-            else -> throw IllegalArgumentException("Ce fichier n'est pas une calibration de micro.")
+            else -> throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.NOT_A_CALIBRATION)
         }
     }
 

@@ -28,7 +28,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
     override fun analyse(points: List<WeightedPoint>, target: TargetKind, mode: MeasureMode): RoomResult {
         // A point without a detected sweep has no curve; the others remain the user's choice.
         val usable = points.filter { PointIssue.NO_SIGNAL !in it.result.issues && it.weight > 0.0 }
-        require(usable.isNotEmpty()) { "Aucun point exploitable" }
+        if (usable.isEmpty()) throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.NO_USABLE_POINT)
         val calibrated = usable.all { it.result.micCalibrated }
         val base = baseConfig(calibrated, usable)
         val band = reliableBand(base, usable)

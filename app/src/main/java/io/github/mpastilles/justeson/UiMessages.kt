@@ -19,6 +19,17 @@ import kotlin.math.roundToInt
  */
 object UiMessages {
 
+    /** Text of an error shown to the user: [AppError] in the app's language, otherwise the exception's message. */
+    fun error(ctx: Context, e: Throwable): String = when ((e as? AppError)?.reason) {
+        AppError.Reason.NO_USABLE_POINT -> ctx.getString(R.string.err_no_usable_point)
+        AppError.Reason.NOTHING_TO_VERIFY -> ctx.getString(R.string.err_nothing_to_verify)
+        AppError.Reason.NOT_A_CALIBRATION -> ctx.getString(R.string.imp_not_calibration)
+        AppError.Reason.DEVICE_NOT_FOUND -> ctx.getString(R.string.err_device_not_found)
+        AppError.Reason.PROFILE_NOT_FOUND -> ctx.getString(R.string.err_profile_not_found)
+        AppError.Reason.SAVE_FAILED -> ctx.getString(R.string.err_save_failed)
+        null -> e.message ?: e.javaClass.simpleName
+    }
+
     // --- Measured point (PointsActivity) ---
 
     /** Message for a point to redo. Without structured data (old results, demo), the engine's French text. */

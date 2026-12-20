@@ -249,6 +249,11 @@
     <string name="result_other_output">Cette mesure a été faite sur %1$s, mais la sortie actuelle est %2$s. Reconnectez l’appareil mesuré pour enregistrer sa correction.</string>
     <string name="result_mixed_outputs">Les points n’ont pas tous été mesurés sur la même sortie : refaites la mesure sur un seul appareil.</string>
     <string name="measure_session_lost">La mesure a été interrompue : l’app a été fermée par le système. Recommencez-la.</string>
+    <string name="err_no_usable_point">aucun point exploitable</string>
+    <string name="err_nothing_to_verify">aucune correction à vérifier</string>
+    <string name="err_device_not_found">appareil introuvable</string>
+    <string name="err_profile_not_found">profil introuvable</string>
+    <string name="err_save_failed">le fichier n’a pas pu être écrit</string>
     <string name="result_unidentified">Impossible d’identifier la sortie audio actuelle (appareil Bluetooth sans adresse lisible). Autorisez l’accès Bluetooth dans « Mes appareils », puis réessayez.</string>
     <string name="device_title">Appareil</string>
     <string name="device_missing">Cet appareil n’existe plus.</string>

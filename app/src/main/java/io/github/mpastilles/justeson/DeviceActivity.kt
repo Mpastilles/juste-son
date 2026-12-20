@@ -126,7 +126,7 @@ class DeviceActivity : LocalizedActivity() {
         try {
             synchronized(registry) { registry.get(key)?.let { registry.save(f(it)) } }
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
         }
         DeviceActions.requestRefresh(this)
         refresh()

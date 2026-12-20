@@ -387,7 +387,7 @@ class CorrectionActivity : LocalizedActivity() {
         try {
             store.save(n)
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
             return
         }
         saved = n
@@ -457,7 +457,7 @@ class CorrectionActivity : LocalizedActivity() {
             contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
             Toast.makeText(this, R.string.corr_exported, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.corr_export_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.corr_export_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
         }
     }
 

@@ -211,7 +211,7 @@ class ImportActivity : LocalizedActivity() {
         try {
             @Suppress("DEPRECATION") startActivityForResult(i, REQ_PICK)
         } catch (e: Exception) {
-            showError(getString(R.string.imp_err_read, e.message ?: e.javaClass.simpleName))
+            showError(getString(R.string.imp_err_read, UiMessages.error(this, e)))
         }
     }
 
@@ -239,7 +239,7 @@ class ImportActivity : LocalizedActivity() {
                 if (bytes == null) Triple(name, "", getString(R.string.imp_err_big, ImportLogic.MAX_FILE_BYTES / (1024 * 1024)))
                 else Triple(name, decodeImportedText(bytes), null)
             } catch (e: Throwable) {
-                Triple("", "", getString(R.string.imp_err_read, e.message ?: e.javaClass.simpleName))
+                Triple("", "", getString(R.string.imp_err_read, UiMessages.error(this, e)))
             }
             // Profile backup (Settings → Export) chosen here by mistake: offer to restore it.
             val backup = if (outcome.third == null) runCatching { ProfileBackup.read(outcome.second) }.getOrNull() else null
@@ -253,7 +253,7 @@ class ImportActivity : LocalizedActivity() {
                 return@thread
             }
             val result = if (outcome.third == null) runCatching { ImportHub.importer.import(outcome.first, outcome.second) }
-                .getOrElse { ImportResult.Failure(it.message ?: it.javaClass.simpleName) } else null
+                .getOrElse { ImportResult.Failure(UiMessages.error(this, it)) } else null
             val detected = if (result != null && result !is ImportResult.Failure)
                 runCatching { ImportHub.importer.detect(outcome.first, outcome.second) }.getOrNull() else null
             main.post {
@@ -384,7 +384,7 @@ class ImportActivity : LocalizedActivity() {
                 if (destroyed || my != job) return@post
                 if (out is HeadphoneEqResult) showDesign(out) else {
                     val e = out as Throwable
-                    rmsView.text = getString(R.string.imp_err_design, e.message ?: e.javaClass.simpleName)
+                    rmsView.text = getString(R.string.imp_err_design, UiMessages.error(this, e))
                 }
             }
         }
@@ -427,7 +427,7 @@ class ImportActivity : LocalizedActivity() {
             Toast.makeText(this, R.string.imp_mic_saved, Toast.LENGTH_LONG).show()
             finish()
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.imp_save_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.imp_save_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -506,7 +506,7 @@ class ImportActivity : LocalizedActivity() {
             synchronized(registry) {
                 val existing = registry.get(key)
                 val device = existing ?: run {
-                    val o = DeviceActions.currentOutput(this)?.takeIf { it.key == key } ?: throw IllegalStateException("appareil introuvable")
+                    val o = DeviceActions.currentOutput(this)?.takeIf { it.key == key } ?: throw AppError(AppError.Reason.DEVICE_NOT_FOUND)
                     KnownDevice(key, o.name, null, emptyList(), null, true, System.currentTimeMillis())
                 }
                 val category = device.category ?: chosenCategory ?: ImportLogic.categoryToSave(null, (imported as? ImportResult.Response)?.let { target })
@@ -515,7 +515,7 @@ class ImportActivity : LocalizedActivity() {
                 registry.save(next)
             }
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.imp_save_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.imp_save_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
             return
         }
         // Only once really saved: on failure, leaving the screen must still remove the preview.

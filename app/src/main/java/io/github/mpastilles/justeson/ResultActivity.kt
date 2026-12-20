@@ -141,7 +141,7 @@ class ResultActivity : LocalizedActivity() {
         infoView.text = ""
         levelView.text = ""
         levelOkBtn.visibility = View.GONE
-        statusView.text = getString(R.string.result_error, e.message ?: e.javaClass.simpleName)
+        statusView.text = getString(R.string.result_error, UiMessages.error(this, e))
         statusView.setTextColor(getColor(R.color.js_error))
     }
 
@@ -218,7 +218,7 @@ class ResultActivity : LocalizedActivity() {
             )
             DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name, 0).substringBeforeLast(" "), System.currentTimeMillis())
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
             return
         }
         if (added == null) {

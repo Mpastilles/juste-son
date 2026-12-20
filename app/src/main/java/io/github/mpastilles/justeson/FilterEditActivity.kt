@@ -104,7 +104,7 @@ class FilterEditActivity : LocalizedActivity() {
         try {
             store.save(n)
         } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
             return
         }
         if (DeviceActions.isLive(this, intent) && EqEngine.enabled) CorrectionHub.applyLive(n)

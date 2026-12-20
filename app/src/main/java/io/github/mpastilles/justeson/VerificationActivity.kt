@@ -64,7 +64,7 @@ class VerificationActivity : LocalizedActivity() {
     private fun compute() {
         val c = MeasureSession.verification
         val points = MeasureSession.entries.filter { it.valid }.map { WeightedPoint(it.slot.id.name, it.result!!, it.weight) }
-        if (c == null) { fail(IllegalStateException("aucune correction à vérifier")); return }
+        if (c == null) { fail(AppError(AppError.Reason.NOTHING_TO_VERIFY)); return }
         thread(name = "verification") {
             val r = try { CorrectionHub.verifier.verify(c, points) } catch (e: Throwable) { e }
             main.post {
@@ -75,7 +75,7 @@ class VerificationActivity : LocalizedActivity() {
     }
 
     private fun fail(e: Throwable) {
-        statusView.text = getString(R.string.verif_error, e.message ?: e.javaClass.simpleName)
+        statusView.text = getString(R.string.verif_error, UiMessages.error(this, e))
         statusView.setTextColor(getColor(R.color.js_error))
     }
 

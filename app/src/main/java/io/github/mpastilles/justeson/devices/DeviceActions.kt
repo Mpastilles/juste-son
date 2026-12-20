@@ -184,8 +184,8 @@ class ProfileStore(private val registry: DeviceRegistry, private val key: Device
 
     override fun save(correction: Correction) {
         synchronized(registry) {
-            val d = registry.get(key) ?: throw IllegalStateException("appareil introuvable")
-            if (d.profiles.none { it.id == profileId }) throw IllegalStateException("profil introuvable")
+            val d = registry.get(key) ?: throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.DEVICE_NOT_FOUND)
+            if (d.profiles.none { it.id == profileId }) throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.PROFILE_NOT_FOUND)
             registry.save(d.copy(profiles = d.profiles.map { if (it.id == profileId) it.copy(correction = correction) else it }))
         }
     }

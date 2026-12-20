@@ -232,7 +232,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
-            fail(run, context.getString(R.string.rec_err_measure_failed, e.message ?: e.javaClass.simpleName))
+            fail(run, context.getString(R.string.rec_err_measure_failed, io.github.mpastilles.justeson.UiMessages.error(context, e)))
         } finally {
             synchronized(run.lock) { releaseTrack(run) }
             for (fx in effects) runCatching { fx.release() }

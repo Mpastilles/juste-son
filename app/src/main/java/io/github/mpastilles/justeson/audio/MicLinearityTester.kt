@@ -188,7 +188,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(TAG, "échec du test du micro", e)
-            fail(run, context.getString(R.string.rec_err_test_failed, e.message ?: e.javaClass.simpleName))
+            fail(run, context.getString(R.string.rec_err_test_failed, io.github.mpastilles.justeson.UiMessages.error(context, e)))
         } finally {
             synchronized(run.lock) { releaseTrack(run) }
             for (fx in effects) runCatching { fx.release() }

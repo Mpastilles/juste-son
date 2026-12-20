@@ -249,6 +249,11 @@
     <string name="result_other_output">This measurement was made on %1$s, but the current output is %2$s. Reconnect the measured device to save its correction.</string>
     <string name="result_mixed_outputs">The points were not all measured on the same output: measure again on a single device.</string>
     <string name="measure_session_lost">The measurement was interrupted: the app was closed by the system. Please start it again.</string>
+    <string name="err_no_usable_point">no usable point</string>
+    <string name="err_nothing_to_verify">no correction to verify</string>
+    <string name="err_device_not_found">device not found</string>
+    <string name="err_profile_not_found">profile not found</string>
+    <string name="err_save_failed">the file could not be written</string>
     <string name="result_unidentified">The current audio output cannot be identified (Bluetooth device with no readable address). Allow Bluetooth access in “My devices”, then try again.</string>
     <string name="device_title">Device</string>
     <string name="device_missing">This device no longer exists.</string>

@@ -165,7 +165,7 @@ class SettingsActivity : LocalizedActivity() {
                     }
                 }
             } catch (e: Throwable) {
-                getString(R.string.imp_err_read, e.message ?: e.javaClass.simpleName) to false
+                getString(R.string.imp_err_read, UiMessages.error(this, e)) to false
             }
             main.post {
                 if (destroyed) return@post
@@ -184,7 +184,7 @@ class SettingsActivity : LocalizedActivity() {
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 getString(R.string.set_backup_exported, devices.size, devices.sumOf { it.profiles.size })
             } catch (e: Throwable) {
-                getString(R.string.set_backup_error, e.message ?: e.javaClass.simpleName)
+                getString(R.string.set_backup_error, UiMessages.error(this, e))
             }
             main.post { if (!destroyed) Toast.makeText(this, msg, Toast.LENGTH_LONG).show() }
         }

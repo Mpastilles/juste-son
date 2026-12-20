@@ -18,7 +18,7 @@ class FileCorrectionStore(private val file: File) : CorrectionStore {
         tmp.writeText(CorrectionCodec.encode(correction), Charsets.UTF_8)
         if (!tmp.renameTo(file)) {
             file.delete()
-            check(tmp.renameTo(file)) { "enregistrement impossible" }
+            if (!tmp.renameTo(file)) throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.SAVE_FAILED)
         }
     }
 
