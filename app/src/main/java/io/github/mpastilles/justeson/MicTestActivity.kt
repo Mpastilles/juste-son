@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -25,6 +26,7 @@ import io.github.mpastilles.justeson.ui.setNoticeKind
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.nightBits
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
@@ -38,9 +40,11 @@ class MicTestActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var explainView: TextView
     private lateinit var detailsView: TextView
     private var running = false
+    private var shownNight = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shownNight = nightBits(resources.configuration)
         tester = MicLinearityTester(this)
         val (sv, col) = screen()
         col.add(label(R.string.mic_title, 26f, bold = true))
@@ -172,6 +176,12 @@ class MicTestActivity : LocalizedActivity(), MicLinearityRunner.Listener {
 
     override fun onError(message: String) {
         showError(message)
+    }
+
+    // Light/dark switch: new colours, but never by cutting a sound (uiMode is handled here, see nightBits).
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (nightBits(newConfig) != shownNight && !running) recreate()
     }
 
     override fun onPause() {

@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -29,6 +30,13 @@ fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toIn
 
 /** Palette colour (light or dark depending on the current theme). */
 fun Context.col(res: Int): Int = getColor(res)
+
+/**
+ * Light/dark bits of [c]. The screens that play a sound handle `uiMode` themselves (manifest), so that a light/dark
+ * switch does not cut the sound: they compare these bits with those of their creation and call `recreate()` only
+ * when no sound is playing (until then they keep their colours).
+ */
+fun nightBits(c: Configuration): Int = c.uiMode and Configuration.UI_MODE_NIGHT_MASK
 
 /** Spacing of the 8 dp grid: brings any value to the closest step (0, 4, 8, 16, 24, 32). */
 fun gridDp(v: Int): Int = when {

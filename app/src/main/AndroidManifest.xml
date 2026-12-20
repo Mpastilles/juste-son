@@ -36,8 +36,8 @@
             </intent-filter>
         </activity>
         <activity android:name=".MeasureSetupActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_measure" />
-        <activity android:name=".LevelCheckActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/level_title" />
-        <activity android:name=".PointsActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_measure" />
+        <activity android:name=".LevelCheckActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:exported="false" android:label="@string/level_title" />
+        <activity android:name=".PointsActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:exported="false" android:label="@string/home_measure" />
         <activity android:name=".ResultActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/result_title" />
         <activity android:name=".DevicesActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/dev_title" />
         <activity android:name=".DeviceActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/device_title" />
@@ -46,7 +46,7 @@
         <activity android:name=".ImportActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/imp_title" />
         <activity android:name=".SettingsActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/set_title" />
         <activity android:name=".VerificationActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/verif_title" />
-        <activity android:name=".MicTestActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_mic" />
+        <activity android:name=".MicTestActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:exported="false" android:label="@string/home_mic" />
         <activity android:name=".EqTestActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_eq" />
 
         <service

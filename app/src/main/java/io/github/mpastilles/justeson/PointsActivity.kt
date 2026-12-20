@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -35,6 +36,7 @@ import io.github.mpastilles.justeson.ui.asStop
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.nightBits
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
@@ -63,10 +65,12 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
 
     private var current = 0
     private var measuring = false
+    private var shownNight = 0
     private val entries get() = MeasureSession.entries
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shownNight = nightBits(resources.configuration)
         measurer = SweepPointMeasurer(this)
         val (sv, col) = screen()
         header = col.add(label(size = 18f, bold = true)) as TextView
@@ -278,6 +282,12 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private fun openResult() {
         val target = if (MeasureSession.verification != null) VerificationActivity::class.java else ResultActivity::class.java
         startActivity(Intent(this, target))
+    }
+
+    // Light/dark switch: new colours, but never by cutting a sound (uiMode is handled here, see nightBits).
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (nightBits(newConfig) != shownNight && !measuring) recreate()
     }
 
     override fun onPause() {

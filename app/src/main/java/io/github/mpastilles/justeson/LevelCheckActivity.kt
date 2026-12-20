@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
@@ -26,6 +27,7 @@ import io.github.mpastilles.justeson.ui.asValue
 import io.github.mpastilles.justeson.ui.Countdown
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.nightBits
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
@@ -41,9 +43,11 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var levelView: TextView
     private lateinit var adviceView: TextView
     private var running = false
+    private var shownNight = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shownNight = nightBits(resources.configuration)
         tester = MicLinearityTester(this)
         val (sv, col) = screen()
         col.add(label(R.string.level_title, 26f, bold = true))
@@ -150,6 +154,12 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         levelView.setTextColor(getColor(R.color.js_error))
         levelView.setText(R.string.mic_error)
         adviceView.text = message
+    }
+
+    // Light/dark switch: new colours, but never by cutting a sound (uiMode is handled here, see nightBits).
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (nightBits(newConfig) != shownNight && !running) recreate()
     }
 
     override fun onPause() {
