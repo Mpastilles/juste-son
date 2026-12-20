@@ -28,13 +28,14 @@ connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la co
 <p align="center">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="23%" alt="Accueil : sortie audio actuelle, profil chargé, correction automatique">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="23%" alt="Préparer la mesure : pièce ou voiture, courbe cible, nombre de points, conseils de placement">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_appareils.png" width="23%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_profil.png" width="23%" alt="Profil de correction : intensité, écoute avant / après, son visé">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="23%" alt="Mesure : plan des emplacements autour de la place d’écoute, poids du point">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_appareils.png" width="23%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_courbes.png" width="23%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée, filtres">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_import.png" width="23%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_reglages.png" width="23%" alt="Réglages : langue, calibration du micro, sauvegarde des profils">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_profil.png" width="23%" alt="Profil de correction : intensité, écoute avant / après, son visé">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_courbes.png" width="23%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée, filtres">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_import.png" width="23%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/8_reglages.png" width="23%" alt="Réglages : langue, calibration du micro, sauvegarde des profils">
 </p>
 
 ## Pourquoi

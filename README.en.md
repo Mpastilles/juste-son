@@ -28,13 +28,14 @@ A verification measurement shows, with numbers, what the correction actually cha
 <p align="center">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="23%" alt="Home: current audio output, loaded profile, automatic correction">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="23%" alt="Measurement setup: room or car, target curve, number of points, placement tips">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_appareils.png" width="23%" alt="My devices: each device with its profile and correction curve">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_profil.png" width="23%" alt="Correction profile: intensity, before / after listening, target sound">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="23%" alt="Measurement: map of the spots around the listening position, point weight">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_appareils.png" width="23%" alt="My devices: each device with its profile and correction curve">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_courbes.png" width="23%" alt="Measured, target, correction and expected result curves, corrected band, filters">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_import.png" width="23%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_reglages.png" width="23%" alt="Settings: language, microphone calibration, profile backup">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_profil.png" width="23%" alt="Correction profile: intensity, before / after listening, target sound">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_courbes.png" width="23%" alt="Measured, target, correction and expected result curves, corrected band, filters">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_import.png" width="23%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/8_reglages.png" width="23%" alt="Settings: language, microphone calibration, profile backup">
 </p>
 
 <p align="center"><sub>Screenshots of the French interface; the app is fully available in English.</sub></p>
