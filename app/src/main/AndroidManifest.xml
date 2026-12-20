@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
+    <!-- Le Bluetooth ne sert qu'à reconnaître les appareils : l'app s'installe aussi sans. -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
     <application
         android:name=".JusteSonApp"
         android:allowBackup="false"
