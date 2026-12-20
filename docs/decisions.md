@@ -288,3 +288,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   l'APK GitHub à celle de F-Droid sans désinstaller).
 - Risque : si F-Droid n'obtient pas exactement les mêmes octets (JDK, build-tools…), la version n'est pas
   publiée tant que la différence n'est pas corrigée.
+
+### D44. Anglais comme langue de repli — Décidé par Mathias (20/12/2026)
+- L'app suit toujours la langue du téléphone : français sur un téléphone en français, anglais sinon (allemand,
+  espagnol, italien… compris). Avant, le français servait de repli. Le choix dans Réglages → Langue est inchangé.
+- En pratique : `values/` contient l'anglais, `values-fr/` le français, `unqualifiedResLocale=en`.
+- Autre option écartée : l'anglais partout, même sur un téléphone en français.

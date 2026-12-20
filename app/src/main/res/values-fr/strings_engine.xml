@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Textes du moteur (service de bascule, sprint 4). Fichier séparé de strings.xml (interface). -->
+<resources>
+    <string name="eng_unknown_name">Sortie audio</string>
+    <string name="eng_no_output">aucune sortie</string>
+    <string name="eng_channel_switch">Correction automatique</string>
+    <string name="eng_channel_new">Nouveaux appareils</string>
+    <string name="eng_notif_on">Correction : %1$s · %2$s</string>
+    <string name="eng_notif_off">Aucune correction pour %1$s</string>
+    <string name="eng_notif_bypass">Correction suspendue pendant la mesure</string>
+    <string name="eng_action_disable">Désactiver</string>
+    <string name="eng_action_change">Changer de profil</string>
+    <string name="eng_action_pause">Mettre en pause</string>
+    <string name="eng_new_title">Nouvel appareil : %1$s</string>
+    <string name="eng_new_text">Choisir sa catégorie et son profil.</string>
+    <!-- Sprint 5 (US-16) : état de la calibration du micro, à côté de result_uncalibrated (RoomResult.micCalibrated). -->
+    <string name="eng_mic_calibrated">Micro calibré : correction de %1$s Hz à %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Calibration du micro : %1$s</string>
+    <string name="eng_autoeq_attribution">Courbes cibles : AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licence MIT.</string>
+</resources>
