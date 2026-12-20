@@ -50,7 +50,7 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash, PC 
 ```
 
 - Tout changement passe ces trois tâches avant d'être proposé.
-- `:app:lintDebug` signale 3 erreurs anciennes (faux positifs connus) : ne pas en ajouter.
+- `:app:lintDebug` passe sans erreur (les 3 faux positifs connus sont neutralisés avec leur raison en commentaire) : ne pas en ajouter.
 - La version publiée (`:app:assembleRelease`) est construite non signée et reproductible ; la signature se
   fait à part (docs/signature.md).
 

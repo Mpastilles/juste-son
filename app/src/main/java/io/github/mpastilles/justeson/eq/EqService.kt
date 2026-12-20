@@ -185,6 +185,9 @@ class EqService : Service() {
         super.onDestroy()
     }
 
+    // API 33+: RECEIVER_EXPORTED is given. The branch without flag only runs on API 28–32, where the flag
+    // does not exist yet; lint does not take the version test into account.
+    @android.annotation.SuppressLint("UnspecifiedRegisterReceiverFlag")
     private fun registerSessions() {
         if (sessionsRegistered) return
         // ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION is an implicit broadcast: dynamic receiver required.

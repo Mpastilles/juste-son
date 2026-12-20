@@ -118,6 +118,9 @@ object OutputGuard {
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     /** Class declared by the Bluetooth device ([BluetoothClass.Device]), null if unreadable (permission, masked address…). */
+    // The permission is checked on the first line (hasBluetoothPermission), which lint cannot follow;
+    // a SecurityException is caught anyway.
+    @android.annotation.SuppressLint("MissingPermission")
     fun bluetoothClass(context: Context, address: String): Int? {
         if (!hasBluetoothPermission(context) || address.isEmpty()) return null
         return try {

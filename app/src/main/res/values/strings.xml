@@ -170,7 +170,7 @@
     <string name="corr_info">Measured on %1$s</string>
     <string name="corr_info_output">Measured on %1$s · output: %2$s</string>
     <string name="corr_intensity">Intensity: %1$d %%</string>
-    <string name="corr_intensity_hint">100 % applies the whole calculated correction; 0 % leaves the sound unchanged.</string>
+    <string name="corr_intensity_hint" formatted="false">100 % applies the whole calculated correction; 0 % leaves the sound unchanged.</string>
     <string name="corr_ab_hold">Hold to listen without correction (before)</string>
     <string name="corr_ab_hint">Release to hear the corrected sound again (after).</string>
     <string name="corr_filters_title">Correction filters</string>
