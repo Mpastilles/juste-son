@@ -78,7 +78,8 @@ class DeviceActivity : LocalizedActivity() {
             textSize = 16f
             setTextColor(getColor(R.color.js_text))
             minHeight = dp(48)
-            setOnCheckedChangeListener { _, on -> if (!updating) setEnabled(on) }
+            // Not setEnabled(): inside apply it would be the Switch's own View.setEnabled (greyed out, device unchanged).
+            setOnCheckedChangeListener { _, on -> if (!updating) setDeviceEnabled(on) }
         }
         val enabledCard = card()
         enabledCard.addView(enabledSwitch)
@@ -224,7 +225,7 @@ class DeviceActivity : LocalizedActivity() {
         promptText(R.string.device_rename_title, d.name) { n -> change { it.copy(name = n) } }
     }
 
-    private fun setEnabled(on: Boolean) = change { it.copy(enabled = on) }
+    private fun setDeviceEnabled(on: Boolean) = change { it.copy(enabled = on) }
 
     private fun deleteProfile(id: String, name: String) {
         AlertDialog.Builder(this)
