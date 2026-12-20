@@ -62,9 +62,14 @@ object DeviceLogic {
      * Device type fixed by the recording (sprint 7, Mathias's request): as soon as a device has a
      * profile, its type follows from the way this profile was obtained (active profile, otherwise the first) and
      * is no longer editable. Null if the device has no profile (free type).
+     *
+     * A ready-made profile imported without a measurement (ParametricEQ, [ImportLogic.isProfileOnly]) says
+     * nothing about the device (its FLAT target is a convention): it is skipped, so importing one on a speaker
+     * no longer turns it into earbuds. Only such profiles: free type.
      */
     fun lockedCategory(d: KnownDevice): DeviceCategory? {
-        val c = (d.activeProfile ?: d.profiles.firstOrNull())?.correction ?: return null
+        fun informative(p: DeviceProfile) = !io.github.mpastilles.justeson.imports.ImportLogic.isProfileOnly(p.correction)
+        val c = (d.activeProfile?.takeIf { informative(it) } ?: d.profiles.firstOrNull { informative(it) })?.correction ?: return null
         val cur = d.category
         return when (c.mode) {
             MeasureMode.CAR -> DeviceCategory.CAR
