@@ -19,6 +19,12 @@ import kotlin.math.roundToInt
  */
 object UiMessages {
 
+    /** Test sound stopped because the output changed while it played: earphones/headphones or another output. */
+    fun outputChanged(ctx: Context, now: io.github.mpastilles.justeson.safety.OutputGuard.OutputInfo): String =
+        if (now.decision == io.github.mpastilles.justeson.safety.OutputGuard.Decision.BLOCKED_HEADPHONES)
+            ctx.getString(R.string.mic_err_headphones, now.name)
+        else ctx.getString(R.string.measure_output_changed, now.name)
+
     /** Text of an error shown to the user: [AppError] in the app's language, otherwise the exception's message. */
     fun error(ctx: Context, e: Throwable): String = when ((e as? AppError)?.reason) {
         AppError.Reason.NO_USABLE_POINT -> ctx.getString(R.string.err_no_usable_point)

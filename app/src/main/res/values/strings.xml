@@ -248,6 +248,7 @@
     <string name="bt_perm_banner">Bluetooth permission missing: without it, your Bluetooth devices may not be recognised and automatic switching may not work.</string>
     <string name="result_other_output">This measurement was made on %1$s, but the current output is %2$s. Reconnect the measured device to save its correction.</string>
     <string name="result_mixed_outputs">The points were not all measured on the same output: measure again on a single device.</string>
+    <string name="measure_output_changed">The audio output changed during the sound (now: %1$s). The sound was stopped: measure again on the device to correct.</string>
     <string name="measure_session_lost">The measurement was interrupted: the app was closed by the system. Please start it again.</string>
     <string name="err_no_usable_point">no usable point</string>
     <string name="err_nothing_to_verify">no correction to verify</string>

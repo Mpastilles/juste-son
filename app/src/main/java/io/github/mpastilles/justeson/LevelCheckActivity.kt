@@ -19,6 +19,7 @@ import io.github.mpastilles.justeson.flow.LevelGuide
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.PointConfig
+import io.github.mpastilles.justeson.safety.OutputChangeWatch
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
@@ -78,6 +79,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         return true
     }
 
+    private val outputWatch by lazy { OutputChangeWatch(this) }
+
     private fun begin() {
         if (running) return
         if (headphonesBlocked()) return
@@ -106,9 +109,15 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         // The level test is always done without correction: it sets the speaker volume.
         CorrectionHub.beginMeasure(false)
         tester.start(this)
+        // Output changed while the tones play (earphones taking over…): stopped at once.
+        outputWatch.start(OutputGuard.current(this)) { now ->
+            stopTest(false)
+            adviceView.text = UiMessages.outputChanged(this, now)
+        }
     }
 
     private fun stopTest(user: Boolean) {
+        outputWatch.stop()
         countdown.cancel()
         nowBtn.visibility = View.GONE
         CorrectionHub.endMeasure()
@@ -124,6 +133,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     private fun goToPoints() {
+        outputWatch.stop()
         countdown.cancel()
         CorrectionHub.endMeasure()
         tester.stop()
@@ -187,6 +197,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     override fun onDestroy() {
+        outputWatch.stop()
         countdown.cancel()
         CorrectionHub.endMeasure()
         tester.stop()

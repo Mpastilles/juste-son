@@ -25,6 +25,7 @@ import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.PointMeasurer
 import io.github.mpastilles.justeson.measure.PointResult
 import io.github.mpastilles.justeson.measure.SweepPointMeasurer
+import io.github.mpastilles.justeson.safety.OutputChangeWatch
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
@@ -68,6 +69,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
 
     private var current = 0
     private var measuring = false
+    private val outputWatch by lazy { OutputChangeWatch(this) }
     private var shownNight = 0
     private val entries get() = MeasureSession.entries
 
@@ -256,14 +258,21 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         refresh()
         CorrectionHub.beginMeasure(MeasureSession.verification != null)
         measurer.start(MeasureSession.pointConfig(), this)
+        // Output changed while the sound plays (earphones taking over…): stopped at once, point to redo.
+        outputWatch.start(out) { now ->
+            stopMeasure(false)
+            errorView.text = UiMessages.outputChanged(this, now)
+        }
     }
 
     private fun endMeasuring() {
+        outputWatch.stop()
         measuring = false
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     private fun stopMeasure(user: Boolean) {
+        outputWatch.stop()
         countdown.cancel()
         CorrectionHub.endMeasure()
         measurer.stop()
@@ -320,6 +329,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     }
 
     override fun onDestroy() {
+        outputWatch.stop()
         // Not initialized when the screen closed itself at creation (session lost).
         if (::countdown.isInitialized) countdown.cancel()
         CorrectionHub.endMeasure()
