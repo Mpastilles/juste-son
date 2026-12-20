@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson.flow
 
 import io.github.mpastilles.justeson.correction.Correction
+import io.github.mpastilles.justeson.devices.DeviceKey
 import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.measure.DefaultRoomAnalyzer
 import io.github.mpastilles.justeson.measure.MeasureMode
@@ -22,6 +23,10 @@ class PointEntry(val slot: PointSlot) {
      */
     var volumeConfirmed: Boolean = false
     var weight: Double = slot.defaultWeight
+
+    /** Audio output the point was played on (set when its sound starts); null = not identified. */
+    var outputKey: DeviceKey? = null
+    var outputName: String = ""
     val valid: Boolean get() = result?.ok == true
     val failed: Boolean get() = result?.ok == false
 }
@@ -73,6 +78,28 @@ object MeasureSession {
     }
 
     val validCount: Int get() = entries.count { it.valid }
+
+    /** Whether the computed correction may be saved on the current output (see [outputMatch]). */
+    enum class OutputMatch { SAME, OTHER, MIXED }
+
+    /**
+     * Compares the outputs the valid points were played on with the [current] one, so that the correction
+     * of a speaker is never saved on another device (speaker switched off between the measurement and
+     * « Apply »). SAME when no point has an identified output: nothing to compare (previous behaviour).
+     * [measuredName] gives the name of the measured output.
+     */
+    fun outputMatch(current: DeviceKey?): OutputMatch {
+        val keys = entries.filter { it.valid }.mapNotNull { it.outputKey }.distinct()
+        return when {
+            keys.isEmpty() -> OutputMatch.SAME
+            keys.size > 1 -> OutputMatch.MIXED
+            keys.single() != current -> OutputMatch.OTHER
+            else -> OutputMatch.SAME
+        }
+    }
+
+    /** Name of the output the valid points were played on (the last one if several), or null. */
+    fun measuredName(): String? = entries.lastOrNull { it.valid && it.outputKey != null }?.outputName
 
     /**
      * Volume check of point [index] (warning only, see [LevelConsistency]): signed deviation (dB) of its

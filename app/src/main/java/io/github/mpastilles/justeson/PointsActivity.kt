@@ -248,6 +248,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
             errorView.text = getString(R.string.mic_err_headphones, out.name)
             return
         }
+        entries[current].outputKey = io.github.mpastilles.justeson.devices.DeviceActions.currentKey(this)
+        entries[current].outputName = out.name
         stepView.setText(R.string.step_preparing)
         refresh()
         CorrectionHub.beginMeasure(MeasureSession.verification != null)

@@ -155,7 +155,7 @@ class ResultActivity : LocalizedActivity() {
         chart.setData(r)
         copyBtn.visibility = View.VISIBLE
         applyBtn.visibility = View.VISIBLE
-        applyNote.text = getString(R.string.result_apply_replace, OutputGuard.current(this).name)
+        applyNote.text = getString(R.string.result_apply_replace, MeasureSession.measuredName() ?: OutputGuard.current(this).name)
         applyNote.visibility = View.VISIBLE
         val l = Locale.getDefault()
         fun f(v: Double) = String.format(l, "%.1f", v)
@@ -197,10 +197,22 @@ class ResultActivity : LocalizedActivity() {
 
     private fun saveAndOpen() {
         val r = result ?: return
+        // The correction belongs to the measured output: never saved on another one (speaker switched off…).
+        when (MeasureSession.outputMatch(DeviceActions.currentKey(this))) {
+            MeasureSession.OutputMatch.SAME -> {}
+            MeasureSession.OutputMatch.OTHER -> {
+                Toast.makeText(this, getString(R.string.result_other_output, MeasureSession.measuredName().orEmpty(), OutputGuard.current(this).name), Toast.LENGTH_LONG).show()
+                return
+            }
+            MeasureSession.OutputMatch.MIXED -> {
+                Toast.makeText(this, R.string.result_mixed_outputs, Toast.LENGTH_LONG).show()
+                return
+            }
+        }
         val added = try {
             val c = FilterConversion.correctionOf(
                 r, MeasureSession.mode, target, MeasureSession.entries.size,
-                OutputGuard.current(this).name, System.currentTimeMillis(),
+                MeasureSession.measuredName() ?: OutputGuard.current(this).name, System.currentTimeMillis(),
             )
             DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name, 0).substringBeforeLast(" "), System.currentTimeMillis())
         } catch (e: Exception) {
