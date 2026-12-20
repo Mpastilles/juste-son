@@ -2,7 +2,7 @@
 
 Chaque décision qui engage le projet est notée ici : ce qui a été choisi, pourquoi, les autres
 options et qui a tranché. Statuts : **Validée** (Mathias a tranché), **À valider** (proposée par
-Claude, en attente de Mathias), **Remplacée**.
+l'agent, en attente de Mathias), **Remplacée**.
 
 ## Décisions prises pendant la spécification
 
@@ -16,7 +16,7 @@ Claude, en attente de Mathias), **Remplacée**.
 | D6 | Micro interne comme cas nominal (pas de micro calibré), limiteur du micro à neutraliser | Validée |
 | D7 | Nom du dépôt et de l'app : `juste-son`, privé au départ | Validée |
 
-## Décisions prises par Claude pendant le premier lot de code (à revoir)
+## Décisions prises par l'agent pendant le premier lot de code (à revoir)
 
 Ces choix ont été faits avant que les règles de travail soient fixées. Ils sont réversibles.
 
@@ -138,8 +138,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Les 27 tests du sprint 0 passent sans modification avec cette chaîne.
 
 ### D22. Organisation du développement — Appliquée
-- Claude (Opus) supervise. Les parties d'interface, de plomberie Android et de CI sont confiées à
-  des sous-agents Sonnet ; les calculs acoustiques (test du micro, mesure, EQ) à des sous-agents Opus.
+- Un agent principal supervise. Les parties d'interface, de plomberie Android et de CI sont confiées à
+  des sous-agents ; les calculs acoustiques (test du micro, mesure, EQ) à des sous-agents plus capables.
 - Chaque fin de sprint, le superviseur vérifie lui-même le livrable sur le téléphone de Mathias par
   ADB (Ulefone Armor X31 Pro, Android 14) avec l'enceinte Bluetooth connectée.
 

@@ -25,9 +25,9 @@ Mesurer 5 à 9 points autour de la place d'écoute, voir la courbe moyenne et l'
 
 ## Organisation
 - Contrat partagé : `app/.../measure/MeasureContract.kt`.
-- Moteur acoustique (sous-agent Opus) : analyse d'un point, contrôles, dérive d'horloge, analyse
+- Moteur acoustique (sous-agent) : analyse d'un point, contrôles, dérive d'horloge, analyse
   multipoint et EQ, mesure audio sur le téléphone, test d'intégration sur enregistrement rejoué.
-- Interface (sous-agent Sonnet) : parcours guidé, schéma des positions, écran des courbes.
+- Interface (sous-agent) : parcours guidé, schéma des positions, écran des courbes.
 
 ## Validation
 Tu mesures ta Bose dans ta pièce ; deux mesures au même endroit donnent des courbes à moins de

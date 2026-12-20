@@ -26,8 +26,8 @@ contre l'écrêtage (gain d'entrée).
 
 ## Organisation
 - Contrats : `dsp/.../AndroidEq.kt`, `app/.../correction/CorrectionContract.kt`.
-- Moteur (sous-agent Opus) : traduction en bandes, `EqEngine` réel, analyse de vérification.
-- Interface (sous-agent Sonnet) : écran de correction, édition, enregistrement, export, parcours de
+- Moteur (sous-agent) : traduction en bandes, `EqEngine` réel, analyse de vérification.
+- Interface (sous-agent) : écran de correction, édition, enregistrement, export, parcours de
   vérification, service.
 
 ## Validation

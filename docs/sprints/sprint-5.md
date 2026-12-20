@@ -22,9 +22,9 @@ Rendre des écouteurs neutres à partir d'une mesure importée.
 
 ## Organisation
 - Contrat : `dsp/.../ImportContract.kt` ; `MeasureMode.IMPORT` et cibles casque dans `TargetKind`.
-- Moteur (sous-agent Opus) : lecteurs de fichiers, cibles, calcul de l'EQ casque, calibration micro
+- Moteur (sous-agent) : lecteurs de fichiers, cibles, calcul de l'EQ casque, calibration micro
   dans la chaîne de mesure.
-- Interface (sous-agent Sonnet) : écran d'import, choix de la cible et de l'appareil, gestion de la
+- Interface (sous-agent) : écran d'import, choix de la cible et de l'appareil, gestion de la
   calibration, mentions AutoEq.
 
 ## Validation

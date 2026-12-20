@@ -18,9 +18,9 @@ Chaque appareil a son profil, chargé tout seul.
 
 ## Organisation
 - Contrat : `app/.../devices/DeviceContract.kt`.
-- Moteur (sous-agent Opus) : sélection du profil, détection de la sortie et de sa fréquence,
+- Moteur (sous-agent) : sélection du profil, détection de la sortie et de sa fréquence,
   fondu, robustesse de l'effet session 0 aux changements de sortie, relance au démarrage.
-- Interface (sous-agent Sonnet) : registre des appareils, migration, écrans Appareils et profils,
+- Interface (sous-agent) : registre des appareils, migration, écrans Appareils et profils,
   notifications, enregistrement d'une mesure sur l'appareil mesuré.
 
 ## Validation

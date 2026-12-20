@@ -14,11 +14,11 @@ début du code, puis valide le livrable à la fin du sprint.
 
 ## Cycle d'un sprint
 
-1. **Plan** : Claude propose l'objectif, les stories retenues, le livrable et la démo prévue
+1. **Plan** : l'agent propose l'objectif, les stories retenues, le livrable et la démo prévue
    (`sprints/sprint-N.md`). Mathias valide, modifie ou refuse.
 2. **Réalisation** : une PR par story ou par fonctionnalité, avec le quoi et le pourquoi. Toute
    décision qui engage le projet est soumise à Mathias avant d'être appliquée.
-3. **Revue** : Claude présente le livrable, ce qui a été fait, ce qui ne l'a pas été et comment le
+3. **Revue** : l'agent présente le livrable, ce qui a été fait, ce qui ne l'a pas été et comment le
    vérifier. Mathias valide le livrable ou demande des corrections.
 4. **Rétrospective** : ce qu'on garde, ce qu'on change pour le sprint suivant (quelques lignes).
 
