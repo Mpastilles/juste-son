@@ -247,8 +247,10 @@ class EqService : Service() {
     private fun applySelection(sel: Selection, eventMs: Long, force: Boolean) {
         val key = sel.output?.key
         val keyChanged = !appliedOnce || key != appliedKey
-        val same = !keyChanged && sel.fingerprint == appliedFingerprint
-        // Same device and same settings (re-read, name that changes…): nothing to redo on the sound.
+        // Same device and same settings (re-read, name that changes…): nothing to redo on the sound. Except on
+        // an explicit refresh ([force]): a live preview (CorrectionHub.applyLive) may have changed the sound
+        // without the service knowing, so the saved profile is always applied again.
+        val same = !force && !keyChanged && sel.fingerprint == appliedFingerprint
         if (!same) {
             if (keyChanged) {
                 // Fade in place; recreation only if requested (RECREATE_ON_OUTPUT_CHANGE) AND nothing is playing.
@@ -258,8 +260,6 @@ class EqService : Service() {
             } else {
                 EqEngine.crossfadeTo(sel.settings, FADE_MS)
             }
-        } else if (force) {
-            Log.d(EqEngine.TAG, "bascule : réglages inchangés")
         }
         appliedOnce = true
         appliedKey = key

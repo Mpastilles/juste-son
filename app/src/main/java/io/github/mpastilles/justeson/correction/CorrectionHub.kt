@@ -70,10 +70,20 @@ object CorrectionHub {
             computedSeq = target
             val todo = pending ?: return@post
             val settings = if (todo.active) mapperFor(outputSampleRate()).map(todo.profile, todo.intensity) else null
-            mainHandler.post { player.apply(settings) }
+            // Dropped if a newer request or a [cancelLive] came in the meantime.
+            mainHandler.post { if (target == pendingSeq) player.apply(settings) }
         }
     }
     @Volatile private var computedSeq = 0
+
+    /**
+     * Drops a live application still being computed or posted (main thread). Called before the service
+     * reapplies the saved profile, so that a late preview cannot land after it.
+     */
+    fun cancelLive() {
+        pending = null
+        ++pendingSeq
+    }
 
     /** Starts (or refreshes) the service that applies the saved correction. */
     fun startService(context: Context) {

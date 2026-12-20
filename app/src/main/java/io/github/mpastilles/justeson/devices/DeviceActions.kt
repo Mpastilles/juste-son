@@ -12,6 +12,7 @@ import android.os.Build
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.correction.CorrectionStore
+import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 import io.github.mpastilles.justeson.safety.OutputGuard
@@ -28,6 +29,7 @@ object DeviceActions {
 
     /** Asks the service to reapply (after a change of profile, intensity, enabling…). */
     fun requestRefresh(context: Context) {
+        CorrectionHub.cancelLive()  // a preview still in flight must not land after the saved profile
         if (EqService.isPaused(context)) return  // main switch paused: nothing restarts
         runCatching { context.startForegroundService(Intent(context, EqService::class.java).setAction(ACTION_REFRESH)) }
     }
