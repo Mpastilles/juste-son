@@ -26,10 +26,15 @@ connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la co
 [Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="23%" alt="Mes appareils : chaque appareil Bluetooth ou filaire avec son profil et sa courbe de correction">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="23%" alt="Profil de correction : courbes mesurée, cible et corrigée, filtres et intensité">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="23%" alt="Son visé : choix de la courbe cible (pièce, plate, voiture)">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="23%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="23%" alt="Accueil : sortie audio actuelle, profil chargé, correction automatique">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="23%" alt="Préparer la mesure : pièce ou voiture, courbe cible, nombre de points, conseils de placement">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_appareils.png" width="23%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_profil.png" width="23%" alt="Profil de correction : intensité, écoute avant / après, son visé">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_courbes.png" width="23%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée, filtres">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_import.png" width="23%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_reglages.png" width="23%" alt="Réglages : langue, calibration du micro, sauvegarde des profils">
 </p>
 
 ## Pourquoi
