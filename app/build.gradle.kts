@@ -7,8 +7,9 @@ plugins {
 
 // Signature de la version publiée (D34) : paramètres lus dans un fichier HORS du dépôt.
 // Chemin : variable d'environnement JUSTESON_KEYSTORE_PROPERTIES, sinon ~/.justeson/keystore.properties.
-// Clés : storeFile, storePassword, keyAlias, keyPassword. Sans fichier, la release est construite non signée
-// (F-Droid la signe lui-même). Voir docs/signature.md.
+// Clés : storeFile, storePassword, keyAlias, keyPassword. Sans fichier, la release est construite non signée,
+// puis signée à la main par Mathias avec apksigner ; F-Droid publie cette APK signée après avoir vérifié
+// qu'elle est identique à sa propre construction (D43). Voir docs/signature.md.
 val keystorePropertiesFile: File = System.getenv("JUSTESON_KEYSTORE_PROPERTIES")?.takeIf { it.isNotBlank() }?.let(::File)
     ?: File(System.getProperty("user.home"), ".justeson/keystore.properties")
 val keystoreProperties: Properties? = keystorePropertiesFile.takeIf { it.isFile }?.let { f ->

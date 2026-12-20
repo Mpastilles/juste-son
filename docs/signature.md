@@ -50,6 +50,29 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
 
 Résultat : `app/build/outputs/apk/release/app-release-unsigned.apk`.
 
+### Contrôle avant de signer : même APK que sous Linux
+
+F-Droid construit sous Linux, avec le JDK de son image Debian. Avant de signer, vérifiez que l'APK construite
+sous Windows est identique à une construction Linux du même commit. La CI GitHub (`.github/workflows/ci.yml`,
+Ubuntu, JDK Temurin 17) en produit une à chaque poussée sur `main` : téléchargez l'artefact `juste-son-apk`
+du passage de la CI sur ce commit (onglet Actions, connecté à GitHub), décompressez-le, puis comparez :
+
+```sh
+sha256sum app/build/outputs/apk/release/app-release-unsigned.apk ~/Downloads/juste-son-apk/app-release-unsigned.apk
+```
+
+Les deux empreintes doivent être égales. Sinon, ne signez pas : cherchez d'abord ce qui diffère (JDK,
+build-tools, fins de ligne…), car F-Droid refuserait cette version.
+
+Contrôles faits :
+
+| Commit | Windows (JDK 25.0.4.1 d'Android Studio) | Linux | Résultat |
+| --- | --- | --- | --- |
+| `5ba1c26` (20/12/2026) | `71de9ce2…030afc` | `71de9ce2…030afc` (deux constructions, revue F-Droid) | identiques |
+
+Depuis, Gradle n'impose plus de JDK 25 et tourne sur le JDK installé : la comparaison reste à faire pour le
+commit de la 1.0.0 (JDK 17 en CI), et son résultat à noter dans ce tableau.
+
 ## 3. La signer (vous seul)
 
 Dans PowerShell, à la racine du dépôt (remplacez `1.0.0` par la version) :
