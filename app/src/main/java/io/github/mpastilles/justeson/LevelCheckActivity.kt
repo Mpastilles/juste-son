@@ -19,6 +19,7 @@ import io.github.mpastilles.justeson.flow.LevelGuide
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.PointConfig
+import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
@@ -69,8 +70,17 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         setContentView(sv)
     }
 
+    /** Earphones or headphones on the output: no test sound (US-03, D45); message in the advice line. */
+    private fun headphonesBlocked(): Boolean {
+        val out = OutputGuard.current(this)
+        if (out.decision != OutputGuard.Decision.BLOCKED_HEADPHONES) return false
+        adviceView.text = getString(R.string.mic_err_headphones, out.name)
+        return true
+    }
+
     private fun begin() {
         if (running) return
+        if (headphonesBlocked()) return
         startBtn.asPrimary()
         running = true
         levelView.text = ""
@@ -86,6 +96,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
 
     /** End of the countdown: the test sound starts. */
     private fun startSound() {
+        // The output may have changed during the countdown.
+        if (headphonesBlocked()) { stopTest(false); return }
         nowBtn.visibility = View.GONE
         stepView.setText(R.string.step_preparing)
         // The level test is always done without correction: it sets the speaker volume.

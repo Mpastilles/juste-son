@@ -241,6 +241,13 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
 
     /** End of the countdown: the measurement sound starts. */
     private fun startSound() {
+        // The output may have changed during the countdown (earphones connected): no sweep in them.
+        val out = OutputGuard.current(this)
+        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
+            stopMeasure(false)
+            errorView.text = getString(R.string.mic_err_headphones, out.name)
+            return
+        }
         stepView.setText(R.string.step_preparing)
         refresh()
         CorrectionHub.beginMeasure(MeasureSession.verification != null)
