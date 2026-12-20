@@ -7,6 +7,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.correction.Correction
@@ -14,6 +15,7 @@ import io.github.mpastilles.justeson.correction.CorrectionStore
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 import io.github.mpastilles.justeson.safety.OutputGuard
+import java.util.Locale
 
 /** Colle Android des écrans « appareils » : sortie courante, enregistrement d'un profil, rafraîchissement du service. */
 object DeviceActions {
@@ -54,8 +56,21 @@ object DeviceActions {
             if (reg.get(b) == null) reg.save(KnownDevice(b, context.getString(R.string.dev_builtin_name), DeviceCategory.OTHER, emptyList(), null, false, now))
             val w = DeviceKey(OutputKind.WIRED, DeviceLogic.WIRED_ADDRESS)
             if (reg.get(w) == null) reg.save(KnownDevice(w, context.getString(R.string.dev_wired_name), DeviceCategory.HEADPHONES, emptyList(), null, false, now))
+            // Langue changée depuis la création : nom par défaut traduit, sauf si l'utilisateur l'a renommé.
+            for ((key, res) in listOf(b to R.string.dev_builtin_name, w to R.string.dev_wired_name)) {
+                val d = reg.get(key) ?: continue
+                DeviceLogic.relabelDefault(d.name, defaultNames(context, res), context.getString(res))
+                    ?.let { reg.save(d.copy(name = it)) }
+            }
         }
     }
+
+    /** Un texte dans chacune des langues de l'app (anglais et français). */
+    private fun defaultNames(context: Context, res: Int): Set<String> =
+        listOf(Locale.ENGLISH, Locale.FRENCH).map { l ->
+            val c = Configuration(context.resources.configuration).apply { setLocale(l) }
+            context.createConfigurationContext(c).getString(res)
+        }.toSet()
 
     /** Vrai si ce profil est, en ce moment, celui qui est appliqué au son (moteur lancé, bonne sortie, appareil activé). */
     fun isLive(context: Context, key: DeviceKey, profileId: String): Boolean {

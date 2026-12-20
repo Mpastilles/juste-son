@@ -75,7 +75,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         weightGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL; setPadding(dp(12), 0, 0, 0) }
         for (w in MeasurePlan.WEIGHTS) {
             val rb = RadioButton(this).apply {
-                text = String.format(Locale.getDefault(), "%s", if (w == 0.5) "0,5" else w.toInt().toString())
+                // Séparateur décimal de la langue de l'app : « 0,5 » en français, « 0.5 » en anglais.
+                text = java.text.NumberFormat.getInstance(Locale.getDefault()).format(w)
                 id = View.generateViewId()
                 setOnClickListener { if (!measuring) entries[current].weight = w }
             }

@@ -74,6 +74,14 @@ object DeviceLogic {
 
     fun newProfileId(): String = UUID.randomUUID().toString().substring(0, 8)
 
+    /**
+     * Nom à donner au haut-parleur interne ou à la sortie filaire quand la langue de l'app a changé : son
+     * nom par défaut dans la langue actuelle, si le nom enregistré est un nom par défaut d'une des langues de
+     * l'app ([defaults]). Un nom choisi par l'utilisateur est gardé (null).
+     */
+    fun relabelDefault(name: String, defaults: Collection<String>, localized: String): String? =
+        if (name != localized && name in defaults) localized else null
+
     // --- Adresses Bluetooth masquées -------------------------------------------------------------
     //
     // Sans l'autorisation BLUETOOTH_CONNECT, Android 14+ masque l'adresse (« XX:XX:XX:XX:52:06 » : seuls
