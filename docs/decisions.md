@@ -263,3 +263,17 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Raison : la version publiée n'est pas débogable, ses données ne sont pas accessibles par câble ; c'est le
   seul moyen de changer de téléphone ou de passer de la version de développement à la version publiée.
 - Une sauvegarde faite par câble (`devices.txt`) s'importe aussi.
+
+### D41. Langues de la V1 : français et anglais, choix dans l'app — Décidé par Mathias (20/12/2026)
+- Réglages → Langue : langue du système (défaut), Français, English. Aussi dans Paramètres Android ›
+  Langues de l'app (Android 13+).
+- Pas d'autre langue avant la publication : une traduction que personne ne peut relire risque des erreurs,
+  notamment dans les avertissements de sécurité. Les autres langues viendront de contributeurs ensuite.
+
+### D42. Bande fiable appliquée à la correction dès la V1 — Décidé par Mathias (20/12/2026)
+- L'EQ ne corrige que là où tous les points ont un RSB d'au moins 20 dB (intersection des bandes fiables),
+  la coupure basse de l'enceinte s'appliquant par-dessus. Avant, la bande fiable n'était que journalisée.
+- Raison (Mathias) : « un sacré biais pour une appli qui se dit juste ». Validé sur téléphone avec un bruit
+  30–80 Hz : correction 99 Hz–5 kHz au lieu de 50 Hz–5 kHz.
+- Même jour : la calibration ne vaut que pour le micro du téléphone (textes UMIK corrigés) ; FAQ dans l'app
+  reportée avant la publication ; document technique `docs/methode-de-mesure.md` (anglais après validation).
