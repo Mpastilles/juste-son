@@ -74,7 +74,7 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash, PC 
 
 ## Façon de travailler
 
-- Un sprint = une branche `sprint-N/nom` ; un commit par changement cohérent, message en français.
+- Un sprint = une branche `sprint-N/nom` ; un commit par changement cohérent, message en anglais (dépôt public ; depuis le 20/12/2026).
 - **Demander à Mathias** avant de pousser, de fusionner, de publier quoi que ce soit (release, tag, F-Droid,
   rendre le dépôt public) ou d'envoyer des données à un service extérieur.
 - Une décision qui engage le projet est proposée à Mathias avec ses options, puis notée dans
