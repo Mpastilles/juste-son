@@ -333,7 +333,7 @@
 
     <string name="set_title">Réglages</string>
     <string name="set_mic_title">Calibration du micro</string>
-    <string name="set_mic_intro">Avec un micro calibré (fichier fourni avec un micro de mesure, type UMIK), la correction couvre 20 Hz–20 kHz. Sans calibration, elle est limitée à la bande où le micro du téléphone est fiable.</string>
+    <string name="set_mic_intro">Fichier de calibration décrivant le micro de ce téléphone : la correction couvre alors 20 Hz–20 kHz. Un fichier de micro de mesure USB (UMIK…) ne s’applique pas : la mesure utilise le micro du téléphone. Sans calibration, la correction est limitée à la bande où ce micro est fiable.</string>
     <string name="set_mic_current">Calibration chargée : %1$s</string>
     <string name="set_mic_none">Calibration chargée : aucune</string>
     <string name="set_mic_import">Importer une calibration</string>

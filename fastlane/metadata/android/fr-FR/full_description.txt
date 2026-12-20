@@ -11,7 +11,7 @@ Le but : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire 
 • Mesure de vérification, correction active
 • Mes appareils : un ou plusieurs profils par appareil, bascule automatique à la connexion Bluetooth, activation par appareil
 • Import de mesures d'écouteurs ou de casques (CSV, TXT, REW, FRD) et de profils AutoEq / Equalizer APO (ParametricEQ)
-• Calibration d'un micro de mesure (fichier de type UMIK) pour couvrir 20 Hz–20 kHz
+• Calibration du micro du téléphone (fichier fréquence / dB) pour couvrir 20 Hz–20 kHz
 • Export du profil au format Equalizer APO
 • Thèmes clair et sombre, français et anglais
 

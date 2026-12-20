@@ -110,8 +110,9 @@ Le fichier arrive dans le dossier **Téléchargements** du téléphone.
   même marque, avec une intensité réduite.
 
 ## 7. Calibration du micro
-Dans **Réglages**, importez le fichier de calibration d'un micro de mesure (type UMIK) : la correction peut alors
-couvrir 20 Hz–20 kHz. *Retirer la calibration* revient au micro du téléphone.
+Dans **Réglages**, importez un fichier de calibration décrivant **le micro de ce téléphone** : la correction peut
+alors couvrir 20 Hz–20 kHz. Un fichier de micro de mesure USB (UMIK…) ne s'applique pas : la mesure utilise
+le micro du téléphone. *Retirer la calibration* ramène la correction à la bande limitée (40 Hz–5 kHz).
 
 ## 8. Exporter vers Equalizer APO
 Dans l'écran du profil (ou du résultat), **Exporter (Equalizer APO)** / **Copier le profil Equalizer APO** donne

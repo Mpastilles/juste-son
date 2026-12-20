@@ -24,7 +24,7 @@ Voir `fastlane/metadata/android/fr-FR/images/phoneScreenshots/` (et `en-US/…`)
 - Calcul de l'égaliseur, courbes avant / après / cible, intensité réglable, comparaison avant / après.
 - Édition des filtres, mesure de vérification, export Equalizer APO.
 - Mes appareils : profils par appareil, bascule automatique à la connexion Bluetooth.
-- Import d'écouteurs et casques (cibles Harman d'AutoEq), de profils ParametricEQ, calibration d'un micro de mesure.
+- Import d'écouteurs et casques (cibles Harman d'AutoEq), de profils ParametricEQ, calibration du micro du téléphone.
   Pour trouver la mesure de votre modèle de casque ou d'écouteurs : voir [la notice, section 6](docs/notice.md#où-trouver-la-mesure-de-votre-casque-ou-de-vos-écouteurs).
 - Principe : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire le rendu d'enceintes neutres dans une bonne pièce.
 
@@ -55,7 +55,7 @@ conservés dans la version publiée ; seuls les courbes et les profils sont gard
 - La correction est un **effet global** d'Android (DynamicsProcessing, session 0) : certaines applications
   ou certains téléphones peuvent le contourner ou le refuser.
 - Sans calibration, le micro du téléphone n'est fiable que de **40 Hz à 5 kHz** environ : la correction est
-  limitée à cette bande (calibration d'un micro de mesure possible dans Réglages).
+  limitée à cette bande (calibration du micro du téléphone possible dans Réglages).
 - Un léger clic est possible au changement d'appareil Bluetooth.
 - Les mesures d'écouteurs ne sont pas fournies : on importe le fichier de son choix.
 

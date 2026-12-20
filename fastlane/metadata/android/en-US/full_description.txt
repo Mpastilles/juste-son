@@ -11,7 +11,7 @@ The goal: the sound as faithful as possible to what the author intended, i.e. ho
 • Verification measurement with the correction on
 • My devices: one or more profiles per device, automatic switching when Bluetooth connects, per-device enable
 • Import of earbud or headphone measurements (CSV, TXT, REW, FRD) and AutoEq / Equalizer APO profiles (ParametricEQ)
-• Measurement microphone calibration (UMIK-type file) to cover 20 Hz–20 kHz
+• Phone microphone calibration (frequency / dB file) to cover 20 Hz–20 kHz
 • Profile export in Equalizer APO format
 • Light and dark themes, French and English
 
