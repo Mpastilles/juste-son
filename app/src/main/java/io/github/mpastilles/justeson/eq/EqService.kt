@@ -125,6 +125,12 @@ class EqService : Service() {
             }
             // Intent without action: sprint 1 test screen.
             intent != null && action == null -> { startTest(); return START_NOT_STICKY }
+            // Refresh sent before a pause and handled after it: the pause wins. startForeground is still
+            // called, as startForegroundService requires, then everything stops.
+            action == ACTION_REFRESH && isPaused(this) -> {
+                if (startForegroundCompat(switchingNotification())) stopAll()
+                return START_NOT_STICKY
+            }
             // Start, refresh (ACTION_REFRESH from the interface), restart at boot or by the system.
             else -> {
                 setWanted(this, true)
@@ -432,6 +438,8 @@ class EqService : Service() {
 
         /** Stops automatic switching and its restart at boot. */
         fun shutdown(context: Context) {
+            // Written right away: a refresh already queued must find the pause (it used to undo it).
+            setWanted(context, false)
             runCatching { context.startService(Intent(context, EqService::class.java).setAction(ACTION_SHUTDOWN)) }
         }
 
