@@ -81,6 +81,9 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private fun begin() {
         if (running) return
         if (headphonesBlocked()) return
+        // Each test starts from the default sweep level: a previous « light limiter » result must not stay.
+        // (Today both are −18 dBFS; this keeps it true if the default changes.)
+        MeasureSession.config = PointConfig()
         startBtn.asPrimary()
         running = true
         levelView.text = ""
