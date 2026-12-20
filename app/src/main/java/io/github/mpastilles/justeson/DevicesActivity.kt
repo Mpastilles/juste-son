@@ -3,7 +3,12 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -28,6 +33,21 @@ class DevicesActivity : LocalizedActivity() {
     private lateinit var emptyView: TextView
     private lateinit var legacyView: TextView
     private lateinit var btBox: LinearLayout
+
+    // Output connected or disconnected while the list is shown: read it again ("current" badge, new device). Once
+    // right away, once 1.5 s later: the engine needs a moment to settle on the new output and save a new device.
+    private val main = Handler(Looper.getMainLooper())
+    private val reread = Runnable { if (!isFinishing && !isDestroyed) refresh() }
+    private val devicesChanged = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = outputChanged()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = outputChanged()
+    }
+
+    private fun outputChanged() {
+        main.removeCallbacks(reread)
+        main.postDelayed(reread, 700)
+        main.postDelayed({ if (!isFinishing && !isDestroyed) refresh() }, 2_200)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +74,14 @@ class DevicesActivity : LocalizedActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        // Registering calls onAudioDevicesAdded at once with the current devices: one extra reading, harmless.
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devicesChanged)
+        main.removeCallbacksAndMessages(null)
     }
 
     @Deprecated("API classique, pas d'AndroidX")
