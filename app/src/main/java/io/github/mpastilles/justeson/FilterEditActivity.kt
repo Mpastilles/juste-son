@@ -34,7 +34,7 @@ import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
 /** Édition manuelle des filtres de la correction : réglage de chaque filtre, ajout, suppression, retour au calcul (US-10). */
-class FilterEditActivity : Activity() {
+class FilterEditActivity : LocalizedActivity() {
     private class Row(var filter: EqFilter, var enabled: Boolean = true)
 
     private lateinit var store: CorrectionStore

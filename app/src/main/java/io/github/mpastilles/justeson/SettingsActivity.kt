@@ -27,9 +27,10 @@ import io.github.mpastilles.justeson.ui.screen
 import kotlin.concurrent.thread
 
 /** Réglages : calibration du micro (US-16) et « À propos » (licences, version). */
-class SettingsActivity : Activity() {
+class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var micView: TextView
+    private lateinit var langView: TextView
     private lateinit var removeBtn: android.widget.Button
     private var destroyed = false
 
@@ -38,7 +39,16 @@ class SettingsActivity : Activity() {
         val (sv, col) = screen()
         col.add(label(R.string.set_title, 26f, bold = true))
 
-        col.add(label(R.string.set_mic_title, 18f, bold = true), 16)
+        // Langue (système, français, anglais)
+        col.add(label(R.string.set_lang_title, 18f, bold = true), 16)
+        val langCard = card()
+        langCard.addView(label(R.string.set_lang_intro, 13f))
+        langView = label(size = 16f)
+        langCard.addView(langView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        col.add(langCard, 8)
+        col.add(button(R.string.set_lang_change) { chooseLanguage() }, 8)
+
+        col.add(label(R.string.set_mic_title, 18f, bold = true), 24)
         val micCard = card()
         micCard.addView(label(R.string.set_mic_intro, 13f))
         micView = label(size = 16f)
@@ -81,7 +91,31 @@ class SettingsActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun languageName(c: AppLanguage.Choice): String = when (c) {
+        AppLanguage.Choice.SYSTEM -> getString(R.string.set_lang_system)
+        AppLanguage.Choice.FRENCH -> "Français"   // noms affichés dans leur propre langue, non traduits
+        AppLanguage.Choice.ENGLISH -> "English"
+    }
+
+    /** Choix à sélection unique ; l'application de la langue recrée les écrans (voir [AppLanguage]). */
+    private fun chooseLanguage() {
+        val choices = AppLanguage.Choice.entries
+        val current = AppLanguage.current(this)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.set_lang_title)
+            .setSingleChoiceItems(choices.map { languageName(it) }.toTypedArray(), choices.indexOf(current)) { dialog, which ->
+                dialog.dismiss()
+                if (choices[which] == current) return@setSingleChoiceItems
+                AppLanguage.set(this, choices[which])
+                // API 33+ : le système recrée l'activité lui-même ; API 28–32 : on relance la pile.
+                AppLanguage.restartStack(this)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun refresh() {
+        langView.text = getString(R.string.set_lang_current, languageName(AppLanguage.current(this)))
         val name = ImportHub.micCalibration(this).fileName()
         micView.text = if (name == null) getString(R.string.set_mic_none) else getString(R.string.set_mic_current, name)
         removeBtn.isEnabled = name != null

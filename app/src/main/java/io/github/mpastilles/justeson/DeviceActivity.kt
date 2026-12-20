@@ -37,7 +37,7 @@ import java.util.Date
  * Un appareil : nom, activation, profils et type d’appareil (US-12, D35). Extra `device_key` = « KIND|ADRESSE »
  * (aussi ouverte depuis les notifications du service).
  */
-class DeviceActivity : Activity() {
+class DeviceActivity : LocalizedActivity() {
     private lateinit var key: DeviceKey
     private val registry by lazy { FileDeviceRegistry.of(this) }
     private var updating = false

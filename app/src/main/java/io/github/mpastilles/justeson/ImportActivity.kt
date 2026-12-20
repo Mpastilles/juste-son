@@ -56,7 +56,7 @@ import kotlin.concurrent.thread
  * profil déjà calculé (ParametricEQ.txt) ou calibration de micro. Extra facultatif `device_key` : appareil
  * pré-sélectionné pour l'enregistrement.
  */
-class ImportActivity : Activity() {
+class ImportActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val registry by lazy { FileDeviceRegistry.of(this) }
     private var destroyed = false

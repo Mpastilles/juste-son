@@ -36,7 +36,7 @@ import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
 /** Prise des points un par un, guidée par un schéma des positions (US-05, US-06). */
-class PointsActivity : Activity(), PointMeasurer.Listener {
+class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var measurer: PointMeasurer
     private lateinit var view: PositionsView
     private lateinit var header: TextView

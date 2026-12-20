@@ -25,7 +25,7 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /** Résultat de la mesure de vérification : courbes avant / cible / après et écarts à la cible (US-11). */
-class VerificationActivity : Activity() {
+class VerificationActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var chart: CurveChartView
     private lateinit var statusView: TextView

@@ -35,6 +35,7 @@ object ReportInfo {
         return buildString {
             appendLine("Juste son ${pkg?.versionName ?: "?"} ($code${if (BuildConfig.DEBUG) ", debug" else ""})")
             appendLine("Phone: ${Build.MANUFACTURER} ${Build.MODEL} — Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+            appendLine("Language: ${AppLanguage.currentTag(ctx).ifEmpty { "system" }}")
             appendLine("Output: ${output?.let { "${it.key.kind.name}, ${it.sampleRateHz} Hz" } ?: "none"}")
             appendLine("Master switch: ${if (EqService.isPaused(ctx)) "paused" else "on"}")
             if (device == null) {

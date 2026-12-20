@@ -54,7 +54,7 @@ import kotlin.concurrent.thread
  * en aperçu (écouté en direct si ce profil est appliqué en ce moment). Rien n'est enregistré avant « Enregistrer ce
  * son visé » ; « Annuler » ou quitter l'écran rétablit le profil enregistré.
  */
-class CorrectionActivity : Activity() {
+class CorrectionActivity : LocalizedActivity() {
     private lateinit var store: CorrectionStore
     /** Profil enregistré. */
     private var saved: Correction? = null

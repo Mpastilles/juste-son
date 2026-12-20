@@ -36,7 +36,7 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /** Courbes mesurées, cible, correction et filtres (US-07). */
-class ResultActivity : Activity() {
+class ResultActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var chart: CurveChartView
     private lateinit var infoView: TextView

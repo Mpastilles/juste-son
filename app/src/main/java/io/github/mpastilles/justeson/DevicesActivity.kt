@@ -23,7 +23,7 @@ import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.screen
 
 /** « Mes appareils » : tous les appareils connus, avec leur catégorie, leur profil actif et leur état (US-12). */
-class DevicesActivity : Activity() {
+class DevicesActivity : LocalizedActivity() {
     private lateinit var list: LinearLayout
     private lateinit var emptyView: TextView
     private lateinit var legacyView: TextView

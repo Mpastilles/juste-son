@@ -17,7 +17,7 @@ import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
-class EqTestActivity : Activity() {
+class EqTestActivity : LocalizedActivity() {
     private lateinit var toggle: Switch
     private lateinit var globalView: TextView
     private lateinit var sessionsView: TextView

@@ -333,6 +333,11 @@
     <string name="corr_import_info">Profile imported on %1$s</string>
     <string name="corr_import_no_verify">This profile comes from a file: there is no verification measurement.</string>
 
+    <string name="set_lang_title">Language</string>
+    <string name="set_lang_intro">Interface language. By default, the phone’s language.</string>
+    <string name="set_lang_current">Language: %1$s</string>
+    <string name="set_lang_system">System language</string>
+    <string name="set_lang_change">Change language</string>
     <string name="set_title">Settings</string>
     <string name="set_mic_title">Microphone calibration</string>
     <string name="set_mic_intro">Calibration file describing this phone’s microphone: the correction then covers 20 Hz–20 kHz. A USB measurement mic file (UMIK…) does not apply: the measurement uses the phone’s microphone. Without calibration, the correction is limited to the band where this microphone is reliable.</string>

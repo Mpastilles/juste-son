@@ -18,7 +18,7 @@ import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
-class MainActivity : Activity() {
+class MainActivity : LocalizedActivity() {
     private lateinit var output: TextView
     private lateinit var mainSwitch: android.widget.Switch
     private lateinit var switchHint: TextView

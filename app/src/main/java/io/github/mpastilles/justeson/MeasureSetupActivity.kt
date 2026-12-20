@@ -35,7 +35,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
 /** Préparation d'une mesure : mode, cible, nombre de points, consignes, garde-fous. */
-class MeasureSetupActivity : Activity() {
+class MeasureSetupActivity : LocalizedActivity() {
     private var mode = MeasureMode.ROOM
     private var target = TargetKind.ROOM
     private var points = MeasurePlan.ROOM_DEFAULT_POINTS

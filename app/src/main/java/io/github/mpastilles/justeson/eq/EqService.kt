@@ -58,6 +58,11 @@ import io.github.mpastilles.justeson.dsp.DpEqSettings
  * Journal `JusteSon/EQ` : chaque bascule avec le temps écoulé depuis l'événement de connexion.
  */
 class EqService : Service() {
+    /** Langue choisie dans l'app (API 28–32) pour les notifications. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(io.github.mpastilles.justeson.AppLanguage.wrap(newBase))
+    }
+
     private enum class Mode { NONE, SWITCHING, TEST }
 
     private val sessionReceiver = object : BroadcastReceiver() {

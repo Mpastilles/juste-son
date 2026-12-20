@@ -28,7 +28,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
-class MicTestActivity : Activity(), MicLinearityRunner.Listener {
+class MicTestActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var tester: MicLinearityRunner
     private lateinit var startBtn: Button
     private lateinit var stopBtn: Button

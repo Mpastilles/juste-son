@@ -27,7 +27,7 @@ import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
 /** Contrôle de niveau avant le premier point : le micro doit capter assez fort, sans compression. */
-class LevelCheckActivity : Activity(), MicLinearityRunner.Listener {
+class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var tester: MicLinearityRunner
     private lateinit var startBtn: Button
     private lateinit var stopBtn: Button
