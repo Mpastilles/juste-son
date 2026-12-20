@@ -42,6 +42,7 @@ object CorrectionCodec {
             line("reliableHigh", c.reliableHighHz)
         }
         c.micCalibrated?.let { line("micCalibrated", it) }
+        c.referenceLevelDb?.takeIf { it.isFinite() }?.let { line("referenceLevel", it) }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
@@ -128,6 +129,8 @@ object CorrectionCodec {
             reliableLowHz = if (reliable) relLo else null,
             reliableHighHz = if (reliable) relHi else null,
             micCalibrated = single["micCalibrated"]?.let { parseBool(it) },
+            // Niveau de référence (sprint 7) : facultatif ; absent ou illisible → pas de contrôle de volume.
+            referenceLevelDb = single["referenceLevel"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

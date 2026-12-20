@@ -58,6 +58,13 @@ data class Correction(
     val reliableHighHz: Double? = null,
     /** Ajout sprint 7 : mesure faite micro calibré (pièce / voiture). null = ancien fichier (déduit de la bande). */
     val micCalibrated: Boolean? = null,
+    /**
+     * Ajout sprint 7 : niveau de référence de la mesure d'origine, médiane des niveaux bruts des points
+     * ([io.github.mpastilles.justeson.measure.RoomResult.referenceLevelDb], dB, avant normalisation). Sert au
+     * contrôle de volume de la vérification ([VolumeCheck]). null = inconnu (ancien fichier, import, démo) :
+     * pas de contrôle.
+     */
+    val referenceLevelDb: Double? = null,
 )
 
 /** Enregistrement de la correction (fichier privé de l'app). Implémentation : interface. */
@@ -102,6 +109,13 @@ data class VerificationResult(
     val improved: Boolean,
     /** Explication en français, prête à afficher. */
     val message: String,
+    /**
+     * Ajout sprint 7 : écart de volume de la vérification à la mesure d'origine, correction déduite (dB, signé :
+     * > 0 plus fort), voir [VolumeCheck]. NaN = pas de contrôle (référence ou niveaux inconnus).
+     * [volumeWarning] : |écart| > 3 dB. N'influence aucun autre champ.
+     */
+    val volumeDeviationDb: Double = Double.NaN,
+    val volumeWarning: Boolean = false,
 )
 
 /** Analyse de la mesure de vérification. Implémentation : moteur acoustique. */

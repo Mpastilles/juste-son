@@ -5,6 +5,7 @@ import android.util.Log
 import io.github.mpastilles.justeson.dsp.EqDesignConfig
 import io.github.mpastilles.justeson.dsp.FilterType
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
+import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.dsp.ReliableBand
 import io.github.mpastilles.justeson.dsp.RoomAnalysis
 import io.github.mpastilles.justeson.dsp.TargetCurve
@@ -40,6 +41,9 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             config = config,
         )
         runCatching { Log.i(TAG, bandLog(base, usable, band, r.design.lowCutoffHz, r.design.evalLowHz, r.design.evalHighHz)) }
+        // Contrôle de volume entre points (avertissement seulement, n'influence pas le calcul ci-dessus).
+        val levels = levelCheck(usable)
+        runCatching { Log.i(TAG, levelLog(usable, levels)) }
         val profile = r.profile
         return RoomResult(
             freqsHz = r.freqs,
@@ -65,8 +69,17 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             reliableHighHz = config.correctionHighHz,
             reliableBandRestricted = noiseLimits(base, band, r.design.lowCutoffHz),
             reliableBandFallback = band.fallback,
+            levelWarning = levels.warning,
+            maxLevelDeviationDb = levels.maxDeviationDb,
+            referenceLevelDb = levels.referenceDb,
         )
     }
+
+    /**
+     * Contrôle de volume des points utilisés ([LevelConsistency]) : [deviationsDb] dans l'ordre des points (NaN si
+     * pas de contrôle), [referenceDb] médiane des niveaux bruts (référence de la vérification).
+     */
+    class LevelCheck(val deviationsDb: List<Double>, val maxDeviationDb: Double, val warning: Boolean, val referenceDb: Double)
 
     companion object {
         private const val TAG = "JusteSon/Measure"
@@ -114,6 +127,32 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
                 usable.filter { !(it.result.reliableLowHz.isNaN() && it.result.reliableHighHz.isNaN()) }
                     .map { it.result.reliableLowHz to it.result.reliableHighHz },
             )
+
+        /**
+         * Écart du niveau brut de chaque point utilisé à la médiane des AUTRES points utilisés (même règle que
+         * pendant la mesure, [LevelConsistency]) : avec deux points seulement, la médiane de tous diviserait
+         * l'écart par deux. Niveaux inconnus (NaN : démo, tests) ignorés.
+         */
+        fun levelCheck(usable: List<WeightedPoint>): LevelCheck {
+            val levels = usable.map { it.result.rawLevelDb }
+            val dev = LevelConsistency.deviations(levels)
+            return LevelCheck(
+                deviationsDb = dev,
+                maxDeviationDb = LevelConsistency.maxDeviation(dev),
+                warning = dev.any { LevelConsistency.warns(it) },
+                referenceDb = LevelConsistency.median(levels),
+            )
+        }
+
+        /** Ligne de journal : niveau brut et écart à la médiane des autres, par point. */
+        fun levelLog(usable: List<WeightedPoint>, check: LevelCheck): String {
+            fun f(v: Double) = if (v.isNaN()) "?" else String.format(java.util.Locale.ROOT, "%+.1f", v)
+            val points = usable.indices.joinToString(" ") { i ->
+                "${usable[i].label}=${f(usable[i].result.rawLevelDb)}(écart ${f(check.deviationsDb[i])})"
+            }
+            return "analyse : niveauxBruts dB [$points] médiane=${f(check.referenceDb)} dB écartMax=${f(check.maxDeviationDb)} dB" +
+                (if (check.warning) " AVERTISSEMENT volume (> ${LevelConsistency.MAX_DEVIATION_DB} dB)" else "")
+        }
 
         /** Ligne de journal : bande de base, bandes fiables par point, bande retenue, coupure basse. */
         fun bandLog(

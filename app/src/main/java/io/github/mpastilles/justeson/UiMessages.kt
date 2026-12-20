@@ -44,6 +44,20 @@ object UiMessages {
         }
     }
 
+    // --- Contrôle de volume (LevelConsistency : avertissements non bloquants) ---
+
+    /** Point plus fort ou plus faible que les autres de [deviationDb] (signé, > 0 : plus fort). */
+    fun pointLevel(ctx: Context, deviationDb: Double, l: Locale = Locale.getDefault()): String =
+        ctx.getString(if (deviationDb > 0) R.string.point_level_louder else R.string.point_level_quieter, num(l, abs(deviationDb), 1))
+
+    /** Écran de résultat : un point au moins s'écarte de plus de [limitDb] ; [maxDeviationDb] plus grand écart signé. */
+    fun resultLevel(ctx: Context, limitDb: Double, maxDeviationDb: Double, l: Locale = Locale.getDefault()): String =
+        ctx.getString(R.string.result_level_warning, num(l, limitDb, 0), signed(l, maxDeviationDb))
+
+    /** Vérification : volume différent de la mesure d'origine de [deviationDb] (signé, correction déduite). */
+    fun verificationVolume(ctx: Context, deviationDb: Double, l: Locale = Locale.getDefault()): String =
+        ctx.getString(R.string.verif_volume_warning, signed(l, deviationDb))
+
     // --- Import de fichier (ImportActivity, SettingsActivity) ---
 
     /** Phrase d'un refus ou d'un avertissement d'import. */
@@ -112,6 +126,9 @@ object UiMessages {
 
     /** Nombre à [decimals] décimales, avec le vrai signe moins. */
     internal fun num(l: Locale, v: Double, decimals: Int): String = String.format(l, "%.${decimals}f", v).replace('-', '−')
+
+    /** Écart signé à une décimale : « +4,2 », « −4,2 » (vrai signe moins). */
+    internal fun signed(l: Locale, v: Double): String = String.format(l, "%+.1f", v).replace('-', '−')
 
     /** Nombre à une décimale (import : signe « - » ordinaire, comme le texte du moteur). */
     internal fun plain(l: Locale, v: Double): String = String.format(l, "%.1f", v)

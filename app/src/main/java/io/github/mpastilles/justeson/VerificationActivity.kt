@@ -12,6 +12,7 @@ import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.correction.VerificationResult
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.WeightedPoint
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -20,6 +21,7 @@ import io.github.mpastilles.justeson.ui.card
 import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -30,6 +32,8 @@ class VerificationActivity : LocalizedActivity() {
     private lateinit var chart: CurveChartView
     private lateinit var statusView: TextView
     private lateinit var headView: TextView
+    /** Avertissement non bloquant : volume différent de la mesure d'origine (correction déduite). */
+    private lateinit var volumeView: TextView
     private lateinit var infoView: TextView
     private lateinit var legend: LinearLayout
     private var destroyed = false
@@ -40,6 +44,7 @@ class VerificationActivity : LocalizedActivity() {
         col.add(label(R.string.verif_title, 26f, bold = true))
         statusView = col.add(label(R.string.verif_computing), 4) as TextView
         headView = col.add(label(size = 18f, bold = true), 8) as TextView
+        volumeView = col.add(notice(ChipKind.WARN), 8) as TextView
         chart = CurveChartView(this)
         col.add(chart, 4)
         legend = curveLegend(listOf(Curve.AVERAGE to R.string.curve_before, Curve.TARGET to R.string.curve_target, Curve.AFTER to R.string.curve_after))
@@ -76,6 +81,7 @@ class VerificationActivity : LocalizedActivity() {
         statusView.text = ""
         headView.setText(if (r.improved) R.string.verif_head_ok else R.string.verif_head_ko)
         headView.setTextColor(if (r.improved) getColor(R.color.js_ok) else getColor(R.color.js_warn))
+        volumeView.text = if (r.volumeWarning) UiMessages.verificationVolume(this, r.volumeDeviationDb) else ""
         val c = MeasureSession.verification
         chart.setCurves(
             r.freqsHz,

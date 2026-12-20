@@ -246,6 +246,32 @@ measurement is then made with the sweep at −18 dBFS. Below 11 dB, the volume m
 check redone. This test does not distinguish a microphone limiter from compression by the speaker: it
 sees the entire chain.
 
+### 3.6 Volume check between points (non-blocking)
+
+Normalization (2.6) removes the absolute level of each point: a volume changed between two points does
+not shift the level of the average, but it can change its shape (speaker processing that depends on the
+volume, different SNR). To spot it, the app keeps the **raw level** of each point: the mean of the dB of
+the response (average of the sweeps) over 500 Hz–2 kHz **before** normalization, i.e. the value that
+normalization subtracts. It is taken before the microphone calibration. It does not depend on the level
+of the played sweep (the inverse filter is computed from the played sweep); it follows the downstream
+volume and, slightly, the distance.
+
+- **Rule**: deviation = raw level of the point − reference level of the valid points of the session
+  (accepted, weight > 0, known level). Warning if |deviation| > **3 dB**. Reference: from 3 points on (the
+  point included), the **median of all**, which a faulty point cannot shift; with 2 points, the other point
+  (the median of the two would halve the deviation); a single point, no check. Validated on the test
+  phone: two points at the same volume (−16.5 and −17.1 dB), a third one 6.9 dB louder → only the latter
+  warns (with the median of the other points only, the two normal points warned as well).
+- **Threshold**: 3 dB, beyond the variation caused by moving the phone alone (about 1 to 2 dB). On the
+  test phone: ±1 dB from one point to the next at the same volume, a 12 dB jump when the volume had been
+  changed (10.1).
+- **Display**: under the status of the measured or selected point ("This point is x dB louder / quieter
+  than the others…"); on the result screen, one line if at least one point used exceeds the threshold
+  (same rule, on the points used).
+- **Effect**: none. The point stays accepted and the correction computation is unchanged; the user
+  decides whether to redo the points at the same volume. The raw level and the deviation appear in the
+  logs.
+
 ## 4. Multiple measurement points
 
 | Mode | Points | Main position | Minimum to see the result |
@@ -511,6 +537,14 @@ stored calibration to all subsequent measurements, whatever the microphone.
   works".
 - The "before" distance of the verification is recomputed on the 1/6-octave curve; it may differ slightly
   from that of the computation (5.6), made on the curve smoothed for the computation.
+- **Volume check (non-blocking)**: the correction stores a reference level, the median of the raw levels
+  (3.6) of the points of the original measurement. During the verification, the active correction itself
+  shifts the 500 Hz–2 kHz level (negative input gain, filter gains); the louder sweep changes nothing
+  there (deconvolution by the played sweep). The app therefore compares median(raw levels of the
+  verification) with reference + C, where C is the mean of the dB over 500 Hz–2 kHz of the response that
+  DynamicsProcessing actually produces (model of 6.2, input gain included, at the profile's intensity).
+  A deviation of more than 3 dB shows "Volume differs from the original measurement…", with no effect on
+  the computed distances. A profile saved before this check (no reference): no check.
 
 **What the verification proves**: that the correction is indeed applied to the sound (the effect is not
 bypassed by the phone), that the effect model is consistent with what comes out, and that the response
@@ -583,6 +617,11 @@ its amplitude at the measured point.
   boost): the measurement describes the chain at the volume used during the measurement. At another
   volume, the response may change and the correction may no longer suit (risk R5). The app does not
   detect this, except in part through the 1 kHz linearity test.
+- **Volume varying between points**: each point is normalized, so a volume changed between two points
+  (for example a rejected point redone louder) does not shift the average; but if the speaker processes
+  the sound depending on the volume, the shape of that point differs and the average mixes two states of
+  the speaker. The app warns beyond a 3 dB raw-level deviation (3.6), without rejecting the point; below
+  3 dB, a volume change goes unnoticed.
 - **Volume**: the app neither reads nor modifies the volume. With Bluetooth absolute volume, the phone's
   setting may be transmitted to the speaker and act on its internal processing; this interaction is not
   measured.
@@ -777,12 +816,12 @@ Paths relative to the repository root. `dsp/…` = `dsp/src/main/kotlin/io/githu
 | 2.4 Peak and window | `dsp/PointAnalyzer.kt` (`PointAnalysisConfig`, `prominenceDb`), `dsp/Deconvolution.kt` (`extractAt`, `window`) |
 | 2.5 Latency and rate | `dsp/PointAnalyzer.kt`, `dsp/ClockDrift.kt`, `app/measure/ClockRate.kt`, `app/measure/SweepPointMeasurer.kt` (`ClockProbe`) |
 | 2.6 Response | `dsp/FrequencyResponse.kt` (`LogGrid`, `fromImpulse`, `normalized`), `dsp/SpatialAverage.kt` |
-| 3 Checks | `dsp/PointAnalyzer.kt` (`reliableBand`), `app/measure/SweepPointMeasurer.kt` (`toResult`), `dsp/NoiseSpectrum.kt`, `dsp/MeasurementChecks.kt`, `docs/decisions.md` (D23) |
+| 3 Checks | `dsp/PointAnalyzer.kt` (`reliableBand`), `app/measure/SweepPointMeasurer.kt` (`toResult`), `dsp/NoiseSpectrum.kt`, `dsp/MeasurementChecks.kt`, `dsp/LevelConsistency.kt` (volume between points), `app/flow/MeasureSession.kt` (`levelDeviationDb`), `app/measure/DefaultRoomAnalyzer.kt` (`levelCheck`), `docs/decisions.md` (D23) |
 | 3.5 Linearity | `dsp/ToneLinearity.kt`, `app/audio/MicLinearity.kt`, `app/audio/MicLinearityTester.kt`, `app/flow/MeasurePlan.kt` (`LevelGuide`), `app/LevelCheckActivity.kt` |
 | 4 Points | `app/flow/MeasurePlan.kt`, `dsp/SpatialAverage.kt`, `dsp/RoomAnalysis.kt`, `app/ResultActivity.kt`, `docs/decisions.md` (D24) |
 | 5 Correction | `dsp/EqDesigner.kt`, `dsp/Smoothing.kt`, `dsp/TargetCurves.kt`, `dsp/RoomAnalysis.kt`, `dsp/Biquad.kt`, `dsp/ReliableBand.kt`, `app/measure/DefaultRoomAnalyzer.kt`, `app/correction/CorrectionRetarget.kt`, `docs/decisions.md` (D12, D13, D30) |
 | 6 Android | `dsp/DynamicsProcessingMapper.kt`, `dsp/AndroidEq.kt`, `app/eq/EqEngine.kt`, `app/eq/EqService.kt`, `app/correction/CorrectionHub.kt`, `app/devices/OutputWatcher.kt`, `docs/decisions.md` (D26) |
 | 7 Calibration | `dsp/TextFileImporter.kt`, `dsp/ImportContract.kt`, `app/measure/MicCalibrationStore.kt`, `app/measure/SweepPointMeasurer.kt` |
-| 8 Verification | `app/correction/DefaultVerificationAnalyzer.kt`, `app/flow/MeasureSession.kt`, `app/VerificationActivity.kt` |
+| 8 Verification | `app/correction/DefaultVerificationAnalyzer.kt`, `app/correction/VolumeCheck.kt`, `app/flow/MeasureSession.kt`, `app/VerificationActivity.kt` |
 | 9 Biases | `app/safety/OutputGuard.kt`, `dsp/HeadphoneEq.kt`, `app/correction/CorrectionRetarget.kt`, `docs/risques.md`, `docs/notice.md`, specification (repository root) |
 | 10 Example | logs produced by `dsp/PointAnalyzer.kt` (`summary`, `snrSummary`) and `app/measure/SweepPointMeasurer.kt` (`logCurve`, `ClockProbe`), `docs/risques.md` (R5) |

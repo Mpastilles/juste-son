@@ -14,6 +14,7 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import io.github.mpastilles.justeson.correction.CorrectionHub
+import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.flow.PositionId
@@ -48,6 +49,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var stopBtn: Button
     private lateinit var statusView: TextView
     private lateinit var detailsView: TextView
+    /** Avertissement non bloquant : niveau du point écarté des autres (volume changé ?). */
+    private lateinit var levelView: TextView
     private lateinit var redoBtn: Button
     private lateinit var nextBtn: Button
     private lateinit var resultBtn: Button
@@ -90,6 +93,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         stopBtn = col.add(button(R.string.mic_stop) { stopMeasure(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
         statusView = col.add(label(size = 18f, bold = true), 8) as TextView
         detailsView = col.add(label(size = 14f)) as TextView
+        levelView = col.add(notice(ChipKind.WARN), 8) as TextView
         errorView = col.add(notice(ChipKind.ERROR), 8) as TextView
 
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -159,6 +163,9 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         if (!measuring) {
             if (r == null) { statusView.text = ""; detailsView.text = "" } else showPointResult(r)
         }
+        // Contrôle de volume (LevelConsistency) : informe seulement, ne change ni l'état du point ni le calcul.
+        val deviation = if (!measuring && r != null) MeasureSession.levelDeviationDb(current) else Double.NaN
+        levelView.text = if (LevelConsistency.warns(deviation)) UiMessages.pointLevel(this, deviation) else ""
         resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)
         resultBtn.text = getString(R.string.point_see_result_n, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
     }

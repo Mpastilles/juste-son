@@ -411,6 +411,12 @@
     <string name="verif_msg_ok">The correction works: the distance to the target goes from %1$s to %2$s (%3$s; expected: %4$s).</string>
     <string name="verif_band">from %1$s to %2$s</string>
 
+    <!-- Volume check between points (non-blocking warnings) -->
+    <string name="point_level_louder">This point is %1$s dB louder than the others: did the volume change? If so, redo all the points at the same volume.</string>
+    <string name="point_level_quieter">This point is %1$s dB quieter than the others: did the volume change? If so, redo all the points at the same volume.</string>
+    <string name="result_level_warning">The level varies by more than %1$s dB between the points (largest deviation %2$s dB: volume changed?): the correction may be wrong. Redo the points at the same volume.</string>
+    <string name="verif_volume_warning">Volume differs from the original measurement (%1$s dB): the before/after comparison may be wrong. Redo the verification at the same volume.</string>
+
     <string name="imp_issue_too_big">File too big (%1$d KB): %2$d KB at most for a text measurement.</string>
     <string name="imp_issue_empty">The file is empty.</string>
     <string name="imp_issue_unknown_format">Unrecognised format: expected a text file with one frequency (Hz) and one level (dB) per line, a ParametricEQ.txt or a microphone calibration.</string>

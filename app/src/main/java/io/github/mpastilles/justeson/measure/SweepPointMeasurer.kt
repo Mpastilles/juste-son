@@ -261,6 +261,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         // l'analyse de la pièce, l'enregistrement et le changement de cible la respectent donc sans autre code.
         reliableLowHz = maxOf(if (a.reliableLowHz.isNaN()) ReliableBand.CORE_LOW_HZ else a.reliableLowHz, calBand?.first ?: 0.0),
         reliableHighHz = minOf(if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz, calBand?.second ?: Double.MAX_VALUE),
+        // Niveau de la capture, avant normalisation et avant calibration : contrôle de volume entre points seulement.
+        rawLevelDb = a.rawLevelDb,
     )
 
     /** Coupe le son tout de suite ; appeler sous run.lock. */

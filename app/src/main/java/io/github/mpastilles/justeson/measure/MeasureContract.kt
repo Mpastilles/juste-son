@@ -102,6 +102,13 @@ data class PointResult(
      * ([io.github.mpastilles.justeson.UiMessages.point]). null = pas de données (démo, tests) : on montre [message].
      */
     val messageArgs: io.github.mpastilles.justeson.dsp.PointMessageArgs? = null,
+    /**
+     * Ajout sprint 7 : niveau brut capté, moyenne 500 Hz–2 kHz de la réponse AVANT normalisation et AVANT la
+     * calibration du micro (dB, [io.github.mpastilles.justeson.dsp.PointAnalysis.rawLevelDb]). Sert seulement à
+     * l'avertissement de changement de volume ([io.github.mpastilles.justeson.dsp.LevelConsistency]), jamais au
+     * calcul. NaN = inconnu (démo, tests, pas de signal) : pas de contrôle.
+     */
+    val rawLevelDb: Double = Double.NaN,
 )
 
 /** Un point mesuré et son poids (2 pour la place principale, par exemple). */
@@ -158,6 +165,18 @@ data class RoomResult(
     val reliableBandRestricted: Boolean = false,
     /** Ajout sprint 7 : bandes fiables incompatibles (intersection < 1 octave) : repli sur 100 Hz–5 kHz. */
     val reliableBandFallback: Boolean = false,
+    /**
+     * Ajout sprint 7 : contrôle de volume entre les points utilisés ([io.github.mpastilles.justeson.dsp.LevelConsistency],
+     * écart de chaque point à la médiane des autres). [levelWarning] : au moins un point s'écarte de plus de 3 dB ;
+     * [maxLevelDeviationDb] : plus grand écart signé (NaN si pas de contrôle). N'influence pas le calcul.
+     */
+    val levelWarning: Boolean = false,
+    val maxLevelDeviationDb: Double = Double.NaN,
+    /**
+     * Ajout sprint 7 : niveau de référence de la mesure, médiane des niveaux bruts des points utilisés (dB) ;
+     * enregistré avec la correction pour contrôler le volume de la vérification. NaN = inconnu (démo, tests).
+     */
+    val referenceLevelDb: Double = Double.NaN,
 )
 
 /** Analyse multipoint et calcul de l'EQ. Implémentation : moteur acoustique. */

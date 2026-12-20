@@ -16,6 +16,7 @@ import android.widget.Toast
 import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.correction.FilterConversion
+import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.ChipKind
@@ -41,6 +42,8 @@ class ResultActivity : LocalizedActivity() {
     private lateinit var chart: CurveChartView
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
+    /** Avertissement non bloquant : niveau trop variable entre les points (volume changé ?). */
+    private lateinit var levelView: TextView
     private lateinit var copyBtn: View
     private lateinit var applyBtn: View
     private lateinit var applyNote: TextView
@@ -59,6 +62,7 @@ class ResultActivity : LocalizedActivity() {
             col.add(notice(ChipKind.WARN).also { it.setText(R.string.result_demo) }, 8)
         }
         statusView = col.add(label(), 4) as TextView
+        levelView = col.add(notice(ChipKind.WARN), 8) as TextView
         chart = CurveChartView(this)
         col.add(chart, 8)
 
@@ -123,6 +127,7 @@ class ResultActivity : LocalizedActivity() {
         applyBtn.visibility = View.GONE
         applyNote.visibility = View.GONE
         infoView.text = ""
+        levelView.text = ""
         statusView.text = getString(R.string.result_error, e.message ?: e.javaClass.simpleName)
         statusView.setTextColor(getColor(R.color.js_error))
     }
@@ -130,6 +135,9 @@ class ResultActivity : LocalizedActivity() {
     private fun show(r: RoomResult) {
         result = r
         statusView.text = ""
+        // Contrôle de volume entre points (DefaultRoomAnalyzer.levelCheck) : informe seulement.
+        levelView.text = if (r.levelWarning)
+            UiMessages.resultLevel(this, LevelConsistency.MAX_DEVIATION_DB, r.maxLevelDeviationDb) else ""
         chart.setData(r)
         copyBtn.visibility = View.VISIBLE
         applyBtn.visibility = View.VISIBLE

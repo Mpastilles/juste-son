@@ -150,6 +150,14 @@ class PointAnalysis(
     val levelDb: DoubleArray,
     /** Réponse de chaque sweep, non normalisée (dB re pleine échelle). */
     val sweepResponses: List<FrequencyResponse>,
+    /**
+     * Niveau brut du point : moyenne (dB) de la réponse moyenne des sweeps sur 500 Hz–2 kHz AVANT
+     * normalisation, c'est-à-dire ce que la normalisation retranche pour obtenir [levelDb]. Indépendant du
+     * niveau du sweep joué (filtre inverse calculé sur le sweep joué) et de toute calibration du micro ; suit
+     * le volume de l'enceinte et la distance. Sert au contrôle de volume entre points ([LevelConsistency]),
+     * jamais au calcul. NaN si NO_SIGNAL.
+     */
+    val rawLevelDb: Double,
     /** RSB minimal (dB) sur 100 Hz–5 kHz, par fréquence après déconvolution, lissé 1/6 d'octave. */
     val snrDb: Double,
     /** Fréquence de ce minimum. */
@@ -227,6 +235,7 @@ class PointAnalysis(
             "(compensée=$driftCompensated) déformation=${warpMs.joinToString(",") { f(it) }} ms " +
             "rsbMin=${f(snrDb)} dB à ${hz(snrAtHz)} Hz bandeFiable=${hz(reliableLowHz)}–${hz(reliableHighHz)} Hz " +
             "rsbLargeBande=${f(broadbandSnrDb)} dB sweep=${f(sweepLevelDbfs)} dBFS bruit=${f(noiseDbfs)} dBFS " +
+            "niveauBrut=${f(rawLevelDb)} dB (500 Hz–2 kHz, avant normalisation) " +
             "pic=${f(peakDbfs)} dBFS écartSweeps=${f(sweepMismatchDb)} dB à ${hz(mismatchAtHz)} Hz " +
             "(marge au seuil ${f(sweepMismatchMarginDb)} dB) " +
             "(hors cœur ${f(mismatchOutsideDb)} dB à ${hz(mismatchOutsideAtHz)} Hz ; " +
@@ -339,6 +348,8 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val responses = irs.map { FrequencyResponse.fromImpulse(it, grid) }
         val mean = if (responses.size == 1) responses[0] else SpatialAverage.average(responses).mean
         val level = mean.normalized()
+        // Niveau que la normalisation retranche : contrôle de volume entre points seulement.
+        val rawLevel = mean.meanDb(LevelConsistency.LEVEL_LO_HZ, LevelConsistency.LEVEL_HI_HZ)
         val warp = DoubleArray(count - 1) { warpMs(irs[0], irs[it + 1]) }
         val arrivals = IntArray(count) { starts[it] + peaks[it] }
         onProgress(0.85)
@@ -454,6 +465,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             freqs = grid,
             levelDb = level.db,
             sweepResponses = responses,
+            rawLevelDb = rawLevel,
             snrDb = snrMin,
             snrAtHz = snrAt,
             snrByFreqDb = snr,
@@ -567,6 +579,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         freqs = grid,
         levelDb = DoubleArray(grid.size),
         sweepResponses = emptyList(),
+        rawLevelDb = Double.NaN,
         snrDb = 0.0,
         snrAtHz = Double.NaN,
         snrByFreqDb = DoubleArray(0),

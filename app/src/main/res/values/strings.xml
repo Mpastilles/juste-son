@@ -411,6 +411,12 @@
     <string name="verif_msg_ok">La correction fonctionne : l’écart à la cible passe de %1$s à %2$s (%3$s ; attendu : %4$s).</string>
     <string name="verif_band">de %1$s à %2$s</string>
 
+    <!-- Contrôle de volume entre points (avertissements non bloquants) -->
+    <string name="point_level_louder">Ce point est %1$s dB plus fort que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume.</string>
+    <string name="point_level_quieter">Ce point est %1$s dB plus faible que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume.</string>
+    <string name="result_level_warning">Le niveau varie de plus de %1$s dB entre les points (écart maximal %2$s dB : volume changé ?) : la correction peut être faussée. Refaites les points au même volume.</string>
+    <string name="verif_volume_warning">Volume différent de la mesure d’origine (%1$s dB) : la comparaison avant/après peut être faussée. Refaites la vérification au même volume.</string>
+
     <string name="imp_issue_too_big">Fichier trop gros (%1$d Ko) : %2$d Ko au plus pour une mesure en texte.</string>
     <string name="imp_issue_empty">Le fichier est vide.</string>
     <string name="imp_issue_unknown_format">Format non reconnu : il faut un fichier texte avec une fréquence (Hz) et un niveau (dB) par ligne, un ParametricEQ.txt ou une calibration de micro.</string>

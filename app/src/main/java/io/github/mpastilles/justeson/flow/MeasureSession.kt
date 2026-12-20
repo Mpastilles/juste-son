@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson.flow
 
 import io.github.mpastilles.justeson.correction.Correction
+import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.measure.DefaultRoomAnalyzer
 import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.PointConfig
@@ -64,4 +65,15 @@ object MeasureSession {
     }
 
     val validCount: Int get() = entries.count { it.valid }
+
+    /**
+     * Contrôle de volume du point [index] (avertissement seulement, voir [LevelConsistency]) : écart signé (dB) de son
+     * niveau brut à la médiane des AUTRES points valides de la session (ok, poids > 0, niveau connu). NaN : pas de
+     * contrôle (point non mesuré, niveau inconnu, aucun autre point valide).
+     */
+    fun levelDeviationDb(index: Int, list: List<PointEntry> = entries): Double {
+        val r = list.getOrNull(index)?.result ?: return Double.NaN
+        val others = list.filterIndexed { i, e -> i != index && e.valid && e.weight > 0.0 }.mapNotNull { it.result?.rawLevelDb }
+        return LevelConsistency.deviationDb(r.rawLevelDb, others)
+    }
 }

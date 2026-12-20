@@ -4,6 +4,7 @@ package io.github.mpastilles.justeson.correction
 import io.github.mpastilles.justeson.dsp.AndroidEqMapper
 import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
+import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.dsp.Smoothing
 import io.github.mpastilles.justeson.dsp.SpatialAverage
 import io.github.mpastilles.justeson.measure.PointIssue
@@ -47,6 +48,19 @@ class DefaultVerificationAnalyzer(
         val expected = rmsToTarget(freqs, predicted.db, correction.targetDb, lo, hi)
         val after = rmsToTarget(freqs, corrected, correction.targetDb, lo, hi)
         val improved = after < before
+        // Contrôle de volume face à la mesure d'origine, correction appliquée déduite (avertissement seulement).
+        val offset = VolumeCheck.correctionOffsetDb(mapper, settings, freqs)
+        val volume = VolumeCheck.deviationDb(correction, usable, offset)
+        runCatching {
+            android.util.Log.i(
+                "JusteSon/Measure",
+                String.format(
+                    Locale.ROOT, "vérification : niveauRéf=%.1f dB décalageCorrection=%.1f dB écartVolume=%.1f dB%s",
+                    correction.referenceLevelDb ?: Double.NaN, offset, volume,
+                    if (LevelConsistency.warns(volume)) " AVERTISSEMENT" else "",
+                ),
+            )
+        }
 
         return VerificationResult(
             freqsHz = freqs,
@@ -58,6 +72,8 @@ class DefaultVerificationAnalyzer(
             rmsErrorAfterDb = after,
             improved = improved,
             message = message(before, expected, after, improved, lo, hi),
+            volumeDeviationDb = volume,
+            volumeWarning = LevelConsistency.warns(volume),
         )
     }
 
