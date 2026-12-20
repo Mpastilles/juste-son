@@ -15,9 +15,8 @@ import android.util.Log
 import kotlin.math.max
 
 /**
- * Audio inputs/outputs of the measurement: same settings as the microphone test
- * (audio/MicLinearityTester, validated in sprint 1), copied here so as not to touch the microphone test.
- * To be factored out when both have been validated on several phones.
+ * Audio inputs/outputs shared by the measurement and the microphone test (audio/MicLinearityTester):
+ * settings validated in sprint 1. [tag] lets each caller keep its own log tag.
  */
 internal object MeasureAudio {
     const val TAG = "JusteSon/Measure"
@@ -26,7 +25,7 @@ internal object MeasureAudio {
 
     /** UNPROCESSED if the phone declares it, otherwise VOICE_RECOGNITION; float if possible, otherwise 16 bits. */
     @SuppressLint("MissingPermission") // permission checked by the caller
-    fun openCapture(sampleRate: Int, unprocessedSupported: Boolean): Capture? {
+    fun openCapture(sampleRate: Int, unprocessedSupported: Boolean, tag: String = TAG): Capture? {
         val sources = buildList {
             if (unprocessedSupported) add(MediaRecorder.AudioSource.UNPROCESSED to "UNPROCESSED")
             add(MediaRecorder.AudioSource.VOICE_RECOGNITION to "VOICE_RECOGNITION")
@@ -46,7 +45,7 @@ internal object MeasureAudio {
                         .setBufferSizeInBytes(max(min * 4, sampleRate / 2 * bytes))
                         .build()
                 } catch (e: Exception) {
-                    Log.w(TAG, "capture $name/$encoding refusée : ${e.message}")
+                    Log.w(tag, "capture $name/$encoding refusée : ${e.message}")
                     null
                 } ?: continue
                 if (r.state == AudioRecord.STATE_INITIALIZED) return Capture(r, name, encoding == AudioFormat.ENCODING_PCM_FLOAT)
@@ -57,7 +56,7 @@ internal object MeasureAudio {
     }
 
     /** Creates and disables AGC, noise suppression and echo cancellation if they exist on the session. */
-    fun disableEffects(sessionId: Int, keep: MutableList<AudioEffect>): List<String> {
+    fun disableEffects(sessionId: Int, keep: MutableList<AudioEffect>, tag: String = TAG): List<String> {
         val names = mutableListOf<String>()
         fun tryDisable(name: String, available: Boolean, create: () -> AudioEffect?) {
             if (!available) return
@@ -65,7 +64,7 @@ internal object MeasureAudio {
             keep += fx
             val status = runCatching { fx.setEnabled(false) }.getOrDefault(AudioEffect.ERROR)
             if (status == AudioEffect.SUCCESS && !fx.enabled) names += name
-            else Log.w(TAG, "$name présent mais non désactivé (code $status)")
+            else Log.w(tag, "$name présent mais non désactivé (code $status)")
         }
         tryDisable("AGC", AutomaticGainControl.isAvailable()) { AutomaticGainControl.create(sessionId) }
         tryDisable("NS", NoiseSuppressor.isAvailable()) { NoiseSuppressor.create(sessionId) }

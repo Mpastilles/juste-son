@@ -2,26 +2,20 @@
 package io.github.mpastilles.justeson.audio
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
-import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
-import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.AudioTrack
-import android.media.MediaRecorder
-import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.AudioEffect
-import android.media.audiofx.AutomaticGainControl
-import android.media.audiofx.NoiseSuppressor
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import io.github.mpastilles.justeson.BuildConfig
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.dsp.ToneLinearity
+import io.github.mpastilles.justeson.measure.MeasureAudio
 import java.io.File
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -93,15 +87,15 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
             val schedule = ToneLinearity.Schedule(sampleRate = SAMPLE_RATE)
             val played = schedule.playback().let { d -> FloatArray(d.size) { d[it].toFloat() } }
 
-            val capture = openCapture(unprocessedSupported)
+            val capture = MeasureAudio.openCapture(SAMPLE_RATE, unprocessedSupported, TAG)
             if (capture == null) {
                 fail(run, context.getString(R.string.rec_err_open))
                 return
             }
             record = capture.record
-            val disabled = disableEffects(record.audioSessionId, effects)
+            val disabled = MeasureAudio.disableEffects(record.audioSessionId, effects, TAG)
 
-            val track = openTrack()
+            val track = MeasureAudio.openTrack(SAMPLE_RATE)
             synchronized(run.lock) {
                 if (run.cancelled) { track.release(); return }
                 run.track = track
@@ -202,80 +196,6 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
         }
     }
 
-    // --- Capture ---
-
-    private class Capture(val record: AudioRecord, val sourceName: String, val isFloat: Boolean)
-
-    /** UNPROCESSED if the phone declares it, otherwise VOICE_RECOGNITION; float if possible, otherwise 16 bits. */
-    @SuppressLint("MissingPermission") // permission checked in execute()
-    private fun openCapture(unprocessedSupported: Boolean): Capture? {
-        val sources = buildList {
-            if (unprocessedSupported) add(MediaRecorder.AudioSource.UNPROCESSED to "UNPROCESSED")
-            add(MediaRecorder.AudioSource.VOICE_RECOGNITION to "VOICE_RECOGNITION")
-        }
-        for ((source, name) in sources) {
-            for (encoding in intArrayOf(AudioFormat.ENCODING_PCM_FLOAT, AudioFormat.ENCODING_PCM_16BIT)) {
-                val bytes = if (encoding == AudioFormat.ENCODING_PCM_FLOAT) 4 else 2
-                val min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, encoding)
-                if (min <= 0) continue
-                val r = try {
-                    AudioRecord.Builder()
-                        .setAudioSource(source)
-                        .setAudioFormat(
-                            AudioFormat.Builder().setEncoding(encoding).setSampleRate(SAMPLE_RATE)
-                                .setChannelMask(AudioFormat.CHANNEL_IN_MONO).build(),
-                        )
-                        .setBufferSizeInBytes(max(min * 4, SAMPLE_RATE / 2 * bytes))
-                        .build()
-                } catch (e: Exception) {
-                    Log.w(TAG, "capture $name/$encoding refusée : ${e.message}")
-                    null
-                } ?: continue
-                if (r.state == AudioRecord.STATE_INITIALIZED) return Capture(r, name, encoding == AudioFormat.ENCODING_PCM_FLOAT)
-                r.release()
-            }
-        }
-        return null
-    }
-
-    /** Creates and disables AGC, noise suppression and echo cancellation if they exist on the session. */
-    private fun disableEffects(sessionId: Int, keep: MutableList<AudioEffect>): List<String> {
-        val names = mutableListOf<String>()
-        fun tryDisable(name: String, available: Boolean, create: () -> AudioEffect?) {
-            if (!available) return
-            val fx = runCatching { create() }.getOrNull() ?: return
-            keep += fx
-            val status = runCatching { fx.setEnabled(false) }.getOrDefault(AudioEffect.ERROR)
-            if (status == AudioEffect.SUCCESS && !fx.enabled) names += name
-            else Log.w(TAG, "$name présent mais non désactivé (code $status)")
-        }
-        tryDisable("AGC", AutomaticGainControl.isAvailable()) { AutomaticGainControl.create(sessionId) }
-        tryDisable("NS", NoiseSuppressor.isAvailable()) { NoiseSuppressor.create(sessionId) }
-        tryDisable("AEC", AcousticEchoCanceler.isAvailable()) { AcousticEchoCanceler.create(sessionId) }
-        return names
-    }
-
-    // --- Playback ---
-
-    private fun openTrack(): AudioTrack {
-        val min = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
-        return AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(SAMPLE_RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
-            )
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(max(min, SAMPLE_RATE / 4 * 4))
-            .build()
-            .also { check(it.state == AudioTrack.STATE_INITIALIZED) { "sortie audio indisponible" } }
-    }
-
     /** Cuts the sound right away; call under run.lock. */
     private fun releaseTrack(run: Run) {
         val t = run.track ?: return
@@ -306,7 +226,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
     }
 
     private fun log(
-        a: ToneLinearity.Analysis, c: Capture, unprocessed: Boolean, fx: List<String>,
+        a: ToneLinearity.Analysis, c: MeasureAudio.Capture, unprocessed: Boolean, fx: List<String>,
         out: String, playStart: Int, recorded: Int,
     ) {
         fun f(v: Double) = String.format(Locale.ROOT, "%.2f", v)
