@@ -54,14 +54,28 @@ object AppLanguage {
                 if (choice == Choice.SYSTEM) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(choice.tag)
         } else {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, choice.tag).apply()
+            // The application context was wrapped once, at process start: it is brought to the new language
+            // too (default names such as « Profile 1 », number formats), otherwise it kept the old one until the
+            // process restarted. The running service keeps its language until its next start.
+            val locale = if (choice == Choice.SYSTEM) systemLocale() else Locale.forLanguageTag(choice.tag)
+            Locale.setDefault(locale)
+            val res = context.applicationContext.resources
+            val config = android.content.res.Configuration(res.configuration)
+            config.setLocale(locale)
+            @Suppress("DEPRECATION")
+            res.updateConfiguration(config, res.displayMetrics)
         }
     }
+
+    /** Language of the phone, whatever the app applied to its own contexts. */
+    private fun systemLocale(): Locale = android.content.res.Resources.getSystem().configuration.locales.get(0)
 
     /** Wraps the context with the chosen language (API 28–32 only; unchanged on 33+ or with "system"). */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
         val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
-        if (tag.isEmpty()) return base
+        // System language: the default locale (number formats) goes back to the phone's, after an earlier choice.
+        if (tag.isEmpty()) { Locale.setDefault(systemLocale()); return base }
         val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val config = android.content.res.Configuration(base.resources.configuration)
