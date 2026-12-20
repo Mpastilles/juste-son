@@ -377,7 +377,7 @@ class ImportActivity : LocalizedActivity() {
         chart.clear()
         val t = target
         thread(name = "import-design") {
-            val out = try { ImportHub.design.design(r.response, t) } catch (e: Throwable) { e }
+            val out = try { ImportHub.design.design(r.response, t, r.coveredLowHz, r.coveredHighHz) } catch (e: Throwable) { e }
             main.post {
                 if (destroyed || my != job) return@post
                 if (out is HeadphoneEqResult) showDesign(out) else {

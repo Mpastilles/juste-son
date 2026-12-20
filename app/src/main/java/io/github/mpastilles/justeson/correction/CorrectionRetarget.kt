@@ -133,14 +133,15 @@ object CorrectionRetarget {
         val ht = ImportedCorrection.headphoneTarget(target)
         if (ht == null || target !in headphoneTargets) return UnsupportedTarget
         val (input, exact) = headphoneInput(c)
-        val r = DefaultHeadphoneEqDesign().design(FrequencyResponse(c.freqsHz, input), ht)
+        // Same covered range as the import (older profiles: the whole grid).
+        val r = DefaultHeadphoneEqDesign().design(FrequencyResponse(c.freqsHz, input), ht, c.correctionLowHz, c.correctionHighHz)
         // Curves on the 1/48-octave grid of the calculation (that of imported profiles).
         val sameGrid = r.freqs.size == c.freqsHz.size
         val filters = r.profile.filtersResponseDb(c.freqsHz)
         val n = c.copy(
             profile = r.profile, originalProfile = r.profile, edited = false, target = target,
             targetDb = if (sameGrid) r.targetDb.copyOf() else FrequencyResponse(r.freqs, r.targetDb).resample(c.freqsHz).db,
-            correctionLowHz = r.freqs.first(), correctionHighHz = r.freqs.last(),
+            correctionLowHz = r.coveredLowHz, correctionHighHz = r.coveredHighHz,
             rmsErrorBeforeDb = r.rmsErrorBeforeDb,
         )
         return Result(n, r.rmsErrorBeforeDb, r.rmsErrorAfterDb,
@@ -167,7 +168,7 @@ object CorrectionRetarget {
             val m = hp.smooth(FrequencyResponse(freqs, headphoneInput(c).first))
             val t = hp.smooth(io.github.mpastilles.justeson.dsp.HeadphoneTargets.response(ht, grid))
             err = DoubleArray(freqs.size) { t.db[it] - m.db[it] }
-            mask = BooleanArray(freqs.size) { freqs[it] in 20.0..20_000.0 && freqs[it] <= s.trebleWeightAboveHz }
+            mask = BooleanArray(freqs.size) { freqs[it] in c.correctionLowHz..c.correctionHighHz && freqs[it] <= s.trebleWeightAboveHz }
         } else {
             val tgt = RoomAnalysis.target(runCatching { TargetCurve.valueOf(c.target.name) }.getOrDefault(TargetCurve.ROOM), freqs)
             val input = roomInput(c).first

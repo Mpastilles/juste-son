@@ -51,8 +51,9 @@ object ImportedCorrection {
             freqsHz = result.freqs.copyOf(),
             measuredDb = measured,
             targetDb = result.targetDb.copyOf(),
-            correctionLowHz = result.freqs.first(),
-            correctionHighHz = result.freqs.last(),
+            // Range the imported measurement covers (whole grid for a complete file, as before).
+            correctionLowHz = result.coveredLowHz,
+            correctionHighHz = result.coveredHighHz,
             rmsErrorBeforeDb = result.rmsErrorBeforeDb,
             outputName = outputName,
             createdAtMs = nowMs,

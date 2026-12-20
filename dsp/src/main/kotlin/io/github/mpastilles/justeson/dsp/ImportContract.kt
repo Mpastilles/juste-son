@@ -29,7 +29,15 @@ sealed class ImportResult {
     abstract val warningIssues: List<ImportIssue>
 
     /** Frequency response on the 1/48-octave 20 Hz–20 kHz grid, normalized to 0 dB at 1 kHz. */
-    data class Response(val format: ImportFormat, val response: FrequencyResponse, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
+    data class Response(
+        val format: ImportFormat,
+        val response: FrequencyResponse,
+        override val warnings: List<String>,
+        override val warningIssues: List<ImportIssue> = emptyList(),
+        /** Range the file really covers; outside it [response] only extends the edge value. */
+        val coveredLowHz: Double = 20.0,
+        val coveredHighHz: Double = 20_000.0,
+    ) : ImportResult()
 
     /** Profile already computed (ParametricEQ.txt). */
     data class Profile(val profile: EqProfile, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
@@ -78,10 +86,14 @@ class HeadphoneEqResult(
     val predictedDb: DoubleArray,
     val rmsErrorBeforeDb: Double,
     val rmsErrorAfterDb: Double,
+    /** Range the measurement really covers; the filters do not act outside it. */
+    val coveredLowHz: Double = 20.0,
+    val coveredHighHz: Double = 20_000.0,
 )
 
 interface HeadphoneEqDesign {
     /** Target curve on [freqs] (dB, normalized like the measurement). */
     fun target(target: HeadphoneTarget, freqs: DoubleArray): DoubleArray
-    fun design(measured: FrequencyResponse, target: HeadphoneTarget): HeadphoneEqResult
+    /** [coveredLowHz]–[coveredHighHz]: range the measurement really covers (see [ImportResult.Response.coveredLowHz]). */
+    fun design(measured: FrequencyResponse, target: HeadphoneTarget, coveredLowHz: Double = 20.0, coveredHighHz: Double = 20_000.0): HeadphoneEqResult
 }

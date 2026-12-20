@@ -3,6 +3,8 @@ package io.github.mpastilles.justeson.dsp
 
 import kotlin.math.abs
 import kotlin.math.log2
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
@@ -43,7 +45,7 @@ data class HeadphoneEqSettings(
     val toleranceDb: Double = 0.5,
     val sampleRate: Int = 48_000,
 ) {
-    fun toDesignConfig() = EqDesignConfig(
+    fun toDesignConfig(dataLowHz: Double? = null, dataHighHz: Double? = null) = EqDesignConfig(
         sampleRate = sampleRate,
         maxPeakingFilters = maxPeakingFilters,
         useShelves = true,
@@ -68,6 +70,8 @@ data class HeadphoneEqSettings(
         peakingMaxHz = peakingMaxHz,
         trebleWeightAboveHz = trebleWeightAboveHz,
         trebleWeight = trebleWeight,
+        dataLowHz = dataLowHz,
+        dataHighHz = dataHighHz,
     )
 }
 
@@ -76,8 +80,8 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
 
     override fun target(target: HeadphoneTarget, freqs: DoubleArray): DoubleArray = HeadphoneTargets.curve(target, freqs)
 
-    override fun design(measured: FrequencyResponse, target: HeadphoneTarget): HeadphoneEqResult =
-        designForCurve(measured, HeadphoneTargets.response(target, LogGrid.create()))
+    override fun design(measured: FrequencyResponse, target: HeadphoneTarget, coveredLowHz: Double, coveredHighHz: Double): HeadphoneEqResult =
+        designForCurve(measured, HeadphoneTargets.response(target, LogGrid.create()), coveredLowHz, coveredHighHz)
 
     /**
      * Calculation towards any target curve [target] (dB, any grid). The measurement is brought onto
@@ -87,14 +91,22 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
      * [HeadphoneEqResult.targetDb] = target shifted to match the measurement on average over
      * 500 Hz–2 kHz (as in the calculation); [HeadphoneEqResult.predictedDb] = measurement + filters.
      * Rms deviations (after removing the mean deviation) over 20 Hz–10 kHz, on the smoothed deviation of the calculation.
+     * [coveredLowHz]–[coveredHighHz]: range the measurement really covers (imported file); outside it, no correction
+     * and no deviation counted ([EqDesignConfig.dataLowHz]).
      */
-    fun designForCurve(measured: FrequencyResponse, target: FrequencyResponse): HeadphoneEqResult {
+    fun designForCurve(
+        measured: FrequencyResponse,
+        target: FrequencyResponse,
+        coveredLowHz: Double = FULL_LOW_HZ,
+        coveredHighHz: Double = FULL_HIGH_HZ,
+    ): HeadphoneEqResult {
         val grid = LogGrid.create()
         val m = if (sameGrid(measured.freqs, grid)) measured else measured.resample(grid)
         val t = target.resample(grid)
         // Measurement and target smoothed the same way: it is the deviation that is smoothed (as in AutoEq), a
         // measurement already on target needs no correction, even in the heavily smoothed treble.
-        val config = settings.toDesignConfig()
+        val partial = coveredLowHz > FULL_LOW_HZ || coveredHighHz < FULL_HIGH_HZ
+        val config = if (partial) settings.toDesignConfig(coveredLowHz, coveredHighHz) else settings.toDesignConfig()
         val design = EqDesigner(config).design(smooth(m), smooth(t))
         val filters = design.profile.filtersResponseDb(grid)
         // Same alignment as in EqDesigner: target and measurement brought onto each other over 500 Hz–2 kHz.
@@ -108,6 +120,8 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
             predictedDb = DoubleArray(grid.size) { m.db[it] + filters[it] },
             rmsErrorBeforeDb = design.rmsErrorBeforeDb,
             rmsErrorAfterDb = design.rmsErrorAfterDb,
+            coveredLowHz = max(coveredLowHz, grid.first()),
+            coveredHighHz = min(coveredHighHz, grid.last()),
         )
     }
 
@@ -123,6 +137,10 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
     }
 
     companion object {
+        /** Grid ends: a measurement covering them is complete. */
+        const val FULL_LOW_HZ = 20.0
+        const val FULL_HIGH_HZ = 20_000.0
+
         /**
          * Moving average of the dB values over a centred 1/N octave, N = [fractionAt] (f). Regular logarithmic
          * grid. At the edges, the window stays centred: missing points take the edge

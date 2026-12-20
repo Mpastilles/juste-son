@@ -32,6 +32,13 @@ data class EqDesignConfig(
     /** Corrected band. Built-in microphone without calibration: 40 Hz to 5 kHz. */
     val correctionLowHz: Double = 20.0,
     val correctionHighHz: Double = 20_000.0,
+    /**
+     * Range where the measurement holds real data (imported file covering only part of the spectrum); null =
+     * the whole grid. Outside it the filters are held flat (deviation 0, full weight), no bell is placed
+     * there and the rms deviations ignore it: no correction where nothing was measured.
+     */
+    val dataLowHz: Double? = null,
+    val dataHighHz: Double? = null,
     /** Beyond this standard deviation between points, the correction is disabled. */
     val stdDevLimitDb: Double = 6.0,
     /** Drop (dB below the 500 Hz–2 kHz reference) that defines the speaker's low cutoff. */
@@ -170,6 +177,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val evalLow = max(config.correctionLowHz, cutoff ?: 0.0)
         val evalHigh = config.correctionHighHz
         val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh }
+        val covered = BooleanArray(freqs.size) {
+            freqs[it] >= (config.dataLowHz ?: 0.0) && freqs[it] <= (config.dataHighHz ?: Double.MAX_VALUE)
+        }
 
         val e = DoubleArray(freqs.size) { t.db[it] - m.db[it] }
         // Broad trend of the deviation, computed in the useful band only (the drop below the
@@ -182,6 +192,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         for (i in freqs.indices) {
             val f = freqs[i]
             when {
+                !covered[i] -> { desired[i] = 0.0; weights[i] = 1.0 }
                 !inBand[i] -> { desired[i] = 0.0; weights[i] = 0.05 }
                 stdDevDb != null && stdDevDb[i] > config.stdDevLimitDb -> { desired[i] = 0.0; weights[i] = 0.3 }
                 config.trebleWeightAboveHz != null && f > config.trebleWeightAboveHz -> {
@@ -227,7 +238,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             var best = -1
             var bestAbs = 0.0
             for (i in freqs.indices) {
-                if (weights[i] < 1.0 || excluded[i]) continue
+                if (weights[i] < 1.0 || excluded[i] || !covered[i]) continue
                 val r = desired[i] - current[i]
                 // A boost is only placed where a boost is wanted (not to fill the dip dug by
                 // neighbouring cuts), and above the ramp of the low cutoff.
@@ -282,7 +293,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val preamp = -ceil(max(maxGain, 0.0) * 10.0) / 10.0
         val profile = EqProfile(preamp, kept, config.sampleRate)
 
-        val evaluated = BooleanArray(freqs.size) { inBand[it] && weights[it] >= 1.0 }
+        val evaluated = BooleanArray(freqs.size) { inBand[it] && covered[it] && weights[it] >= 1.0 }
         return EqDesignResult(
             profile = profile,
             desiredDb = desired,

@@ -683,7 +683,10 @@ d'autoradios, est laissée passer avec un avertissement (D45 ; `safety/OutputGua
 Une sortie Bluetooth A2DP dont la classe ne peut pas être lue (permission refusée) est laissée passer
 avec un avertissement. Pour ces appareils, on importe une mesure faite ailleurs (AutoEq, REW, FRD, CSV),
 normalisée à 0 dB à 1 kHz, et l'EQ inverse vise une cible Harman ou champ diffus (8 cloches au plus,
-boost ≤ 6 dB, coupure ≥ −15 dB, Q de 0,18 à 6, poids réduit à 0,3 au-dessus de 10 kHz). La fiabilité
+boost ≤ 6 dB, coupure ≥ −15 dB, Q de 0,18 à 6, poids réduit à 0,3 au-dessus de 10 kHz). Si le fichier ne
+couvre qu'une partie du spectre, l'EQ reste à plat en dehors de sa plage (écart visé nul à plein poids,
+aucune cloche, écarts rms calculés dans la plage seulement ; `dataLowHz`/`dataHighHz` de
+`dsp/EqDesigner.kt`, plage lue par `dsp/TextFileImporter.kt`). La fiabilité
 dépend alors entièrement de la mesure importée et de l'écart entre l'exemplaire mesuré et celui de
 l'utilisateur.
 

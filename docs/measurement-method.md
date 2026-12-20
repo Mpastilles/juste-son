@@ -679,7 +679,10 @@ through with a warning (D45; `safety/OutputGuard.kt`). A Bluetooth A2DP
 output whose class cannot be read (permission denied) is let through with a warning. For these devices,
 a measurement made elsewhere is imported (AutoEq, REW, FRD, CSV), normalized to 0 dB at 1 kHz, and the
 inverse EQ aims at a Harman or diffuse-field target (at most 8 peaking filters, boost ≤ 6 dB, cut ≥
-−15 dB, Q from 0.18 to 6, weight reduced to 0.3 above 10 kHz). Reliability then depends entirely on the
+−15 dB, Q from 0.18 to 6, weight reduced to 0.3 above 10 kHz). If the file covers only part of the
+spectrum, the EQ stays flat outside its range (zero deviation aimed at with full weight, no peaking filter,
+rms deviations computed within the range only; `dataLowHz`/`dataHighHz` in `dsp/EqDesigner.kt`, range read
+by `dsp/TextFileImporter.kt`). Reliability then depends entirely on the
 imported measurement and on the difference between the measured unit and the user's.
 
 ### 9.10 Gap between DynamicsProcessing and the computed filters

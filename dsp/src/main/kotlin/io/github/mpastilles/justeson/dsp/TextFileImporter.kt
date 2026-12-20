@@ -72,7 +72,12 @@ class TextFileImporter : FileImporter {
             throw ImportException(ImportIssue.NoCover1k(table.points.first().first, table.points.last().first))
         }
         val normalized = r.offset(-r.valueAt(1_000.0))
-        return ImportResult.Response(format, normalized, warnings.map { it.french }, warnings)
+        // Covered range: the file's ends, unless they are within the edge tolerance of the grid.
+        val first = table.points.first().first
+        val last = table.points.last().first
+        val lo = if (log2(first / GRID_LO) > EDGE_TOLERANCE_OCT) first else GRID_LO
+        val hi = if (log2(GRID_HI / last) > EDGE_TOLERANCE_OCT) last else GRID_HI
+        return ImportResult.Response(format, normalized, warnings.map { it.french }, warnings, lo, hi)
     }
 
     // --- Microphone calibration ---

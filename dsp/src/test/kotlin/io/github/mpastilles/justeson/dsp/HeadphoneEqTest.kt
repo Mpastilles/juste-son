@@ -87,4 +87,40 @@ class HeadphoneEqTest {
         assertTrue(cut.any { it.freqHz in 2_500.0..3_600.0 }, r.profile.toEqualizerApo())
         assertTrue(r.rmsErrorAfterDb < 0.5)
     }
+
+    @Test
+    fun partialImportIsNotCorrectedOutsideItsRange() {
+        // File covering 300 Hz–10 kHz only (flat + bump at 3 kHz): the importer extends the edge values, but
+        // nothing was measured there, so the EQ must stay flat below 300 Hz and above 10 kHz.
+        val text = "frequency,raw\n" + grid.filter { it in 300.0..10_000.0 }.joinToString("\n") { f ->
+            val bump = 6.0 / (1.0 + ((f - 3_000.0) / 600.0) * ((f - 3_000.0) / 600.0))
+            "$f,${75.0 + bump}"
+        }
+        val imported = TextFileImporter().import("partiel.csv", text) as ImportResult.Response
+        assertEquals(300.0, imported.coveredLowHz, 5.0)
+        assertEquals(10_000.0, imported.coveredHighHz, 150.0)
+        val r = design.design(imported.response, HeadphoneTarget.HARMAN_IN_EAR_2019, imported.coveredLowHz, imported.coveredHighHz)
+        assertEquals(imported.coveredLowHz, r.coveredLowHz)
+        assertEquals(imported.coveredHighHz, r.coveredHighHz)
+        val resp = r.profile.filtersResponseDb(doubleArrayOf(20.0, 50.0, 100.0, 16_000.0, 20_000.0))
+        for ((i, f) in listOf(20.0, 50.0, 100.0, 16_000.0, 20_000.0).withIndex()) {
+            assertTrue(abs(resp[i]) < 1.0, "$f Hz: ${resp[i]} dB\n${r.profile.toEqualizerApo()}")
+        }
+        // Inside the range the correction still works.
+        assertTrue(r.rmsErrorAfterDb < r.rmsErrorBeforeDb - 2.0, "${r.rmsErrorBeforeDb} -> ${r.rmsErrorAfterDb}")
+        // Without the range (previous behaviour) the extended edges were corrected: the test means something.
+        val before = design.design(imported.response, HeadphoneTarget.HARMAN_IN_EAR_2019).profile.filtersResponseDb(doubleArrayOf(20.0))[0]
+        assertTrue(before > 3.0, "before: $before dB")
+    }
+
+    @Test
+    fun completeFileKeepsTheWholeGrid() {
+        val text = "frequency,raw\n" + grid.joinToString("\n") { f -> "$f,75.0" }
+        val imported = TextFileImporter().import("complet.csv", text) as ImportResult.Response
+        assertEquals(20.0, imported.coveredLowHz)
+        assertEquals(20_000.0, imported.coveredHighHz)
+        val a = design.design(imported.response, HeadphoneTarget.HARMAN_IN_EAR_2019, imported.coveredLowHz, imported.coveredHighHz)
+        val b = design.design(imported.response, HeadphoneTarget.HARMAN_IN_EAR_2019)
+        assertEquals(b.profile, a.profile)
+    }
 }
