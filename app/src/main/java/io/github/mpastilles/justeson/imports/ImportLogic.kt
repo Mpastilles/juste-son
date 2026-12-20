@@ -11,6 +11,12 @@ object ImportLogic {
     /** Maximum size of an imported file (a measurement as text weighs a few tens of KB). */
     const val MAX_FILE_BYTES = 2 * 1024 * 1024
 
+    /**
+     * Maximum size of a profile backup: about 47 KB per profile (curves included), so ≈ 350 profiles. The
+     * 2 MiB of [MAX_FILE_BYTES] refused a backup the app had made itself beyond ≈ 44 profiles (ProfileBackupTest).
+     */
+    const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
+
     /** Default target according to the device category (D30): headphones → Harman over-ear, otherwise Harman in-ear. */
     fun defaultTarget(category: DeviceCategory?): HeadphoneTarget = when (category) {
         DeviceCategory.HEADPHONES -> HeadphoneTarget.HARMAN_OVER_EAR_2018

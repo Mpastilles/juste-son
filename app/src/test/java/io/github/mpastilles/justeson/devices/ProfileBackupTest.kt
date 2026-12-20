@@ -50,4 +50,27 @@ class ProfileBackupTest {
         // Importing twice duplicates nothing.
         assertEquals(0, ProfileBackup.merge(m.devices, listOf(dev("AA", "2", "1", "2"))).addedProfiles)
     }
+
+    @Test fun `a backup of 60 full room profiles fits the backup limit`() {
+        // Full profile as the app saves it: 1/48-octave curves (measured, target, design input, spread), 10 filters.
+        val grid = io.github.mpastilles.justeson.dsp.LogGrid.create()
+        val curve = DoubleArray(grid.size) { -3.123456789 + it * 0.0123456789 }
+        val filters = (1..10).map { io.github.mpastilles.justeson.dsp.EqFilter(io.github.mpastilles.justeson.dsp.FilterType.PEAKING, 100.0 * it + 0.123456789, -3.123456789, 1.23456789) }
+        val full = corr(-1.5).copy(
+            profile = EqProfile(-1.9, filters), originalProfile = EqProfile(-1.9, filters),
+            freqsHz = grid, measuredDb = curve, targetDb = curve, designInputDb = curve, stdDevDb = curve,
+        )
+        val devices = (1..6).map { d ->
+            KnownDevice(DeviceKey(OutputKind.BLUETOOTH, "AA:00:00:00:00:0$d"), "D$d", DeviceCategory.SPEAKER,
+                (1..10).map { DeviceProfile("$d-$it", "P$it", full) }, "$d-1", true, 1)
+        }
+        val bytes = ProfileBackup.export(devices).toByteArray(Charsets.UTF_8).size
+        val perProfile = bytes / 60
+        println("backup: $bytes bytes, $perProfile per profile")
+        // Beyond the 2 MiB of an ordinary import (refused before), within the backup limit.
+        org.junit.Assert.assertTrue(bytes > io.github.mpastilles.justeson.imports.ImportLogic.MAX_FILE_BYTES)
+        org.junit.Assert.assertTrue(bytes < io.github.mpastilles.justeson.imports.ImportLogic.MAX_BACKUP_BYTES)
+        org.junit.Assert.assertTrue("≈ 300 profiles at least", io.github.mpastilles.justeson.imports.ImportLogic.MAX_BACKUP_BYTES / perProfile >= 250)
+        assertEquals(60, ProfileBackup.read(ProfileBackup.export(devices))!!.sumOf { it.profiles.size })
+    }
 }

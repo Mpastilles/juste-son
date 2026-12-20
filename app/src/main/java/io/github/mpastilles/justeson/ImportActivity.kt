@@ -233,7 +233,9 @@ class ImportActivity : LocalizedActivity() {
         thread(name = "import-read") {
             val outcome: Triple<String, String, String?> = try {
                 val name = ImportFiles.displayName(this, uri)
-                val bytes = ImportFiles.readLimited(this, uri)
+                // Read up to the size of a backup (offered for restore below); any other file keeps its own
+                // limit in the importer (TextFileImporter.MAX_CHARS, « file too big »).
+                val bytes = ImportFiles.readLimited(this, uri, ImportLogic.MAX_BACKUP_BYTES)
                 if (bytes == null) Triple(name, "", getString(R.string.imp_err_big, ImportLogic.MAX_FILE_BYTES / (1024 * 1024)))
                 else Triple(name, decodeImportedText(bytes), null)
             } catch (e: Throwable) {

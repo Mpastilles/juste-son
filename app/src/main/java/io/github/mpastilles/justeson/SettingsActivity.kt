@@ -194,7 +194,7 @@ class SettingsActivity : LocalizedActivity() {
     private fun restoreFrom(uri: android.net.Uri) {
         thread(name = "backup-read") {
             val backup = try {
-                ImportFiles.readLimited(this, uri)?.let { io.github.mpastilles.justeson.devices.ProfileBackup.read(decodeImportedText(it)) }
+                ImportFiles.readLimited(this, uri, ImportLogic.MAX_BACKUP_BYTES)?.let { io.github.mpastilles.justeson.devices.ProfileBackup.read(decodeImportedText(it)) }
             } catch (e: Throwable) { null }
             main.post {
                 if (destroyed) return@post

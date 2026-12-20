@@ -21,9 +21,8 @@ object ImportFiles {
         return fromProvider ?: uri.lastPathSegment.orEmpty()
     }
 
-    /** Content of the file, or null if it exceeds [ImportLogic.MAX_FILE_BYTES]. Throws an exception if unreadable. */
-    fun readLimited(context: Context, uri: Uri): ByteArray? {
-        val max = ImportLogic.MAX_FILE_BYTES
+    /** Content of the file, or null if it exceeds [max] bytes. Throws an exception if unreadable. */
+    fun readLimited(context: Context, uri: Uri, max: Int = ImportLogic.MAX_FILE_BYTES): ByteArray? {
         context.contentResolver.openInputStream(uri)!!.use { input ->
             val out = java.io.ByteArrayOutputStream()
             val buf = ByteArray(16 * 1024)
