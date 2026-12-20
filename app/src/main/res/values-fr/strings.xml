@@ -33,6 +33,7 @@
     <string name="mic_err_permission">L’autorisation d’utiliser le micro est nécessaire pour ce test.</string>
     <string name="mic_err_headphones">La sortie audio actuelle (%1$s) est un casque ou des écouteurs : le test ne joue pas de son fort dessus. Connectez une enceinte ou utilisez le haut-parleur.</string>
     <string name="mic_warn_unverified">Impossible de vérifier que « %1$s » est une enceinte et non un casque (autorisation Bluetooth refusée ou appareil inconnu). Assurez-vous de ne pas porter d’écouteurs.</string>
+    <string name="mic_warn_handsfree">« %1$s » se déclare comme kit mains libres : souvent un autoradio, parfois un casque. Assurez-vous de ne pas porter d’écouteurs.</string>
     <string name="step_preparing">Préparation…</string>
     <string name="countdown_msg">Son dans %1$d s. Vous pouvez vous éloigner ou sortir de la pièce.</string>
     <string name="countdown_now">Lancer maintenant</string>
@@ -255,6 +256,8 @@
     <string name="device_category_hint">Le type d’appareil choisit les sons visés proposés et le son visé par défaut des nouvelles mesures. Il ne modifie pas les profils existants : pour changer le son d’un profil, ouvrez-le.</string>
     <string name="device_category_locked">Le type est fixé par la mesure ou l’import qui a créé les profils de cet appareil : il ne peut plus être changé. Pour changer le son d’un profil, ouvrez-le et choisissez son « Son visé ».</string>
     <string name="device_category_unset">Choisissez un type d’appareil : cet appareil est encore « nouveau ».</string>
+    <string name="device_category_declared">Cet appareil se déclare comme : %1$s. Confirmez ce type ou choisissez-en un autre plus bas.</string>
+    <string name="device_category_confirm">Confirmer : %1$s</string>
     <string name="device_enabled">Correction activée pour cet appareil</string>
     <string name="device_enabled_hint">Désactivée, la correction n’est pas appliquée à cet appareil, mais ses profils sont conservés.</string>
     <string name="device_profiles">Profils</string>
@@ -269,6 +272,7 @@
     <string name="device_profile_delete_title">Supprimer ce profil ?</string>
     <string name="device_profile_delete_body">Le profil « %1$s » sera supprimé définitivement.</string>
     <string name="device_measure">Nouvelle mesure pour cet appareil</string>
+    <string name="device_measure_headphones">Pas de mesure au micro pour un casque ou des écouteurs : le micro du téléphone ne peut pas mesurer ce qui arrive dans l’oreille, et un son de mesure fort y serait dangereux. Importez un profil (AutoEq…).</string>
     <string name="device_not_current">Cet appareil n’est pas la sortie audio actuelle. Connectez-le et envoyez-lui le son du téléphone, puis relancez la mesure.</string>
     <string name="device_forget">Oublier cet appareil</string>
     <string name="device_forget_title">Oublier cet appareil ?</string>

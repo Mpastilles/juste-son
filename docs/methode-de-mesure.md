@@ -670,7 +670,9 @@ pièces très calmes.
 
 Le micro du téléphone ne peut pas mesurer un casque (il faut un coupleur ou une oreille artificielle) ;
 l'app refuse de jouer le sweep si la sortie est un casque ou des écouteurs reconnus comme tels (types
-filaires, USB, BLE casque, prothèse auditive ; classe Bluetooth casque, écouteurs ou mains libres).
+filaires, USB, BLE casque, prothèse auditive ; classe Bluetooth casque ou écouteurs), ou si l'appareil
+a été réglé comme casque ou écouteurs dans l'app. La classe « mains libres », que déclarent aussi beaucoup
+d'autoradios, est laissée passer avec un avertissement (D45 ; `safety/OutputGuard.kt`).
 Une sortie Bluetooth A2DP dont la classe ne peut pas être lue (permission refusée) est laissée passer
 avec un avertissement. Pour ces appareils, on importe une mesure faite ailleurs (AutoEq, REW, FRD, CSV),
 normalisée à 0 dB à 1 kHz, et l'EQ inverse vise une cible Harman ou champ diffus (8 cloches au plus,

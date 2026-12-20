@@ -294,3 +294,20 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   espagnol, italien… compris). Avant, le français servait de repli. Le choix dans Réglages → Langue est inchangé.
 - En pratique : `values/` contient l'anglais, `values-fr/` le français, `unqualifiedResLocale=en`.
 - Autre option écartée : l'anglais partout, même sur un téléphone en français.
+
+### D45. Type d'appareil déclaré en Bluetooth ; « mains libres » n'est plus refusé — Décidé par Mathias (20/12/2026)
+- Constat (téléphone de test) : l'autoradio MEDIA-NAV se déclare « mains libres », comme beaucoup
+  d'autoradios ; la règle de sécurité le prenait pour un casque et aurait refusé la mesure en voiture.
+  Les classes lues : WF-1000XM5 casque porté, AfterShokz casque, Bose Solo hi-fi, Bose Micro enceinte.
+- **Mains libres** : la mesure est permise avec un avertissement (« souvent un autoradio, parfois un
+  casque »). Casque et casque porté restent refusés, comme les types filaires, USB et BLE casque.
+- **Type choisi dans l'app** : un appareil réglé comme écouteurs ou casque refuse toute mesure, quelle
+  que soit sa déclaration. Le choix ne peut qu'interdire davantage : un appareil qui se déclare casque
+  reste refusé même réglé comme enceinte.
+- **Fiche de l'appareil** : pour des écouteurs ou un casque (choisis ou déclarés), le bouton « Nouvelle
+  mesure » est remplacé par l'explication, et « Importer un profil » devient le bouton principal.
+- **Nouvel appareil** : le type est proposé d'après sa déclaration (enceinte, portable ou hi-fi →
+  Enceinte ; autoradio → Voiture ; casque ou casque porté → Casque, le Bluetooth ne distinguant pas
+  écouteurs et casque ; mains libres ou autre → rien) ; l'utilisateur le confirme ou en choisit un autre.
+- Code : `safety/OutputGuard.kt` (`decide`), `devices/DeviceLogic.kt` (`declaredCategory`),
+  `DeviceActivity.kt` ; tests `OutputGuardTest`, `DeclaredCategoryTest`.

@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson.safety
 
 import android.bluetooth.BluetoothClass
 import android.media.AudioDeviceInfo
+import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.safety.OutputGuard.Decision
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -32,4 +33,23 @@ class OutputGuardTest {
 
     @Test fun `permission manquante A2DP autorise avec avertissement`() =
         assertEquals(Decision.ALLOWED_UNVERIFIED, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, null))
+
+    // D45: hands-free is often a car radio (MEDIA-NAV on the test phone): warning, not refusal.
+    @Test fun `hands-free allowed with a warning`() =
+        assertEquals(Decision.ALLOWED_HANDSFREE, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE))
+
+    // D45: the type chosen by the user can only forbid more.
+    @Test fun `earbuds or headphones chosen by the user are refused`() {
+        for (c in listOf(DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES)) {
+            assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE, c))
+            assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, null, c))
+            assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, null, c))
+        }
+    }
+
+    @Test fun `a declared headset stays refused even if set as a speaker`() =
+        assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET, DeviceCategory.SPEAKER))
+
+    @Test fun `a hands-free set as a car is allowed with the warning`() =
+        assertEquals(Decision.ALLOWED_HANDSFREE, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE, DeviceCategory.CAR))
 }

@@ -666,7 +666,9 @@ through the difference between sweeps. The microphone's own noise limits the SNR
 
 The phone's microphone cannot measure a headphone (a coupler or an artificial ear is needed); the app
 refuses to play the sweep if the output is headphones or earphones recognized as such (wired, USB, BLE
-headset and hearing-aid types; Bluetooth headset, headphones or hands-free class). A Bluetooth A2DP
+headset and hearing-aid types; Bluetooth headset or headphones class), or if the device has been set as
+headphones or earbuds in the app. The "hands-free" class, also declared by many car radios, is let
+through with a warning (D45; `safety/OutputGuard.kt`). A Bluetooth A2DP
 output whose class cannot be read (permission denied) is let through with a warning. For these devices,
 a measurement made elsewhere is imported (AutoEq, REW, FRD, CSV), normalized to 0 dB at 1 kHz, and the
 inverse EQ aims at a Harman or diffuse-field target (at most 8 peaking filters, boost ≤ 6 dB, cut ≥

@@ -11,6 +11,10 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.devices.DefaultProfileSelector
+import io.github.mpastilles.justeson.devices.DeviceCategory
+import io.github.mpastilles.justeson.devices.DeviceLogic
+import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 
 /** Refusal to play a test sound on headphones or earbuds (US-03). */
 object OutputGuard {
@@ -21,6 +25,11 @@ object OutputGuard {
         BLOCKED_HEADPHONES,
         /** Bluetooth A2DP whose class cannot be checked (permission refused, unknown device): allowed with a warning. */
         ALLOWED_UNVERIFIED,
+        /**
+         * Bluetooth device declared "hands-free": many car radios declare it, some headsets too (D45).
+         * Allowed with a warning, unless the user has set it as earbuds or headphones.
+         */
+        ALLOWED_HANDSFREE,
     }
 
     private val HEADSET_TYPES = setOf(
@@ -31,25 +40,33 @@ object OutputGuard {
         AudioDeviceInfo.TYPE_HEARING_AID,
     )
 
+    // Hands-free is no longer here (D45): a car radio (MEDIA-NAV on the test phone) declares it.
     private val HEADSET_CLASSES = setOf(
         BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES,
         BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET,
-        BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE,
     )
 
     fun isHeadsetType(type: Int): Boolean = type in HEADSET_TYPES
 
     fun isHeadsetClass(deviceClass: Int): Boolean = deviceClass in HEADSET_CLASSES
 
+    /** Device type chosen by the user that forbids any test sound. */
+    fun isHeadsetCategory(category: DeviceCategory?): Boolean =
+        category == DeviceCategory.EARBUDS || category == DeviceCategory.HEADPHONES
+
     /**
-     * Pure function. [type] = AudioDeviceInfo.TYPE_*, [btDeviceClass] = BluetoothClass.Device.* or null if unknown.
+     * Pure function. [type] = AudioDeviceInfo.TYPE_*, [btDeviceClass] = BluetoothClass.Device.* or null if unknown,
+     * [category] = device type chosen by the user (null if not chosen). The user's choice can only forbid more:
+     * a device declared as headphones stays blocked even if set as a speaker.
      */
-    fun decide(type: Int, btDeviceClass: Int?): Decision = when {
+    fun decide(type: Int, btDeviceClass: Int?, category: DeviceCategory? = null): Decision = when {
         isHeadsetType(type) -> Decision.BLOCKED_HEADPHONES
+        isHeadsetCategory(category) -> Decision.BLOCKED_HEADPHONES
         type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ->
             when {
                 btDeviceClass == null -> Decision.ALLOWED_UNVERIFIED
                 isHeadsetClass(btDeviceClass) -> Decision.BLOCKED_HEADPHONES
+                btDeviceClass == BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE -> Decision.ALLOWED_HANDSFREE
                 else -> Decision.ALLOWED
             }
         else -> Decision.ALLOWED
@@ -100,7 +117,8 @@ object OutputGuard {
         Build.VERSION.SDK_INT < 31 ||
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
-    private fun bluetoothClass(context: Context, address: String): Int? {
+    /** Class declared by the Bluetooth device ([BluetoothClass.Device]), null if unreadable (permission, masked address…). */
+    fun bluetoothClass(context: Context, address: String): Int? {
         if (!hasBluetoothPermission(context) || address.isEmpty()) return null
         return try {
             val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: return null
@@ -115,7 +133,11 @@ object OutputGuard {
         val raw = am?.let { currentRaw(it) }
             ?: return OutputInfo("?", -1, R.string.out_type_unknown, Decision.ALLOWED, false)
         val btClass = if (raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) bluetoothClass(context, raw.address) else null
-        val decision = decide(raw.type, btClass)
+        // Type chosen by the user for this device (D45): earbuds or headphones forbid the test sound.
+        val category = DeviceLogic.keyOf(raw.type, raw.address)?.let { k ->
+            runCatching { DefaultProfileSelector.find(k, FileDeviceRegistry.of(context))?.category }.getOrNull()
+        }
+        val decision = decide(raw.type, btClass, category)
         val permMissing = raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP && !hasBluetoothPermission(context)
         val name = raw.name.ifBlank { context.getString(labelRes(raw.type)) }
         return OutputInfo(name, raw.type, labelRes(raw.type), decision, permMissing, raw.address)

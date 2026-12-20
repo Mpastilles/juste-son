@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.devices
 
+import android.bluetooth.BluetoothClass
 import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
 import java.util.UUID
@@ -31,6 +32,21 @@ object DeviceLogic {
         DeviceCategory.CAR -> TargetKind.CAR
         DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES -> TargetKind.FLAT
         DeviceCategory.SPEAKER, DeviceCategory.OTHER, null -> TargetKind.ROOM
+    }
+
+    /**
+     * Device type proposed from the class a Bluetooth device declares ([BluetoothClass.Device], D45), to be
+     * confirmed by the user. Bluetooth does not tell headphones from earbuds: "headphones" for both. Hands-free
+     * (car radio or headset) and the other classes: null, nothing is proposed.
+     */
+    fun declaredCategory(btDeviceClass: Int?): DeviceCategory? = when (btDeviceClass) {
+        BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER,
+        BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO,
+        BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO -> DeviceCategory.SPEAKER
+        BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO -> DeviceCategory.CAR
+        BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES,
+        BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET -> DeviceCategory.HEADPHONES
+        else -> null
     }
 
     /** Category offered for a device created by applying a measurement made with this target. */

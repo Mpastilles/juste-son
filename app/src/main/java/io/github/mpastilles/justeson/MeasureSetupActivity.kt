@@ -182,8 +182,12 @@ class MeasureSetupActivity : LocalizedActivity() {
             errorView.text = getString(R.string.mic_err_headphones, out.name)
             return
         }
-        warnView.text = if (out.decision == OutputGuard.Decision.ALLOWED_UNVERIFIED || out.btPermissionMissing)
-            getString(R.string.mic_warn_unverified, out.name) else ""
+        warnView.text = when {
+            out.decision == OutputGuard.Decision.ALLOWED_UNVERIFIED || out.btPermissionMissing ->
+                getString(R.string.mic_warn_unverified, out.name)
+            out.decision == OutputGuard.Decision.ALLOWED_HANDSFREE -> getString(R.string.mic_warn_handsfree, out.name)
+            else -> ""
+        }
         NoiseWarning.confirm(this) {
             MeasureSession.start(mode, target, points)
             MeasureSession.verification = verifying
