@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # JDK 17 pour AGP ; Gradle télécharge seul le JDK 25 du daemon (foojay).
+      # JDK 17 : Gradle et AGP tournent sur le JDK installé, rien n'est téléchargé pendant la build.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
