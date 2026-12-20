@@ -49,6 +49,17 @@ Une version signée, testée et prête pour F-Droid (US-18).
   aucune permission `INTERNET` dans le manifeste fusionné ; aucune dépendance hors du module `dsp`
   (lui-même sans dépendance, sauf `kotlin("test")` pour ses tests).
 
+### Corrigé après la revue (20/12/2026, APK signé 217e6b1 essayé par Mathias)
+- Doublons de code : `MicLinearityTester` réutilise `measure/MeasureAudio` (capture, effets,
+  lecture) au lieu de ses copies (relevé au sprint 2) ; celui du sprint 5
+  (`ImportLogic.correctionOf` / `ImportedCorrection`) avait déjà disparu.
+- Bouton « Actualiser la liste » sur une ligne ; l'explication passe dans l'introduction de
+  « Mes appareils ».
+- Passage clair/sombre (point ouvert du sprint 6) : le contrôle de niveau, les points de mesure et
+  le test du micro gèrent `uiMode` eux-mêmes. Sans son en cours, l'écran se redessine ; pendant le
+  compte à rebours ou le son, la mesure continue et l'écran garde ses couleurs jusqu'à ce qu'on le
+  quitte.
+
 ### Critères de validation
 | Critère | État |
 | --- | --- |
@@ -59,13 +70,8 @@ Une version signée, testée et prête pour F-Droid (US-18).
 | US-18 CA1 : APK signé publié sur GitHub, dossier F-Droid prêt | APK signé et dossier prêts ; **release et tag `v1.0.0` (F1) en attente du feu vert** |
 
 ### Points ouverts
-- Doublon du sprint 2 **toujours présent** : `MicLinearityTester` garde ses propres `openCapture`,
-  `disableEffects` et `openTrack`, copies de `measure/MeasureAudio` (outil de développement
-  seulement). Doublon du sprint 5 (`ImportLogic.correctionOf` / `ImportedCorrection`) résolu.
-- Bouton « Actualiser » sur deux lignes en français.
 - Textes français restés dans le code (messages du journal, `@Deprecated`, textes par défaut du
   module `dsp`, noms de tests) : les traduire changerait l'APK.
 - Défaut connu : clic dans le haut-parleur du téléphone quand un appareil Bluetooth se connecte ou
   se déconnecte.
-- Passage clair/sombre pendant une mesure : le point en cours est interrompu (depuis le sprint 6).
 - Reporter le sprint 7 dans la V1.1 (fusion dans `sprint-8/studio`).
