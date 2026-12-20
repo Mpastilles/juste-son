@@ -386,4 +386,6 @@
     <string name="set_backup_confirm">Cette sauvegarde contient %1$d appareils et %2$d profils. Les appareils et profils absents seront ajoutés ; rien ne sera effacé ni remplacé.</string>
     <string name="set_backup_restore_ok">Importer</string>
     <string name="set_backup_restored">Import terminé : %1$d appareils et %2$d profils ajoutés.</string>
+    <string name="set_report_copy">Copier les infos pour un signalement</string>
+    <string name="set_report_copied">Infos copiées : collez-les dans votre message.</string>
 </resources>

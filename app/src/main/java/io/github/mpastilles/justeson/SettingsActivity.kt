@@ -67,6 +67,7 @@ class SettingsActivity : Activity() {
         aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
         col.add(aboutCard, 8)
         col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
+        col.add(button(R.string.set_report_copy) { copyReport() }, 8)
         setContentView(sv)
     }
 
@@ -84,6 +85,14 @@ class SettingsActivity : Activity() {
         val name = ImportHub.micCalibration(this).fileName()
         micView.text = if (name == null) getString(R.string.set_mic_none) else getString(R.string.set_mic_current, name)
         removeBtn.isEnabled = name != null
+    }
+
+    /** Copie les infos techniques (sans donnée personnelle) pour un signalement. */
+    private fun copyReport() {
+        val text = ReportInfo.build(this)
+        getSystemService(android.content.ClipboardManager::class.java)
+            .setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.set_report_copy), text))
+        Toast.makeText(this, R.string.set_report_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun showMit() {
