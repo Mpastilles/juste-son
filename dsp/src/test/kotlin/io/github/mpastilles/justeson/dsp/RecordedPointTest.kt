@@ -13,6 +13,8 @@ import kotlin.test.assertTrue
  * [ecritLaFixtureSynthetique]). Le commentaire du WAV porte le plan de mesure et l'index de début
  * de lecture. Pour ajouter un enregistrement du téléphone :
  * adb pull /sdcard/Android/data/io.github.mpastilles.justeson/files/points/point-….wav dsp/src/test/resources/points/reel/
+ * Le dossier reel/ reste hors du dépôt (enregistrements faits chez Mathias, .gitignore) : sans lui,
+ * seuls les enregistrements synthétiques sont rejoués.
  */
 class RecordedPointTest {
 

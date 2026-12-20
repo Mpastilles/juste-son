@@ -33,7 +33,13 @@ class RealRoomCorrectionTest {
 
     @Test
     fun mesureReelleBoseSoloSeptPoints() {
-        val dir = javaClass.getResource("/points/reel")?.let { File(it.toURI()) } ?: error("ressources absentes")
+        // Enregistrements faits chez Mathias : hors du dépôt public (vie privée), présents seulement sur son PC.
+        val found = javaClass.getResource("/points/reel")?.let { File(it.toURI()) }
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+            found != null && files.all { File(found, it.first).isFile },
+            "enregistrements réels absents (hors du dépôt) : test ignoré",
+        )
+        val dir = found!!
         val points = files.map { (name, _) ->
             val wav = Wav.read(File(dir, name).readBytes())
             val (plan, start) = SweepPlan.fromComment(wav.comment) ?: (SweepPlan() to 0)

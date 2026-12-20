@@ -13,3 +13,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Enregistrements réels faits chez Mathias : jamais dans le dépôt (vie privée). Copie : ~/.justeson/enregistrements-tests/
+dsp/src/test/resources/points/reel/
