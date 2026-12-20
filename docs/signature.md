@@ -69,9 +69,11 @@ Contrôles faits :
 | Commit | Windows (JDK 25.0.4.1 d'Android Studio) | Linux | Résultat |
 | --- | --- | --- | --- |
 | `5ba1c26` (20/12/2026) | `71de9ce2…030afc` | `71de9ce2…030afc` (deux constructions, revue F-Droid) | identiques |
+| `b40b3d1` (20/12/2026, candidat 1.0.0) | `f1046d77…2481dc` | `f1046d77…2481dc` (artefact CI, Ubuntu, JDK Temurin 17) | identiques |
 
-Depuis, Gradle n'impose plus de JDK 25 et tourne sur le JDK installé : la comparaison reste à faire pour le
-commit de la 1.0.0 (JDK 17 en CI), et son résultat à noter dans ce tableau.
+Depuis `5ba1c26`, Gradle n'impose plus de JDK 25 et tourne sur le JDK installé : la ligne `b40b3d1` montre
+que la construction reste identique entre le JDK 25 (Windows) et le JDK 17 (Linux). À refaire pour tout
+nouveau commit candidat à une version.
 
 ## 3. La signer (vous seul)
 
