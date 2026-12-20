@@ -1,6 +1,21 @@
-# Juste son
+<p align="center">
+  <img src="fastlane/metadata/android/fr-FR/images/icon.png" alt="" width="128">
+</p>
 
-**Measure your speaker with your phone's microphone. Correct the sound everywhere.**
+<h1 align="center">Juste son</h1>
+
+<p align="center">Measure your speaker with your phone's microphone.<br>Correct the sound everywhere, with no tracker.</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License GPL v3 or later" src="https://img.shields.io/badge/license-GPL%20v3%2B-0E9F93?style=flat-square"></a>
+  <img alt="Android 9 or newer" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-0E9F93?style=flat-square"></a>
+  <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-0E9F93?style=flat-square">
+  <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-0E9F93?style=flat-square">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-0E9F93?style=flat-square">
+  <img alt="474 KB APK" src="https://img.shields.io/badge/APK-474%20KB-0E9F93?style=flat-square">
+  <a href="README.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-0E9F93?style=flat-square"></a>
+</p>
 
 Juste son is a free Android app that measures a Bluetooth speaker, a hi-fi system or your car stereo
 **where you actually listen**, computes a corrective equalizer and applies it to **all the phone's sound**
@@ -10,11 +25,14 @@ A verification measurement shows, with numbers, what the correction actually cha
 [Version française](README.md) · [User guide (French)](docs/notice.md) ·
 [Measurement method (technical document)](docs/measurement-method.md) · [License GPL-3.0-or-later](LICENSE)
 
-| My devices | Profile and curves | Target sound | Headphone / earbud import |
-| :---: | :---: | :---: | :---: |
-| <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="200" alt="Device list"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="200" alt="Correction profile with before, target and result curves"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="200" alt="Target sound choice"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="200" alt="Headphone profile import"> |
+<p align="center">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="23%" alt="My devices: each Bluetooth or wired device with its profile and correction curve">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="23%" alt="Correction profile: measured, target and corrected curves, filters and intensity">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="23%" alt="Target sound: choice of the target curve (room, flat, car)">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="23%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
+</p>
 
-*(Screenshots of the French interface; the app is also fully available in English.)*
+<p align="center"><sub>Screenshots of the French interface; the app is fully available in English.</sub></p>
 
 ## Why
 

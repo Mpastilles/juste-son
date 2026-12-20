@@ -1,6 +1,21 @@
-# Juste son
+<p align="center">
+  <img src="fastlane/metadata/android/fr-FR/images/icon.png" alt="" width="128">
+</p>
 
-**Mesurez votre enceinte avec le micro de votre téléphone. Corrigez le son partout.**
+<h1 align="center">Juste son</h1>
+
+<p align="center">Mesurez votre enceinte avec le micro de votre téléphone.<br>Corrigez le son partout, sans traceur.</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence GPL v3 ou ultérieure" src="https://img.shields.io/badge/licence-GPL%20v3%2B-0E9F93?style=flat-square"></a>
+  <img alt="Android 9 ou plus récent" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-0E9F93?style=flat-square"></a>
+  <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-0E9F93?style=flat-square">
+  <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-0E9F93?style=flat-square">
+  <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-0E9F93?style=flat-square">
+  <img alt="APK de 474 Ko" src="https://img.shields.io/badge/APK-474%20Ko-0E9F93?style=flat-square">
+  <a href="README.en.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-0E9F93?style=flat-square"></a>
+</p>
 
 Juste son est une application Android libre qui mesure une enceinte Bluetooth, une chaîne ou l'autoradio de
 votre voiture **là où vous l'écoutez**, calcule un égaliseur correctif et l'applique à **tout le son du
@@ -10,9 +25,12 @@ connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la co
 [English version](README.en.md) · [Notice d'utilisation](docs/notice.md) ·
 [Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
 
-| Mes appareils | Profil et courbes | Son visé | Import casque / écouteurs |
-| :---: | :---: | :---: | :---: |
-| <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="200" alt="Liste des appareils"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="200" alt="Profil de correction avec courbes avant, cible et résultat"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="200" alt="Choix du son visé"> | <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="200" alt="Import d'un profil de casque"> |
+<p align="center">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_appareils.png" width="23%" alt="Mes appareils : chaque appareil Bluetooth ou filaire avec son profil et sa courbe de correction">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_profil_courbes.png" width="23%" alt="Profil de correction : courbes mesurée, cible et corrigée, filtres et intensité">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_son_vise.png" width="23%" alt="Son visé : choix de la courbe cible (pièce, plate, voiture)">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_import.png" width="23%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
+</p>
 
 ## Pourquoi
 
