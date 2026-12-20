@@ -142,22 +142,37 @@ class MeasureSetupActivity : LocalizedActivity() {
             errorView.setText(R.string.car_must_confirm)
             return
         }
-        val perms = buildList {
-            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) add(Manifest.permission.RECORD_AUDIO)
-            if (!OutputGuard.hasBluetoothPermission(this@MeasureSetupActivity)) add(Manifest.permission.BLUETOOTH_CONNECT)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_PERMS)
+        } else {
+            askBluetoothIfNeeded()
         }
-        if (perms.isEmpty()) afterPermissions() else requestPermissions(perms.toTypedArray(), REQ_PERMS)
+    }
+
+    /**
+     * L'autorisation Bluetooth n'est demandée que si le son sort en Bluetooth (pour vérifier que ce n'est pas
+     * un casque et reconnaître l'appareil mesuré), après une explication. Un refus ne bloque pas la mesure.
+     */
+    private fun askBluetoothIfNeeded() {
+        if (OutputGuard.current(this).btPermissionMissing) {
+            DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { afterPermissions() }
+        } else {
+            afterPermissions()
+        }
     }
 
     @Deprecated("API classique, pas d'AndroidX")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != REQ_PERMS) return
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            errorView.setText(R.string.mic_err_permission)
-        } else {
-            afterPermissions()
+        when (requestCode) {
+            REQ_PERMS ->
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    errorView.setText(R.string.mic_err_permission)
+                } else {
+                    askBluetoothIfNeeded()
+                }
+            REQ_BT -> afterPermissions()
         }
     }
 
@@ -178,6 +193,7 @@ class MeasureSetupActivity : LocalizedActivity() {
 
     companion object {
         const val REQ_PERMS = 1
+        const val REQ_BT = 2
         const val EXTRA_VERIFY = "verify"
     }
 }
