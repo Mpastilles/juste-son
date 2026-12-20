@@ -34,6 +34,8 @@
     <string name="mic_err_headphones">La sortie audio actuelle (%1$s) est un casque ou des écouteurs : le test ne joue pas de son fort dessus. Connectez une enceinte ou utilisez le haut-parleur.</string>
     <string name="mic_warn_unverified">Impossible de vérifier que « %1$s » est une enceinte et non un casque (autorisation Bluetooth refusée ou appareil inconnu). Assurez-vous de ne pas porter d’écouteurs.</string>
     <string name="step_preparing">Préparation…</string>
+    <string name="countdown_msg">Son dans %1$d s. Vous pouvez vous éloigner ou sortir de la pièce.</string>
+    <string name="countdown_now">Lancer maintenant</string>
     <string name="step_noise">Mesure du bruit de fond (silence)…</string>
     <string name="step_low">Son de test à faible niveau (−24 dBFS)…</string>
     <string name="step_high">Son de test à niveau plus fort (−12 dBFS)…</string>
@@ -86,7 +88,7 @@
     <string name="car_must_confirm">Validez les conditions de mesure pour continuer.</string>
 
     <string name="level_title">Contrôle du niveau</string>
-    <string name="level_intro">Placez le téléphone à la première position. Un son de 1 kHz est joué pour vérifier que le micro le capte assez fort, sans saturer ni comprimer.</string>
+    <string name="level_intro">Placez le téléphone à la première position : votre place d’écoute principale (en voiture, la tête du conducteur). Un son de 1 kHz est joué pour vérifier que le micro le capte assez fort, sans saturer ni comprimer.</string>
     <string name="level_start">Lancer le contrôle</string>
     <string name="level_retry">Refaire le contrôle</string>
     <string name="level_continue">Continuer vers les points</string>
@@ -101,7 +103,7 @@
     <string name="schema_room">Vue de dessus (haut = devant)</string>
     <string name="schema_car">Vue de dessus (haut = avant)</string>
     <string name="point_header">Point %1$d sur %2$d · %3$s</string>
-    <string name="pos_center">Centre, place principale</string>
+    <string name="pos_center">Centre : place d’écoute principale</string>
     <string name="pos_left">À gauche (≈ 50 cm)</string>
     <string name="pos_right">À droite (≈ 50 cm)</string>
     <string name="pos_front">Devant (≈ 50 cm)</string>
@@ -111,6 +113,8 @@
     <string name="pos_high_left">Plus haut, à l’avant gauche</string>
     <string name="pos_low_right">Plus bas, à l’arrière droit</string>
     <string name="pos_driver_center">Conducteur, centre</string>
+    <string name="pos_center_hint">L’endroit où vous vous asseyez d’habitude pour écouter (canapé, fauteuil, chaise de bureau). Posez le téléphone là où serait votre tête, à hauteur d’oreilles. Les autres points se placent autour de cette place.</string>
+    <string name="pos_driver_center_hint">Siège conducteur : posez le téléphone là où se trouve la tête du conducteur quand il conduit, à hauteur d’oreilles, au milieu du siège.</string>
     <string name="pos_driver_left">Conducteur, à gauche</string>
     <string name="pos_driver_right">Conducteur, à droite</string>
     <string name="pos_passenger_center">Passager, centre</string>
@@ -227,6 +231,7 @@
     <string name="dev_title">Mes appareils</string>
     <string name="dev_intro">Chaque appareil audio garde ses propres profils de correction ; le bon profil se charge tout seul à la connexion.</string>
     <string name="dev_empty">Aucun appareil pour l’instant. Faites une mesure ou connectez un appareil Bluetooth.</string>
+    <string name="dev_refresh">Actualiser (appareil qui vient d’être connecté)</string>
     <string name="dev_new_badge">NOUVEAU</string>
     <string name="dev_current_badge">sortie actuelle</string>
     <string name="dev_category_unset">type d’appareil à choisir</string>

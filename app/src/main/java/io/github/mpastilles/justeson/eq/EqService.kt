@@ -229,22 +229,11 @@ class EqService : Service() {
     private fun select(output: CurrentOutput?): Selection {
         if (output == null) return Selection(null, null, null, null, null, false, 0)
         val reg = DeviceHub.registry(this)
-        var isNew = false
-        synchronized(reg) {
-            // Device saved under its masked address (before the Bluetooth permission): merged into the real device.
-            DeviceLogic.mergeAnonymized(output.key, output.name, reg.all())?.let { m ->
-                m.remove.forEach { reg.remove(it) }
-                reg.save(m.save)
-                Log.i(EqEngine.TAG, "appareil à adresse masquée fusionné : ${output.name} (${m.remove.size} entrée(s))")
-            }
-            // Pending sprint 3 correction: attached to the speaker that carries the measured name.
-            (reg as? FileDeviceRegistry)?.claimLegacy(output.key, output.name)
-            if (DefaultProfileSelector.find(output.key, reg) == null) {
-                reg.save(DefaultProfileSelector.newDevice(output, System.currentTimeMillis()))
-                isNew = true
-                Log.i(EqEngine.TAG, "nouvel appareil enregistré : ${output.name} [${OutputWatcher.encodeKey(output.key)}]")
-            }
-        }
+        // Masked-address entry merged, sprint 3 correction attached, unknown device saved (shared with the device list).
+        val found = DeviceLogic.discover(output, reg, System.currentTimeMillis())
+        val isNew = found.isNew
+        if (found.merged > 0) Log.i(EqEngine.TAG, "appareil à adresse masquée fusionné : ${output.name} (${found.merged} entrée(s))")
+        if (isNew) Log.i(EqEngine.TAG, "nouvel appareil enregistré : ${output.name} [${OutputWatcher.encodeKey(output.key)}]")
         val device = DefaultProfileSelector.find(output.key, reg)
         val profile = DefaultProfileSelector.select(output, reg)
             ?: return Selection(output, device, null, null, null, isNew, 0)

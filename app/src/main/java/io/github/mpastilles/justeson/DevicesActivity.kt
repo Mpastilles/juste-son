@@ -42,6 +42,8 @@ class DevicesActivity : LocalizedActivity() {
         }.also { it.asPrimary() }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         col.add(btBox, 16)
 
+        // Tester feedback: a device just connected must be visible without leaving the screen.
+        col.add(button(R.string.dev_refresh) { discoverAndRefresh() }, 8)
         legacyView = col.add(label(size = 14f), 8) as TextView
         emptyView = col.add(label(R.string.dev_empty), 16) as TextView
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -64,6 +66,17 @@ class DevicesActivity : LocalizedActivity() {
             // The engine merges the masked-address entry into the real device: list read again once done.
             window.decorView.postDelayed({ if (!isFinishing && !isDestroyed) refresh() }, 1_500)
         }
+    }
+
+    /**
+     * "Refresh" button: reads the current output now and saves it if it is unknown (as the engine does, even when the
+     * main switch is paused), then asks the engine to apply its profile and reads the list again.
+     */
+    private fun discoverAndRefresh() {
+        DeviceActions.currentOutput(this)?.let { DeviceLogic.discover(it, FileDeviceRegistry.of(this), System.currentTimeMillis()) }
+        DeviceActions.requestRefresh(this)
+        refresh()
+        window.decorView.postDelayed({ if (!isFinishing && !isDestroyed) refresh() }, 1_500)
     }
 
     private fun refresh() {

@@ -66,6 +66,9 @@ object MeasurePlan {
     fun minValidPoints(mode: MeasureMode): Int = if (mode == MeasureMode.ROOM) 3 else 2
 
     fun canViewResult(mode: MeasureMode, validCount: Int): Boolean = validCount >= minValidPoints(mode)
+
+    /** Countdown before each measurement sound (s): time to move away or leave the room (tester feedback). */
+    const val COUNTDOWN_S = 10
 }
 
 /** Advice given after the level check. */

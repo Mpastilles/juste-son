@@ -34,6 +34,8 @@
     <string name="mic_err_headphones">The current audio output (%1$s) is a headset or earphones: the test will not play a loud sound on it. Connect a speaker or use the phone speaker.</string>
     <string name="mic_warn_unverified">Cannot verify that “%1$s” is a speaker and not a headset (Bluetooth permission denied or unknown device). Make sure you are not wearing earphones.</string>
     <string name="step_preparing">Preparing…</string>
+    <string name="countdown_msg">Sound in %1$d s. You can move away or leave the room.</string>
+    <string name="countdown_now">Start now</string>
     <string name="step_noise">Measuring background noise (silence)…</string>
     <string name="step_low">Test tone at low level (−24 dBFS)…</string>
     <string name="step_high">Test tone at higher level (−12 dBFS)…</string>
@@ -86,7 +88,7 @@
     <string name="car_must_confirm">Confirm the measurement conditions to continue.</string>
 
     <string name="level_title">Level check</string>
-    <string name="level_intro">Place the phone at the first position. A 1 kHz tone is played to check that the microphone picks it up loud enough, without clipping or compression.</string>
+    <string name="level_intro">Place the phone at the first position: your main listening spot (in a car, the driver’s head). A 1 kHz tone is played to check that the microphone picks it up loud enough, without clipping or compression.</string>
     <string name="level_start">Start the check</string>
     <string name="level_retry">Redo the check</string>
     <string name="level_continue">Continue to the points</string>
@@ -101,7 +103,7 @@
     <string name="schema_room">Top view (up = front)</string>
     <string name="schema_car">Top view (up = front of the car)</string>
     <string name="point_header">Point %1$d of %2$d · %3$s</string>
-    <string name="pos_center">Center, main seat</string>
+    <string name="pos_center">Center: main listening spot</string>
     <string name="pos_left">Left (≈ 50 cm)</string>
     <string name="pos_right">Right (≈ 50 cm)</string>
     <string name="pos_front">In front (≈ 50 cm)</string>
@@ -111,6 +113,8 @@
     <string name="pos_high_left">Higher, front left</string>
     <string name="pos_low_right">Lower, back right</string>
     <string name="pos_driver_center">Driver, center</string>
+    <string name="pos_center_hint">Where you usually sit to listen (sofa, armchair, desk chair). Put the phone where your head would be, at ear height. The other points are placed around this spot.</string>
+    <string name="pos_driver_center_hint">Driver’s seat: put the phone where the driver’s head is when driving, at ear height, in the middle of the seat.</string>
     <string name="pos_driver_left">Driver, left</string>
     <string name="pos_driver_right">Driver, right</string>
     <string name="pos_passenger_center">Passenger, center</string>
@@ -227,6 +231,7 @@
     <string name="dev_title">My devices</string>
     <string name="dev_intro">Each audio device keeps its own correction profiles; the right profile loads by itself when it connects.</string>
     <string name="dev_empty">No device yet. Make a measurement or connect a Bluetooth device.</string>
+    <string name="dev_refresh">Refresh (newly connected device)</string>
     <string name="dev_new_badge">NEW</string>
     <string name="dev_current_badge">current output</string>
     <string name="dev_category_unset">device type to choose</string>

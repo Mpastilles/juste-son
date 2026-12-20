@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
 import io.github.mpastilles.justeson.audio.MicLinearityResult
@@ -13,6 +14,7 @@ import io.github.mpastilles.justeson.audio.MicLinearityTester
 import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.flow.LevelAdvice
 import io.github.mpastilles.justeson.flow.LevelGuide
+import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.PointConfig
 import io.github.mpastilles.justeson.ui.add
@@ -21,6 +23,7 @@ import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.asStop
 import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.asValue
+import io.github.mpastilles.justeson.ui.Countdown
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
@@ -31,6 +34,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var tester: MicLinearityRunner
     private lateinit var startBtn: Button
     private lateinit var stopBtn: Button
+    private lateinit var nowBtn: Button
+    private lateinit var countdown: Countdown
     private lateinit var continueBtn: Button
     private lateinit var stepView: TextView
     private lateinit var levelView: TextView
@@ -44,7 +49,13 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         col.add(label(R.string.level_title, 26f, bold = true))
         col.add(label(R.string.level_intro))
         startBtn = col.add(button(R.string.level_start) { begin() }.also { it.asPrimary() }, 16) as Button
-        stopBtn = col.add(button(R.string.mic_stop) { stopTest(true) }.also { it.asStop(); it.visibility = View.GONE }, 16) as Button
+        nowBtn = col.add(button(R.string.countdown_now) { countdown.finishNow() }.also { it.visibility = View.GONE }, 16) as Button
+        stopBtn = col.add(button(R.string.mic_stop) { stopTest(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
+        countdown = Countdown(
+            MeasurePlan.COUNTDOWN_S,
+            onTick = { s -> stepView.text = getString(R.string.countdown_msg, s) },
+            onDone = { startSound() },
+        )
         stepView = col.add(label(size = 18f, bold = true), 16) as TextView
         levelView = col.add(label(size = 22f, bold = true).also { it.asValue(24f) }, 16) as TextView
         adviceView = col.add(label(), 4) as TextView
@@ -62,6 +73,15 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         continueBtn.visibility = View.GONE
         startBtn.visibility = View.GONE
         stopBtn.visibility = View.VISIBLE
+        nowBtn.visibility = View.VISIBLE
+        // The screen stays on: the person may leave the room, and a locked screen would stop the test.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        countdown.start()
+    }
+
+    /** End of the countdown: the test sound starts. */
+    private fun startSound() {
+        nowBtn.visibility = View.GONE
         stepView.setText(R.string.step_preparing)
         // The level test is always done without correction: it sets the speaker volume.
         CorrectionHub.beginMeasure(false)
@@ -69,10 +89,13 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     private fun stopTest(user: Boolean) {
+        countdown.cancel()
+        nowBtn.visibility = View.GONE
         CorrectionHub.endMeasure()
         tester.stop()
         if (running) {
             running = false
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             if (user) stepView.setText(R.string.mic_stopped)
             startBtn.setText(R.string.level_retry)
             startBtn.visibility = View.VISIBLE
@@ -81,6 +104,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     private fun goToPoints() {
+        countdown.cancel()
         CorrectionHub.endMeasure()
         tester.stop()
         startActivity(Intent(this, PointsActivity::class.java))
@@ -134,6 +158,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     override fun onDestroy() {
+        countdown.cancel()
         CorrectionHub.endMeasure()
         tester.stop()
         super.onDestroy()

@@ -16,7 +16,10 @@ d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 5. **Contrôle du niveau** : un son de 1 kHz vérifie que le micro capte assez fort sans saturer. Suivez le
    conseil (monter ou baisser le volume de l'enceinte), puis continuez.
 6. **Les points** : l'écran montre un schéma de la pièce vu de dessus. Placez le téléphone à la position
-   indiquée (centre, gauche, droite, devant, derrière…), touchez **Mesurer ce point**, attendez la fin du sweep.
+   indiquée ; le premier point est votre place d’écoute principale (là où vous vous asseyez d’habitude, téléphone
+   à hauteur d’oreilles), les autres se placent autour. Touchez **Mesurer ce point** : un compte à rebours de
+   10 s laisse le temps de s’éloigner ou de sortir de la pièce (**Lancer maintenant** pour ne pas attendre),
+   puis attendez la fin du sweep. Le contrôle de niveau commence de la même façon.
    Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. Vous pouvez régler le poids de
    chaque point. Il faut au moins 3 points valides.
 7. En voiture : véhicule à l'arrêt, moteur coupé, contact mis, portes et vitres fermées, ventilation coupée,
@@ -40,6 +43,7 @@ points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doi
 - **Mes appareils** liste les appareils audio connus. Chacun a un nom, un type d’appareil (enceinte, voiture,
   écouteurs, casque, autre) qui oriente le son visé proposé pour les nouvelles mesures, un interrupteur
   d'activation et ses profils.
+- Un appareil qui vient d’être connecté apparaît tout seul ; sinon, touchez **Actualiser**.
 - Pour changer le son visé d'un profil existant, ouvrez-le : le choix **Son visé** recalcule la correction à
   partir de la mesure enregistrée, sans nouvelle mesure, avec écoute en direct. Un profil importé tout fait
   (ParametricEQ.txt) n'a pas de mesure : son son visé ne peut pas être changé.

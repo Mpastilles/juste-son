@@ -138,4 +138,24 @@ object DeviceLogic {
         }
         return AnonymizedMerge(base, anon.map { it.key })
     }
+
+    /** Result of [discover]: number of masked entries merged, and whether the device has just been saved. */
+    data class Discovery(val merged: Int, val isNew: Boolean)
+
+    /**
+     * Discovery of the current output, shared by the engine and the "Refresh" button of the device list:
+     * masked-address entries merged into the real device, pending sprint 3 correction attached, then an unknown
+     * device saved as new (category to choose, enabled by default for Bluetooth only).
+     */
+    fun discover(output: CurrentOutput, reg: DeviceRegistry, nowMs: Long): Discovery = synchronized(reg) {
+        val merge = mergeAnonymized(output.key, output.name, reg.all())
+        merge?.let { m ->
+            m.remove.forEach { reg.remove(it) }
+            reg.save(m.save)
+        }
+        (reg as? FileDeviceRegistry)?.claimLegacy(output.key, output.name)
+        val isNew = DefaultProfileSelector.find(output.key, reg) == null
+        if (isNew) reg.save(DefaultProfileSelector.newDevice(output, nowMs))
+        Discovery(merge?.remove?.size ?: 0, isNew)
+    }
 }

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -27,6 +28,7 @@ import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.ChipKind
+import io.github.mpastilles.justeson.ui.Countdown
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.asStop
@@ -47,6 +49,9 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var progress: ProgressBar
     private lateinit var measureBtn: Button
     private lateinit var stopBtn: Button
+    private lateinit var nowBtn: Button
+    private lateinit var hintView: TextView
+    private lateinit var countdown: Countdown
     private lateinit var statusView: TextView
     private lateinit var detailsView: TextView
     /** Non-blocking warning: level of the point away from the others (volume changed?). */
@@ -65,6 +70,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         measurer = SweepPointMeasurer(this)
         val (sv, col) = screen()
         header = col.add(label(size = 18f, bold = true)) as TextView
+        hintView = col.add(label(size = 14f), 4) as TextView
         view = PositionsView(this)
         view.caption = getString(if (MeasureSession.mode == MeasureMode.ROOM) R.string.schema_room else R.string.schema_car)
         view.onSlotTapped = { i -> if (!measuring) select(i) }
@@ -91,7 +97,13 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; visibility = View.GONE }
         col.add(progress)
         measureBtn = col.add(button(R.string.point_measure) { onMeasureClicked() }.also { it.asPrimary() }, 8) as Button
+        nowBtn = col.add(button(R.string.countdown_now) { countdown.finishNow() }.also { it.visibility = View.GONE }, 8) as Button
         stopBtn = col.add(button(R.string.mic_stop) { stopMeasure(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
+        countdown = Countdown(
+            MeasurePlan.COUNTDOWN_S,
+            onTick = { s -> stepView.text = getString(R.string.countdown_msg, s) },
+            onDone = { startSound() },
+        )
         statusView = col.add(label(size = 18f, bold = true), 8) as TextView
         detailsView = col.add(label(size = 14f)) as TextView
         levelView = col.add(notice(ChipKind.WARN), 8) as TextView
@@ -146,6 +158,13 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private fun refresh() {
         val e = entries[current]
         header.text = getString(R.string.point_header, current + 1, entries.size, getString(labelRes(e.slot.id)))
+        // Main listening spot: a fuller description (tester feedback); empty, hence hidden, for the other points.
+        hintView.text = when (e.slot.id) {
+            PositionId.CENTER -> getString(R.string.pos_center_hint)
+            PositionId.DRIVER_CENTER -> getString(R.string.pos_driver_center_hint)
+            else -> ""
+        }
+        hintView.visibility = if (hintView.text.isEmpty()) View.GONE else View.VISIBLE
         view.setData(
             MeasureSession.mode, entries.map { it.slot },
             entries.map { if (it.valid) PointState.OK else if (it.failed) PointState.FAILED else PointState.TODO }, current,
@@ -156,7 +175,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         val r = e.result
         measureBtn.visibility = if (!measuring && r == null) View.VISIBLE else View.GONE
         stopBtn.visibility = if (measuring) View.VISIBLE else View.GONE
-        progress.visibility = if (measuring) View.VISIBLE else View.GONE
+        nowBtn.visibility = if (measuring && countdown.running) View.VISIBLE else View.GONE
+        progress.visibility = if (measuring && !countdown.running) View.VISIBLE else View.GONE
         if (!measuring) stepView.text = ""
         val showResult = !measuring && r != null
         redoBtn.visibility = if (showResult) View.VISIBLE else View.GONE
@@ -198,18 +218,32 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         }
         measuring = true
         entries[current].result = null
-        stepView.setText(R.string.step_preparing)
         progress.progress = 0
+        // The screen stays on: the person may leave the room, and a locked screen would stop the measurement.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        countdown.start()
+        refresh()
+    }
+
+    /** End of the countdown: the measurement sound starts. */
+    private fun startSound() {
+        stepView.setText(R.string.step_preparing)
         refresh()
         CorrectionHub.beginMeasure(MeasureSession.verification != null)
         measurer.start(MeasureSession.pointConfig(), this)
     }
 
+    private fun endMeasuring() {
+        measuring = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
     private fun stopMeasure(user: Boolean) {
+        countdown.cancel()
         CorrectionHub.endMeasure()
         measurer.stop()
         if (measuring) {
-            measuring = false
+            endMeasuring()
             refresh()
             if (user) statusView.setText(R.string.mic_stopped)
         }
@@ -229,14 +263,14 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
 
     override fun onResult(result: PointResult) {
         CorrectionHub.endMeasure()
-        measuring = false
+        endMeasuring()
         entries[current].result = result
         refresh()
     }
 
     override fun onError(message: String) {
         CorrectionHub.endMeasure()
-        measuring = false
+        endMeasuring()
         refresh()
         errorView.text = message
     }
@@ -252,6 +286,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     }
 
     override fun onDestroy() {
+        countdown.cancel()
         CorrectionHub.endMeasure()
         measurer.stop()
         super.onDestroy()
