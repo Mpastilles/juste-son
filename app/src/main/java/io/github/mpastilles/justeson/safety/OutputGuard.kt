@@ -132,15 +132,21 @@ object OutputGuard {
         val am = context.getSystemService(AudioManager::class.java)
         val raw = am?.let { currentRaw(it) }
             ?: return OutputInfo("?", -1, R.string.out_type_unknown, Decision.ALLOWED, false)
-        val btClass = if (raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) bluetoothClass(context, raw.address) else null
+        // Masked Bluetooth address (« XX:… », just after the permission is granted): resolved as the engine does,
+        // otherwise neither the declared class nor the type chosen by the user would be found.
+        val key = DeviceLogic.keyOf(raw.type, raw.address)?.let {
+            runCatching { io.github.mpastilles.justeson.devices.OutputWatcher.resolveAnonymized(context, it, raw.name) }.getOrDefault(it)
+        }
+        val address = key?.address ?: raw.address
+        val btClass = if (raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) bluetoothClass(context, address) else null
         // Type chosen by the user for this device (D45): earbuds or headphones forbid the test sound.
-        val category = DeviceLogic.keyOf(raw.type, raw.address)?.let { k ->
+        val category = key?.let { k ->
             runCatching { DefaultProfileSelector.find(k, FileDeviceRegistry.of(context))?.category }.getOrNull()
         }
         val decision = decide(raw.type, btClass, category)
         val permMissing = raw.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP && !hasBluetoothPermission(context)
         val name = raw.name.ifBlank { context.getString(labelRes(raw.type)) }
-        return OutputInfo(name, raw.type, labelRes(raw.type), decision, permMissing, raw.address)
+        return OutputInfo(name, raw.type, labelRes(raw.type), decision, permMissing, address)
     }
 
     private fun labelRes(type: Int): Int = when (type) {

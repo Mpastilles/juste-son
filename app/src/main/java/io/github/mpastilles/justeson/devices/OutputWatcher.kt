@@ -166,7 +166,7 @@ class OutputWatcher(
     /** Current music output, read now. */
     fun read(): CurrentOutput? {
         val d = musicDevice() ?: return null
-        val key = resolveAnonymized(keyFor(d.type, d.address), d.name)
+        val key = resolveAnonymized(ctx, keyFor(d.type, d.address), d.name)
         if (DeviceLogic.isAnonymized(key)) {
             Log.w(TAG, "adresse Bluetooth anonymisée (${key.address}) : permission BLUETOOTH_CONNECT refusée ?")
         }
@@ -179,26 +179,6 @@ class OutputWatcher(
             ctx.getString(if (key.kind == OutputKind.WIRED) R.string.dev_wired_name else R.string.eng_unknown_name)
         }
         return CurrentOutput(key, name, rate)
-    }
-
-    /**
-     * Masked address while the permission is granted (Android cache until reconnection): real
-     * address found among the paired devices, if unambiguous. Otherwise the key stays as is.
-     */
-    private fun resolveAnonymized(key: DeviceKey, name: String): DeviceKey {
-        if (!DeviceLogic.isAnonymized(key)) return key
-        if (Build.VERSION.SDK_INT >= 31 &&
-            ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-        ) return key
-        val bonded = try {
-            ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices
-                ?.map { it.address.orEmpty() to it.name.orEmpty() }
-        } catch (_: SecurityException) {
-            null
-        } ?: return key
-        val real = DeviceLogic.resolveAnonymized(key.address, name, bonded) ?: return key
-        Log.i(TAG, "adresse Bluetooth masquée résolue par les appareils appairés (${key.address})")
-        return key.copy(address = real)
     }
 
     private class Device(val type: Int, val address: String, val name: String, val info: AudioDeviceInfo?)
@@ -233,6 +213,27 @@ class OutputWatcher(
 
     companion object {
         const val TAG = "JusteSon/EQ"
+
+        /**
+         * Masked address while the permission is granted (Android cache until reconnection): real
+         * address found among the paired devices, if unambiguous. Otherwise the key stays as is.
+         * Shared with OutputGuard, so that both identify the same device.
+         */
+        fun resolveAnonymized(ctx: Context, key: DeviceKey, name: String): DeviceKey {
+            if (!DeviceLogic.isAnonymized(key)) return key
+            if (Build.VERSION.SDK_INT >= 31 &&
+                ctx.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+            ) return key
+            val bonded = try {
+                ctx.getSystemService(BluetoothManager::class.java)?.adapter?.bondedDevices
+                    ?.map { it.address.orEmpty() to it.name.orEmpty() }
+            } catch (_: SecurityException) {
+                null
+            } ?: return key
+            val real = DeviceLogic.resolveAnonymized(key.address, name, bonded) ?: return key
+            Log.i(TAG, "adresse Bluetooth masquée résolue par les appareils appairés (${key.address})")
+            return key.copy(address = real)
+        }
         private const val ACTION_A2DP_CONNECTION = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"
         /** Non-public broadcast (hidden in the SDK): useful if two A2DP devices are connected; without it, nothing breaks. */
         private const val ACTION_A2DP_ACTIVE_DEVICE = "android.bluetooth.a2dp.profile.action.ACTIVE_DEVICE_CHANGED"
