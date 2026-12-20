@@ -6,28 +6,28 @@ import io.github.mpastilles.justeson.correction.CorrectionCodec
 import java.net.URLDecoder
 import java.net.URLEncoder
 
-/** Contenu du fichier des appareils : les appareils et, tant qu'elle n'est pas rattachée, la correction du sprint 3. */
+/** Content of the devices file: the devices and, as long as it is not attached, the sprint 3 correction. */
 data class RegistryData(
     val devices: List<KnownDevice> = emptyList(),
     /**
-     * Correction unique du sprint 3, en attente d'être rattachée à l'appareil Bluetooth qui porte son
-     * [Correction.outputName] (l'adresse n'était pas enregistrée). Voir `FileDeviceRegistry.claimLegacy`.
+     * Single correction from sprint 3, waiting to be attached to the Bluetooth device that carries its
+     * [Correction.outputName] (the address was not saved). See `FileDeviceRegistry.claimLegacy`.
      */
     val legacy: Correction? = null,
 )
 
 /**
- * Format texte maison du registre, sans dépendance Android (testable sur JVM). Une ligne « clé=valeur » ;
- * tout texte libre est encodé en pourcentage (une correction tient sur une seule ligne) :
+ * In-house text format of the registry, without Android dependency (testable on the JVM). One "key=value" line;
+ * any free text is percent-encoded (a correction fits on a single line):
  *
  *     justeson-devices 1
- *     legacy=<correction du sprint 3, si en attente>
- *     device=<KIND|ADRESSE>          ← ouvre un appareil ; les lignes suivantes le concernent
- *     name=… / category=… (absente = nouvel appareil) / active=<id du profil> (absente = aucune correction)
+ *     legacy=<sprint 3 correction, if waiting>
+ *     device=<KIND|ADDRESS>          ← opens a device; the following lines concern it
+ *     name=… / category=… (absent = new device) / active=<profile id> (absent = no correction)
  *     enabled=true|false / first=<ms>
- *     profile=<id>;<nom>;<correction>
+ *     profile=<id>;<name>;<correction>
  *
- * [decode] renvoie null pour un fichier illisible. Un appareil ou un profil incohérent est écarté seul.
+ * [decode] returns null for an unreadable file. An inconsistent device or profile is discarded on its own.
  */
 object DeviceCodec {
     private const val HEADER = "justeson-devices 1"

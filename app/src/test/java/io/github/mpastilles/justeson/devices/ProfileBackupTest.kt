@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Sauvegarde et restauration des profils (sprint 7). */
+/** Backup and restore of profiles (sprint 7). */
 class ProfileBackupTest {
     private fun corr(preamp: Double) = Correction(
         profile = EqProfile(preamp, emptyList()), target = TargetKind.ROOM, mode = MeasureMode.ROOM,
@@ -46,8 +46,8 @@ class ProfileBackupTest {
         val d = m.devices.single()
         assertEquals("Mon enceinte", d.name); assertEquals(DeviceCategory.OTHER, d.category)
         assertEquals(listOf("1", "2"), d.profiles.map { it.id })
-        assertEquals("2", d.activeProfileId)  // aucun profil actif avant : repris de la sauvegarde
-        // Importer deux fois ne duplique rien.
+        assertEquals("2", d.activeProfileId)  // no active profile before: taken from the backup
+        // Importing twice duplicates nothing.
         assertEquals(0, ProfileBackup.merge(m.devices, listOf(dev("AA", "2", "1", "2"))).addedProfiles)
     }
 }

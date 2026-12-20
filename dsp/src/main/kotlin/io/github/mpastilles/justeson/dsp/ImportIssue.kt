@@ -4,18 +4,18 @@ package io.github.mpastilles.justeson.dsp
 import java.util.Locale
 
 /**
- * Cause d'un refus ou d'un avertissement d'import, avec ses paramètres. Le module de calcul n'a pas de
- * ressources Android : l'application traduit chaque cas dans la langue choisie (ImportMessages). [french]
- * est le texte français par défaut, repris dans [ImportResult.Failure.message] et [ImportResult.warnings]
- * (journaux, tests, outils).
+ * Cause of an import refusal or warning, with its parameters. The calculation module has no
+ * Android resources: the application translates each case into the chosen language (ImportMessages). [french]
+ * is the default French text, used in [ImportResult.Failure.message] and [ImportResult.warnings]
+ * (logs, tests, tools).
  */
 sealed class ImportIssue {
     abstract val french: String
 
-    /** De quoi parle l'avertissement de bord de grille : la mesure ou la calibration. */
+    /** What the grid-edge warning is about: the measurement or the calibration. */
     enum class Subject { MEASUREMENT, CALIBRATION }
 
-    // --- Refus ---
+    // --- Refusals ---
     data class TooBig(val kb: Int, val maxKb: Int) : ImportIssue() {
         override val french get() = "Fichier trop gros ($kb Ko) : $maxKb Ko au plus pour une mesure en texte."
     }
@@ -65,7 +65,7 @@ sealed class ImportIssue {
         override val french get() = "Trop peu de points entre 20 Hz et 20 kHz ($count) : il en faut au moins $min."
     }
 
-    // --- Avertissements ---
+    // --- Warnings ---
     data object ChannelIgnored : ImportIssue() {
         override val french get() = "Réglages par canal ignorés : le même profil s'applique aux deux oreilles."
     }

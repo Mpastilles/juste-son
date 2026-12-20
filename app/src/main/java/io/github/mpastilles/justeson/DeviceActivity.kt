@@ -34,8 +34,8 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * Un appareil : nom, activation, profils et type d’appareil (US-12, D35). Extra `device_key` = « KIND|ADRESSE »
- * (aussi ouverte depuis les notifications du service).
+ * A device: name, enabling, profiles and device type (US-12, D35). Extra `device_key` = "KIND|ADDRESS"
+ * (also opened from the service's notifications).
  */
 class DeviceActivity : LocalizedActivity() {
     private lateinit var key: DeviceKey
@@ -59,7 +59,7 @@ class DeviceActivity : LocalizedActivity() {
         nameView = col.add(label(size = 26f, bold = true)) as TextView
         keyView = col.add(label(size = 12f)) as TextView
         col.add(button(R.string.device_rename) { rename() }, 8)
-        // Appareil encore « nouveau » : rappel en haut, le choix du type est plus bas (après les profils).
+        // Device still "new": reminder at the top, the type choice is further down (after the profiles).
         categoryNote = col.add(notice(ChipKind.WARN).also { it.setText(R.string.device_category_unset) }, 8) as TextView
 
         enabledSwitch = Switch(this).apply {
@@ -84,7 +84,7 @@ class DeviceActivity : LocalizedActivity() {
             startActivity(Intent(this, ImportActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(key)))
         }, 8)
 
-        // Type d'appareil (D35) : sons visés proposés et son visé par défaut des nouvelles mesures ; ne touche pas aux profils.
+        // Device type (D35): target sounds offered and default target sound of new measurements; does not touch the profiles.
         col.add(label(R.string.device_category, 18f, bold = true), 24)
         categoryBox = card()
         col.add(categoryBox, 8)
@@ -101,7 +101,7 @@ class DeviceActivity : LocalizedActivity() {
 
     private fun device(): KnownDevice? = registry.get(key)
 
-    /** Modifie l'appareil puis demande au service de réappliquer. */
+    /** Modifies the device then asks the service to reapply. */
     private fun change(f: (KnownDevice) -> KnownDevice) {
         try {
             synchronized(registry) { registry.get(key)?.let { registry.save(f(it)) } }
@@ -122,7 +122,7 @@ class DeviceActivity : LocalizedActivity() {
         nameView.text = d.name
         keyView.text = DeviceLogic.keyString(d.key)
 
-        // Type fixé par l'enregistrement dès qu'il y a un profil (sprint 7) : affiché, non modifiable.
+        // Type fixed by the recording as soon as there is a profile (sprint 7): shown, not editable.
         val locked = DeviceLogic.lockedCategory(d)
         if (locked != null && locked != d.category && !fixingType) {
             fixingType = true
@@ -215,7 +215,7 @@ class DeviceActivity : LocalizedActivity() {
             .show()
     }
 
-    /** La mesure se fait sur la sortie courante : l'appareil doit donc être celui-là. */
+    /** The measurement is made on the current output: the device must therefore be that one. */
     private fun newMeasure() {
         val d = device() ?: return
         if (DeviceActions.currentKey(this) != key) {

@@ -2,11 +2,11 @@
 package io.github.mpastilles.justeson.devices
 
 /**
- * Règle de bascule (pure, sans Android) : le profil actif de l'appareil de sortie, s'il est connu,
- * activé et qu'il a un profil actif existant. Sinon null (aucune correction) : jamais le profil
- * d'un autre appareil, même de même nom.
+ * Switching rule (pure, without Android): the active profile of the output device, if it is known,
+ * enabled and has an existing active profile. Otherwise null (no correction): never the profile
+ * of another device, even with the same name.
  *
- * `Correction.active` (héritage du sprint 3) est ignoré : seul [KnownDevice.enabled] décide.
+ * `Correction.active` (legacy from sprint 3) is ignored: only [KnownDevice.enabled] decides.
  */
 object DefaultProfileSelector : ProfileSelector {
 
@@ -17,8 +17,8 @@ object DefaultProfileSelector : ProfileSelector {
     }
 
     /**
-     * Appareil enregistré pour [key]. Bluetooth : adresse comparée sans tenir compte de la casse
-     * (le contrat impose les majuscules, mais un fichier ancien ou une saisie peut différer).
+     * Device saved for [key]. Bluetooth: address compared case-insensitively
+     * (the contract requires upper case, but an old file or an entry may differ).
      */
     fun find(key: DeviceKey, registry: DeviceRegistry): KnownDevice? {
         runCatching { registry.get(key) }.getOrNull()?.let { return it }
@@ -26,14 +26,14 @@ object DefaultProfileSelector : ProfileSelector {
             .firstOrNull { it.key.kind == key.kind && it.key.address.equals(key.address, ignoreCase = true) }
     }
 
-    /** Correction activée par défaut à la découverte : Bluetooth oui, haut-parleur interne et filaire non. */
+    /** Correction enabled by default on discovery: Bluetooth yes, built-in speaker and wired no. */
     fun enabledByDefault(kind: OutputKind): Boolean = when (kind) {
         OutputKind.BLUETOOTH -> true
         OutputKind.BUILTIN_SPEAKER, OutputKind.WIRED -> false
         OutputKind.USB, OutputKind.OTHER -> false
     }
 
-    /** Fiche d'un appareil vu pour la première fois : catégorie à choisir, aucun profil. */
+    /** Record of a device seen for the first time: category to choose, no profile. */
     fun newDevice(output: CurrentOutput, nowMs: Long): KnownDevice = KnownDevice(
         key = output.key,
         name = output.name,

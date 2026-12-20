@@ -12,9 +12,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Appareil vu sans l'autorisation Bluetooth (adresse masquée « XX:XX:XX:XX:52:06 »), puis avec : vraie
- * adresse retrouvée parmi les appareils appairés, entrée masquée fusionnée dans l'appareil réel.
- * Cas vu sur le téléphone de test : réinstallation, import de la sauvegarde, puis autorisation accordée.
+ * Device seen without the Bluetooth permission (masked address "XX:XX:XX:XX:52:06"), then with it: real
+ * address found among the paired devices, masked entry merged into the real device.
+ * Case seen on the test phone: reinstallation, import of the backup, then permission granted.
  */
 class AnonymizedDeviceTest {
     private val real = "0A:1B:2C:3D:52:06"
@@ -40,7 +40,7 @@ class AnonymizedDeviceTest {
     @Test fun vraieAdresseRetrouveeParmiLesAppareilsAppaires() {
         val bonded = listOf("AA:BB:CC:DD:EE:FF" to "WF-1000XM5", real.lowercase() to "Bose Solo system")
         assertEquals(real, DeviceLogic.resolveAnonymized(anon, "Bose Solo system", bonded))
-        // Le nom n'est exigé qu'en cas d'ambiguïté.
+        // The name is only required in case of ambiguity.
         assertEquals(real, DeviceLogic.resolveAnonymized(anon, "Autre nom", bonded))
     }
 
@@ -67,7 +67,7 @@ class AnonymizedDeviceTest {
         val devices = listOf(device(anon, "Bose Solo system", "p2"), device(real, "Bose Solo system", "p1"))
         val m = DeviceLogic.mergeAnonymized(bt(real), "Bose Solo system", devices)!!
         assertEquals(listOf("p1", "p2"), m.save.profiles.map { it.id })
-        assertEquals("p1", m.save.activeProfileId)  // le profil actif de l'appareil réel reste
+        assertEquals("p1", m.save.activeProfileId)  // the real device's active profile stays
     }
 
     @Test fun sansAppareilReelLEntreeMasqueePrendLaVraieAdresse() {
@@ -80,7 +80,7 @@ class AnonymizedDeviceTest {
     }
 
     @Test fun rienAFusionner() {
-        // Autre appareil (autres octets), autre nom, ou clé elle-même masquée : on ne touche à rien.
+        // Other device (other bytes), other name, or key itself masked: nothing is touched.
         val other = listOf(device("XX:XX:XX:XX:AB:CD", "Bose Solo system", "p9"), device(real, "Bose Solo system", "p1"))
         assertNull(DeviceLogic.mergeAnonymized(bt(real), "Bose Solo system", other))
         val otherName = listOf(device(anon, "JBL Flip", "p9"), device(real, "Bose Solo system", "p1"))

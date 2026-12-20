@@ -6,14 +6,14 @@ import kotlin.math.cos
 import kotlin.math.min
 
 /**
- * Filtre inverse d'un sweep, calculé une fois pour une taille de FFT donnée, puis appliqué à
- * plusieurs extraits d'enregistrement (un par sweep). Même méthode que
- * [Deconvolution.rawImpulseResponse] (décision D11) : division spectrale régularisée
- * H = Y·X* / (|X|² + ε), puis limitation de bande à phase minimale.
+ * Inverse filter of a sweep, computed once for a given FFT size, then applied to
+ * several recording excerpts (one per sweep). Same method as
+ * [Deconvolution.rawImpulseResponse] (decision D11): regularized spectral division
+ * H = Y·X* / (|X|² + ε), then minimum-phase band limiting.
  *
- * La déconvolution circulaire est exacte si l'extrait contient le sweep et toute sa réponse et
- * tient dans [fftSize] : la taille n'a pas besoin de couvrir extrait + sweep. Les harmoniques
- * (temps négatifs) se replient en fin de tampon.
+ * The circular deconvolution is exact if the excerpt contains the sweep and its whole response and
+ * fits in [fftSize]: the size does not need to cover excerpt + sweep. The harmonics
+ * (negative times) fold to the end of the buffer.
  */
 class SweepInverse(
     val sweep: ExpSweep,
@@ -48,7 +48,7 @@ class SweepInverse(
         hi = DoubleArray(half + 1)
         for (k in 0..half) {
             val d = xr[k] * xr[k] + xi[k] * xi[k] + eps
-            // conj(X) / (|X|² + ε), multiplié par le gabarit de bande.
+            // conj(X) / (|X|² + ε), multiplied by the band template.
             val ir = xr[k] / d
             val ii = -xi[k] / d
             hr[k] = ir * gr[k] - ii * gi[k]
@@ -56,7 +56,7 @@ class SweepInverse(
         }
     }
 
-    /** |H|² du filtre inverse (gabarit de bande compris) à la fréquence [f], interpolé entre les raies. */
+    /** |H|² of the inverse filter (band template included) at frequency [f], interpolated between bins. */
     fun gainSquaredAt(f: Double): Double {
         val pos = (f * fftSize / sweep.sampleRate).coerceIn(0.0, (fftSize / 2).toDouble())
         val k = pos.toInt().coerceAtMost(fftSize / 2 - 1)
@@ -67,9 +67,9 @@ class SweepInverse(
     }
 
     /**
-     * Réponse impulsionnelle brute (longueur [fftSize]) de l'extrait [recording][start, start+length[ ;
-     * les échantillons hors de l'enregistrement valent 0. Les deux bords de l'extrait reçoivent un
-     * fondu de [taperS] pour éviter les clics de découpe.
+     * Raw impulse response (length [fftSize]) of the excerpt [recording][start, start+length[;
+     * samples outside the recording are 0. Both edges of the excerpt get a
+     * fade of [taperS] to avoid cutting clicks.
      */
     fun deconvolve(recording: DoubleArray, start: Int, length: Int, taperS: Double = 0.01): DoubleArray {
         require(length in 1..fftSize)
@@ -102,8 +102,8 @@ class SweepInverse(
     }
 
     /**
-     * Deux extraits de même longueur déconvolués en une seule paire de FFT : le filtre est réel,
-     * donc filtrer a + i·b donne filtre(a) + i·filtre(b). Mêmes conventions que [deconvolve].
+     * Two excerpts of the same length deconvolved in a single pair of FFTs: the filter is real,
+     * so filtering a + i·b gives filter(a) + i·filter(b). Same conventions as [deconvolve].
      */
     fun deconvolvePair(recording: DoubleArray, startA: Int, startB: Int, length: Int, taperS: Double = 0.01): Pair<DoubleArray, DoubleArray> {
         require(length in 1..fftSize)
@@ -120,7 +120,7 @@ class SweepInverse(
             yi[i] *= w; yi[length - 1 - i] *= w
         }
         Fft.transform(yr, yi)
-        // Filtre de réponse réelle : H(n−k) = conj(H(k)).
+        // Filter with a real response: H(n−k) = conj(H(k)).
         for (k in 0 until n) {
             val m = if (k <= half) k else n - k
             val gr = hr[m]
@@ -138,8 +138,8 @@ class SweepInverse(
         private val cache = LinkedHashMap<String, SweepInverse>()
 
         /**
-         * Filtre inverse gardé en mémoire (2 entrées au plus, 4 Mo chacune pour 2¹⁹) : tous les points
-         * d'une mesure utilisent le même sweep, le calcul (4 grandes FFT) n'est fait qu'une fois.
+         * Inverse filter kept in memory (2 entries at most, 4 MB each for 2¹⁹): all points
+         * of a measurement use the same sweep, the calculation (4 large FFTs) is done only once.
          */
         fun cached(sweep: ExpSweep, fftSize: Int): SweepInverse {
             val key = "${sweep.sampleRate}/${sweep.durationS}/${sweep.startHz}/${sweep.endHz}/${sweep.fadeS}/${sweep.peakDbfs}/$fftSize"
@@ -154,13 +154,13 @@ class SweepInverse(
     }
 }
 
-/** Filtre passe-bande de Butterworth d'ordre 4 + 4 (deux biquads passe-haut, deux passe-bas). */
+/** Butterworth band-pass filter of order 4 + 4 (two high-pass biquads, two low-pass). */
 class BandLimiter(loHz: Double, hiHz: Double, sampleRate: Int) {
     private val stages: List<BiquadCoefficients>
 
     init {
         require(loHz > 0 && hiHz > loHz && hiHz < sampleRate / 2.0)
-        // Facteurs de qualité des deux cellules d'un Butterworth d'ordre 4.
+        // Quality factors of the two sections of a 4th-order Butterworth.
         val qs = doubleArrayOf(0.5412, 1.3066)
         stages = qs.map { highPass(loHz, it, sampleRate) } + qs.map { lowPass(hiHz, it, sampleRate) }
     }
@@ -174,7 +174,7 @@ class BandLimiter(loHz: Double, hiHz: Double, sampleRate: Int) {
     fun magnitudeDb(f: Double, sampleRate: Int): Double = stages.sumOf { it.magnitudeDb(f, sampleRate) }
 
     companion object {
-        /** Passe-haut du second ordre (RBJ). */
+        /** Second-order high-pass (RBJ). */
         fun highPass(f0: Double, q: Double, sampleRate: Int): BiquadCoefficients {
             val w0 = 2.0 * PI * f0 / sampleRate
             val cw = cos(w0)
@@ -185,7 +185,7 @@ class BandLimiter(loHz: Double, hiHz: Double, sampleRate: Int) {
             )
         }
 
-        /** Passe-bas du second ordre (RBJ). */
+        /** Second-order low-pass (RBJ). */
         fun lowPass(f0: Double, q: Double, sampleRate: Int): BiquadCoefficients {
             val w0 = 2.0 * PI * f0 / sampleRate
             val cw = cos(w0)

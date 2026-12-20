@@ -5,7 +5,7 @@ import java.util.Locale
 import org.junit.Test
 import org.junit.Assert.assertEquals
 
-/** Formatage des nombres dans les textes venus du moteur : même rendu qu'avant en français, point décimal en anglais. */
+/** Formatting of numbers in texts coming from the engine: same output as before in French, decimal point in English. */
 class UiMessagesTest {
     private val fr = Locale.FRANCE
     private val en = Locale.US

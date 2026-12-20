@@ -9,23 +9,23 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * Lecture des fichiers importés (sprint 5, US-14 à US-16) : texte seulement, aucun accès disque.
+ * Reading of imported files (sprint 5, US-14 to US-16): text only, no disk access.
  *
- * Formats :
- * - réponse en fréquence CSV / TXT (AutoEq, Squiglink, REW, FRD, mesure perso) : séparateurs « , »
- *   « ; » tabulation ou espaces, virgule décimale, en-têtes, commentaires (`*`, `#`, `;`, `//`) ;
- *   colonne de niveau = colonne nommée raw / spl / db / magnitude / level, sinon la 1re colonne
- *   numérique après la fréquence ;
- * - ParametricEQ.txt (Equalizer APO / AutoEq) : `Preamp:` et `Filter N: ON PK|LSC|HSC|LS|HS Fc … Gain … Q …`
- *   (types non gérés ignorés avec un avertissement) ;
- * - calibration de micro (.cal / .txt type UMIK) : ligne `"Sens Factor =…dB"` facultative, puis
- *   paires fréquence / dB.
+ * Formats:
+ * - frequency response CSV / TXT (AutoEq, Squiglink, REW, FRD, own measurement): separators ","
+ *   ";" tab or spaces, decimal comma, headers, comments (`*`, `#`, `;`, `//`);
+ *   level column = column named raw / spl / db / magnitude / level, otherwise the 1st numeric
+ *   column after the frequency;
+ * - ParametricEQ.txt (Equalizer APO / AutoEq): `Preamp:` and `Filter N: ON PK|LSC|HSC|LS|HS Fc … Gain … Q …`
+ *   (unsupported types ignored with a warning);
+ * - microphone calibration (.cal / .txt, UMIK type): optional `"Sens Factor =…dB"` line, then
+ *   frequency / dB pairs.
  *
- * Réponses et calibrations sont ramenées sur la grille 1/48 d'octave 20 Hz–20 kHz : interpolation
- * linéaire en log-fréquence, moyenne des points quand la mesure est plus dense que la grille
- * (exports REW à pas linéaire), niveau maintenu (sans extrapolation) au-delà des données, avec un
- * avertissement. Les points hors 20 Hz–20 kHz sont ignorés. Réponses normalisées à 0 dB à 1 kHz ;
- * les calibrations gardent leur niveau (seule la forme compte, la mesure étant normalisée ensuite).
+ * Responses and calibrations are brought onto the 1/48-octave 20 Hz–20 kHz grid: linear
+ * interpolation in log-frequency, average of the points when the measurement is denser than the grid
+ * (REW exports with linear steps), level held (without extrapolation) beyond the data, with a
+ * warning. Points outside 20 Hz–20 kHz are ignored. Responses normalized to 0 dB at 1 kHz;
+ * calibrations keep their level (only the shape matters, the measurement being normalized afterwards).
  */
 class TextFileImporter : FileImporter {
 
@@ -61,7 +61,7 @@ class TextFileImporter : FileImporter {
         }
     }
 
-    // --- Réponse en fréquence ---
+    // --- Frequency response ---
 
     private fun parseResponse(format: ImportFormat, text: String): ImportResult {
         val warnings = mutableListOf<ImportIssue>()
@@ -75,7 +75,7 @@ class TextFileImporter : FileImporter {
         return ImportResult.Response(format, normalized, warnings.map { it.french }, warnings)
     }
 
-    // --- Calibration de micro ---
+    // --- Microphone calibration ---
 
     private fun parseCalibration(text: String): ImportResult {
         val warnings = mutableListOf<ImportIssue>()
@@ -147,14 +147,14 @@ class TextFileImporter : FileImporter {
                 ?: param(params, "BW Oct")?.let { bw -> sqrt(2.0.pow(bw)) / (2.0.pow(bw) - 1.0) }
                 ?: if (type == FilterType.PEAKING) throw ImportException(ImportIssue.FilterQMissing(label)) else SHELF_DEFAULT_Q
             if (!(q > 0.0 && q <= 50.0)) throw ImportException(ImportIssue.FilterQInvalid(label, q))
-            // « LS 6dB » / « HS 12dB » (Equalizer APO) : pente fixée, approchée par un plateau de Q donné.
+            // "LS 6dB" / "HS 12dB" (Equalizer APO): fixed slope, approximated by a shelf of given Q.
             if (SLOPE.containsMatchIn(params)) warnings += ImportIssue.FilterSlope(label)
             filters += EqFilter(type, fc, gain, q)
         }
         if (filters.isEmpty() && preamp == null) throw ImportException(ImportIssue.NoFilter)
         if (filters.size > MAX_FILTERS) throw ImportException(ImportIssue.TooManyFilters(filters.size, MAX_FILTERS))
         val profile = EqProfile(preamp ?: 0.0, filters, PROFILE_SAMPLE_RATE)
-        // Anti-écrêtage : le préampli doit couvrir le plus grand gain cumulé des filtres.
+        // Anti-clipping: the preamp must cover the largest cumulative gain of the filters.
         val grid = LogGrid.create()
         val maxGain = profile.filtersResponseDb(grid).maxOrNull() ?: 0.0
         val needed = -kotlin.math.ceil(max(maxGain, 0.0) * 10.0) / 10.0
@@ -170,7 +170,7 @@ class TextFileImporter : FileImporter {
         return number(m.groupValues[1])
     }
 
-    // --- Table numérique générique ---
+    // --- Generic numeric table ---
 
     private class Table(val points: List<Pair<Double, Double>>, val warnings: List<ImportIssue>)
 
@@ -180,12 +180,12 @@ class TextFileImporter : FileImporter {
         line.startsWith("*") || line.startsWith("#") || line.startsWith(";") || line.startsWith("//") || line.startsWith("\"")
 
     /**
-     * Lit les lignes fréquence / niveau. Virgule décimale reconnue si aucune ligne de données n'a de
-     * point décimal et que les lignes se découpent en au moins deux nombres sans la virgule.
+     * Reads the frequency / level lines. Decimal comma recognized if no data line has a
+     * decimal point and the lines split into at least two numbers without the comma.
      */
     private fun parseTable(allLines: List<String>): Table {
         val warnings = mutableListOf<ImportIssue>()
-        // Lignes de commentaire qui ressemblent à un en-tête (REW : « * Freq(Hz) SPL(dB) Phase(degrees) »).
+        // Comment lines that look like a header (REW: "* Freq(Hz) SPL(dB) Phase(degrees)").
         var header: List<String>? = null
         val data = mutableListOf<String>()
         for (line in allLines) {
@@ -211,7 +211,7 @@ class TextFileImporter : FileImporter {
             val tokens = line.split(splitter).map { it.trim() }.filter { it.isNotEmpty() }
             val nums = tokens.map { number(it, decimalComma) }
             if (nums.count { it != null } < 2 || nums[0] == null) {
-                // Ligne d'en-tête (avant les données) ou ligne parasite.
+                // Header line (before the data) or stray line.
                 if (points.isEmpty() && !headerSeen && tokens.any { t -> t.any { it.isLetter() } }) {
                     pickColumns(tokens)?.let { (f, v) -> freqCol = f; valueCol = v }
                     headerSeen = true
@@ -229,7 +229,7 @@ class TextFileImporter : FileImporter {
         if (points.isEmpty()) throw ImportException(ImportIssue.NoReadableLine)
         if (points.any { it.first <= 0.0 }) throw ImportException(ImportIssue.BadFrequency)
         if (points.any { abs(it.second) > 250.0 }) throw ImportException(ImportIssue.BadLevel)
-        // Tri et suppression des doublons de fréquence.
+        // Sorting and removal of duplicate frequencies.
         val sorted = points.sortedBy { it.first }
         val unique = ArrayList<Pair<Double, Double>>(sorted.size)
         for (p in sorted) if (unique.isEmpty() || p.first > unique.last().first) unique += p
@@ -250,7 +250,7 @@ class TextFileImporter : FileImporter {
 
     private fun splitAny(s: String) = s.split(ANY_SEP).map { it.trim() }.filter { it.isNotEmpty() }
 
-    /** Colonnes (fréquence, niveau) d'après les noms de l'en-tête, ou null. */
+    /** Columns (frequency, level) from the header names, or null. */
     private fun pickColumns(names: List<String>): Pair<Int, Int>? {
         val low = names.map { it.lowercase(Locale.ROOT) }
         val f = low.indexOfFirst { it.startsWith("freq") || it.startsWith("fréq") || it == "hz" || it.startsWith("f(") || it == "f" }.takeIf { it >= 0 } ?: 0
@@ -267,7 +267,7 @@ class TextFileImporter : FileImporter {
         return n.toDoubleOrNull()
     }
 
-    /** Ramène des points (triés, dans 20 Hz–20 kHz) sur la grille ; hors de leur plage, la valeur du bord est prolongée (signalé par un avertissement). */
+    /** Brings points (sorted, within 20 Hz–20 kHz) onto the grid; outside their range, the edge value is extended (flagged by a warning). */
     private fun toGrid(points: List<Pair<Double, Double>>, warnings: MutableList<ImportIssue>, what: ImportIssue.Subject): FrequencyResponse {
         val grid = LogGrid.create()
         val src = FrequencyResponse(DoubleArray(points.size) { points[it].first }, DoubleArray(points.size) { points[it].second })
@@ -277,7 +277,7 @@ class TextFileImporter : FileImporter {
         if (log2(GRID_HI / last) > EDGE_TOLERANCE_OCT) warnings += ImportIssue.EndsAt(what, last)
         val half = 1.0 / 96.0
         val out = DoubleArray(grid.size) { i ->
-            // Données plus denses que la grille : moyenne des points de la case (±1/96 d'octave).
+            // Data denser than the grid: average of the points of the bin (±1/96 octave).
             val lo = grid[i] * 2.0.pow(-half)
             val hi = grid[i] * 2.0.pow(half)
             var s = 0.0
@@ -301,18 +301,18 @@ class TextFileImporter : FileImporter {
     private fun failure(issue: ImportIssue) = ImportResult.Failure(issue.french, issue = issue)
 
     companion object {
-        /** Taille maximale du texte (≈ 2 Mo) : une mesure en texte pèse quelques dizaines de Ko, un export REW brut ≈ 1 Mo. */
+        /** Maximum text size (≈ 2 MB): a text measurement weighs a few tens of KB, a raw REW export ≈ 1 MB. */
         const val MAX_CHARS = 2_000_000
         const val MAX_POINTS = 200_000
         const val MIN_POINTS = 10
         const val MAX_FILTERS = 20
-        /** Fréquence d'échantillonnage des profils importés (celle de tout le moteur). */
+        /** Sample rate of imported profiles (that of the whole engine). */
         const val PROFILE_SAMPLE_RATE = 48_000
         private const val MAX_FILTER_HZ = 0.45 * PROFILE_SAMPLE_RATE
         private const val SHELF_DEFAULT_Q = 0.71
         private const val GRID_LO = 20.0
         private const val GRID_HI = 20_000.0
-        /** Écart toléré aux bords de la grille avant d'avertir (octave). */
+        /** Deviation tolerated at the grid edges before warning (octave). */
         private const val EDGE_TOLERANCE_OCT = 1.0 / 24.0
         private val VALUE_NAMES = listOf("raw", "spl", "db", "magnitude", "level", "gain", "amplitude", "mag", "value", "response")
         private val PREAMP = Regex("(?i)^\\s*preamp\\s*:\\s*(-?[0-9]+(?:[.,][0-9]+)?)\\s*(db)?\\s*$")

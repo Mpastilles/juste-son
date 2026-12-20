@@ -16,48 +16,48 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Traduction d'un profil paramétrique en bandes de pré-EQ DynamicsProcessing, avec un modèle de la
- * réponse réellement obtenue.
+ * Translation of a parametric profile into DynamicsProcessing pre-EQ bands, with a model of the
+ * response actually obtained.
  *
- * ## Comment AOSP applique les bandes (frameworks/av, libeffects/dynamicsproc, lu le 19/12/2026)
- * - `DPFrequency` (seule implémentation, quelle que soit la variante) travaille par FFT avec
- *   recouvrement : bloc de N échantillons, saut N/2, fenêtre d'analyse ET de synthèse = racine d'une
- *   Hann symétrique (`fill_window(RDSP_WINDOW_HANNING_FLAT_TOP, N, N/2)` puis `sqrt`, soit
+ * ## How AOSP applies the bands (frameworks/av, libeffects/dynamicsproc, read on 19/12/2026)
+ * - `DPFrequency` (the only implementation, whatever the variant) works by overlapping FFT:
+ *   block of N samples, hop N/2, analysis AND synthesis window = square root of a
+ *   symmetric Hann (`fill_window(RDSP_WINDOW_HANNING_FLAT_TOP, N, N/2)` then `sqrt`, i.e.
  *   sin(πn/(N−1))).
- * - N = puissance de 2 immédiatement supérieure à `preferredFrameDuration × fs / 1000`
- *   (`DP_configureVariant`, et `DynamicsProcessingContext` côté AIDL), borné à 8..16384.
- *   La durée par défaut de l'API Java est 10 ms, soit N = 512 à 48 kHz : 94 Hz par case, inutilisable
- *   dans le grave. On impose donc [frameDurationMs] (N = 8192 par défaut : 5,86 Hz par case à 48 kHz).
- * - Chaque bande b couvre les cases [fin de la bande précédente + 1 .. ⌊0,5 + fc·N/fs⌋] et y applique
- *   un facteur CONSTANT 10^(gain/20) × gain d'entrée (`ChannelBuffer::computeBinStartStop`,
- *   `updateParameters`). Aucune interpolation entre bandes. Les cases au-delà de la dernière bande
- *   gardent leur valeur initiale 1,0 (sans le gain d'entrée !) : la dernière bande doit monter
- *   jusqu'à fs/2. La case de Nyquist n'est jamais multipliée.
- * - Le spectre est multiplié par ces facteurs réels (phase nulle), puis FFT inverse réelle, fenêtre
- *   de synthèse et addition-recouvrement. Latence ≈ N échantillons (≈ 170 ms pour N = 8192 à 48 kHz).
+ * - N = power of 2 immediately above `preferredFrameDuration × fs / 1000`
+ *   (`DP_configureVariant`, and `DynamicsProcessingContext` on the AIDL side), clamped to 8..16384.
+ *   The Java API's default duration is 10 ms, i.e. N = 512 at 48 kHz: 94 Hz per bin, unusable
+ *   in the bass. So [frameDurationMs] is imposed (N = 8192 by default: 5.86 Hz per bin at 48 kHz).
+ * - Each band b covers the bins [end of the previous band + 1 .. ⌊0.5 + fc·N/fs⌋] and applies
+ *   a CONSTANT factor 10^(gain/20) × input gain to them (`ChannelBuffer::computeBinStartStop`,
+ *   `updateParameters`). No interpolation between bands. Bins beyond the last band
+ *   keep their initial value 1.0 (without the input gain!): the last band must go up
+ *   to fs/2. The Nyquist bin is never multiplied.
+ * - The spectrum is multiplied by these real factors (zero phase), then real inverse FFT, synthesis
+ *   window and overlap-add. Latency ≈ N samples (≈ 170 ms for N = 8192 at 48 kHz).
  *
- * ## Modèle de réponse
- * Pour une sinusoïde stationnaire de pulsation ω, la composante de sortie à ω (moyenne sur les blocs)
- * vaut exactement H(ω) = Σ_k G_k |W(ω − 2πk/N)|² / (R·N), où W est la transformée de la fenêtre et
- * G_k le facteur de la case k (images négatives comprises). Le noyau |W|² (fenêtre sinus) est positif,
- * de largeur ≈ ±1,5 case : la réponse réalisée est l'escalier des gains, adouci sur environ une case.
- * Le noyau est tronqué à ±[KERNEL_HALF_WIDTH] cases et normalisé (gain unité exact si tous les G = 1).
- * Les composantes parasites (repliement temporel, modulation au rythme des blocs) sont ignorées :
- * elles restent faibles tant que les gains varient doucement d'une case à l'autre.
+ * ## Response model
+ * For a stationary sinusoid of angular frequency ω, the output component at ω (averaged over blocks)
+ * is exactly H(ω) = Σ_k G_k |W(ω − 2πk/N)|² / (R·N), where W is the transform of the window and
+ * G_k the factor of bin k (negative images included). The kernel |W|² (sine window) is positive,
+ * about ±1.5 bins wide: the realized response is the staircase of gains, smoothed over about one bin.
+ * The kernel is truncated to ±[KERNEL_HALF_WIDTH] bins and normalized (exact unity gain if all G = 1).
+ * Spurious components (time aliasing, modulation at the block rate) are ignored:
+ * they stay small as long as the gains vary smoothly from one bin to the next.
  *
- * ## Incertitudes (à vérifier sur le téléphone)
- * - Fréquence d'échantillonnage réelle du mélangeur de sortie (48 kHz supposée ; en A2DP 44,1 kHz
- *   est possible : les cases font alors 5,38 Hz et les bords de bandes se décalent d'environ 9 %).
- * - Le constructeur du téléphone peut avoir remplacé l'effet AOSP par sa propre implémentation.
- * - Le modèle décrit la réponse en régime établi ; une mesure par sweep la retrouve à la résolution près.
+ * ## Uncertainties (to check on the phone)
+ * - Actual sample rate of the output mixer (48 kHz assumed; in A2DP 44.1 kHz
+ *   is possible: bins are then 5.38 Hz wide and band edges shift by about 9 %).
+ * - The phone maker may have replaced the AOSP effect with its own implementation.
+ * - The model describes the steady-state response; a sweep measurement finds it within the resolution.
  *
- * ## Placement des bandes
- * Un nombre FIXE de bandes ([bandCount]) pour que l'effet soit mis à jour en place sans être recréé.
- * Partition initiale fine : une case par segment jusqu'à 500 Hz, puis 1/48 d'octave. On fusionne
- * ensuite les segments voisins qui coûtent le moins à réunir (critère de Ward, pondéré par la largeur
- * logarithmique), jusqu'à [bandCount] : les bandes se concentrent là où la correction varie. Les gains
- * sont enfin optimisés (Gauss–Newton amorti, en dB) pour que la réponse modélisée colle au profil sur
- * une grille 1/48 d'octave, avec un poids fort de 35 Hz à 6 kHz.
+ * ## Band placement
+ * A FIXED number of bands ([bandCount]) so that the effect is updated in place without being recreated.
+ * Fine initial partition: one bin per segment up to 500 Hz, then 1/48 octave. Neighbouring segments
+ * that cost the least to merge are then merged (Ward's criterion, weighted by the logarithmic
+ * width), down to [bandCount]: bands concentrate where the correction varies. The gains
+ * are finally optimized (damped Gauss–Newton, in dB) so that the modelled response fits the profile on
+ * a 1/48-octave grid, with a strong weight from 35 Hz to 6 kHz.
  */
 class DynamicsProcessingMapper(
     val sampleRate: Int = 48_000,
@@ -74,15 +74,15 @@ class DynamicsProcessingMapper(
     private val half = fftSize / 2
     private val binHz = sampleRate.toDouble() / fftSize
 
-    /** Durée de bloc à donner à `DynamicsProcessing.Config.Builder.setPreferredFrameDuration`. */
+    /** Block duration to give to `DynamicsProcessing.Config.Builder.setPreferredFrameDuration`. */
     val frameDurationMs: Float get() = frameDurationMsFor(fftSize)
 
-    /** Latence ajoutée par l'effet (ms), environ un bloc. */
+    /** Latency added by the effect (ms), about one block. */
     val latencyMs: Double get() = 1000.0 * fftSize / sampleRate
 
-    // ---------------------------------------------------------------- noyau de la FFT à recouvrement
+    // ---------------------------------------------------------------- overlapping FFT kernel
 
-    /** |W(δ)|² à une constante près, δ en cases, pour la fenêtre sin(πn/(N−1)). */
+    /** |W(δ)|² up to a constant, δ in bins, for the window sin(πn/(N−1)). */
     private fun kernelRaw(dBins: Double): Double {
         val n = fftSize.toDouble()
         val a = PI / (n - 1)
@@ -96,7 +96,7 @@ class DynamicsProcessingMapper(
         return if (abs(den) < 1e-12) fftSize.toDouble() else sin(fftSize * phi / 2) / den
     }
 
-    /** Noyau à une fréquence : cases (repliées dans 0..N/2) et poids normalisés. */
+    /** Kernel at one frequency: bins (folded into 0..N/2) and normalized weights. */
     private class Kernel(val bins: IntArray, val weights: DoubleArray)
 
     private fun foldBin(k: Int): Int {
@@ -122,9 +122,9 @@ class DynamicsProcessingMapper(
         return Kernel(bins, w)
     }
 
-    // ---------------------------------------------------------------- règle AOSP bandes → cases
+    // ---------------------------------------------------------------- AOSP rule bands → bins
 
-    /** Facteurs linéaires par case (0..N/2), comme `DPFrequency::updateParameters`. */
+    /** Linear factors per bin (0..N/2), as in `DPFrequency::updateParameters`. */
     private fun binFactors(settings: DpEqSettings): DoubleArray {
         val inputGain = dbToLin(settings.inputGainDb.toDouble())
         val factors = DoubleArray(half + 1) { 1.0 }
@@ -136,7 +136,7 @@ class DynamicsProcessingMapper(
             while (k <= stop && k < half) { factors[k] = g; k++ }
             next = stop + 1
         }
-        // Case de Nyquist jamais multipliée.
+        // Nyquist bin never multiplied.
         factors[half] = 1.0
         return factors
     }
@@ -152,14 +152,14 @@ class DynamicsProcessingMapper(
         }
     }
 
-    // ---------------------------------------------------------------- grilles mises en cache
+    // ---------------------------------------------------------------- cached grids
 
-    /** Grille d'ajustement : 1/48 d'octave de 10 Hz à min(20 kHz, 0,45·fs). */
+    /** Fitting grid: 1/48 octave from 10 Hz to min(20 kHz, 0.45·fs). */
     private val grid: DoubleArray = LogGrid.create(10.0, min(20_000.0, 0.45 * sampleRate), 48)
     private val gridWeight = DoubleArray(grid.size) { if (grid[it] in 35.0..6_000.0) 1.0 else 0.2 }
     private val gridKernels: Array<Kernel> = Array(grid.size) { kernelAt(grid[it]) }
 
-    /** Noyaux pour la recherche du maximum : centre de case et milieu entre deux cases. */
+    /** Kernels for the maximum search: bin centre and midpoint between two bins. */
     private val kernelOnBin: DoubleArray
     private val kernelMidBin: DoubleArray
     init {
@@ -168,7 +168,7 @@ class DynamicsProcessingMapper(
         kernelMidBin = DoubleArray(2 * m + 1) { kernelRaw(m - it + 0.5) }.also { normalizeInPlace(it) }
     }
 
-    /** Maximum (dB) de la réponse réalisée, sur toutes les cases et demi-cases jusqu'à 20 kHz. */
+    /** Maximum (dB) of the realized response, over all bins and half-bins up to 20 kHz. */
     private fun maxRealizedDb(factors: DoubleArray): Double {
         val m = KERNEL_HALF_WIDTH
         val top = min(half - 1, floor(20_000.0 / binHz).toInt())
@@ -179,7 +179,7 @@ class DynamicsProcessingMapper(
             for (j in 0..2 * m) {
                 val k = k0 - m + j
                 h0 += kernelOnBin[j] * factors[foldBin(k)]
-                // Milieu entre k0 et k0 + 1 : décalage de +0,5 case.
+                // Midpoint between k0 and k0 + 1: shift of +0.5 bin.
                 h1 += kernelMidBin[j] * factors[foldBin(k + 1)]
             }
             best = max(best, max(h0, h1))
@@ -187,11 +187,11 @@ class DynamicsProcessingMapper(
         return linToDb(best)
     }
 
-    // ---------------------------------------------------------------- traduction
+    // ---------------------------------------------------------------- translation
 
-    /** Réglages neutres (tous les gains à 0 dB), avec le placement de bandes par défaut. */
+    /** Neutral settings (all gains at 0 dB), with the default band placement. */
     fun neutral(): DpEqSettings {
-        // Cases bornes réparties en log de 20 Hz à fs/2, une case au minimum par bande.
+        // Boundary bins spread logarithmically from 20 Hz to fs/2, at least one bin per band.
         val stops = IntArray(bandCount)
         val lo = max(1.0, 20.0 / binHz)
         var prev = -1
@@ -215,13 +215,13 @@ class DynamicsProcessingMapper(
         val bands = stops.indices.map { DpBand(cutoffFor(stops[it]), gains[it].toFloat()) }
         val bandsOnly = DpEqSettings(0f, bands)
         val peak = maxRealizedDb(binFactors(bandsOnly))
-        // Marge de 0,05 dB : le maximum est cherché aux cases et demi-cases seulement.
+        // 0.05 dB margin: the maximum is only searched at bins and half-bins.
         val headroom = if (peak <= 0.0) 0.0 else -ceil((peak + 0.05) * 10.0) / 10.0
         val input = minOf(0.0, p.preampDb, headroom)
         return DpEqSettings(input.toFloat(), bands)
     }
 
-    /** Écart rms (dB) entre la réponse réalisée des bandes (sans gain d'entrée) et celle des filtres du profil. */
+    /** Rms deviation (dB) between the realized response of the bands (without input gain) and that of the profile's filters. */
     fun fitErrorDb(profile: EqProfile, settings: DpEqSettings, loHz: Double = 40.0, hiHz: Double = 5_000.0): Double {
         val freqs = grid.filter { it in loHz..hiHz }.toDoubleArray()
         val real = realizedDb(settings.copy(inputGainDb = 0f), freqs)
@@ -229,11 +229,11 @@ class DynamicsProcessingMapper(
         return sqrt(freqs.indices.sumOf { (real[it] - want[it]).pow(2) } / freqs.size)
     }
 
-    /** Fréquence de coupure qui tombe sur la case [stop] (marge d'un quart de case contre les arrondis). */
+    /** Cutoff frequency that falls on bin [stop] (quarter-bin margin against rounding). */
     private fun cutoffFor(stop: Int): Float =
         if (stop >= half) (sampleRate / 2.0).toFloat() else ((stop + 0.25) * binHz).toFloat()
 
-    /** Placement : partition fine puis fusions de Ward jusqu'à [bandCount] segments. Renvoie la dernière case de chaque bande. */
+    /** Placement: fine partition then Ward merges down to [bandCount] segments. Returns the last bin of each band. */
     private fun placeBands(p: EqProfile): IntArray {
         val segStop = ArrayList<Int>()
         val segW = ArrayList<Double>()
@@ -259,7 +259,7 @@ class DynamicsProcessingMapper(
             segV += p.filtersResponseDb(fc)
             k = e + 1
         }
-        // Fusions de Ward : on réunit à chaque pas les deux voisins dont la fusion ajoute le moins d'erreur.
+        // Ward merges: at each step, merge the two neighbours whose merging adds the least error.
         while (segStop.size > bandCount) {
             var best = 0
             var bestCost = Double.MAX_VALUE
@@ -278,20 +278,20 @@ class DynamicsProcessingMapper(
         return segStop.toIntArray()
     }
 
-    /** Importance d'une fréquence pour le placement : la bande corrigée compte, le reste beaucoup moins. */
+    /** Importance of a frequency for placement: the corrected band counts, the rest much less. */
     private fun importance(f: Double) = if (f in 35.0..6_000.0) 1.0 else 0.05
 
-    /** Gauss–Newton amorti (Levenberg–Marquardt) sur les gains des bandes, en dB. */
+    /** Damped Gauss–Newton (Levenberg–Marquardt) on the band gains, in dB. */
     private fun fitGains(stops: IntArray, target: DoubleArray, p: EqProfile): DoubleArray {
         val nb = stops.size
-        // Case → bande.
+        // Bin → band.
         val bandOf = IntArray(half + 1) { -1 }
         var start = 0
         for (b in 0 until nb) {
             for (k in start..min(stops[b], half - 1)) bandOf[k] = b
             start = stops[b] + 1
         }
-        // Valeur de départ : réponse du profil au centre de chaque bande.
+        // Starting value: profile response at the centre of each band.
         val x = DoubleArray(nb)
         start = 0
         val reg = DoubleArray(nb)
@@ -299,15 +299,15 @@ class DynamicsProcessingMapper(
             val fLo = max(start * binHz, 1.0)
             val fHi = max(stops[b] * binHz, fLo)
             x[b] = p.filtersResponseDb(sqrt(fLo * fHi).coerceAtMost(0.49 * p.sampleRate))
-            // Bandes hors de la zone utile (sous 25 Hz, au-dessus de 10 kHz) : peu contraintes par la grille,
-            // on les retient près du profil pour éviter des gains aberrants qui coûteraient de la marge.
+            // Bands outside the useful range (below 25 Hz, above 10 kHz): weakly constrained by the grid,
+            // they are held close to the profile to avoid aberrant gains that would cost headroom.
             val centre = sqrt(fLo * fHi)
             reg[b] = if (centre < 25.0 || centre > 10_000.0) 0.05 else REGULARIZATION
             start = stops[b] + 1
         }
         val x0 = x.copyOf()
 
-        // Noyaux de la grille regroupés par bande (la case de Nyquist, fixe, est à part).
+        // Grid kernels grouped by band (the Nyquist bin, fixed, is apart).
         val nG = grid.size
         val gBands = arrayOfNulls<IntArray>(nG)
         val gW = arrayOfNulls<DoubleArray>(nG)
@@ -393,16 +393,16 @@ class DynamicsProcessingMapper(
         private const val MAX_GAIN_DB = 24.0
 
         /**
-         * Durée de bloc (ms) qui donne une FFT de [fftSize] points à 44,1 et à 48 kHz : AOSP prend la
-         * puissance de 2 supérieure à durée × fs / 1000. 0,9 × N / 48 kHz convient aux deux.
+         * Block duration (ms) that gives an FFT of [fftSize] points at 44.1 and 48 kHz: AOSP takes the
+         * power of 2 above duration × fs / 1000. 0.9 × N / 48 kHz suits both.
          */
         fun frameDurationMsFor(fftSize: Int): Float = (0.9 * fftSize * 1000.0 / 48_000.0).toFloat()
 
         /**
-         * Taille de FFT qu'AOSP retient pour une durée de bloc [frameDurationMs] à [sampleRate] :
-         * puissance de 2 supérieure ou égale à durée × fs / 1000, bornée à 8..16384.
-         * Avec la durée de l'effet (153,6 ms) : 8192 à 44,1 et 48 kHz, 16384 à 88,2 et 96 kHz
-         * (LDAC sans déchargement matériel), 16384 (borne) à 176,4 et 192 kHz.
+         * FFT size AOSP picks for a block duration [frameDurationMs] at [sampleRate]:
+         * power of 2 greater than or equal to duration × fs / 1000, clamped to 8..16384.
+         * With the effect's duration (153.6 ms): 8192 at 44.1 and 48 kHz, 16384 at 88.2 and 96 kHz
+         * (LDAC without hardware offload), 16384 (limit) at 176.4 and 192 kHz.
          */
         fun fftSizeAt(sampleRate: Int, frameDurationMs: Float = frameDurationMsFor(DEFAULT_FFT_SIZE)): Int {
             val target = (frameDurationMs.toDouble() * sampleRate / 1000.0).toInt()
@@ -412,8 +412,8 @@ class DynamicsProcessingMapper(
         }
 
         /**
-         * Traduction pour une sortie dont le mélangeur tourne à [sampleRate], avec la taille de FFT que
-         * l'effet (créé avec [frameDurationMsFor] de [DEFAULT_FFT_SIZE]) aura réellement à cette fréquence.
+         * Translation for an output whose mixer runs at [sampleRate], with the FFT size that
+         * the effect (created with [frameDurationMsFor] of [DEFAULT_FFT_SIZE]) will actually have at that rate.
          */
         fun forOutput(sampleRate: Int): DynamicsProcessingMapper =
             DynamicsProcessingMapper(sampleRate = sampleRate, fftSize = fftSizeAt(sampleRate))
@@ -422,7 +422,7 @@ class DynamicsProcessingMapper(
         private fun linToDb(v: Double) = 20.0 * log10(max(v, 1e-12))
         private fun normalizeInPlace(v: DoubleArray) { val s = v.sum(); for (i in v.indices) v[i] /= s }
 
-        /** Élimination de Gauss avec pivot partiel ; null si singulière. */
+        /** Gaussian elimination with partial pivoting; null if singular. */
         private fun solve(a: Array<DoubleArray>, b: DoubleArray): DoubleArray? {
             val n = b.size
             for (col in 0 until n) {

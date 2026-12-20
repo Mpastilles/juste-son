@@ -3,12 +3,12 @@ package io.github.mpastilles.justeson.dsp
 
 import kotlin.math.log2
 
-/** Lissage par fractions d'octave, en moyenne de puissance. */
+/** Fractional-octave smoothing, as a power average. */
 object Smoothing {
 
     /**
-     * Lisse [response] avec une fenêtre rectangulaire de 1/N octave centrée,
-     * où N = [fractionAt] (fréquence). La grille doit être logarithmique.
+     * Smooths [response] with a centred rectangular 1/N-octave window,
+     * where N = [fractionAt] (frequency). The grid must be logarithmic.
      */
     fun fractionalOctave(response: FrequencyResponse, fractionAt: (Double) -> Double): FrequencyResponse {
         val f = response.freqs
@@ -29,16 +29,16 @@ object Smoothing {
     fun fractionalOctave(response: FrequencyResponse, fraction: Double): FrequencyResponse =
         fractionalOctave(response) { fraction }
 
-    /** Lissage d'affichage : 1/6 d'octave. */
+    /** Display smoothing: 1/6 octave. */
     fun forDisplay(response: FrequencyResponse) = fractionalOctave(response, 6.0)
 
-    /** Lissage pour le calcul de la correction : 1/12 d'octave sous 300 Hz, 1/3 au-dessus. */
+    /** Smoothing for the correction calculation: 1/12 octave below 300 Hz, 1/3 above. */
     fun forCorrection(response: FrequencyResponse) = fractionalOctave(response, ::correctionFraction)
 
-    /** Fraction d'octave (N de 1/N) du lissage pour la correction à [f]. */
+    /** Octave fraction (N of 1/N) of the correction smoothing at [f]. */
     fun correctionFraction(f: Double): Double = if (f < 300.0) 12.0 else 3.0
 
-    /** Moyenne glissante de valeurs en dB (pas en puissance), sur 1/N octave. Sert aux tendances larges. */
+    /** Moving average of dB values (not powers), over 1/N octave. Used for broad trends. */
     fun dbAverage(freqs: DoubleArray, values: DoubleArray, fraction: Double): DoubleArray {
         val halfWidth = 0.5 / fraction
         return DoubleArray(freqs.size) { i ->

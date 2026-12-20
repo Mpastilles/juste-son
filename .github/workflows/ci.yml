@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   dsp:
-    name: Cœur DSP (tests JVM)
+    name: DSP core (JVM tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
           cache: gradle
       - name: Tests
         run: ./gradlew --no-daemon :dsp:test
-      - name: Rapport de tests
+      - name: Test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -29,42 +29,42 @@ jobs:
           path: dsp/build/reports/tests/test
 
   app:
-    name: Application Android (tests, APK, contrôles)
+    name: Android app (tests, APK, checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # JDK 17 : Gradle et AGP tournent sur le JDK installé, rien n'est téléchargé pendant la build.
+      # JDK 17: Gradle and AGP run on the installed JDK, nothing is downloaded during the build.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Tests unitaires et APK release
+      - name: Unit tests and release APK
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
-      - name: Contrôle de la taille de l'APK (≤ 5 Mo)
+      - name: APK size check (≤ 5 MB)
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           size=$(stat -c %s "$apk")
-          echo "Taille de $apk : $size octets"
+          echo "Size of $apk: $size bytes"
           if [ "$size" -gt 5242880 ]; then
-            echo "::error::APK trop gros ($size > 5242880 octets)"
+            echo "::error::APK too large ($size > 5242880 bytes)"
             exit 1
           fi
-      - name: Contrôle des permissions (pas d'INTERNET)
+      - name: Permission check (no INTERNET)
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n1)
           "$aapt2" dump permissions "$apk" | tee permissions.txt
           if grep -q "android.permission.INTERNET" permissions.txt; then
-            echo "::error::La permission INTERNET est interdite"
+            echo "::error::The INTERNET permission is forbidden"
             exit 1
           fi
-      - name: Publication de l'APK
+      - name: Upload the APK
         uses: actions/upload-artifact@v4
         with:
           name: juste-son-apk
           path: app/build/outputs/apk/release/*.apk
-      - name: Rapport de tests
+      - name: Test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:

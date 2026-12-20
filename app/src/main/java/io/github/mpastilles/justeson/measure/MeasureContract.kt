@@ -2,38 +2,38 @@
 package io.github.mpastilles.justeson.measure
 
 /*
- * Contrat du sprint 2 (mesure d'une enceinte), partagé entre l'interface et le moteur acoustique.
- * Tous les rappels des Listener arrivent sur le thread principal.
+ * Sprint 2 contract (measuring a speaker), shared between the interface and the acoustic engine.
+ * All Listener callbacks arrive on the main thread.
  */
 
-/** Mode de mesure : pièce (5 à 9 points autour de la tête) ou voiture (conducteur + passager). */
-/** IMPORT : réponse importée d’un fichier (écouteurs, casque), pas mesurée par l’app (sprint 5). */
+/** Measurement mode: room (5 to 9 points around the head) or car (driver + passenger). */
+/** IMPORT: response imported from a file (earbuds, headphones), not measured by the app (sprint 5). */
 enum class MeasureMode { ROOM, CAR, IMPORT }
 
-/** Courbe cible de la correction. */
+/** Target curve of the correction. */
 enum class TargetKind {
     ROOM, FLAT, CAR,
-    // Cibles pour écouteurs et casques (sprint 5), sur mesure de coupleur avec pavillon.
+    // Targets for earbuds and headphones (sprint 5), on a coupler measurement with pinna.
     HARMAN_IN_EAR_2019, HARMAN_IN_EAR_2019_NO_BASS, HARMAN_OVER_EAR_2018, HARMAN_OVER_EAR_2018_NO_BASS, DIFFUSE_FIELD,
 }
 
-/** Réglages d'une mesure en un point. Niveau par défaut −18 dBFS crête (revue du sprint 1). */
+/** Settings of a one-point measurement. Default level −18 dBFS peak (sprint 1 review). */
 data class PointConfig(
     val sweepPeakDbfs: Double = -18.0,
     val sweepDurationS: Double = 6.0,
     val sweepsPerPoint: Int = 2,
 )
 
-/** Mesure d'un point : bruit de fond 2 s, puis les sweeps, puis analyse (US-04). */
+/** Measurement of one point: 2 s of background noise, then the sweeps, then analysis (US-04). */
 interface PointMeasurer {
-    /** Lance la mesure. Ne fait rien si une mesure est déjà en cours. */
+    /** Starts the measurement. Does nothing if a measurement is already running. */
     fun start(config: PointConfig, listener: Listener)
 
-    /** Coupe le son immédiatement et abandonne (bouton Arrêt). Aucun rappel ne suit. */
+    /** Cuts the sound immediately and gives up (Stop button). No callback follows. */
     fun stop()
 
     interface Listener {
-        /** [progress] de 0 à 1 dans l'étape en cours. */
+        /** [progress] from 0 to 1 within the current step. */
         fun onStep(step: Step, progress: Float)
         fun onResult(result: PointResult)
         fun onError(message: String)
@@ -42,144 +42,144 @@ interface PointMeasurer {
     enum class Step { PREPARING, NOISE_FLOOR, SWEEP, ANALYSING }
 }
 
-/** Raison pour laquelle un point doit être refait. */
+/** Reason why a point must be measured again. */
 enum class PointIssue {
-    /** Pic capté au-dessus de −3 dBFS : baisser le volume. */
+    /** Peak captured above −3 dBFS: lower the volume. */
     CLIPPING,
-    /** Réponse pas assez au-dessus du bruit : RSB par fréquence < 20 dB quelque part sur 100 Hz–5 kHz. */
+    /** Response not far enough above the noise: per-frequency SNR < 20 dB somewhere over 100 Hz–5 kHz. */
     LOW_SNR,
-    /** Les sweeps d'un même point diffèrent trop : bruit parasite ou mouvement. */
+    /** The sweeps of a single point differ too much: stray noise or movement. */
     SWEEPS_MISMATCH,
-    /** Le bruit de fond a changé entre avant et après : gain du micro qui bouge ou bruit extérieur. */
+    /** The background noise changed between before and after: moving microphone gain or outside noise. */
     GAIN_MOVED,
-    /** Aucun sweep détecté dans l'enregistrement : enceinte éteinte ou volume à zéro. */
+    /** No sweep detected in the recording: speaker off or volume at zero. */
     NO_SIGNAL,
 }
 
 data class PointResult(
-    /** Le point est exploitable (aucun [issues]). */
+    /** The point is usable (no [issues]). */
     val ok: Boolean,
     val issues: List<PointIssue>,
-    /** Explication en français, prête à afficher (vide si ok). */
+    /** Explanation in French, ready to display (empty if ok). */
     val message: String,
-    /** Grille de fréquences (Hz), 1/48 d'octave de 20 Hz à 20 kHz. */
+    /** Frequency grid (Hz), 1/48 octave from 20 Hz to 20 kHz. */
     val freqsHz: DoubleArray,
-    /** Réponse du point en dB, non lissée, normalisée à 0 dB sur 500 Hz–2 kHz. */
+    /** Response of the point in dB, unsmoothed, normalized to 0 dB over 500 Hz–2 kHz. */
     val levelDb: DoubleArray,
-    /** RSB minimal par fréquence sur 100 Hz–5 kHz, après déconvolution, lissé 1/6 d'octave, dB. */
+    /** Minimum per-frequency SNR over 100 Hz–5 kHz, after deconvolution, smoothed 1/6 octave, dB. */
     val snrDb: Double,
-    /** Pic d'échantillon capté, dBFS. */
+    /** Captured sample peak, dBFS. */
     val peakDbfs: Double,
     /**
-     * Plus grand écart entre les sweeps (dB) sur 100 Hz–5 kHz là où le RSB suffit, courbes lissées comme pour
-     * le calcul de l'EQ (1/12 d'octave sous 300 Hz, 1/3 au-dessus).
+     * Largest deviation between the sweeps (dB) over 100 Hz–5 kHz where the SNR is enough, curves smoothed as for
+     * the EQ calculation (1/12 octave below 300 Hz, 1/3 above).
      */
     val sweepMismatchDb: Double,
-    /** Latence de la chaîne (Bluetooth compris), ms. */
+    /** Latency of the chain (Bluetooth included), ms. */
     val latencyMs: Double,
-    /** Dérive d'horloge estimée entre lecture et capture, ppm. */
+    /** Estimated clock drift between playback and capture, ppm. */
     val clockDriftPpm: Double,
-    /** Ajout sprint 5 (moteur) : réponse corrigée par la calibration du micro importée (US-16). */
+    /** Added in sprint 5 (engine): response corrected by the imported microphone calibration (US-16). */
     val micCalibrated: Boolean = false,
     /**
-     * Ajout sprint 7 : bande fiable du point, bande continue autour de 1 kHz où le RSB par fréquence (lissé
-     * 1/6 d'octave) atteint 20 dB, Hz. La correction ne s'applique que dans l'intersection des bandes fiables
-     * des points ([io.github.mpastilles.justeson.dsp.ReliableBand]). Si le RSB manque à 1 kHz même, la mesure
-     * remplit le cœur 100 Hz–5 kHz (seule bande garantie par LOW_SNR). NaN = inconnue (données de démo,
-     * tests) : pas de restriction.
+     * Added in sprint 7: reliable band of the point, continuous band around 1 kHz where the per-frequency SNR (smoothed
+     * 1/6 octave) reaches 20 dB, Hz. The correction only applies in the intersection of the reliable bands
+     * of the points ([io.github.mpastilles.justeson.dsp.ReliableBand]). If the SNR is lacking even at 1 kHz, the measurement
+     * fills the core 100 Hz–5 kHz (only band guaranteed by LOW_SNR). NaN = unknown (demo data,
+     * tests): no restriction.
      */
     val reliableLowHz: Double = Double.NaN,
     val reliableHighHz: Double = Double.NaN,
     /**
-     * Bande que permet la calibration du micro de ce point ([io.github.mpastilles.justeson.dsp.MicCalibrationBand],
-     * limitée à la plage du fichier), Hz ; NaN = pas de calibration ou inconnue. Sert de bande de base à
-     * l'analyse de la pièce, pour ne pas présenter comme « trop bruitée » une limite due à la calibration.
+     * Band allowed by this point's microphone calibration ([io.github.mpastilles.justeson.dsp.MicCalibrationBand],
+     * limited to the file's range), Hz; NaN = no calibration or unknown. Serves as the base band of
+     * the room analysis, so as not to present a limit due to the calibration as "too noisy".
      */
     val calibrationLowHz: Double = Double.NaN,
     val calibrationHighHz: Double = Double.NaN,
     /**
-     * Ajout traduction : les chiffres derrière [message], pour l'écrire dans la langue de l'app
-     * ([io.github.mpastilles.justeson.UiMessages.point]). null = pas de données (démo, tests) : on montre [message].
+     * Added for translation: the figures behind [message], to write it in the app's language
+     * ([io.github.mpastilles.justeson.UiMessages.point]). null = no data (demo, tests): [message] is shown.
      */
     val messageArgs: io.github.mpastilles.justeson.dsp.PointMessageArgs? = null,
     /**
-     * Ajout sprint 7 : niveau brut capté, moyenne 500 Hz–2 kHz de la réponse AVANT normalisation et AVANT la
-     * calibration du micro (dB, [io.github.mpastilles.justeson.dsp.PointAnalysis.rawLevelDb]). Sert seulement à
-     * l'avertissement de changement de volume ([io.github.mpastilles.justeson.dsp.LevelConsistency]), jamais au
-     * calcul. NaN = inconnu (démo, tests, pas de signal) : pas de contrôle.
+     * Added in sprint 7: captured raw level, 500 Hz–2 kHz average of the response BEFORE normalization and BEFORE the
+     * microphone calibration (dB, [io.github.mpastilles.justeson.dsp.PointAnalysis.rawLevelDb]). Only used for
+     * the volume change warning ([io.github.mpastilles.justeson.dsp.LevelConsistency]), never for the
+     * calculation. NaN = unknown (demo, tests, no signal): no check.
      */
     val rawLevelDb: Double = Double.NaN,
 )
 
-/** Un point mesuré et son poids (2 pour la place principale, par exemple). */
+/** A measured point and its weight (2 for the main seat, for example). */
 data class WeightedPoint(val label: String, val result: PointResult, val weight: Double = 1.0)
 
-/** Un filtre de l'EQ calculé, pour l'affichage et l'édition. */
+/** A filter of the computed EQ, for display and editing. */
 data class FilterInfo(val type: String, val freqHz: Double, val gainDb: Double, val q: Double)
 
-/** Résultat de l'analyse de tous les points (US-05, US-07). Toutes les courbes sur [freqsHz]. */
+/** Result of the analysis of all points (US-05, US-07). All curves on [freqsHz]. */
 data class RoomResult(
     val freqsHz: DoubleArray,
-    /** Moyenne en énergie pondérée des points, lissée 1/6 d'octave, normalisée. */
+    /** Weighted energy average of the points, smoothed 1/6 octave, normalized. */
     val averageDb: DoubleArray,
-    /** Écart-type entre points à chaque fréquence (zone d'écart), dB. */
+    /** Standard deviation between points at each frequency (deviation area), dB. */
     val stdDevDb: DoubleArray,
     val targetDb: DoubleArray,
-    /** Réponse des filtres de l'EQ calculé, SANS le préampli (gain global donné à part dans [preampDb]). */
+    /** Response of the computed EQ's filters, WITHOUT the preamp (global gain given separately in [preampDb]). */
     val correctionDb: DoubleArray,
-    /** Résultat attendu : moyenne + correction (sans préampli, pour se comparer à la cible). */
+    /** Expected result: average + correction (without preamp, to compare with the target). */
     val predictedDb: DoubleArray,
     val preampDb: Double,
     val filters: List<FilterInfo>,
     /**
-     * Bande utile, où la correction s'applique et où l'écart est évalué : 40 Hz–5 kHz sans calibration
-     * du micro (20 Hz–20 kHz avec), réduite à la bande fiable de la mesure ([reliableLowHz]–[reliableHighHz]),
-     * puis relevée à la coupure basse de l'enceinte si elle est au-dessus.
+     * Useful band, where the correction applies and where the deviation is evaluated: 40 Hz–5 kHz without microphone
+     * calibration (20 Hz–20 kHz with), reduced to the reliable band of the measurement ([reliableLowHz]–[reliableHighHz]),
+     * then raised to the speaker's low cutoff if it is above.
      */
     val correctionLowHz: Double,
     val correctionHighHz: Double,
-    /** Coupure basse détectée de l'enceinte (−10 dB), ou null. */
+    /** Detected low cutoff of the speaker (−10 dB), or null. */
     val speakerLowCutoffHz: Double?,
     val rmsErrorBeforeDb: Double,
     val rmsErrorAfterDb: Double,
-    /** Profil au format Equalizer APO. */
+    /** Profile in Equalizer APO format. */
     val equalizerApoText: String,
     /**
-     * Ajout sprint 5 (moteur) : tous les points ont été corrigés par une calibration du micro ; la bande
-     * corrigée est alors 20 Hz–20 kHz. Faux : micro non calibré, bande limitée (40 Hz–5 kHz).
+     * Added in sprint 5 (engine): all points were corrected by a microphone calibration; the corrected
+     * band is then 20 Hz–20 kHz. False: uncalibrated microphone, limited band (40 Hz–5 kHz).
      */
     val micCalibrated: Boolean = false,
     /**
-     * Ajout sprint 7 (D35) : moyenne lissée pour le calcul (1/12 d'octave sous 300 Hz, 1/3 au-dessus), normalisée,
-     * entrée exacte de l'EQ ; enregistrée avec le profil pour pouvoir changer de cible sans nouvelle mesure.
+     * Added in sprint 7 (D35): average smoothed for the calculation (1/12 octave below 300 Hz, 1/3 above), normalized,
+     * exact input of the EQ; saved with the profile to be able to change target without a new measurement.
      */
     val averageForCorrectionDb: DoubleArray? = null,
     /**
-     * Ajout sprint 7 : bande donnée au calcul de l'EQ, AVANT la coupure basse de l'enceinte : bande de base
-     * (micro calibré ou non) ∩ bandes fiables des points ([io.github.mpastilles.justeson.dsp.ReliableBand]).
-     * NaN = inconnue (démo). [correctionLowHz] en est le maximum avec la coupure basse.
+     * Added in sprint 7: band given to the EQ calculation, BEFORE the speaker's low cutoff: base band
+     * (calibrated microphone or not) ∩ reliable bands of the points ([io.github.mpastilles.justeson.dsp.ReliableBand]).
+     * NaN = unknown (demo). [correctionLowHz] is its maximum with the low cutoff.
      */
     val reliableLowHz: Double = Double.NaN,
     val reliableHighHz: Double = Double.NaN,
-    /** Ajout sprint 7 : la bande a été réduite par une mesure trop bruitée (plus étroite que la bande de base). */
+    /** Added in sprint 7: the band was reduced by a too noisy measurement (narrower than the base band). */
     val reliableBandRestricted: Boolean = false,
-    /** Ajout sprint 7 : bandes fiables incompatibles (intersection < 1 octave) : repli sur 100 Hz–5 kHz. */
+    /** Added in sprint 7: incompatible reliable bands (intersection < 1 octave): fallback to 100 Hz–5 kHz. */
     val reliableBandFallback: Boolean = false,
     /**
-     * Ajout sprint 7 : contrôle de volume entre les points utilisés ([io.github.mpastilles.justeson.dsp.LevelConsistency],
-     * écart de chaque point à la médiane des autres). [levelWarning] : au moins un point s'écarte de plus de 3 dB ;
-     * [maxLevelDeviationDb] : plus grand écart signé (NaN si pas de contrôle). N'influence pas le calcul.
+     * Added in sprint 7: volume check between the points used ([io.github.mpastilles.justeson.dsp.LevelConsistency],
+     * deviation of each point from the median of the others). [levelWarning]: at least one point deviates by more than 3 dB;
+     * [maxLevelDeviationDb]: largest signed deviation (NaN if no check). Does not influence the calculation.
      */
     val levelWarning: Boolean = false,
     val maxLevelDeviationDb: Double = Double.NaN,
     /**
-     * Ajout sprint 7 : niveau de référence de la mesure, médiane des niveaux bruts des points utilisés (dB) ;
-     * enregistré avec la correction pour contrôler le volume de la vérification. NaN = inconnu (démo, tests).
+     * Added in sprint 7: reference level of the measurement, median of the raw levels of the points used (dB);
+     * saved with the correction to check the volume of the verification. NaN = unknown (demo, tests).
      */
     val referenceLevelDb: Double = Double.NaN,
 )
 
-/** Analyse multipoint et calcul de l'EQ. Implémentation : moteur acoustique. */
+/** Multi-point analysis and EQ calculation. Implementation: acoustic engine. */
 interface RoomAnalyzer {
     fun analyse(points: List<WeightedPoint>, target: TargetKind, mode: MeasureMode): RoomResult
 }

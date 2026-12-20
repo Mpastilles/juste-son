@@ -53,20 +53,20 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
- * Import d'un fichier (US-14, US-15, US-16) : mesure d'écouteurs ou de casque (cible puis calcul de l'EQ),
- * profil déjà calculé (ParametricEQ.txt) ou calibration de micro. Extra facultatif `device_key` : appareil
- * pré-sélectionné pour l'enregistrement.
+ * Import of a file (US-14, US-15, US-16): earbud or headphone measurement (target then EQ calculation),
+ * already computed profile (ParametricEQ.txt) or microphone calibration. Optional extra `device_key`: device
+ * preselected for saving.
  */
 class ImportActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val registry by lazy { FileDeviceRegistry.of(this) }
     private var destroyed = false
-    // Écoute en direct (sprint 5) : la correction calculée est appliquée à la sortie courante sans être enregistrée.
+    // Live listening (sprint 5): the computed correction is applied to the current output without being saved.
     private var previewing = false
     private var saved = false
     private var job = 0
 
-    // Fichier et résultat de l'import
+    // File and import result
     private var fileName = ""
     private var fileText = ""
     private var imported: ImportResult? = null
@@ -74,7 +74,7 @@ class ImportActivity : LocalizedActivity() {
     private var target: HeadphoneTarget = HeadphoneTarget.HARMAN_IN_EAR_2019
     private var targetTouched = false
 
-    // Enregistrement
+    // Saving
     private var selectedKey: DeviceKey? = null
     private var currentNew: DeviceKey? = null
     private var chosenCategory: DeviceCategory? = null
@@ -111,7 +111,7 @@ class ImportActivity : LocalizedActivity() {
         col.add(label(R.string.imp_title, 26f, bold = true))
         col.add(label(R.string.imp_intro, 14f))
         chooseBtn = col.add(button(R.string.imp_choose) { pickFile() }.also { it.asPrimary() }, 12) as android.widget.Button
-        // Aide : où trouver la mesure de son casque (sprint 7, demande de Mathias). Repliée par défaut.
+        // Help: where to find the measurement of one's headphones (sprint 7, Mathias's request). Collapsed by default.
         val helpCard = card().apply {
             visibility = View.GONE
             addView(label(R.string.imp_help_title, 16f, bold = true))
@@ -131,13 +131,13 @@ class ImportActivity : LocalizedActivity() {
         resultBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         col.add(resultBox, 16)
 
-        // Cible (réponses seulement)
+        // Target (responses only)
         targetBox = card()
         targetBox.addView(label(R.string.imp_target_title, 18f, bold = true))
         targetBox.addView(label(R.string.imp_target_intro, 13f))
         resultBox.addView(targetBox, matchWrap(8))
 
-        // Courbes et filtres
+        // Curves and filters
         curvesBox = card()
         curvesBox.addView(label(R.string.imp_result_title, 18f, bold = true))
         chart = CurveChartView(this)
@@ -156,7 +156,7 @@ class ImportActivity : LocalizedActivity() {
         curvesBox.addView(filtersView)
         resultBox.addView(curvesBox, matchWrap(12))
 
-        // Calibration de micro
+        // Microphone calibration
         micBox = card()
         micBox.addView(label(R.string.imp_mic_title, 18f, bold = true))
         micInfo = label(size = 15f)
@@ -164,7 +164,7 @@ class ImportActivity : LocalizedActivity() {
         micBox.addView(button(R.string.imp_mic_save) { saveMicCalibration() }.also { it.asPrimary() })
         resultBox.addView(micBox, matchWrap(12))
 
-        // Enregistrement comme profil
+        // Saving as a profile
         saveBox = card()
         saveBox.addView(label(R.string.imp_save_title, 18f, bold = true))
         devicesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -197,14 +197,14 @@ class ImportActivity : LocalizedActivity() {
 
     override fun onDestroy() {
         destroyed = true
-        // Quitté sans enregistrer : le service réapplique le profil enregistré de la sortie courante.
+        // Left without saving: the service reapplies the saved profile of the current output.
         if (previewing && !saved) DeviceActions.requestRefresh(this)
         super.onDestroy()
     }
 
     private fun matchWrap(topDp: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(gridDp(topDp)) }
 
-    // --- Choix et lecture du fichier ---------------------------------------------------------------
+    // --- Choosing and reading the file --------------------------------------------------------------
 
     private fun pickFile() {
         val i = ImportFiles.pickIntent()
@@ -239,7 +239,7 @@ class ImportActivity : LocalizedActivity() {
             } catch (e: Throwable) {
                 Triple("", "", getString(R.string.imp_err_read, e.message ?: e.javaClass.simpleName))
             }
-            // Sauvegarde des profils (Réglages → Exporter) choisie ici par erreur : on propose de la restaurer.
+            // Profile backup (Settings → Export) chosen here by mistake: offer to restore it.
             val backup = if (outcome.third == null) runCatching { ProfileBackup.read(outcome.second) }.getOrNull() else null
             if (backup != null) {
                 main.post {
@@ -265,7 +265,7 @@ class ImportActivity : LocalizedActivity() {
         }
     }
 
-    // --- Affichage du résultat ---------------------------------------------------------------------
+    // --- Showing the result --------------------------------------------------------------------------
 
     private fun setStatus(text: String, error: Boolean) {
         statusView.text = text
@@ -336,7 +336,7 @@ class ImportActivity : LocalizedActivity() {
     private fun warningsText(w: List<String>): String =
         if (w.isEmpty()) "" else "\n\n" + getString(R.string.imp_warnings_title) + " :\n" + w.joinToString("\n") { "• $it" }
 
-    // --- Cible et calcul ---------------------------------------------------------------------------
+    // --- Target and calculation ----------------------------------------------------------------------
 
     private fun targetLabels(t: HeadphoneTarget): Pair<Int, Int> = when (t) {
         HeadphoneTarget.HARMAN_IN_EAR_2019 -> R.string.imp_t_in_ear to R.string.imp_t_in_ear_d
@@ -348,7 +348,7 @@ class ImportActivity : LocalizedActivity() {
     }
 
     private fun buildTargets() {
-        // Retire les anciens boutons (au-delà du titre et de l'introduction).
+        // Remove the old buttons (beyond the title and the introduction).
         while (targetBox.childCount > 2) targetBox.removeViewAt(2)
         targetRadios.clear()
         val recommended = ImportLogic.defaultTarget(selectedCategory())
@@ -417,7 +417,7 @@ class ImportActivity : LocalizedActivity() {
         filtersView.text = getString(R.string.imp_preamp, String.format(Locale.getDefault(), "%+.1f", p.preampDb)) + "\n" + describeFilters(p.filters)
     }
 
-    // --- Calibration de micro ----------------------------------------------------------------------
+    // --- Microphone calibration ----------------------------------------------------------------------
 
     private fun saveMicCalibration() {
         try {
@@ -429,7 +429,7 @@ class ImportActivity : LocalizedActivity() {
         }
     }
 
-    // --- Choix de l'appareil et enregistrement -----------------------------------------------------
+    // --- Device choice and saving --------------------------------------------------------------------
 
     private fun selectedCategory(): DeviceCategory? = selectedKey?.let { k -> registry.get(k)?.category }
 
@@ -464,7 +464,7 @@ class ImportActivity : LocalizedActivity() {
 
     private fun deviceText(d: KnownDevice): String = d.name + (d.category?.let { " · " + getString(it.labelRes()) } ?: "")
 
-    /** Après un choix d'appareil : cible par défaut selon sa catégorie (si l'utilisateur n'a pas choisi), catégorie à proposer. */
+    /** After a device choice: default target according to its category (if the user has not chosen), category to offer. */
     private fun onDeviceChosen(initial: Boolean = false) {
         for ((k, rb) in deviceRadios) rb.isChecked = k == selectedKey
         val category = selectedCategory()
@@ -522,7 +522,7 @@ class ImportActivity : LocalizedActivity() {
         finish()
     }
 
-    /** Applique au son la correction affichée si l’appareil choisi est la sortie courante ; sinon rétablit le profil enregistré. */
+    /** Applies the displayed correction to the sound if the chosen device is the current output; otherwise restores the saved profile. */
     private fun livePreview() {
         val c = correctionToSave()
         val here = selectedKey != null && DeviceActions.currentOutput(this)?.key == selectedKey

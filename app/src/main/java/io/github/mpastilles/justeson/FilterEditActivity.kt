@@ -33,7 +33,7 @@ import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
-/** Édition manuelle des filtres de la correction : réglage de chaque filtre, ajout, suppression, retour au calcul (US-10). */
+/** Manual editing of the correction's filters: setting of each filter, adding, deleting, back to the calculation (US-10). */
 class FilterEditActivity : LocalizedActivity() {
     private class Row(var filter: EqFilter, var enabled: Boolean = true)
 
@@ -98,7 +98,7 @@ class FilterEditActivity : LocalizedActivity() {
         val filters = activeFilters()
         val orig = corr.originalProfile ?: corr.profile
         val edited = filters != orig.filters
-        // Inchangé : on garde exactement le profil d'origine (préampli compris).
+        // Unchanged: keep exactly the original profile (preamp included).
         val profile = if (edited) FilterEditing.profileOf(filters, corr.profile.sampleRate) else orig
         val n = corr.copy(profile = profile, edited = edited, originalProfile = orig)
         try {
@@ -113,7 +113,7 @@ class FilterEditActivity : LocalizedActivity() {
         finish()
     }
 
-    /** Courbes et préampli d'après les filtres actifs. */
+    /** Curves and preamp from the active filters. */
     private fun update() {
         val filters = activeFilters()
         val profile = FilterEditing.profileOf(filters, corr.profile.sampleRate)

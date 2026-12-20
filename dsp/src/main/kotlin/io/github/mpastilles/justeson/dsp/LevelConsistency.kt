@@ -4,36 +4,36 @@ package io.github.mpastilles.justeson.dsp
 import kotlin.math.abs
 
 /**
- * Contrôle du niveau capté d'un point à l'autre (avertissement NON bloquant : n'entre jamais dans le calcul
- * de la correction).
+ * Check of the captured level from one point to the next (NON-blocking warning: never enters the calculation
+ * of the correction).
  *
- * Chaque point est ramené à 0 dB sur 500 Hz–2 kHz avant la moyenne ([RoomAnalysis]) : un changement de volume
- * entre deux points ne fausse donc pas le niveau de la moyenne. Il peut en revanche changer la FORME de la
- * réponse (traitements de l'enceinte qui dépendent du volume : loudness, limiteur, compression ; RSB), et rien
- * d'autre ne le détecte. On compare donc le niveau brut de chaque point ([PointAnalysis.rawLevelDb], niveau
- * moyen 500 Hz–2 kHz de la réponse déconvoluée, AVANT normalisation) à celui des autres points de la session.
+ * Each point is brought to 0 dB over 500 Hz–2 kHz before averaging ([RoomAnalysis]): a volume change
+ * between two points therefore does not distort the level of the average. It can however change the SHAPE of the
+ * response (speaker processing that depends on volume: loudness, limiter, compression; SNR), and nothing
+ * else detects it. So the raw level of each point ([PointAnalysis.rawLevelDb], mean level
+ * over 500 Hz–2 kHz of the deconvolved response, BEFORE normalization) is compared with that of the other points of the session.
  *
- * Règle : écart signé = niveau du point − niveau de référence ; avertissement si |écart| > [MAX_DEVIATION_DB].
- * Référence : avec au moins 3 points valides (le point compris), la MÉDIANE DE TOUS, qu'un point fautif ne peut
- * pas déplacer (validé sur téléphone : 2 points au même volume, 1 point +6,9 dB → seul ce point avertit ; avec
- * la médiane des seuls autres, les 2 points normaux avertissaient aussi). Avec 2 points, l'autre point (la
- * médiane des deux tomberait au milieu et diviserait l'écart par deux). Un seul point : pas de contrôle (NaN).
+ * Rule: signed deviation = point level − reference level; warning if |deviation| > [MAX_DEVIATION_DB].
+ * Reference: with at least 3 valid points (this point included), the MEDIAN OF ALL, which a faulty point cannot
+ * move (validated on the phone: 2 points at the same volume, 1 point +6.9 dB → only that point warns; with
+ * the median of the others only, the 2 normal points warned too). With 2 points, the other point (the
+ * median of both would fall in the middle and halve the deviation). A single point: no check (NaN).
  *
- * Seuil [MAX_DEVIATION_DB] 3 dB : au-delà de la variation due au seul déplacement du téléphone entre les
- * emplacements (≈ 1 à 2 dB ; mesuré sur le téléphone de test : ±1 dB d'un point à l'autre au même volume,
- * saut de 12 dB quand le volume a changé). La réponse déconvoluée ne dépend pas du niveau du sweep joué (le
- * filtre inverse est calculé sur le sweep réellement joué) : seul le volume en aval (enceinte, téléphone, EQ)
- * déplace ce niveau.
+ * Threshold [MAX_DEVIATION_DB] 3 dB: beyond the variation due only to moving the phone between
+ * spots (≈ 1 to 2 dB; measured on the test phone: ±1 dB from one point to the next at the same volume,
+ * a 12 dB jump when the volume changed). The deconvolved response does not depend on the level of the played sweep (the
+ * inverse filter is computed on the sweep actually played): only the downstream volume (speaker, phone, EQ)
+ * moves this level.
  */
 object LevelConsistency {
-    /** Écart toléré entre le niveau d'un point et celui des autres (dB). */
+    /** Tolerated deviation between the level of a point and that of the other points (dB). */
     const val MAX_DEVIATION_DB = 3.0
 
-    /** Bande du niveau brut : celle de la normalisation (étape 7 de la chaîne de calcul). */
+    /** Band of the raw level: that of the normalization (step 7 of the calculation chain). */
     const val LEVEL_LO_HZ = 500.0
     const val LEVEL_HI_HZ = 2_000.0
 
-    /** Médiane des valeurs finies de [values] ; NaN s'il n'y en a aucune. */
+    /** Median of the finite values of [values]; NaN if there are none. */
     fun median(values: List<Double>): Double {
         val v = values.filter { it.isFinite() }.sorted()
         if (v.isEmpty()) return Double.NaN
@@ -41,7 +41,7 @@ object LevelConsistency {
         return if (v.size % 2 == 1) v[m] else (v[m - 1] + v[m]) / 2
     }
 
-    /** Écart signé (dB) de [level] à la référence (voir la règle) ; [others] = niveaux des autres points (non finis ignorés). */
+    /** Signed deviation (dB) of [level] from the reference (see the rule); [others] = levels of the other points (non-finite ignored). */
     fun deviationDb(level: Double, others: List<Double>): Double {
         if (!level.isFinite()) return Double.NaN
         val known = others.filter { it.isFinite() }
@@ -49,15 +49,15 @@ object LevelConsistency {
         return if (ref.isNaN()) Double.NaN else level - ref
     }
 
-    /** Vrai si l'écart [deviationDb] (NaN = pas de contrôle) dépasse le seuil. */
+    /** True if the deviation [deviationDb] (NaN = no check) exceeds the threshold. */
     fun warns(deviationDb: Double, limitDb: Double = MAX_DEVIATION_DB): Boolean =
         deviationDb.isFinite() && abs(deviationDb) > limitDb
 
-    /** Écart de chaque niveau de [levels] à sa référence (même ordre ; NaN si pas de contrôle). */
+    /** Deviation of each level of [levels] from its reference (same order; NaN if no check). */
     fun deviations(levels: List<Double>): List<Double> =
         levels.indices.map { i -> deviationDb(levels[i], levels.filterIndexed { j, _ -> j != i }) }
 
-    /** Plus grand écart en valeur absolue (avec son signe) parmi [deviations] ; NaN si aucun n'est fini. */
+    /** Largest deviation in absolute value (with its sign) among [deviations]; NaN if none is finite. */
     fun maxDeviation(deviations: List<Double>): Double =
         deviations.filter { it.isFinite() }.maxByOrNull { abs(it) } ?: Double.NaN
 }

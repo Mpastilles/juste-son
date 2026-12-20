@@ -11,7 +11,7 @@ class DynamicsProcessingMapperTest {
     private val grid = LogGrid.create()
     private fun pk(f: Double, g: Double, q: Double) = EqFilter(FilterType.PEAKING, f, g, q)
 
-    /** Profil réellement calculé par [EqDesigner] pour une pièce simulée (modes étroits dans le grave). */
+    /** Profile actually computed by [EqDesigner] for a simulated room (narrow modes in the bass). */
     private val roomProfile: EqProfile by lazy {
         val speaker = listOf(
             pk(45.0, 9.0, 6.0), pk(58.0, -8.0, 9.0), pk(87.0, 7.0, 8.0), pk(130.0, 5.0, 5.0),
@@ -29,7 +29,7 @@ class DynamicsProcessingMapperTest {
         assertTrue(s.bands.all { it.gainDb.isFinite() } && s.inputGainDb.isFinite())
     }
 
-    /** Maximum de la réponse réalisée (gain d'entrée compris), sur une grille très fine. */
+    /** Maximum of the realized response (input gain included), on a very fine grid. */
     private fun realizedMax(s: DpEqSettings): Double {
         val fine = LogGrid.create(20.0, 20_000.0, 400)
         return mapper.realizedDb(s, fine).max()
@@ -76,7 +76,7 @@ class DynamicsProcessingMapperTest {
 
         val full = mapper.map(roomProfile, 1.0)
         assertEquals(mapper.map(roomProfile), full)
-        // La correction à 50 % est à mi-chemin (en dB) de la pleine correction.
+        // The correction at 50 % is halfway (in dB) to the full correction.
         val f = doubleArrayOf(87.0, 900.0)
         val rFull = mapper.realizedDb(full.copy(inputGainDb = 0f), f)
         val rHalf = mapper.realizedDb(half.copy(inputGainDb = 0f), f)
@@ -96,7 +96,7 @@ class DynamicsProcessingMapperTest {
         val s = mapper.map(extreme)
         assertWellFormed(s)
         assertTrue(realizedMax(s) <= 1e-6)
-        // Dans le grave, la résolution (5,9 Hz par case) limite la précision ; au-dessus, quasi exact.
+        // In the bass, the resolution (5.9 Hz per bin) limits the precision; above, almost exact.
         assertTrue(mapper.fitErrorDb(extreme, s) < 1.0)
         assertTrue(mapper.fitErrorDb(extreme, s, 300.0, 5_000.0) < 0.1)
     }
@@ -105,8 +105,8 @@ class DynamicsProcessingMapperTest {
         val notch = EqProfile(0.0, listOf(pk(50.0, -10.0, 10.0)))
         val s = mapper.map(notch)
         val r = mapper.realizedDb(s.copy(inputGainDb = 0f), doubleArrayOf(40.0, 50.0, 70.0, 200.0))
-        // Limite de résolution : un creux de Q 10 à 50 Hz (5 Hz de large) est plus étroit qu'une case (5,9 Hz) :
-        // il est réalisé à environ −7 dB au lieu de −10.
+        // Resolution limit: a Q 10 dip at 50 Hz (5 Hz wide) is narrower than a bin (5.9 Hz):
+        // it is realized at about −7 dB instead of −10.
         assertTrue(r[1] < -6.0, "creux de 50 Hz insuffisant : ${r[1]} dB")
         assertTrue(abs(r[3]) < 0.1 && r[0] > -2.0 && r[2] > -2.0, "creux trop large : ${r.toList()}")
     }
@@ -125,7 +125,7 @@ class DynamicsProcessingMapperTest {
     }
 
     @Test fun bandesNonCouvertesEtGainDEntreeSelonAosp() {
-        // Dernière bande à 1 kHz : au-delà, AOSP laisse le facteur 1 (sans le gain d'entrée).
+        // Last band at 1 kHz: beyond it, AOSP leaves the factor 1 (without the input gain).
         val s = DpEqSettings(-6f, listOf(DpBand(500f, 0f), DpBand(1_000f, 3f)))
         val r = mapper.realizedDb(s, doubleArrayOf(200.0, 750.0, 5_000.0))
         assertEquals(-6.0, r[0], 0.01)
@@ -148,7 +148,7 @@ class DynamicsProcessingMapperTest {
         assertEquals(16_384, DynamicsProcessingMapper.fftSizeAt(192_000))
     }
 
-    /** Écouteurs LDAC : mélangeur à 96 kHz, FFT de 16384 points, dernière bande jusqu'à 48 kHz. */
+    /** LDAC earbuds: mixer at 96 kHz, 16384-point FFT, last band up to 48 kHz. */
     @Test fun traductionA96kHzConformeALaSimulation() {
         val m = DynamicsProcessingMapper.forOutput(96_000)
         assertEquals(16_384, m.fftSize)

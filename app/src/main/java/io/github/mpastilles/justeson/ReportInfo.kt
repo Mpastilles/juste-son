@@ -13,9 +13,9 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Texte à coller dans un signalement (bouton des Réglages). Rien n'est envoyé : il part dans le presse-papiers.
- * Aucune donnée personnelle : ni nom d'appareil Bluetooth, ni adresse, ni nom de profil, ni nom de fichier.
- * Clés en anglais, stables, pour être lues quelle que soit la langue du téléphone.
+ * Text to paste into a bug report (Settings button). Nothing is sent: it goes to the clipboard.
+ * No personal data: no Bluetooth device name, no address, no profile name, no file name.
+ * Keys in English, stable, to be read whatever the phone's language.
  */
 object ReportInfo {
 

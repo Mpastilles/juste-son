@@ -11,7 +11,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
-    <!-- Le Bluetooth ne sert qu'à reconnaître les appareils : l'app s'installe aussi sans. -->
+    <!-- Bluetooth is only used to recognise devices: the app also installs without it. -->
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <application
@@ -58,7 +58,7 @@
                 android:value="Correction acoustique (egaliseur) appliquee en permanence a la sortie audio du telephone, profil choisi selon l appareil connecte" />
         </service>
 
-        <!-- Relance de la bascule automatique au démarrage du téléphone et après une mise à jour (moteur, sprint 4). -->
+        <!-- Restart of automatic switching at phone boot and after an update (engine, sprint 4). -->
         <receiver
             android:name=".devices.BootReceiver"
             android:exported="true">

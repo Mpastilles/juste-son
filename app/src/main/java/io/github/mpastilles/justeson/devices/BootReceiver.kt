@@ -9,17 +9,17 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 
 /**
- * Relance du service de bascule après un redémarrage du téléphone (et après une mise à jour de l'app).
+ * Restart of the switching service after a phone reboot (and after an app update).
  *
- * Restrictions de démarrage au premier plan depuis l'arrière-plan :
- * - Android 12+ interdit `startForegroundService` depuis l'arrière-plan, SAUF exemptions, dont la
- *   réception de BOOT_COMPLETED, LOCKED_BOOT_COMPLETED et MY_PACKAGE_REPLACED : c'est ce qu'on utilise.
- * - Android 15 retire cette exemption pour certains types (dataSync, camera, mediaPlayback,
- *   phoneCall, mediaProjection, microphone) : specialUse n'en fait pas partie.
- * - BOOT_COMPLETED (et non LOCKED_BOOT_COMPLETED) : le registre est dans le stockage chiffré par
- *   l'identifiant, lisible seulement après le premier déverrouillage ; la diffusion arrive à ce moment.
- * - Aucune diffusion n'est reçue tant que l'app n'a pas été ouverte une fois après l'installation
- *   (« stopped state »), ni après un arrêt forcé.
+ * Restrictions on foreground starts from the background:
+ * - Android 12+ forbids `startForegroundService` from the background, EXCEPT exemptions, including
+ *   receiving BOOT_COMPLETED, LOCKED_BOOT_COMPLETED and MY_PACKAGE_REPLACED: that is what is used.
+ * - Android 15 removes this exemption for some types (dataSync, camera, mediaPlayback,
+ *   phoneCall, mediaProjection, microphone): specialUse is not one of them.
+ * - BOOT_COMPLETED (and not LOCKED_BOOT_COMPLETED): the registry is in credential-encrypted
+ *   storage, readable only after the first unlock; the broadcast arrives at that moment.
+ * - No broadcast is received as long as the app has not been opened once after installation
+ *   ("stopped state"), nor after a force stop.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -31,7 +31,7 @@ class BootReceiver : BroadcastReceiver() {
         try {
             context.startForegroundService(Intent(context, EqService::class.java).setAction(EqService.ACTION_BOOT))
         } catch (t: Throwable) {
-            // ForegroundServiceStartNotAllowedException (Android 12+) si l'exemption ne s'applique pas.
+            // ForegroundServiceStartNotAllowedException (Android 12+) if the exemption does not apply.
             Log.w(EqEngine.TAG, "démarrage : service refusé (${t.javaClass.simpleName}: ${t.message})")
         }
     }

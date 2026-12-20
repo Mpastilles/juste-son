@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Type d'appareil fixé par l'enregistrement dès qu'il a un profil (sprint 7, demande de Mathias). */
+/** Device type fixed by the saving as soon as it has a profile (sprint 7, Mathias's request). */
 class DeviceTypeLockTest {
     private fun corr(mode: MeasureMode, target: TargetKind) = Correction(
         profile = EqProfile(0.0, emptyList()), target = target, mode = mode,
@@ -25,7 +25,7 @@ class DeviceTypeLockTest {
 
     @Test fun `mesure de piece donne une enceinte meme si on a choisi ecouteurs`() {
         assertEquals(DeviceCategory.SPEAKER, DeviceLogic.lockedCategory(dev(DeviceCategory.EARBUDS, corr(MeasureMode.ROOM, TargetKind.ROOM))))
-        // Un son visé changé (plate, voiture) ne change pas le type : c'est la mesure qui compte.
+        // A changed target sound (flat, car) does not change the type: the measurement is what counts.
         assertEquals(DeviceCategory.SPEAKER, DeviceLogic.lockedCategory(dev(null, corr(MeasureMode.ROOM, TargetKind.CAR))))
         assertEquals(DeviceCategory.OTHER, DeviceLogic.lockedCategory(dev(DeviceCategory.OTHER, corr(MeasureMode.ROOM, TargetKind.FLAT))))
     }

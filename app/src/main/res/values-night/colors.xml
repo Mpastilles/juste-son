@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Charte « studio sobre » (D31) : thème sombre. -->
+<!-- "Sober studio" design system (D31): dark theme. -->
 <resources>
     <color name="js_bg">#121416</color>
     <color name="js_surface">#1B1E21</color>

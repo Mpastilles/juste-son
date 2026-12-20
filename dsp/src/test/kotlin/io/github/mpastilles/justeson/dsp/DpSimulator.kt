@@ -10,15 +10,15 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * Réécriture fidèle, pour les tests, du traitement de pré-EQ de `DPFrequency` (AOSP) : fenêtre
- * racine de Hann symétrique en analyse et en synthèse, saut N/2, facteurs réels par case, FFT
- * inverse réelle (seule la moitié basse du spectre compte), addition-recouvrement.
- * Sert à vérifier le modèle analytique de [DynamicsProcessingMapper.realizedDb].
+ * Faithful rewrite, for the tests, of the pre-EQ processing of `DPFrequency` (AOSP): symmetric
+ * square-root Hann window for analysis and synthesis, hop N/2, real factors per bin, real inverse
+ * FFT (only the lower half of the spectrum counts), overlap-add.
+ * Used to check the analytical model of [DynamicsProcessingMapper.realizedDb].
  */
 class DpSimulator(private val sampleRate: Int, private val n: Int, settings: DpEqSettings) {
     private val half = n / 2
     private val window = DoubleArray(n) { i ->
-        // fill_window(RDSP_WINDOW_HANNING_FLAT_TOP, n, n/2) puis sqrt.
+        // fill_window(RDSP_WINDOW_HANNING_FLAT_TOP, n, n/2) then sqrt.
         val k = if (i < half) i else i - (n - 2 * half)
         kotlin.math.sqrt(0.5 * (1.0 - cos(2.0 * PI * k / (n - 1))))
     }
@@ -49,7 +49,7 @@ class DpSimulator(private val sampleRate: Int, private val n: Int, settings: DpE
                 im[i] = 0.0
             }
             Fft.transform(re, im)
-            // Facteurs sur 0..N/2−1 (la case de Nyquist n'est pas touchée), puis symétrie hermitienne.
+            // Factors on 0..N/2−1 (the Nyquist bin is not touched), then Hermitian symmetry.
             for (k in 0 until half) { re[k] *= factors[k]; im[k] *= factors[k] }
             for (k in 1 until half) { re[n - k] = re[k]; im[n - k] = -im[k] }
             Fft.transform(re, im, inverse = true)
@@ -62,7 +62,7 @@ class DpSimulator(private val sampleRate: Int, private val n: Int, settings: DpE
         return out.copyOf(x.size)
     }
 
-    /** Gain (dB) mesuré sur une sinusoïde stationnaire à [f] Hz (projection sur un nombre entier de blocs). */
+    /** Gain (dB) measured on a stationary sinusoid at [f] Hz (projection over a whole number of blocks). */
     fun sineGainDb(f: Double, blocks: Int = 24): Double {
         val len = (blocks + 4) * n
         val w = 2.0 * PI * f / sampleRate

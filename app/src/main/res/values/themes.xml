@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Thème clair (par défaut) ; values-night fournit le thème sombre. Vues natives uniquement. -->
+    <!-- Light theme (default); values-night provides the dark theme. Native views only. -->
     <style name="Theme.Justeson" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">@color/js_surface</item>
         <item name="android:colorPrimaryDark">@color/js_bg</item>

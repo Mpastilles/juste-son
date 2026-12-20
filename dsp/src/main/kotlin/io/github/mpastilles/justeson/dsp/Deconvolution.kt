@@ -7,29 +7,29 @@ import kotlin.math.cos
 import kotlin.math.log2
 import kotlin.math.roundToInt
 
-/** Réponse impulsionnelle extraite, avec la position du pic dans l'enregistrement. */
+/** Extracted impulse response, with the position of the peak in the recording. */
 class ImpulseResponse(
     val samples: DoubleArray,
     val sampleRate: Int,
-    /** Index du pic dans [samples]. */
+    /** Index of the peak in [samples]. */
     val peakIndex: Int,
-    /** Index du pic dans la réponse brute, c'est-à-dire la latence en échantillons. */
+    /** Index of the peak in the raw response, i.e. the latency in samples. */
     val latencySamples: Int,
 )
 
 /**
- * Déconvolution d'un enregistrement par le sweep émis.
+ * Deconvolution of a recording by the emitted sweep.
  *
- * L'enregistrement commence avant la lecture : la latence (Bluetooth comprise)
- * n'a pas besoin d'être connue, le pic de la réponse arrive là où il arrive.
- * Les produits de distorsion harmonique tombent avant le pic (temps négatifs,
- * donc en fin de buffer circulaire) et sont écartés par le fenêtrage.
+ * The recording starts before playback: the latency (Bluetooth included)
+ * does not need to be known, the response peak arrives wherever it arrives.
+ * Harmonic distortion products fall before the peak (negative times,
+ * hence at the end of the circular buffer) and are removed by the windowing.
  */
 object Deconvolution {
 
     /**
-     * Réponse impulsionnelle brute, de longueur puissance de 2, par division
-     * spectrale régularisée H = Y·X* / (|X|² + ε), limitée à la bande du sweep.
+     * Raw impulse response, of power-of-2 length, by regularized spectral
+     * division H = Y·X* / (|X|² + ε), limited to the sweep band.
      */
     fun rawImpulseResponse(
         recording: DoubleArray,
@@ -47,7 +47,7 @@ object Deconvolution {
 
         val fs = sweep.sampleRate.toDouble()
         val half = n / 2
-        // Puissance moyenne du sweep dans sa bande, pour une régularisation relative.
+        // Average power of the sweep in its band, for a relative regularization.
         var sum = 0.0
         var count = 0
         for (k in 1..half) {
@@ -59,8 +59,8 @@ object Deconvolution {
         }
         val eps = regularization * sum / maxOf(count, 1)
 
-        // Limitation de bande à phase minimale : pas de pré-oscillation avant le pic,
-        // qui serait coupée par le fenêtrage et fausserait le bas du spectre.
+        // Minimum-phase band limiting: no pre-ringing before the peak,
+        // which the windowing would cut off and which would distort the low end of the spectrum.
         val (gr, gi) = minimumPhaseBandLimit(n, fs, sweep.startHz, sweep.endHz)
 
         val hr = DoubleArray(n)
@@ -82,10 +82,10 @@ object Deconvolution {
     }
 
     /**
-     * Extrait la réponse utile autour du pic : [preMs] avant (fondu d'entrée),
-     * [lengthMs] au total, fondu de sortie sur la dernière fraction [fadeOutFraction].
-     * La recherche du pic se limite à [searchLength] échantillons (par défaut la
-     * longueur de l'enregistrement), pour ignorer la zone des harmoniques.
+     * Extracts the useful response around the peak: [preMs] before (fade-in),
+     * [lengthMs] in total, fade-out over the last fraction [fadeOutFraction].
+     * The peak search is limited to [searchLength] samples (by default the
+     * recording length), to ignore the harmonics area.
      */
     fun extract(
         raw: DoubleArray,
@@ -109,10 +109,10 @@ object Deconvolution {
     }
 
     /**
-     * Fenêtre de la réponse autour du pic [peak] de [raw] (indices circulaires) : [preMs] avant le
-     * pic, dont un fondu d'entrée sur les [fadeInMs] premières, [lengthMs] au total, fondu de sortie
-     * sur la dernière fraction [fadeOutFraction]. Un [preMs] plus grand que [fadeInMs] garde intacte
-     * l'énergie qui arrive avant le pic (réponse étalée par un écart de cadence, voir [ClockDrift]).
+     * Window of the response around the peak [peak] of [raw] (circular indices): [preMs] before the
+     * peak, including a fade-in over the first [fadeInMs], [lengthMs] in total, fade-out
+     * over the last fraction [fadeOutFraction]. A [preMs] larger than [fadeInMs] keeps intact
+     * the energy that arrives before the peak (response spread by a rate mismatch, see [ClockDrift]).
      */
     fun extractAt(
         raw: DoubleArray,
@@ -130,7 +130,7 @@ object Deconvolution {
         return ImpulseResponse(out, sampleRate, pre, peak)
     }
 
-    /** Fenêtre appliquée par [extractAt] (pour calculer le bruit qu'elle laisse passer). */
+    /** Window applied by [extractAt] (to compute the noise it lets through). */
     fun window(sampleRate: Int, preMs: Double, fadeInMs: Double, lengthMs: Double, fadeOutFraction: Double): DoubleArray {
         val pre = (preMs * sampleRate / 1000.0).roundToInt()
         val fadeIn = (fadeInMs * sampleRate / 1000.0).roundToInt().coerceIn(0, pre)
@@ -145,7 +145,7 @@ object Deconvolution {
         }
     }
 
-    /** Raccourci : enregistrement → réponse impulsionnelle fenêtrée. */
+    /** Shortcut: recording → windowed impulse response. */
     fun impulseResponse(
         recording: DoubleArray,
         sweep: ExpSweep,
@@ -157,12 +157,12 @@ object Deconvolution {
     }
 
     /**
-     * Version à phase minimale du gabarit [bandTaper], par la méthode du cepstre :
-     * même module, phase déduite du logarithme du module.
+     * Minimum-phase version of the [bandTaper] template, by the cepstrum method:
+     * same magnitude, phase derived from the logarithm of the magnitude.
      */
     internal fun minimumPhaseBandLimit(n: Int, fs: Double, lo: Double, hi: Double): Pair<DoubleArray, DoubleArray> {
         val half = n / 2
-        val floor = 1e-6 // −120 dB hors bande
+        val floor = 1e-6 // −120 dB out of band
         val cr = DoubleArray(n)
         val ci = DoubleArray(n)
         for (k in 0..half) {
@@ -171,7 +171,7 @@ object Deconvolution {
             if (k in 1 until half) cr[n - k] = cr[k]
         }
         Fft.transform(cr, ci, inverse = true)
-        // Repliement causal du cepstre.
+        // Causal folding of the cepstrum.
         for (k in 1 until half) { cr[k] *= 2.0; ci[k] *= 2.0 }
         for (k in half + 1 until n) { cr[k] = 0.0; ci[k] = 0.0 }
         Fft.transform(cr, ci)
@@ -185,7 +185,7 @@ object Deconvolution {
         return gr to gi
     }
 
-    /** Gain 1 dans la bande, raccord en cosinus sur une demi-octave sous la bande et jusqu'à Nyquist au-dessus. */
+    /** Gain 1 in the band, cosine transition over half an octave below the band and up to Nyquist above. */
     private fun bandTaper(f: Double, lo: Double, hi: Double, nyquist: Double): Double {
         if (f >= lo && f <= hi) return 1.0
         if (f < lo) {

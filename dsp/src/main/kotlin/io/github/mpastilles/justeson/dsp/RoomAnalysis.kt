@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.dsp
 
-/** Courbe cible (décision D13). */
+/** Target curve (decision D13). */
 enum class TargetCurve { ROOM, FLAT, CAR }
 
-/** Résultat de l'analyse multipoint (US-05, US-07). Toutes les courbes sur [freqs]. */
+/** Result of the multi-point analysis (US-05, US-07). All curves on [freqs]. */
 class RoomAnalysisResult(
     val freqs: DoubleArray,
-    /** Moyenne en énergie pondérée, lissée 1/6 d'octave, normalisée 500 Hz–2 kHz. */
+    /** Weighted energy average, smoothed 1/6 octave, normalized 500 Hz–2 kHz. */
     val averageDb: DoubleArray,
-    /** Moyenne lissée pour le calcul (1/12 d'octave sous 300 Hz, 1/3 au-dessus), normalisée. */
+    /** Average smoothed for the calculation (1/12 octave below 300 Hz, 1/3 above), normalized. */
     val averageForCorrectionDb: DoubleArray,
-    /** Écart-type entre points (courbes lissées 1/6 d'octave), dB. */
+    /** Standard deviation between points (curves smoothed 1/6 octave), dB. */
     val stdDevDb: DoubleArray,
     val targetDb: DoubleArray,
-    /** Réponse des filtres seuls, sans le préampli (un simple gain global). */
+    /** Response of the filters alone, without the preamp (a simple overall gain). */
     val correctionDb: DoubleArray,
-    /** Résultat attendu : moyenne + correction (sans préampli). */
+    /** Expected result: average + correction (without preamp). */
     val predictedDb: DoubleArray,
     val design: EqDesignResult,
     val config: EqDesignConfig,
@@ -25,8 +25,8 @@ class RoomAnalysisResult(
 }
 
 /**
- * Analyse de plusieurs points (spec, chaîne de calcul étapes 4 à 7, et module correction EQ).
- * Mode voiture : conducteur et passager sont des points ordinaires, pondérés par l'appelant.
+ * Analysis of several points (spec, calculation chain steps 4 to 7, and EQ correction module).
+ * Car mode: driver and passenger are ordinary points, weighted by the caller.
  */
 object RoomAnalysis {
 
@@ -37,9 +37,9 @@ object RoomAnalysis {
     }.normalized()
 
     /**
-     * @param points réponses des points (non lissées, même grille), normalisées ou non.
-     * @param weights poids de chaque point (2 pour la place principale, par exemple).
-     * @param config règles de l'EQ ; par défaut micro interne sans calibration (40 Hz–5 kHz).
+     * @param points responses of the points (unsmoothed, same grid), normalized or not.
+     * @param weights weight of each point (2 for the main seat, for example).
+     * @param config EQ rules; by default built-in microphone without calibration (40 Hz–5 kHz).
      */
     fun analyse(
         points: List<FrequencyResponse>,
@@ -48,7 +48,7 @@ object RoomAnalysis {
         config: EqDesignConfig = EqDesignConfig.uncalibratedInternalMic(),
     ): RoomAnalysisResult {
         require(points.isNotEmpty()) { "au moins un point de mesure" }
-        // Chaque point ramené à 0 dB sur 500 Hz–2 kHz : la distance à l'enceinte ne compte pas.
+        // Each point brought to 0 dB over 500 Hz–2 kHz: the distance to the speaker does not count.
         val normalized = points.map { it.normalized() }
         val freqs = normalized[0].freqs
         val mean = SpatialAverage.average(normalized, weights).mean

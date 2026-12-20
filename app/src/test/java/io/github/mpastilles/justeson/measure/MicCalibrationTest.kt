@@ -15,7 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Calibration du micro dans la chaîne de mesure (US-16) et profil importé (sprint 5). */
+/** Microphone calibration in the measurement chain (US-16) and imported profile (sprint 5). */
 class MicCalibrationTest {
 
     private val grid = LogGrid.create()
@@ -30,7 +30,7 @@ class MicCalibrationTest {
 
     @Test
     fun calibrationIsSubtractedAndBandWidened() {
-        // Micro qui monte de +6 dB au-dessus de 8 kHz ; l'enceinte est plate : la mesure voit la montée.
+        // Microphone rising by +6 dB above 8 kHz; the speaker is flat: the measurement sees the rise.
         val cal = FrequencyResponse(grid, DoubleArray(grid.size) { if (grid[it] > 8_000.0) 6.0 else 0.0 })
         val raw = DoubleArray(grid.size) { cal.db[it] }
         val corrected = applyMicCalibration(grid, raw, cal)
@@ -41,7 +41,7 @@ class MicCalibrationTest {
         assertTrue(calibrated.micCalibrated)
         assertEquals(20.0, calibrated.correctionLowHz, 1e-9)
         assertEquals(20_000.0, calibrated.correctionHighHz, 1e-9)
-        // Un point non calibré : bande du micro interne.
+        // An uncalibrated point: band of the built-in microphone.
         val mixed = analyzer.analyse(listOf(point(corrected, true), point(corrected, false)), TargetKind.FLAT, MeasureMode.ROOM)
         assertFalse(mixed.micCalibrated)
         assertEquals(5_000.0, mixed.correctionHighHz, 1e-9)
@@ -58,7 +58,7 @@ class MicCalibrationTest {
         assertEquals(grid.size, c.measuredDb.size)
         assertEquals(20.0, c.correctionLowHz, 1e-9)
         assertEquals(c.profile, c.originalProfile)
-        // Enregistrable et relisible tel quel.
+        // Can be saved and read again as is.
         val back = CorrectionCodec.decode(CorrectionCodec.encode(c))!!
         assertEquals(c.target, back.target)
         assertEquals(c.mode, back.mode)

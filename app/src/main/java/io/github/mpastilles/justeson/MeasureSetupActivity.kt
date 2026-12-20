@@ -34,7 +34,7 @@ import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
-/** Préparation d'une mesure : mode, cible, nombre de points, consignes, garde-fous. */
+/** Preparation of a measurement: mode, target, number of points, instructions, safeguards. */
 class MeasureSetupActivity : LocalizedActivity() {
     private var mode = MeasureMode.ROOM
     private var target = TargetKind.ROOM
@@ -117,13 +117,13 @@ class MeasureSetupActivity : LocalizedActivity() {
         errorView.visibility = View.GONE
         col.add(button(R.string.setup_continue) { onContinue() }.also { it.asPrimary() }, 16)
         if (verified != null) {
-            // Vérification : même mode, même cible et même nombre de points que la mesure d'origine.
+            // Verification: same mode, same target and same number of points as the original measurement.
             if (verified.mode == MeasureMode.CAR) carRb.isChecked = true
             target = verified.target
             if (verified.pointCount > 0) setPoints(verified.pointCount)
             choices.forEach { it.visibility = View.GONE }
         }
-        // Nouvelle mesure pour un appareil : la catégorie fixe la cible (voiture : mode voiture).
+        // New measurement for a device: the category sets the target (car: car mode).
         if (verified == null) {
             val t = runCatching { TargetKind.valueOf(intent.getStringExtra(DeviceActions.EXTRA_TARGET) ?: "") }.getOrNull()
             if (t == TargetKind.CAR) carRb.isChecked = true else if (t != null) targetGroup.check(ids.getValue(t))
@@ -150,8 +150,8 @@ class MeasureSetupActivity : LocalizedActivity() {
     }
 
     /**
-     * L'autorisation Bluetooth n'est demandée que si le son sort en Bluetooth (pour vérifier que ce n'est pas
-     * un casque et reconnaître l'appareil mesuré), après une explication. Un refus ne bloque pas la mesure.
+     * Bluetooth access is only requested if the sound goes to Bluetooth (to check that it is not
+     * headphones and to recognise the measured device), after an explanation. A refusal does not block the measurement.
      */
     private fun askBluetoothIfNeeded() {
         if (OutputGuard.current(this).btPermissionMissing) {

@@ -19,9 +19,9 @@ class ToneLinearityTest {
     private val schedule = ToneLinearity.Schedule()
 
     /**
-     * Simule la capture : la séquence jouée arrive après [latencyS] (au-delà de [playStartS]),
-     * atténuée de [acousticDb], passe par [mic] (traitement du micro, échantillon par échantillon),
-     * avec bruit blanc gaussien et ronflement secteur 50/150 Hz.
+     * Simulates the capture: the played sequence arrives after [latencyS] (beyond [playStartS]),
+     * attenuated by [acousticDb], goes through [mic] (microphone processing, sample by sample),
+     * with Gaussian white noise and 50/150 Hz mains hum.
      */
     private fun capture(
         latencyS: Double,
@@ -61,7 +61,7 @@ class ToneLinearityTest {
     fun mesureDeNiveauInsensibleAuBruitHorsBande() {
         val tone = TestTone.generate(1_000.0, -40.0, 1.0, fs, 0.0)
         val rnd = Random(3)
-        // Bruit fort hors bande : 50 Hz à −6 dBFS, 3 kHz à −10 dBFS, bruit large bande à −50 dBFS RMS.
+        // Strong out-of-band noise: 50 Hz at −6 dBFS, 3 kHz at −10 dBFS, wideband noise at −50 dBFS RMS.
         val x = DoubleArray(tone.size) {
             tone[it] + 0.5 * sin(2 * PI * 50 * it / fs) + 0.316 * sin(2 * PI * 3000 * it / fs) + 0.00316 * gaussian(rnd)
         }
@@ -84,7 +84,7 @@ class ToneLinearityTest {
 
     @Test
     fun deriveDHorlogeLegereNeCasseRien() {
-        // L'enceinte joue à 48 010 Hz ce qui est enregistré à 48 000 Hz : 999,79 Hz et durées étirées.
+        // The speaker plays at 48,010 Hz what is recorded at 48,000 Hz: 999.79 Hz and stretched durations.
         val played = ToneLinearity.Schedule(sampleRate = 48_010).playback()
         val a = analyse(capture(0.25, played = played))
         assertEquals(Verdict.LINEAR, a.verdict, a.reason)
@@ -93,7 +93,7 @@ class ToneLinearityTest {
 
     @Test
     fun compresseurRapideDetecte() {
-        // Compresseur 4:1 au-dessus de −30 dBFS, attaque 10 ms : la tonalité haute (−28) est écrasée.
+        // 4:1 compressor above −30 dBFS, 10 ms attack: the high tone (−28) is squashed.
         val a = analyse(capture(0.2) { compressor(it, thresholdDb = -30.0, ratio = 4.0, tauS = 0.01) })
         assertEquals(Verdict.LIMITER_DETECTED, a.verdict, a.reason)
         assertTrue(a.deltaDb < 11.0, "écart ${a.deltaDb}")
@@ -101,7 +101,7 @@ class ToneLinearityTest {
 
     @Test
     fun agcLentDetecteParSaDerive() {
-        // AGC qui ramène lentement (constante de temps 4 s) le niveau vers −32 dBFS.
+        // AGC slowly bringing the level back (time constant 4 s) towards −32 dBFS.
         val a = analyse(capture(0.3) { slowAgc(it, targetDb = -32.0, tauS = 4.0) })
         assertEquals(Verdict.LIMITER_DETECTED, a.verdict, a.reason)
         assertTrue(a.high.driftDb < -0.5, "dérive ${a.high.driftDb}")
@@ -109,7 +109,7 @@ class ToneLinearityTest {
 
     @Test
     fun saturationDetectee() {
-        // Tonalité haute captée à +2 dBFS, écrêtée par le convertisseur.
+        // High tone captured at +2 dBFS, clipped by the converter.
         val a = analyse(capture(0.2, acousticDb = 14.0) { x -> DoubleArray(x.size) { x[it].coerceIn(-1.0, 1.0) } })
         assertEquals(Verdict.CLIPPING, a.verdict, a.reason)
         assertTrue(a.peakDbfs > -3.0)
@@ -117,8 +117,8 @@ class ToneLinearityTest {
 
     @Test
     fun signalTropFaible() {
-        // Tonalité basse à −40 dBFS ; bruit blanc à −24 dBFS RMS, soit ≈ −49,5 dBFS dans la bande :
-        // la basse n'est qu'à ~9,5 dB au-dessus du bruit, la haute à ~21,5 dB.
+        // Low tone at −40 dBFS; white noise at −24 dBFS RMS, i.e. ≈ −49.5 dBFS in the band:
+        // the low tone is only ~9.5 dB above the noise, the high one ~21.5 dB.
         val a = analyse(capture(0.2, noiseRms = 0.06))
         assertEquals(Verdict.TOO_QUIET, a.verdict, a.reason)
         assertTrue(a.low.snrDb < 20.0 && a.high.snrDb > 10.0, "rsb ${a.low.snrDb} / ${a.high.snrDb}")
@@ -132,7 +132,7 @@ class ToneLinearityTest {
 
     @Test
     fun coupuresBluetoothNonConcluant() {
-        // Trois coupures de 60 ms dans la tonalité haute, placées symétriquement (pas de pente).
+        // Three 60 ms dropouts in the high tone, placed symmetrically (no slope).
         val played = schedule.playback()
         val hs = (schedule.highStartS * fs).toInt()
         for (c in listOf(0.55, 1.05, 1.55)) {
@@ -143,7 +143,7 @@ class ToneLinearityTest {
         assertEquals(Verdict.INCONCLUSIVE, a.verdict, a.reason)
     }
 
-    // --- Simulations de traitement du micro ---
+    // --- Simulations of microphone processing ---
 
     private fun compressor(x: DoubleArray, thresholdDb: Double, ratio: Double, tauS: Double): DoubleArray {
         val alpha = exp(-1.0 / (tauS * fs))
@@ -156,7 +156,7 @@ class ToneLinearityTest {
         }
     }
 
-    /** Gain qui ne fait que baisser, vers la cible, avec la constante de temps [tauS]. */
+    /** Gain that only decreases, towards the target, with the time constant [tauS]. */
     private fun slowAgc(x: DoubleArray, targetDb: Double, tauS: Double): DoubleArray {
         val alpha = exp(-1.0 / (0.05 * fs))
         var env = 0.0

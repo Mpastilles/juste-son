@@ -4,7 +4,7 @@ package io.github.mpastilles.justeson.devices
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Anti-rebond des sorties (retour d'essai : clic au passage par le haut-parleur entre deux appareils Bluetooth). */
+/** Debouncing of outputs (trial feedback: click when going through the speaker between two Bluetooth devices). */
 class OutputDebounceTest {
     private val bose = CurrentOutput(DeviceKey(OutputKind.BLUETOOTH, "AA:BB:CC:DD:EE:01"), "Bose", 44_100)
     private val sony = CurrentOutput(DeviceKey(OutputKind.BLUETOOTH, "AA:BB:CC:DD:EE:02"), "WF-1000XM5", 48_000)
@@ -18,7 +18,7 @@ class OutputDebounceTest {
         assertEquals(wait - 350, OutputDebounce.remainingMs(bose, speaker, 1_000, 1_350))
         assertEquals(0L, OutputDebounce.remainingMs(bose, speaker, 1_000, 1_000 + wait))
         assertEquals(0L, OutputDebounce.remainingMs(bose, speaker, 1_000, 5_000))
-        // Filaire ou plus aucune sortie : même attente.
+        // Wired or no output at all: same wait.
         assertEquals(wait, OutputDebounce.remainingMs(bose, wired, 0, 0))
         assertEquals(wait, OutputDebounce.remainingMs(bose, null, 0, 0))
     }
@@ -36,7 +36,7 @@ class OutputDebounceTest {
         assertEquals(0L, OutputDebounce.remainingMs(null, speaker, 0, 0))
     }
 
-    /** Scénario du journal : Bose retirée, 350 ms sur le haut-parleur, puis Sony : une seule bascule, vers Sony. */
+    /** Scenario from the log: Bose removed, 350 ms on the speaker, then Sony: a single switch, to Sony. */
     @Test fun `passage bref par le haut-parleur ignore`() {
         val reads = listOf(0L to speaker, 150L to speaker, 352L to sony, 400L to sony, 800L to sony)
         var announced: CurrentOutput? = bose

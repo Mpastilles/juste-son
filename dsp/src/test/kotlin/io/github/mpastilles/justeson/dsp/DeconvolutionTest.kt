@@ -20,7 +20,7 @@ class DeconvolutionTest {
 
     @Test
     fun boucleDirecteDonneUneReponsePlateEtLaLatence() {
-        val latency = 9_600 // 200 ms, latence Bluetooth typique
+        val latency = 9_600 // 200 ms, typical Bluetooth latency
         val rec = TestSignals.simulateRecording(x, emptyList(), fs, latency)
         val ir = Deconvolution.impulseResponse(rec, sweep, x)
         assertEquals(latency, ir.latencySamples)
@@ -45,12 +45,12 @@ class DeconvolutionTest {
 
     @Test
     fun ignoreLaDistorsionHarmonique() {
-        // Non-linéarité douce : harmoniques 2 et 3 à environ −30 dB.
+        // Soft non-linearity: harmonics 2 and 3 at about −30 dB.
         val rec = TestSignals.simulateRecording(x, emptyList(), fs, latencySamples = 4_800) { s ->
             s + 0.5 * s * s + 2.0 * s * s * s
         }
         val r = FrequencyResponse.fromImpulse(Deconvolution.impulseResponse(rec, sweep, x), grid)
-        // La partie linéaire du 3e ordre ajoute un léger gain ; on vérifie surtout la planéité.
+        // The linear part of the 3rd order adds a slight gain; mostly the flatness is checked.
         val ref = r.meanDb(500.0, 2_000.0)
         val dev = maxDeviation(r, { ref }, 30.0, 18_000.0)
         assertTrue(dev < 0.5, "écart max $dev dB")

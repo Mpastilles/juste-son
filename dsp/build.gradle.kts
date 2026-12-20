@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
-// Cœur DSP en Kotlin pur, sans dépendance Android : testable sur n'importe quelle JVM.
+// Pure Kotlin DSP core, without Android dependencies: testable on any JVM.
 java {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

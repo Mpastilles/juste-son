@@ -16,9 +16,9 @@ import java.io.File
 import org.junit.Test
 
 /**
- * Outil de développement (désactivé par défaut) : recalcule une correction à partir d'enregistrements
- * de points et écrit le fichier `correction.txt` de l'app, à pousser sur un téléphone en build debug.
- * JUSTESON_REANALYSE="a.wav,b.wav,..." (premier = point principal, poids 2) JUSTESON_OUT=fichier
+ * Development tool (disabled by default): recomputes a correction from point recordings
+ * and writes the app's `correction.txt` file, to push to a phone in a debug build.
+ * JUSTESON_REANALYSE="a.wav,b.wav,..." (first = main point, weight 2) JUSTESON_OUT=file
  */
 class ReanalyseTool {
     @Test fun reanalyse() {

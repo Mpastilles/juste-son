@@ -20,17 +20,17 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.R
 
 /*
- * Charte graphique « studio sobre » (D31) : composants communs, construits en code (vues natives, sans bibliothèque).
- * Toutes les couleurs viennent des ressources `js_*` (values / values-night) : jamais de couleur codée en dur dans les écrans.
- * Grille de 8 dp (demi-pas de 4 dp toléré) ; échelle typographique : display 28, titre 24, section 18, corps 16, secondaire 14, légende 13.
+ * "Sober studio" design system (D31): common components, built in code (native views, no library).
+ * All colours come from the `js_*` resources (values / values-night): never a hard-coded colour in the screens.
+ * 8 dp grid (4 dp half-step tolerated); type scale: display 28, title 24, section 18, body 16, secondary 14, caption 13.
  */
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
-/** Couleur de la charte (clair ou sombre selon le thème courant). */
+/** Palette colour (light or dark depending on the current theme). */
 fun Context.col(res: Int): Int = getColor(res)
 
-/** Espacements de la grille de 8 dp : ramène une valeur quelconque au pas le plus proche (0, 4, 8, 16, 24, 32). */
+/** Spacing of the 8 dp grid: brings any value to the closest step (0, 4, 8, 16, 24, 32). */
 fun gridDp(v: Int): Int = when {
     v <= 2 -> 0
     v <= 6 -> 4
@@ -44,8 +44,8 @@ private val MEDIUM = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 private val MEDIUM_BOLD = Typeface.create("sans-serif-medium", Typeface.BOLD)
 
 /**
- * Colonne verticale dans un ScrollView : marges de 16 dp, et prise en compte des barres système, de l'encoche et du clavier
- * (bord à bord imposé dès Android 15), en portrait comme en paysage.
+ * Vertical column in a ScrollView: 16 dp margins, and handling of the system bars, the notch and the keyboard
+ * (edge to edge enforced from Android 15), in portrait as in landscape.
  */
 fun Context.screen(): Pair<ScrollView, LinearLayout> {
     val col = LinearLayout(this).apply {
@@ -69,15 +69,15 @@ fun Context.screen(): Pair<ScrollView, LinearLayout> {
     return sv to col
 }
 
-/** Hauteur visible de l'écran (pour plafonner les dessins en paysage). */
+/** Visible height of the screen (to cap drawings in landscape). */
 fun Context.screenHeightPx(): Int = resources.displayMetrics.heightPixels
 
-// ---------------------------------------------------------------- Texte
+// ---------------------------------------------------------------- Text
 
 /**
- * Texte de la charte. [size] et [bold] choisissent le rôle typographique (les anciennes tailles sont ramenées à l'échelle) :
- * ≥32 display, ≥24 titre d'écran, gras ≥18 titre de section, gras 16–17 corps gras, ≥15 corps, 14 secondaire, ≤13 légende.
- * Les chiffres sont tabulaires (valeurs en dB et en Hz alignées).
+ * Text of the design system. [size] and [bold] choose the typographic role (old sizes are brought back to the scale):
+ * ≥32 display, ≥24 screen title, bold ≥18 section title, bold 16–17 bold body, ≥15 body, 14 secondary, ≤13 caption.
+ * Digits are tabular (values in dB and Hz aligned).
  */
 fun Context.label(textRes: Int = 0, size: Float = 16f, bold: Boolean = false): TextView = TextView(this).apply {
     if (textRes != 0) setText(textRes)
@@ -100,17 +100,17 @@ fun Context.label(textRes: Int = 0, size: Float = 16f, bold: Boolean = false): T
     setLineSpacing(0f, 1.1f)
 }
 
-/** Texte secondaire (légende, aide) dans la couleur atténuée. */
+/** Secondary text (caption, help) in the muted colour. */
 fun Context.caption(textRes: Int = 0): TextView = label(textRes, 13f)
 
-/** Texte « valeur » mis en avant (chiffres tabulaires). */
+/** Highlighted "value" text (tabular digits). */
 fun TextView.asValue(sp: Float = 20f) {
     textSize = sp
     typeface = MEDIUM_BOLD
     fontFeatureSettings = "tnum"
 }
 
-// ---------------------------------------------------------------- Boutons
+// ---------------------------------------------------------------- Buttons
 
 private fun Context.shape(fill: Int, stroke: Int = 0, radiusDp: Int = 12): GradientDrawable = GradientDrawable().apply {
     shape = GradientDrawable.RECTANGLE
@@ -154,7 +154,7 @@ private fun Button.styled(fill: Int, text: Int, stroke: Int = 0, disabledFill: I
     setTextColor(withDisabledFade(text))
 }
 
-/** Bouton principal : accent plein. Un seul par écran. */
+/** Primary button: solid accent. Only one per screen. */
 fun Button.asPrimary() {
     styled(context.col(R.color.js_accent), context.col(R.color.js_on_accent), disabledFill = context.col(R.color.js_surface2))
     setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
@@ -164,13 +164,13 @@ fun Button.asPrimary() {
     minimumHeight = context.dp(56)
 }
 
-/** Bouton secondaire : contour. */
+/** Secondary button: outline. */
 fun Button.asSecondary() = styled(0, context.col(R.color.js_accent), context.col(R.color.js_outline))
 
-/** Bouton texte : sans cadre. */
+/** Text button: no frame. */
 fun Button.asTextButton() = styled(0, context.col(R.color.js_accent))
 
-/** Gros bouton rouge « ARRÊT », bien visible. */
+/** Big red "STOP" button, clearly visible. */
 fun Button.asStop() {
     styled(context.col(R.color.js_stop), context.col(R.color.js_on_stop), disabledFill = context.col(R.color.js_surface2))
     setTextColor(context.col(R.color.js_on_stop))
@@ -179,16 +179,16 @@ fun Button.asStop() {
     minimumHeight = context.dp(72)
 }
 
-/** Bouton de la charte : secondaire par défaut ; voir [asPrimary], [asTextButton], [asStop]. */
+/** Button of the design system: secondary by default; see [asPrimary], [asTextButton], [asStop]. */
 fun Context.button(textRes: Int, onClick: () -> Unit): Button = Button(this).apply {
     setText(textRes)
     asSecondary()
     setOnClickListener { onClick() }
 }
 
-// ---------------------------------------------------------------- Mise en page
+// ---------------------------------------------------------------- Layout
 
-/** Ajoute [v] en pleine largeur, avec une marge haute ramenée à la grille de 8 dp. */
+/** Adds [v] at full width, with a top margin brought to the 8 dp grid. */
 fun LinearLayout.add(v: View, topDp: Int = 0): View {
     addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
         topMargin = context.dp(gridDp(topDp))
@@ -196,7 +196,7 @@ fun LinearLayout.add(v: View, topDp: Int = 0): View {
     return v
 }
 
-/** Carte : surface arrondie (12 dp) avec liseré, marge intérieure de 16 dp. */
+/** Card: rounded surface (12 dp) with a border, inner padding of 16 dp. */
 fun Context.card(clickable: Boolean = false): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     setPadding(dp(16), dp(12), dp(16), dp(12))
@@ -205,7 +205,7 @@ fun Context.card(clickable: Boolean = false): LinearLayout = LinearLayout(this).
     isClickable = clickable
 }
 
-/** Ligne de liste cliquable (carte avec effet d'appui). */
+/** Clickable list row (card with press effect). */
 fun Context.listRow(onClick: () -> Unit): LinearLayout = card(clickable = true).apply {
     setOnClickListener { onClick() }
 }
@@ -220,7 +220,7 @@ private fun chipColors(kind: ChipKind): Pair<Int, Int> = when (kind) {
     ChipKind.ERROR -> R.color.js_error to R.color.js_error_soft
 }
 
-/** Puce d'état : texte court dans une pastille arrondie (le sens n'est jamais porté par la couleur seule : il y a toujours un texte). */
+/** Status chip: short text in a rounded pill (the meaning is never carried by colour alone: there is always a text). */
 fun Context.chip(text: CharSequence, kind: ChipKind = ChipKind.NEUTRAL): TextView = TextView(this).apply {
     this.text = text
     textSize = 12f
@@ -231,11 +231,11 @@ fun Context.chip(text: CharSequence, kind: ChipKind = ChipKind.NEUTRAL): TextVie
     setPadding(dp(8), dp(2), dp(8), dp(2))
 }
 
-/** Couleur de texte d'un statut (succès, avertissement, erreur, accent, neutre). */
+/** Text colour of a status (success, warning, error, accent, neutral). */
 fun Context.statusColor(kind: ChipKind): Int = col(chipColors(kind).first)
 
-/** Encadré de message (avertissement, erreur…) : fond doux, texte dans la couleur du statut. */
-/** Change le statut d'un encadré créé par [notice]. */
+/** Message box (warning, error…): soft background, text in the status colour. */
+/** Changes the status of a box created by [notice]. */
 fun TextView.setNoticeKind(kind: ChipKind) {
     val (fg, bg) = chipColors(kind)
     setTextColor(context.col(if (kind == ChipKind.NEUTRAL) R.color.js_text else fg))
@@ -245,7 +245,7 @@ fun TextView.setNoticeKind(kind: ChipKind) {
 fun Context.notice(kind: ChipKind): TextView = label(size = 14f).apply {
     setNoticeKind(kind)
     setPadding(dp(12), dp(8), dp(12), dp(8))
-    // Vide = masqué (pas de cadre vide).
+    // Empty = hidden (no empty frame).
     visibility = View.GONE
     addTextChangedListener(object : android.text.TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}

@@ -47,24 +47,24 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
- * Réglage d'un profil d'un appareil (extras `device_key` et `profile_id`) : intensité, avant / après, son visé (D35),
- * courbes, filtres, vérification, export, suppression (US-09, US-12).
+ * Settings of a device profile (extras `device_key` and `profile_id`): intensity, before / after, target sound (D35),
+ * curves, filters, verification, export, deletion (US-09, US-12).
  *
- * Son visé : le profil est recalculé en arrière-plan depuis la mesure enregistrée ([CorrectionRetarget]) et affiché
- * en aperçu (écouté en direct si ce profil est appliqué en ce moment). Rien n'est enregistré avant « Enregistrer ce
- * son visé » ; « Annuler » ou quitter l'écran rétablit le profil enregistré.
+ * Target sound: the profile is recalculated in the background from the saved measurement ([CorrectionRetarget]) and shown
+ * as a preview (heard live if this profile is applied right now). Nothing is saved before "Save this
+ * target sound"; "Cancel" or leaving the screen restores the saved profile.
  */
 class CorrectionActivity : LocalizedActivity() {
     private lateinit var store: CorrectionStore
-    /** Profil enregistré. */
+    /** Saved profile. */
     private var saved: Correction? = null
-    /** Profil affiché : l'enregistré, ou l'aperçu d'un autre son visé. */
+    /** Displayed profile: the saved one, or the preview of another target sound. */
     private var corr: Correction? = null
-    /** Ce profil est celui qui est appliqué au son en ce moment (sortie courante, appareil activé, profil actif). */
+    /** This profile is the one applied to the sound right now (current output, device enabled, active profile). */
     private var live = false
     private var category: DeviceCategory? = null
 
-    // Son visé : aperçu en cours, calcul demandé (seule la dernière demande compte), avertissement déjà donné.
+    // Target sound: preview in progress, calculation requested (only the latest request counts), warning already given.
     private var previewing = false
     private var previewExact = true
     private var pendingTarget: TargetKind? = null
@@ -117,7 +117,7 @@ class CorrectionActivity : LocalizedActivity() {
                 }
                 override fun onStartTrackingTouch(s: SeekBar) {}
                 override fun onStopTrackingTouch(s: SeekBar) {
-                    // L'intensité s'enregistre sur le profil enregistré, même pendant un aperçu de son visé.
+                    // The intensity is saved on the saved profile, even during a target sound preview.
                     saved?.let { runCatching { store.save(it) } }
                     if (!previewing) DeviceActions.requestRefresh(this@CorrectionActivity)
                 }
@@ -196,7 +196,7 @@ class CorrectionActivity : LocalizedActivity() {
         val c = store.load()
         if (c == null) { finish(); return }
         saved = c
-        // Pendant un aperçu (retour depuis une autre appli), on garde l'aperçu affiché.
+        // During a preview (back from another app), the preview stays displayed.
         corr = if (previewing) corr?.copy(intensity = c.intensity) ?: c else c
         live = DeviceActions.isLive(this, intent)
         category = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }?.category
@@ -205,14 +205,14 @@ class CorrectionActivity : LocalizedActivity() {
     }
 
     override fun onPause() {
-        // Ne jamais laisser la correction contournée en quittant l'écran.
+        // Never leave the correction bypassed when leaving the screen.
         if (live && EqEngine.enabled) CorrectionHub.player.setBypass(false)
         super.onPause()
     }
 
     override fun onDestroy() {
         destroyed = true
-        // Quitté sans enregistrer le nouveau son visé : le service réapplique le profil enregistré.
+        // Left without saving the new target sound: the service reapplies the saved profile.
         if (previewing) DeviceActions.requestRefresh(this)
         super.onDestroy()
     }
@@ -221,7 +221,7 @@ class CorrectionActivity : LocalizedActivity() {
         if (live && EqEngine.enabled) CorrectionHub.player.setBypass(on)
     }
 
-    /** Pendant un aperçu de son visé, les autres actions porteraient sur le profil enregistré : on demande de choisir d'abord. */
+    /** During a target sound preview, the other actions would apply to the saved profile: ask to choose first. */
     private fun busy(): Boolean {
         if (!previewing && pendingTarget == null) return false
         Toast.makeText(this, R.string.corr_target_busy, Toast.LENGTH_LONG).show()
@@ -235,7 +235,7 @@ class CorrectionActivity : LocalizedActivity() {
         infoView.text = if (imported) getString(R.string.corr_import_info, date)
         else if (c.outputName.isNullOrBlank()) getString(R.string.corr_info, date)
         else getString(R.string.corr_info_output, date, c.outputName)
-        // Profil importé : pas de mesure de vérification ; sans mesure (ParametricEQ), pas de courbes de mesure ni de cible.
+        // Imported profile: no verification measurement; without a measurement (ParametricEQ), no measurement or target curves.
         verifyBtn.visibility = if (imported) View.GONE else View.VISIBLE
         verifyNote.visibility = if (imported) View.VISIBLE else View.GONE
         val profileOnly = ImportLogic.isProfileOnly(c)
@@ -267,7 +267,7 @@ class CorrectionActivity : LocalizedActivity() {
         )
     }
 
-    // --- Son visé (D35) ------------------------------------------------------------------------------
+    // --- Target sound (D35) --------------------------------------------------------------------------
 
     private fun targetLabels(t: TargetKind): Pair<Int, Int> = when (t) {
         TargetKind.ROOM -> R.string.corr_t_room to R.string.corr_t_room_d
@@ -281,7 +281,7 @@ class CorrectionActivity : LocalizedActivity() {
         TargetKind.DIFFUSE_FIELD -> R.string.imp_t_diffuse to R.string.imp_t_diffuse_d
     }
 
-    /** Liste des sons visés selon le profil (mesure de pièce ou import) et le type d'appareil (le recommandé en tête). */
+    /** List of target sounds according to the profile (room measurement or import) and the device type (recommended first). */
     private fun buildTargets() {
         val c = saved ?: return
         val possible = CorrectionRetarget.canRetarget(c)
@@ -336,7 +336,7 @@ class CorrectionActivity : LocalizedActivity() {
     private fun onTarget(t: TargetKind) {
         val c = saved ?: return
         if (t == shownTarget()) return
-        // Filtres retouchés à la main : prévenir une fois avant le premier recalcul.
+        // Filters edited by hand: warn once before the first recalculation.
         if (c.edited && !warnedEdited) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.corr_target_edited_title)
@@ -347,7 +347,7 @@ class CorrectionActivity : LocalizedActivity() {
                 .show()
             return
         }
-        // Retour au son visé enregistré : c'est l'annulation de l'aperçu (retouches à la main comprises).
+        // Back to the saved target sound: this cancels the preview (manual edits included).
         if (t == c.target) { cancelPreview(); return }
         val my = ++job
         pendingTarget = t
@@ -398,7 +398,7 @@ class CorrectionActivity : LocalizedActivity() {
         refresh()
     }
 
-    /** Abandonne l'aperçu (et un calcul en cours) : profil enregistré affiché et réappliqué. */
+    /** Drops the preview (and a calculation in progress): saved profile displayed and reapplied. */
     private fun cancelPreview() {
         ++job
         pendingTarget = null
@@ -409,7 +409,7 @@ class CorrectionActivity : LocalizedActivity() {
         if (wasPreview) DeviceActions.requestRefresh(this)
     }
 
-    // --- Autres réglages -----------------------------------------------------------------------------
+    // --- Other settings ------------------------------------------------------------------------------
 
     private fun withProfile(i: Intent): Intent = i
         .putExtra(DeviceActions.EXTRA_DEVICE_KEY, intent.getStringExtra(DeviceActions.EXTRA_DEVICE_KEY))
@@ -423,7 +423,7 @@ class CorrectionActivity : LocalizedActivity() {
         intensityView.text = getString(R.string.corr_intensity, percent)
         drawChart()
         refreshTargetState()
-        // Application en direct, seulement si ce profil est celui qui est appliqué au son.
+        // Live application, only if this profile is the one applied to the sound.
         if (live && EqEngine.enabled) CorrectionHub.applyLive(n)
     }
 

@@ -26,13 +26,13 @@ import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Résultat de la mesure de vérification : courbes avant / cible / après et écarts à la cible (US-11). */
+/** Result of the verification measurement: before / target / after curves and deviations from the target (US-11). */
 class VerificationActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var chart: CurveChartView
     private lateinit var statusView: TextView
     private lateinit var headView: TextView
-    /** Avertissement non bloquant : volume différent de la mesure d'origine (correction déduite). */
+    /** Non-blocking warning: volume different from the original measurement (correction removed). */
     private lateinit var volumeView: TextView
     private lateinit var infoView: TextView
     private lateinit var legend: LinearLayout

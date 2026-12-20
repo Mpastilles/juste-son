@@ -5,16 +5,16 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Déroulé sonore de la mesure d'un point (US-04).
+ * Sound sequence of the measurement of a point (US-04).
  *
- * Lecture : [wakeS] de silence (réveil du lien Bluetooth A2DP), [noiseS] de silence pendant lesquels
- * on mesure le bruit de fond, puis [sweepsPerPoint] sweeps séparés par [gapS] de silence (queue de la
- * pièce), puis [decayS] + [noiseAfterS] de silence (bruit de fond après les sweeps).
- * L'enregistrement commence avant la lecture et continue [maxLatencyS] après elle : la latence
- * Bluetooth (390 à 970 ms mesurés au sprint 1) n'a pas besoin d'être connue, elle est cherchée
- * jusqu'à [maxLatencyS].
+ * Playback: [wakeS] of silence (waking up the Bluetooth A2DP link), [noiseS] of silence during which
+ * the background noise is measured, then [sweepsPerPoint] sweeps separated by [gapS] of silence (room
+ * tail), then [decayS] + [noiseAfterS] of silence (background noise after the sweeps).
+ * The recording starts before playback and continues [maxLatencyS] after it: the Bluetooth
+ * latency (390 to 970 ms measured in sprint 1) does not need to be known, it is searched
+ * up to [maxLatencyS].
  *
- * Durée par défaut : 18,5 s de lecture, 20,75 s d'enregistrement.
+ * Default duration: 18.5 s of playback, 20.75 s of recording.
  */
 data class SweepPlan(
     val sampleRate: Int = 48_000,
@@ -23,12 +23,12 @@ data class SweepPlan(
     val sweepsPerPoint: Int = 2,
     val wakeS: Double = 1.0,
     val noiseS: Double = 2.0,
-    /** Silence entre deux sweeps : ≥ 1,1 s (fenêtre d'analyse de 1 s après chaque sweep). */
+    /** Silence between two sweeps: ≥ 1.1 s (1 s analysis window after each sweep). */
     val gapS: Double = 1.5,
-    /** Attente après le dernier sweep avant de remesurer le bruit (queue de la pièce). */
+    /** Wait after the last sweep before measuring the noise again (room tail). */
     val decayS: Double = 0.5,
     val noiseAfterS: Double = 1.5,
-    /** Plus grande latence cherchée, et durée d'enregistrement après la fin de la lecture. */
+    /** Largest latency searched, and recording duration after the end of playback. */
     val maxLatencyS: Double = 2.0,
 ) {
     init {
@@ -45,10 +45,10 @@ data class SweepPlan(
 
     private fun s(seconds: Double) = (seconds * sampleRate).roundToInt()
 
-    /** Écart entre les débuts de deux sweeps successifs, en échantillons. */
+    /** Spacing between the starts of two successive sweeps, in samples. */
     val sweepSpacing: Int get() = sweepLength + s(gapS)
 
-    /** Début du sweep [k] dans le signal joué, en échantillons. */
+    /** Start of sweep [k] in the played signal, in samples. */
     fun sweepStart(k: Int): Int {
         require(k in 0 until sweepsPerPoint)
         return s(wakeS + noiseS) + k * sweepSpacing
@@ -56,10 +56,10 @@ data class SweepPlan(
 
     val playbackLength: Int get() = sweepStart(sweepsPerPoint - 1) + sweepLength + s(decayS + noiseAfterS)
 
-    /** Durée d'enregistrement à garder après la fin de la lecture. */
+    /** Recording duration to keep after the end of playback. */
     val recordAfterPlayback: Int get() = s(maxLatencyS)
 
-    /** Signal à jouer, en flottants de −1 à 1. */
+    /** Signal to play, as floats from −1 to 1. */
     fun playback(): DoubleArray {
         val out = DoubleArray(playbackLength)
         val x = sweep.generate()
@@ -67,7 +67,7 @@ data class SweepPlan(
         return out
     }
 
-    /** Description texte pour le commentaire du WAV, relue par [fromComment]. */
+    /** Text description for the WAV comment, read back by [fromComment]. */
     fun toComment(playStartIndex: Int): String = String.format(
         Locale.ROOT,
         "juste-son point v1; fs=%d; sweepS=%s; peakDbfs=%s; sweeps=%d; wakeS=%s; noiseS=%s; gapS=%s; " +
@@ -77,7 +77,7 @@ data class SweepPlan(
     )
 
     companion object {
-        /** Relit le plan et l'index de début de lecture écrits par [toComment], ou null. */
+        /** Reads back the plan and the playback start index written by [toComment], or null. */
         fun fromComment(comment: String?): Pair<SweepPlan, Int>? {
             if (comment == null || !comment.startsWith("juste-son point v1")) return null
             val kv = comment.split(';').drop(1).mapNotNull { part ->

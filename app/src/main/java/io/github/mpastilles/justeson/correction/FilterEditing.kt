@@ -11,7 +11,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** Règles de l'édition manuelle des filtres (testées sur JVM). */
+/** Rules of the manual filter editing (tested on the JVM). */
 object FilterEditing {
     const val FREQ_MIN = 20.0
     const val FREQ_MAX = 20_000.0
@@ -22,7 +22,7 @@ object FilterEditing {
     const val MAX_PEAKS = 10
     const val MAX_SHELVES = 2
 
-    /** Ramène un filtre dans les bornes autorisées. */
+    /** Brings a filter back within the allowed bounds. */
     fun clamp(f: EqFilter): EqFilter = f.copy(
         freqHz = f.freqHz.coerceIn(FREQ_MIN, FREQ_MAX),
         gainDb = f.gainDb.coerceIn(GAIN_MIN, GAIN_MAX),
@@ -33,17 +33,17 @@ object FilterEditing {
         if (type == FilterType.PEAKING) filters.count { it.type == FilterType.PEAKING } < MAX_PEAKS
         else filters.count { it.type != FilterType.PEAKING } < MAX_SHELVES
 
-    /** Nouveau filtre neutre (gain 0) à régler ensuite. */
+    /** New neutral filter (gain 0) to be set afterwards. */
     fun newFilter(type: FilterType): EqFilter = when (type) {
         FilterType.PEAKING -> EqFilter(type, 1000.0, 0.0, 1.0)
         FilterType.LOW_SHELF -> EqFilter(type, 100.0, 0.0, 0.7)
         FilterType.HIGH_SHELF -> EqFilter(type, 8000.0, 0.0, 0.7)
     }
 
-    /** Grille logarithmique 20 Hz–20 kHz sur laquelle on cherche le gain maximal. */
+    /** Logarithmic 20 Hz–20 kHz grid on which the maximum gain is searched. */
     private val grid = DoubleArray(481) { FREQ_MIN * (FREQ_MAX / FREQ_MIN).pow(it / 480.0) }
 
-    /** Préampli : le plus petit recul (au dixième de dB) pour qu'aucune fréquence ne dépasse 0 dB. */
+    /** Preamp: the smallest reduction (to the tenth of a dB) so that no frequency exceeds 0 dB. */
     fun preampFor(filters: List<EqFilter>, sampleRate: Int = 48_000): Double {
         if (filters.isEmpty()) return 0.0
         val p = EqProfile(0.0, filters, sampleRate)
@@ -52,11 +52,11 @@ object FilterEditing {
         return if (v == 0.0) 0.0 else v
     }
 
-    /** Profil complet (préampli recalculé) pour une liste de filtres. */
+    /** Full profile (preamp recomputed) for a list of filters. */
     fun profileOf(filters: List<EqFilter>, sampleRate: Int = 48_000) =
         EqProfile(preampFor(filters, sampleRate), filters, sampleRate)
 
-    // Curseurs : fréquence et Q sont logarithmiques, le gain est linéaire par pas de 0,1 dB.
+    // Sliders: frequency and Q are logarithmic, the gain is linear in 0.1 dB steps.
     const val SLIDER_STEPS = 1000
     const val GAIN_STEPS = 180
 

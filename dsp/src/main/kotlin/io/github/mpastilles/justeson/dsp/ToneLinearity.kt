@@ -12,7 +12,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Sinus de test à niveau crête donné, avec fondus en cosinus surélevé contre les clics. */
+/** Test sine at a given peak level, with raised-cosine fades against clicks. */
 object TestTone {
     fun generate(
         freqHz: Double,
@@ -37,17 +37,17 @@ object TestTone {
 }
 
 /**
- * Mesure du niveau d'une sinusoïde de fréquence connue, bloc par bloc.
+ * Level measurement of a sinusoid of known frequency, block by block.
  *
- * Chaque bloc (40 ms par défaut, fenêtre de Hann) est projeté sur cos et sin à la fréquence
- * cherchée (Goertzel fenêtré). Le résultat est l'amplitude crête de la sinusoïde : un sinus à
- * −24 dBFS crête se lit −24 dBFS. Le bruit n'entre que dans la bande équivalente de la fenêtre
- * (1,5 / 0,04 s ≈ 38 Hz) : le bruit large bande, le ronflement secteur ou les voix hors 1 kHz
- * sont rejetés. Une dérive d'horloge (quelques centaines de ppm, soit < 1 Hz) ne change rien.
+ * Each block (40 ms by default, Hann window) is projected onto cos and sin at the
+ * frequency sought (windowed Goertzel). The result is the peak amplitude of the sinusoid: a sine at
+ * −24 dBFS peak reads −24 dBFS. Noise only enters within the equivalent bandwidth of the window
+ * (1.5 / 0.04 s ≈ 38 Hz): wideband noise, mains hum or voices away from 1 kHz
+ * are rejected. A clock drift (a few hundred ppm, i.e. < 1 Hz) changes nothing.
  *
- * La « puissance » d'un bloc est l'amplitude crête au carré (A²). Pour un bruit seul, sa moyenne
- * est la puissance de bruit dans la bande de la fenêtre, dans la même unité : les deux se
- * comparent et se soustraient directement.
+ * The "power" of a block is the squared peak amplitude (A²). For noise alone, its average
+ * is the noise power in the window's band, in the same unit: the two can be
+ * compared and subtracted directly.
  */
 class ToneMeter(val freqHz: Double, val sampleRate: Int = 48_000, windowS: Double = 0.04) {
     val windowLength: Int = (windowS * sampleRate).roundToInt()
@@ -68,7 +68,7 @@ class ToneMeter(val freqHz: Double, val sampleRate: Int = 48_000, windowS: Doubl
         norm = 2.0 / sum
     }
 
-    /** Amplitude crête au carré de la sinusoïde dans le bloc qui commence en [start]. */
+    /** Squared peak amplitude of the sinusoid in the block starting at [start]. */
     fun blockPower(x: DoubleArray, start: Int): Double {
         var re = 0.0
         var im = 0.0
@@ -80,14 +80,14 @@ class ToneMeter(val freqHz: Double, val sampleRate: Int = 48_000, windowS: Doubl
         return (re * re + im * im) * norm * norm
     }
 
-    /** Puissance de chaque bloc, blocs espacés de [hop] échantillons (bloc k = [k·hop, k·hop + fenêtre)). */
+    /** Power of each block, blocks spaced by [hop] samples (block k = [k·hop, k·hop + window)). */
     fun profile(x: DoubleArray, hop: Int): DoubleArray {
         if (x.size < windowLength) return DoubleArray(0)
         val count = (x.size - windowLength) / hop + 1
         return DoubleArray(count) { blockPower(x, it * hop) }
     }
 
-    /** Niveau crête (dBFS) de la sinusoïde entre [from] et [to], moyenne d'énergie de blocs. */
+    /** Peak level (dBFS) of the sinusoid between [from] and [to], energy average of blocks. */
     fun levelDbfs(x: DoubleArray, from: Int = 0, to: Int = x.size): Double {
         require(to - from >= windowLength)
         val hop = windowLength / 4
@@ -100,18 +100,18 @@ class ToneMeter(val freqHz: Double, val sampleRate: Int = 48_000, windowS: Doubl
 }
 
 /**
- * Test de linéarité du micro (US-02) : 1 kHz joué à −24 puis −12 dBFS crête, l'écart capté doit
- * valoir 12 dB ± 0,5 dB (spec). Tout le calcul est ici ; l'appli ne fait que jouer et enregistrer.
+ * Microphone linearity test (US-02): 1 kHz played at −24 then −12 dBFS peak, the captured difference must
+ * be 12 dB ± 0.5 dB (spec). All the calculation is here; the app only plays and records.
  */
 object ToneLinearity {
 
     enum class Verdict { LINEAR, LIMITER_DETECTED, TOO_QUIET, CLIPPING, INCONCLUSIVE }
 
     /**
-     * Séquence jouée : silence initial (le lien Bluetooth se réveille pendant ce silence, et le
-     * bruit de fond est mesuré), tonalité basse, silence, tonalité haute, court silence final.
-     * Tonalités de 2 s : après 0,2 s d'attente, il reste 1,7 s d'analyse, assez pour voir un
-     * contrôle de gain lent dériver.
+     * Played sequence: initial silence (the Bluetooth link wakes up during this silence, and the
+     * background noise is measured), low tone, silence, high tone, short final silence.
+     * 2 s tones: after 0.2 s of waiting, 1.7 s of analysis remain, enough to see a
+     * slow gain control drift.
      */
     data class Schedule(
         val sampleRate: Int = 48_000,
@@ -131,7 +131,7 @@ object ToneLinearity {
 
         private fun n(s: Double) = (s * sampleRate).roundToInt()
 
-        /** Signal complet à jouer (mono). */
+        /** Full signal to play (mono). */
         fun playback(): DoubleArray {
             val out = DoubleArray(n(totalS))
             TestTone.generate(freqHz, lowPeakDbfs, toneS, sampleRate, fadeS).copyInto(out, n(lowStartS))
@@ -140,71 +140,71 @@ object ToneLinearity {
         }
     }
 
-    /** Mesure d'une tonalité sur sa partie centrale. */
+    /** Measurement of a tone over its central part. */
     data class ToneStats(
-        /** Niveau crête de la sinusoïde, bruit de bande soustrait (dBFS). */
+        /** Peak level of the sinusoid, band noise subtracted (dBFS). */
         val levelDbfs: Double,
-        /** Rapport à la puissance de bruit dans la même bande (dB). */
+        /** Ratio to the noise power in the same band (dB). */
         val snrDb: Double,
-        /** Variation du niveau entre début et fin de la partie analysée (dB, régression linéaire). */
+        /** Level change between the start and end of the analysed part (dB, linear regression). */
         val driftDb: Double,
-        /** Écart type des niveaux de blocs autour de la droite de régression (dB). */
+        /** Standard deviation of the block levels around the regression line (dB). */
         val roughnessDb: Double,
-        /** Dérive admise compte tenu du bruit (dB). */
+        /** Drift allowed given the noise (dB). */
         val driftLimitDb: Double,
-        /** Irrégularité admise compte tenu du bruit (dB). */
+        /** Irregularity allowed given the noise (dB). */
         val roughnessLimitDb: Double,
     )
 
     data class Analysis(
         val verdict: Verdict,
-        /** Explication courte (journal de diagnostic). */
+        /** Short explanation (diagnostic log). */
         val reason: String,
         val tonesFound: Boolean,
         val low: ToneStats,
         val high: ToneStats,
         val deltaDb: Double,
-        /** Bruit de fond large bande (RMS, dBFS) avant les sons. */
+        /** Wideband background noise (RMS, dBFS) before the tones. */
         val noiseFloorDbfs: Double,
-        /** Bruit de fond dans la bande de mesure autour de 1 kHz, même unité que les niveaux (dBFS). */
+        /** Background noise in the measurement band around 1 kHz, same unit as the levels (dBFS). */
         val noiseInBandDbfs: Double,
-        /** Pic d'échantillon sur la zone des tonalités (enregistrement entier si non trouvées), dBFS. */
+        /** Sample peak over the tones area (whole recording if not found), dBFS. */
         val peakDbfs: Double,
-        /** Retard entre l'ordre de lecture et l'arrivée du son au micro (s). */
+        /** Delay between the playback command and the arrival of the sound at the microphone (s). */
         val latencyS: Double,
-        /** Niveau 1 kHz dans le silence entre les tonalités (dBFS). */
+        /** 1 kHz level in the silence between the tones (dBFS). */
         val gapLevelDbfs: Double,
     )
 
-    /** Pic au-dessus duquel la capture est jugée saturée (spec). */
+    /** Peak above which the capture is considered clipped (spec). */
     const val CLIP_DBFS = -3.0
 
     /**
-     * Rapport signal sur bruit minimal de la tonalité basse dans la bande. À 20 dB, même si le
-     * bruit de fond remonte de 6 dB pendant la tonalité (pas, ventilation), l'erreur de niveau
-     * reste sous 10·log10(1 + 10^−1,4) ≈ 0,17 dB, et les fluctuations aléatoires moyennées sur
-     * 1,7 s sont sous 0,05 dB : on garde l'essentiel de la tolérance de ± 0,5 dB pour le micro.
-     * À 10 dB, une simple variation de 3 dB du bruit fausserait déjà le niveau de 0,8 dB.
+     * Minimum signal-to-noise ratio of the low tone in the band. At 20 dB, even if the
+     * background noise rises by 6 dB during the tone (footsteps, ventilation), the level error
+     * stays below 10·log10(1 + 10^−1.4) ≈ 0.17 dB, and random fluctuations averaged over
+     * 1.7 s are below 0.05 dB: most of the ± 0.5 dB tolerance is kept for the microphone.
+     * At 10 dB, a mere 3 dB change of the noise would already distort the level by 0.8 dB.
      */
     const val MIN_SNR_DB = 20.0
 
-    /** En dessous, la tonalité haute n'est pas considérée comme trouvée. */
+    /** Below this, the high tone is not considered found. */
     const val DETECT_SNR_DB = 10.0
 
     /**
-     * Dérive minimale signalée comme contrôle de gain actif sur 1,7 s. Un AGC qui bouge de 0,5 dB
-     * en 1,7 s fausse un sweep de 6 s de près de 2 dB. Une chaîne linéaire dérive de moins de
-     * 0,05 dB à 30 dB de rapport signal sur bruit.
+     * Minimum drift reported as active gain control over 1.7 s. An AGC moving by 0.5 dB
+     * in 1.7 s distorts a 6 s sweep by nearly 2 dB. A linear chain drifts by less than
+     * 0.05 dB at 30 dB signal-to-noise ratio.
      */
     const val MAX_DRIFT_DB = 0.5
 
-    /** Irrégularité au-delà de laquelle la mesure est perturbée (coupure Bluetooth, bruit, mouvement). */
+    /** Irregularity beyond which the measurement is disturbed (Bluetooth dropout, noise, movement). */
     const val MAX_ROUGHNESS_DB = 1.5
 
-    /** Le silence entre les tonalités doit être au moins à ce nombre de dB sous la tonalité basse. */
+    /** The silence between the tones must be at least this many dB below the low tone. */
     const val MIN_GAP_DROP_DB = 6.0
 
-    // Pas d'analyse et marges dans chaque tonalité.
+    // Analysis step and margins in each tone.
     private const val HOP_S = 0.01
     private const val CORE_SKIP_START_S = 0.2
     private const val CORE_SKIP_END_S = 0.1
@@ -214,12 +214,12 @@ object ToneLinearity {
     fun powerToDb(p: Double) = 10.0 * log10(max(p, 1e-15))
 
     /**
-     * Analyse un enregistrement.
+     * Analyses a recording.
      *
-     * @param playStartSample position dans l'enregistrement où la lecture a été lancée (borne basse :
-     *   le son ne peut pas arriver avant). Le bruit de fond est mesuré de 0,15 s jusqu'au début
-     *   prévu de la tonalité basse, la latence (Bluetooth : 100 à 300 ms, parfois plus) étant inconnue.
-     * @param maxLatencyS retard maximal cherché.
+     * @param playStartSample position in the recording where playback was started (lower bound:
+     *   the sound cannot arrive earlier). The background noise is measured from 0.15 s up to the expected
+     *   start of the low tone, the latency (Bluetooth: 100 to 300 ms, sometimes more) being unknown.
+     * @param maxLatencyS maximum delay searched.
      */
     fun analyse(
         recording: DoubleArray,
@@ -236,7 +236,7 @@ object ToneLinearity {
         fun mean(a: Int, b: Int): Double = if (b <= a) 0.0 else (prefix[b] - prefix[a]) / (b - a)
         fun blocksS(s: Double) = (s * fs / hop).roundToInt()
 
-        // Bruit de fond, avant toute arrivée possible du son.
+        // Background noise, before any possible arrival of the sound.
         val nominalLow = playStartSample + (schedule.lowStartS * fs).roundToInt()
         val noiseFrom = (NOISE_START_S * fs).roundToInt()
         val noiseTo = min(nominalLow - (NOISE_MARGIN_S * fs).roundToInt(), recording.size)
@@ -247,8 +247,8 @@ object ToneLinearity {
         val noiseP = if (noiseOk) mean(kNoiseA, kNoiseB) else 1e-15
         val wholePeak = MeasurementChecks.peakDbfs(recording)
 
-        // Recherche de la latence : modèle « deux tonalités » glissé sur le profil d'énergie à 1 kHz.
-        // La somme est maximale quand la tonalité haute (16 fois plus d'énergie) est bien alignée.
+        // Latency search: "two tones" model slid over the 1 kHz energy profile.
+        // The sum is maximal when the high tone (16 times more energy) is well aligned.
         val nTone = ((schedule.toneS * fs - w) / hop).toInt() + 1
         val offHigh = blocksS(schedule.toneS + schedule.gapS)
         val bFrom = max(0, (nominalLow - (NOISE_MARGIN_S * fs).roundToInt()) / hop)
@@ -269,7 +269,7 @@ object ToneLinearity {
         val startSample = best * hop
         val latencyS = (startSample - nominalLow).toDouble() / fs
 
-        // Partie centrale de chaque tonalité.
+        // Central part of each tone.
         val coreA = blocksS(CORE_SKIP_START_S)
         val coreB = ((schedule.toneS - CORE_SKIP_END_S) * fs - w).toInt() / hop + 1
         val low = toneStats(p, best + coreA, best + coreB, noiseP, hop, fs, w)
@@ -286,7 +286,7 @@ object ToneLinearity {
         val found = high.snrDb >= DETECT_SNR_DB
         val (verdict, reason) = when {
             !found && wholePeak > CLIP_DBFS -> Verdict.CLIPPING to "tonalités non trouvées, enregistrement saturé"
-            // Aucun 1 kHz capté sans saturation : le son n'arrive pas au micro (volume trop bas, enceinte éteinte).
+            // No 1 kHz captured without clipping: the sound does not reach the microphone (volume too low, speaker off).
             !found -> Verdict.TOO_QUIET to "aucun 1 kHz détecté (%.1f dB au-dessus du bruit)".format(high.snrDb)
             spanPeak > CLIP_DBFS -> Verdict.CLIPPING to "pic %.1f dBFS > %.0f dBFS".format(spanPeak, CLIP_DBFS)
             low.snrDb < MIN_SNR_DB -> Verdict.TOO_QUIET to "tonalité basse %.1f dB au-dessus du bruit (< %.0f)".format(low.snrDb, MIN_SNR_DB)
@@ -311,7 +311,7 @@ object ToneLinearity {
         val toneP = max(meanP - noiseP, 1e-15)
         val snr = powerToDb(toneP) - powerToDb(noiseP)
 
-        // Régression linéaire du niveau (dB) en fonction du temps.
+        // Linear regression of the level (dB) over time.
         val tMean = (n - 1) / 2.0
         var yMean = 0.0
         for (k in a until b) yMean += powerToDb(p[k])
@@ -332,9 +332,9 @@ object ToneLinearity {
         val roughness = sqrt(res / max(n - 2, 1))
         val drift = slope * (n - 1)
 
-        // Fluctuation attendue d'un bloc due au bruit seul : 8,686 · √(Pb / 2Ps) dB.
+        // Expected fluctuation of a block due to noise alone: 8.686 · √(Pb / 2Ps) dB.
         val sigma = 8.686 * sqrt(noiseP / (2.0 * toneP))
-        // Blocs de Hann recouvrants : environ un bloc indépendant par demi-fenêtre.
+        // Overlapping Hann blocks: about one independent block per half window.
         val nIndep = max(2.0, n * hop / (w / 2.0))
         val driftLimit = max(MAX_DRIFT_DB, 4.0 * sigma * sqrt(12.0 / nIndep))
         val roughLimit = max(MAX_ROUGHNESS_DB, 3.0 * sigma)

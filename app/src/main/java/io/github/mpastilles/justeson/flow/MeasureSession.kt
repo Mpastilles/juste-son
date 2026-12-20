@@ -10,7 +10,7 @@ import io.github.mpastilles.justeson.measure.PointResult
 import io.github.mpastilles.justeson.measure.RoomAnalyzer
 import io.github.mpastilles.justeson.measure.TargetKind
 
-/** Un point de la session : résultat (null = pas encore mesuré) et poids. */
+/** A point of the session: result (null = not measured yet) and weight. */
 class PointEntry(val slot: PointSlot) {
     var result: PointResult? = null
     var weight: Double = slot.defaultWeight
@@ -18,7 +18,7 @@ class PointEntry(val slot: PointSlot) {
     val failed: Boolean get() = result?.ok == false
 }
 
-/** État de la mesure en cours, gardé en mémoire (pas de persistance au sprint 2). */
+/** State of the current measurement, kept in memory (no persistence in sprint 2). */
 object MeasureSession {
     var mode: MeasureMode = MeasureMode.ROOM
     var target: TargetKind = TargetKind.ROOM
@@ -27,7 +27,7 @@ object MeasureSession {
     var analyzer: RoomAnalyzer = DefaultRoomAnalyzer()
     var demo: Boolean = false
 
-    /** Correction en cours de vérification (sprint 3) ; null pour une mesure d'étalonnage normale. */
+    /** Correction being verified (sprint 3); null for a normal calibration measurement. */
     var verification: Correction? = null
 
     fun start(mode: MeasureMode, target: TargetKind, roomPoints: Int) {
@@ -41,10 +41,10 @@ object MeasureSession {
     }
 
     /**
-     * Réglages du point à mesurer. En vérification, la correction baisse le niveau (gain d'entrée
-     * négatif, −6 dB environ) : le sweep est joué plus fort d'autant pour que l'enceinte reçoive le
-     * même niveau qu'à l'étalonnage (sinon le RSB chute et des points sont refusés). La correction
-     * ne dépasse jamais 0 dB, donc la sortie ne dépasse pas le niveau d'étalonnage. Plafond −6 dBFS.
+     * Settings of the point to measure. In verification, the correction lowers the level (negative input
+     * gain, about −6 dB): the sweep is played louder by as much so that the speaker receives the
+     * same level as in calibration (otherwise the SNR drops and points are refused). The correction
+     * never exceeds 0 dB, so the output does not exceed the calibration level. Ceiling −6 dBFS.
      */
     fun pointConfig(): PointConfig {
         val c = verification ?: return config
@@ -67,9 +67,9 @@ object MeasureSession {
     val validCount: Int get() = entries.count { it.valid }
 
     /**
-     * Contrôle de volume du point [index] (avertissement seulement, voir [LevelConsistency]) : écart signé (dB) de son
-     * niveau brut à la médiane des AUTRES points valides de la session (ok, poids > 0, niveau connu). NaN : pas de
-     * contrôle (point non mesuré, niveau inconnu, aucun autre point valide).
+     * Volume check of point [index] (warning only, see [LevelConsistency]): signed deviation (dB) of its
+     * raw level from the median of the OTHER valid points of the session (ok, weight > 0, known level). NaN: no
+     * check (point not measured, unknown level, no other valid point).
      */
     fun levelDeviationDb(index: Int, list: List<PointEntry> = entries): Double {
         val r = list.getOrNull(index)?.result ?: return Double.NaN

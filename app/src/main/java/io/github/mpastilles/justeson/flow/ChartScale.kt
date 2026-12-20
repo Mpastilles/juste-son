@@ -6,8 +6,8 @@ import kotlin.math.floor
 import kotlin.math.ln
 
 /**
- * Correspondance données ↔ pixels du graphe : fréquence logarithmique (x), dB linéaire (y).
- * Zone de tracé en pixels : [left, right] × [top, bottom] (top = dB max).
+ * Data ↔ pixels mapping of the chart: logarithmic frequency (x), linear dB (y).
+ * Plot area in pixels: [left, right] × [top, bottom] (top = max dB).
  */
 class ChartScale(
     val left: Float, val top: Float, val right: Float, val bottom: Float,
@@ -34,7 +34,7 @@ class ChartScale(
     companion object {
         val FREQ_TICKS = doubleArrayOf(20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0)
 
-        /** Axe dB : −20..+15 par défaut, élargi (multiples de 5) si les données sortent. */
+        /** dB axis: −20..+15 by default, widened (multiples of 5) if the data goes beyond. */
         const val MIN_DB = -30.0
         const val MAX_DB = 20.0
 
@@ -46,8 +46,8 @@ class ChartScale(
                 if (v < lo) lo = floor(v / 5.0) * 5.0
                 if (v > hi) hi = ceil(v / 5.0) * 5.0
             }
-            // Plafonné (sprint 6) : le grave sous la coupure d’une enceinte (−60 dB) écrasait la zone utile ;
-            // ce qui dépasse est rogné par le graphique.
+            // Capped (sprint 6): the bass below a speaker's cutoff (−60 dB) squashed the useful area;
+            // what goes beyond is clipped by the chart.
             return lo.coerceAtLeast(MIN_DB) to hi.coerceAtMost(MAX_DB)
         }
 

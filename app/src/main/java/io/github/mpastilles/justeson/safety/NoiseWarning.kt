@@ -11,7 +11,7 @@ import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.ui.dp
 import java.time.LocalTime
 
-/** Avertissement obligatoire avant tout son de test (US-03). */
+/** Mandatory warning before any test sound (US-03). */
 object NoiseWarning {
     private const val PREFS = "safety"
     private const val KEY_HIDE = "hide_noise_warning"
@@ -20,8 +20,8 @@ object NoiseWarning {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_HIDE, false)
 
     /**
-     * Affiche l'avertissement si nécessaire puis appelle [onAccepted] quand l'utilisateur valide.
-     * Le rappel de nuit (22 h – 7 h) s'affiche même si l'avertissement est masqué.
+     * Shows the warning if needed then calls [onAccepted] when the user confirms.
+     * The night reminder (10 pm – 7 am) is shown even if the warning is hidden.
      */
     fun confirm(activity: Activity, now: LocalTime = LocalTime.now(), onAccepted: () -> Unit) {
         val showMain = !isHidden(activity)

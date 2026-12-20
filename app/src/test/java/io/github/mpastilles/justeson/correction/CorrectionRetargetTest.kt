@@ -32,15 +32,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-/** Changement du son visé d'un profil enregistré (D35). */
+/** Change of the target sound of a saved profile (D35). */
 class CorrectionRetargetTest {
 
     private val grid = LogGrid.create()
     private fun f2(v: Double) = String.format(Locale.ROOT, "%.2f", v)
 
-    // --- Données ----------------------------------------------------------------------------------
+    // --- Data -------------------------------------------------------------------------------------
 
-    /** Enceinte synthétique : coupure vers 60 Hz, mode de pièce à 90 Hz, creux à 2 kHz, aigu qui tombe. */
+    /** Synthetic speaker: cutoff around 60 Hz, room mode at 90 Hz, dip at 2 kHz, falling treble. */
     private fun speaker(seed: Int): DoubleArray = DoubleArray(grid.size) { i ->
         val f = grid[i]
         val lowCut = -40.0 / (1.0 + (f / 55.0).let { it * it * it * it })
@@ -63,7 +63,7 @@ class CorrectionRetargetTest {
 
     private fun synthRoom() = roomCorrection(listOf(point(speaker(0), 2.0), point(speaker(1), 1.0), point(speaker(2), 1.0)))
 
-    /** Casque synthétique : grave en moins, bosse à 3 kHz, résonance à 8 kHz. */
+    /** Synthetic headphones: less bass, bump at 3 kHz, resonance at 8 kHz. */
     private fun headphoneMeasurement(): FrequencyResponse = FrequencyResponse(grid, DoubleArray(grid.size) { i ->
         val f = grid[i]
         -6.0 / (1.0 + (f / 80.0).let { it * it }) + 5.0 * exp(-0.5 * (log2(f / 3_000.0) / 0.3).let { it * it }) +
@@ -89,12 +89,12 @@ class CorrectionRetargetTest {
         }
     }
 
-    // --- Pièce / voiture ----------------------------------------------------------------------------
+    // --- Room / car ---------------------------------------------------------------------------------
 
     @Test
     fun roomSameTargetGivesSameProfile() {
         val c = synthRoom()
-        // Enregistré puis relu : le recalcul part du fichier.
+        // Saved then read again: the recalculation starts from the file.
         val stored = CorrectionCodec.decode(CorrectionCodec.encode(c))!!
         val r = done(CorrectionRetarget.retarget(stored, TargetKind.ROOM))
         assertTrue(r.exactInput)
@@ -118,14 +118,14 @@ class CorrectionRetargetTest {
         assertEquals(3, n.pointCount)
         assertEquals("Bose Solo system", n.outputName)
         assertSame(n.profile, n.originalProfile)
-        // Même bande (coupure détectée, micro non calibré).
+        // Same band (detected cutoff, uncalibrated microphone).
         assertEquals(c.correctionLowHz, n.correctionLowHz, 1e-9)
         assertEquals(5_000.0, n.correctionHighHz, 1e-9)
-        // Cible voiture : plus de grave voulu → la correction relève le grave par rapport à la cible pièce.
+        // Car target: more bass wanted → the correction raises the bass compared with the room target.
         val dist = CorrectionRetarget.profileDistanceDb(c.profile, n.profile, grid, n.correctionLowHz, n.correctionHighHz)
         assertTrue("profils trop proches : $dist dB", dist > 0.5)
         assertNotEquals(c.targetDb.toList(), n.targetDb.toList())
-        // Chiffres d'écart cohérents entre le calcul et l'outil de l'écran (à 100 %).
+        // Consistent deviation figures between the calculation and the screen's tool (at 100 %).
         val (before, after) = CorrectionRetarget.rmsErrors(n, n.profile)!!
         assertEquals(r.rmsBeforeDb, before, 1e-6)
         assertEquals(r.rmsAfterDb, after, 1e-6)
@@ -155,7 +155,7 @@ class CorrectionRetargetTest {
         assertTrue("écart $dist dB", dist < 1.5)
     }
 
-    /** Mesure réelle du sprint 3 (Bose Solo, 7 points) : fichiers du module dsp ; test sauté s'ils manquent. */
+    /** Real sprint 3 measurement (Bose Solo, 7 points): files of the dsp module; test skipped if missing. */
     @Test
     fun realBoseMeasurement() {
         val dir = listOf(File("../dsp/src/test/resources/points/reel"), File("dsp/src/test/resources/points/reel")).firstOrNull { it.isDirectory }
@@ -207,7 +207,7 @@ class CorrectionRetargetTest {
         assertEquals(MeasureMode.IMPORT, nb.mode)
         assertEquals(0.7, nb.intensity, 0.0)
         assertEquals(99L, nb.createdAtMs)
-        // Sans renfort de grave : moins de grave dans la correction.
+        // Without bass boost: less bass in the correction.
         assertTrue(nb.profile.filtersResponseDb(40.0) < c.profile.filtersResponseDb(40.0) - 1.0)
         for (t in CorrectionRetarget.targetsFor(c, DeviceCategory.EARBUDS)) done(CorrectionRetarget.retarget(c, t))
         assertTrue(CorrectionRetarget.retarget(c, TargetKind.ROOM) is CorrectionRetarget.UnsupportedTarget)
@@ -221,7 +221,7 @@ class CorrectionRetargetTest {
         assertTrue(d < 1.0)
     }
 
-    /** Mesure oratory1990 des Sony WF-1000XM5 (`build/autoeq`, non versionnée, D28) ; test sauté si absente. */
+    /** oratory1990 measurement of the Sony WF-1000XM5 (`build/autoeq`, not versioned, D28); test skipped if absent. */
     @Test
     fun realWf1000xm5() {
         val f = listOf(File("../build/autoeq"), File("build/autoeq")).map { File(it, "measurement-oratory1990-Sony WF-1000XM5.csv") }.firstOrNull { it.isFile }
@@ -238,7 +238,7 @@ class CorrectionRetargetTest {
         assertTrue(nb.correction.profile.filtersResponseDb(40.0) < c.profile.filtersResponseDb(40.0) - 1.0)
     }
 
-    // --- Profil tout fait ---------------------------------------------------------------------------
+    // --- Ready-made profile -------------------------------------------------------------------------
 
     @Test
     fun parametricEqProfileIsRefused() {

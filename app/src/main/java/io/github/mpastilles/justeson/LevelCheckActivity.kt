@@ -26,7 +26,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
-/** Contrôle de niveau avant le premier point : le micro doit capter assez fort, sans compression. */
+/** Level check before the first point: the microphone must pick up loud enough, without compression. */
 class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     private lateinit var tester: MicLinearityRunner
     private lateinit var startBtn: Button
@@ -63,7 +63,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         startBtn.visibility = View.GONE
         stopBtn.visibility = View.VISIBLE
         stepView.setText(R.string.step_preparing)
-        // Le test de niveau se fait toujours sans correction : il règle le volume de l’enceinte.
+        // The level test is always done without correction: it sets the speaker volume.
         CorrectionHub.beginMeasure(false)
         tester.start(this)
     }
@@ -140,8 +140,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     }
 
     private companion object {
-        // Mesures réelles du sprint 2 : à −24 dBFS le sweep est capté trop bas (le gain du micro dérive à
-        // bas niveau). La compression légère de la chaîne (0,6 dB à −12 dBFS) est négligeable à −18 dBFS.
+        // Real measurements of sprint 2: at −24 dBFS the sweep is captured too low (the microphone gain drifts at
+        // low level). The slight compression of the chain (0.6 dB at −12 dBFS) is negligible at −18 dBFS.
         const val LIGHT_LIMITER_SWEEP_DBFS = -18.0
     }
 }

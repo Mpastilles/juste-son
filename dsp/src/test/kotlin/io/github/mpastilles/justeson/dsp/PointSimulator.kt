@@ -13,36 +13,36 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Simulation de l'enregistrement d'un point, tel que l'app le capte : silence avant la lecture,
- * déroulé du [SweepPlan] joué par une « enceinte + pièce » connue (biquads + échos), latence
- * Bluetooth fractionnaire, dérive d'horloge exacte (le sweep est recalculé en temps continu sur
- * l'horloge de lecture), bruit blanc + grondement grave.
+ * Simulation of the recording of a point, as the app captures it: silence before playback,
+ * [SweepPlan] sequence played by a known "speaker + room" (biquads + echoes), fractional Bluetooth
+ * latency, exact clock drift (the sweep is recomputed in continuous time on
+ * the playback clock), white noise + low rumble.
  *
- * Défauts de cadence vus sur les mesures réelles (sprint 2, Bose Solo en A2DP) : [ratePpmAt] donne
- * une cadence de lecture qui VARIE avec le temps (en ppm, fonction du temps de lecture en s depuis
- * le début de la lecture) et [gaps] insère des silences dans la lecture (sous-alimentation : la
- * lecture s'arrête [durée] s à l'instant de lecture donné, puis reprend où elle en était).
+ * Rate defects seen on the real measurements (sprint 2, Bose Solo over A2DP): [ratePpmAt] gives
+ * a playback rate that VARIES over time (in ppm, as a function of the playback time in s since
+ * the start of playback) and [gaps] inserts silences into the playback (underrun: the
+ * playback stops for [duration] s at the given playback time, then resumes where it was).
  */
 class PointScenario(
     val plan: SweepPlan = SweepPlan(),
     val latencyS: Double = 0.6,
     val driftPpm: Double = 0.0,
     val playStartIndex: Int = 12_000,
-    /** Gain global (linéaire) de la chaîne. */
+    /** Overall (linear) gain of the chain. */
     val gain: Double = 0.4,
     val system: List<BiquadCoefficients> = defaultSystem(plan.sampleRate),
-    /** Échos (retard en s, gain). */
+    /** Echoes (delay in s, gain). */
     val echoes: List<Pair<Double, Double>> = listOf(0.0019 to 0.35, 0.0073 to -0.2),
     val whiteNoiseRms: Double = 3e-5,
     val rumbleRms: Double = 3e-4,
     val seed: Int = 7,
     val ratePpmAt: ((Double) -> Double)? = null,
-    /** (instant de lecture en s, durée du silence inséré en s). */
+    /** (playback time in s, duration of the inserted silence in s). */
     val gaps: List<Pair<Double, Double>> = emptyList(),
 ) {
     val fs = plan.sampleRate
 
-    /** Réponse vraie (dB) de la chaîne à la fréquence [f], gain compris. */
+    /** True response (dB) of the chain at frequency [f], gain included. */
     fun trueDb(f: Double): Double {
         var re = 1.0
         var im = 0.0
@@ -72,7 +72,7 @@ class PointScenario(
         return out
     }
 
-    /** Sweeps captés avec une dérive constante (calcul exact en temps continu). */
+    /** Sweeps captured with a constant drift (exact calculation in continuous time). */
     private fun playedConstantRate(total: Int): DoubleArray {
         val y = DoubleArray(total)
         val a = 1.0 + driftPpm * 1e-6
@@ -82,13 +82,13 @@ class PointScenario(
         val amp = 10.0.pow(sweep.peakDbfs / 20.0)
         val dur = (plan.sweepLength - 1).toDouble() / fs
         for (s in 0 until plan.sweepsPerPoint) {
-            // Début du sweep en temps de capture (s).
+            // Start of the sweep in capture time (s).
             val t0 = (playStartIndex.toDouble() / fs) + latencyS + plan.sweepStart(s).toDouble() / fs * a
             val i0 = (t0 * fs).toInt()
             val i1 = ((t0 + dur * a) * fs).toInt() + 2
             for (i in i0..i1) {
                 if (i !in y.indices) continue
-                val t = (i / fs.toDouble() - t0) / a // temps sur l'horloge de lecture
+                val t = (i / fs.toDouble() - t0) / a // time on the playback clock
                 if (t < 0 || t > dur) continue
                 val pos = minOf(t, dur - t)
                 val fade = if (pos >= sweep.fadeS) 1.0 else 0.5 * (1 - cos(PI * pos / sweep.fadeS))
@@ -99,8 +99,8 @@ class PointScenario(
     }
 
     /**
-     * Sweeps captés avec une cadence variable et des trous : table temps de lecture → temps de
-     * capture au pas de 1 ms (cadence intégrée, sauts aux trous), inversée échantillon par échantillon.
+     * Sweeps captured with a variable rate and gaps: table playback time → capture
+     * time in 1 ms steps (integrated rate, jumps at the gaps), inverted sample by sample.
      */
     private fun playedWithTimeMap(total: Int): DoubleArray {
         val dt = 0.001
@@ -117,7 +117,7 @@ class PointScenario(
             c += dt * (1.0 + r * 1e-6)
             tau += t; cap += c
             while (pending.isNotEmpty() && pending[0].first <= t) {
-                // Trou : le temps de lecture s'arrête, la capture continue.
+                // Gap: the playback time stops, the capture continues.
                 c += pending.removeAt(0).second
                 tau += t; cap += c
             }
@@ -134,7 +134,7 @@ class PointScenario(
             if (ci < cap[0]) continue
             while (j + 1 < cap.size && cap[j + 1] <= ci) j++
             if (j + 1 >= cap.size) break
-            if (tau[j + 1] == tau[j]) continue // pendant un trou : silence
+            if (tau[j + 1] == tau[j]) continue // during a gap: silence
             val p = tau[j] + (ci - cap[j]) / (cap[j + 1] - cap[j]) * (tau[j + 1] - tau[j])
             for (s in 0 until plan.sweepsPerPoint) {
                 val ts = p - plan.sweepStart(s).toDouble() / fs
@@ -148,7 +148,7 @@ class PointScenario(
     }
 
     companion object {
-        /** Petite enceinte dans une pièce : coupure basse, modes, bosse, aigu atténué, micro. */
+        /** Small speaker in a room: low cutoff, modes, bump, attenuated treble, microphone. */
         fun defaultSystem(fs: Int) = listOf(
             BandLimiter.highPass(65.0, 0.8, fs),
             EqFilter(FilterType.PEAKING, 45.0, 6.0, 5.0).coefficients(fs),

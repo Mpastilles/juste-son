@@ -31,26 +31,26 @@ import kotlin.concurrent.thread
 import kotlin.math.max
 
 /**
- * Mesure d'un point par sweeps (US-04) : entrées-sorties audio seulement. Le signal joué
- * ([SweepPlan]) et toute l'analyse ([PointAnalyzer]) viennent du module dsp, testé sur JVM.
+ * Measurement of one point by sweeps (US-04): audio inputs/outputs only. The played signal
+ * ([SweepPlan]) and the whole analysis ([PointAnalyzer]) come from the dsp module, tested on the JVM.
  *
- * Déroulé : l'enregistrement démarre ; 0,25 s plus tard la lecture commence par 1 s de silence
- * (réveil du lien Bluetooth) et 2 s de silence (bruit de fond), puis les sweeps séparés de 1,5 s,
- * puis 2 s de silence (bruit de fond après). L'enregistrement continue 2 s après la lecture pour
- * couvrir la latence Bluetooth. Le volume du système n'est jamais modifié. Chaque enregistrement
- * brut est gardé dans files/points/point-<horodatage>.wav (16 bits, plan de mesure en commentaire).
+ * Sequence: the recording starts; 0.25 s later playback begins with 1 s of silence
+ * (waking up the Bluetooth link) and 2 s of silence (background noise), then the sweeps separated by 1.5 s,
+ * then 2 s of silence (background noise after). The recording goes on 2 s after playback to
+ * cover the Bluetooth latency. The system volume is never changed. Each raw recording
+ * is kept in files/points/point-<timestamp>.wav (16 bits, measurement plan as a comment).
  */
 class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** Mesure en cours ; lue et écrite sur le thread principal. */
+    /** Current measurement; read and written on the main thread. */
     private var current: Run? = null
 
     private class Run(val listener: PointMeasurer.Listener) {
         @Volatile var cancelled = false
         val lock = Any()
-        /** Protégé par [lock] : [stop] peut le couper depuis le thread principal. */
+        /** Protected by [lock]: [stop] can cut it from the main thread. */
         var track: AudioTrack? = null
     }
 
@@ -68,7 +68,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         synchronized(run.lock) { releaseTrack(run) }
     }
 
-    // --- Rappels, toujours sur le thread principal, jamais après stop() ---
+    // --- Callbacks, always on the main thread, never after stop() ---
 
     private fun post(run: Run, terminal: Boolean = false, block: PointMeasurer.Listener.() -> Unit) {
         main.post {
@@ -83,7 +83,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
     private fun fail(run: Run, message: String) = post(run, terminal = true) { onError(message) }
 
-    // --- Déroulé, sur le thread de fond ---
+    // --- Sequence, on the background thread ---
 
     private fun execute(run: Run, config: PointConfig) {
         var record: AudioRecord? = null
@@ -100,7 +100,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                 sweepPeakDbfs = config.sweepPeakDbfs,
                 sweepsPerPoint = config.sweepsPerPoint,
             )
-            // Filtre inverse et tables de FFT calculés pendant l'enregistrement, en priorité basse.
+            // Inverse filter and FFT tables computed during the recording, at low priority.
             thread(name = "JusteSon-Prepare", isDaemon = true) {
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
                 runCatching { PointAnalyzer(plan).prepare() }
@@ -159,7 +159,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                 recorded += got
 
                 if (playStart < 0 && recorded >= startDelay) {
-                    // Borne basse de l'instant de lecture dans l'enregistrement : la latence est cherchée au-delà.
+                    // Lower bound of the playback time in the recording: the latency is searched beyond it.
                     playStart = recorded
                     synchronized(run.lock) { run.track?.play() }
                 }
@@ -174,7 +174,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                         if (deviceName == null && t.playbackHeadPosition > 0) deviceName = describe(t.routedDevice)
                         if (chunks % 25 == 0) {
                             clocks.sample(t, capture.record)
-                            // Compte arrêté avant la fin des données (la fin du son compte comme une sous-alimentation).
+                            // Count stopped before the end of the data (the end of the sound counts as an underrun).
                             if (t.playbackHeadPosition < played.size) clocks.underruns = t.underrunCount
                         }
                     }
@@ -198,10 +198,10 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
             step(run, PointMeasurer.Step.ANALYSING, 0.0)
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
-            // D29 : l'enregistrement brut n'est gardé qu'en version de développement ; l'analyse travaille en mémoire.
+            // D29: the raw recording is only kept in the development build; the analysis works in memory.
             val file = if (BuildConfig.DEBUG) saveWav(samples, plan, playStart) else null
-            // Calibration du micro (US-16) : contrôles du point sur la bande élargie, limitée à la plage que couvre
-            // le fichier (MicCalibrationBand : jamais plus étroite que 40 Hz–5 kHz), puis écart du micro retranché.
+            // Microphone calibration (US-16): checks of the point on the widened band, limited to the range covered by
+            // the file (MicCalibrationBand: never narrower than 40 Hz–5 kHz), then microphone deviation subtracted.
             val calibration = runCatching { MicCalibrationStore.load(context) }.getOrNull()
             val calBand = if (calibration != null) runCatching { MicCalibrationStore.correctionBand(context) }.getOrNull() else null
             val analysisConfig = if (calibration != null) {
@@ -255,17 +255,17 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         micCalibrated = calibration != null,
         calibrationLowHz = if (calibration != null) calBand?.first ?: Double.NaN else Double.NaN,
         calibrationHighHz = if (calibration != null) calBand?.second ?: Double.NaN else Double.NaN,
-        // RSB insuffisant à 1 kHz même (bande NaN) : seul le cœur 100 Hz–5 kHz est garanti par LOW_SNR, et le
-        // point est de toute façon refusé. NaN est réservé à « inconnue » (démo, tests).
-        // Calibration partielle : la bande fiable est aussi bornée à la bande que permet le fichier ([calBand]) ;
-        // l'analyse de la pièce, l'enregistrement et le changement de cible la respectent donc sans autre code.
+        // SNR lacking even at 1 kHz (NaN band): only the core 100 Hz–5 kHz is guaranteed by LOW_SNR, and the
+        // point is refused anyway. NaN is reserved for "unknown" (demo, tests).
+        // Partial calibration: the reliable band is also bounded to the band allowed by the file ([calBand]);
+        // the room analysis, the saving and the change of target therefore respect it without further code.
         reliableLowHz = maxOf(if (a.reliableLowHz.isNaN()) ReliableBand.CORE_LOW_HZ else a.reliableLowHz, calBand?.first ?: 0.0),
         reliableHighHz = minOf(if (a.reliableHighHz.isNaN()) ReliableBand.CORE_HIGH_HZ else a.reliableHighHz, calBand?.second ?: Double.MAX_VALUE),
-        // Niveau de la capture, avant normalisation et avant calibration : contrôle de volume entre points seulement.
+        // Level of the capture, before normalization and before calibration: volume check between points only.
         rawLevelDb = a.rawLevelDb,
     )
 
-    /** Coupe le son tout de suite ; appeler sous run.lock. */
+    /** Cuts the sound right away; call under run.lock. */
     private fun releaseTrack(run: Run) {
         val t = run.track ?: return
         run.track = null
@@ -280,9 +280,9 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         else -> d.productName?.toString()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.out_type, d.type)
     }
 
-    // --- Diagnostic ---
+    // --- Diagnostics ---
 
-    /** Enregistrement brut en WAV 16 bits (≈ 2 Mo), relisible par les tests du module dsp. */
+    /** Raw recording as 16-bit WAV (≈ 2 MB), readable by the tests of the dsp module. */
     private fun saveWav(samples: DoubleArray, plan: SweepPlan, playStart: Int): File? {
         val dir = context.getExternalFilesDir(null)?.let { File(it, "points") } ?: return null
         return runCatching {
@@ -292,7 +292,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         }.onFailure { Log.w(MeasureAudio.TAG, "WAV non enregistré : ${it.message}") }.getOrNull()
     }
 
-    /** Courbe lissée au 1/6 d'octave à quelques fréquences, pour lire le résultat par ADB. */
+    /** Curve smoothed to 1/6 octave at a few frequencies, to read the result through ADB. */
     private fun logCurve(a: PointAnalysis) {
         val s = io.github.mpastilles.justeson.dsp.Smoothing.forDisplay(
             io.github.mpastilles.justeson.dsp.FrequencyResponse(a.freqs, a.levelDb),
@@ -303,18 +303,18 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
     }
 
     /**
-     * Diagnostic de cadence (sprint 2 : ≈ +2 700 ppm entre sweeps, variable au cours de la mesure,
-     * vu avec une enceinte Bluetooth). Compare la position de lecture et de capture déclarée par
-     * Android à l'horloge monotone : si ces deux cadences sont justes (quelques ppm) alors que
-     * l'analyse voit des milliers de ppm, l'écart vient d'après le téléphone (lien ou enceinte
-     * Bluetooth) ; des sous-alimentations de la lecture apparaîtraient dans [underruns].
+     * Rate diagnostics (sprint 2: ≈ +2,700 ppm between sweeps, varying during the measurement,
+     * seen with a Bluetooth speaker). Compares the playback and capture positions reported by
+     * Android with the monotonic clock: if these two rates are right (a few ppm) while
+     * the analysis sees thousands of ppm, the deviation comes from after the phone (link or Bluetooth
+     * speaker); playback underruns would appear in [underruns].
      *
-     * Lecture : l'ancienne sonde affichait +84 000 à +96 000 ppm. Deux erreurs : la position
-     * d'[AudioTrack.getTimestamp] peut être comptée au débit de la sortie (44,1 kHz en A2DP, et non
-     * 48 kHz : 48 000/44 100 − 1 = +88 000 ppm), et le dernier relevé était pris après la fin du son,
-     * position figée. On ne garde donc que les relevés pris pendant la lecture des données (après
-     * 1 s de mise en route), on ajuste une droite position/temps sur tous (moindres carrés), et le
-     * débit trouvé est rapporté au débit standard le plus proche (voir [ClockRate]).
+     * Reading: the old probe showed +84,000 to +96,000 ppm. Two errors: the position
+     * of [AudioTrack.getTimestamp] may be counted at the output rate (44.1 kHz over A2DP, not
+     * 48 kHz: 48,000/44,100 − 1 = +88,000 ppm), and the last reading was taken after the end of the sound,
+     * frozen position. So only the readings taken while the data is played are kept (after
+     * 1 s of start-up), a position/time line is fitted on all of them (least squares), and the
+     * rate found is related to the closest standard rate (see [ClockRate]).
      */
     private class ClockProbe(private val fs: Int, private val playedFrames: Int) {
         private val ts = AudioTimestamp()
@@ -324,7 +324,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
         fun sample(track: AudioTrack, record: AudioRecord) {
             val head = runCatching { track.playbackHeadPosition }.getOrDefault(0)
-            // Lecture : seulement entre 1 s après le début et 0,5 s avant la fin des données.
+            // Playback: only between 1 s after the start and 0.5 s before the end of the data.
             if (head in fs until playedFrames - fs / 2 &&
                 runCatching { track.getTimestamp(ts) }.getOrDefault(false) && ts.framePosition > 0
             ) play.add(ts.framePosition, ts.nanoTime)

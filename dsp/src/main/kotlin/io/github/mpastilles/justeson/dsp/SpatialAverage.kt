@@ -3,13 +3,13 @@ package io.github.mpastilles.justeson.dsp
 
 import kotlin.math.sqrt
 
-/** Résultat de la moyenne spatiale : réponse moyenne et écart-type entre points (dB). */
+/** Result of the spatial average: average response and standard deviation between points (dB). */
 class SpatialAverageResult(val mean: FrequencyResponse, val stdDevDb: DoubleArray)
 
 object SpatialAverage {
     /**
-     * Moyenne en énergie (moyenne des puissances, pas des dB) des mesures de plusieurs
-     * points, pondérées par [weights]. L'écart-type est calculé sur les dB.
+     * Energy average (average of powers, not of dB) of the measurements of several
+     * points, weighted by [weights]. The standard deviation is computed on the dB values.
      */
     fun average(points: List<FrequencyResponse>, weights: List<Double> = List(points.size) { 1.0 }): SpatialAverageResult {
         require(points.isNotEmpty()) { "au moins un point de mesure" }

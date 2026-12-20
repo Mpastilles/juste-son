@@ -21,21 +21,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * La correction ne s'applique que là où la mesure est fiable (RSB ≥ 20 dB sur tous les points), y compris après
- * enregistrement, relecture et changement de cible.
+ * The correction only applies where the measurement is reliable (SNR ≥ 20 dB on all points), including after
+ * saving, reading again and changing target.
  */
 class ReliableBandCorrectionTest {
 
     private val grid = LogGrid.create()
     private fun idx(f: Double) = grid.indexOfFirst { it >= f }
 
-    /** Enceinte plate à ±1 dB (pas de coupure basse détectée), bosse à 2 kHz. */
+    /** Speaker flat within ±1 dB (no low cutoff detected), bump at 2 kHz. */
     private fun speaker(seed: Int): DoubleArray = DoubleArray(grid.size) { i ->
         val f = grid[i]
         3.0 * exp(-0.5 * (log2(f / 2_000.0) / 0.3).let { it * it }) + sin(seed + 5.0 * ln(f))
     }
 
-    /** Même enceinte, mais sous 70 Hz la mesure est noyée dans le bruit : niveau surestimé de 12 dB. */
+    /** Same speaker, but below 70 Hz the measurement is buried in noise: level overestimated by 12 dB. */
     private fun noisyBass(seed: Int): DoubleArray = speaker(seed).also { db ->
         for (i in grid.indices) if (grid[i] < 70.0) db[i] += 12.0
     }
@@ -47,7 +47,7 @@ class ReliableBandCorrectionTest {
     private fun analyse(points: List<WeightedPoint>, target: TargetKind = TargetKind.FLAT): RoomResult =
         DefaultRoomAnalyzer().analyse(points, target, MeasureMode.ROOM)
 
-    /** Trois points dont un a du bruit sous 70 Hz ; sa bande fiable commence à 80 Hz. */
+    /** Three points, one of which has noise below 70 Hz; its reliable band starts at 80 Hz. */
     private fun noisyPoints(withBands: Boolean) = listOf(
         if (withBands) point(noisyBass(0), 80.0, 20_000.0) else point(noisyBass(0)),
         if (withBands) point(speaker(1), 25.0, 20_000.0) else point(speaker(1)),
@@ -61,9 +61,9 @@ class ReliableBandCorrectionTest {
     fun laCorrectionNAgitPasSousLaBandeFiable() {
         val before = analyse(noisyPoints(withBands = false))
         val after = analyse(noisyPoints(withBands = true))
-        // Ancien comportement (bandes inconnues) : le bruit passe pour une bosse et l'EQ la coupe.
+        // Old behaviour (unknown bands): the noise looks like a bump and the EQ cuts it.
         assertTrue("coupe attendue sans bande fiable : ${before.correctionDb[idx(50.0)]}", before.correctionDb[idx(50.0)] < -3.0)
-        // Avec les bandes fiables : bande corrigée à partir de 80 Hz, presque rien en dessous.
+        // With the reliable bands: band corrected from 80 Hz, almost nothing below.
         assertEquals(80.0, after.reliableLowHz, 0.0)
         assertEquals(5_000.0, after.reliableHighHz, 0.0)
         assertTrue(after.reliableBandRestricted)
@@ -100,7 +100,7 @@ class ReliableBandCorrectionTest {
     @Test
     fun codecAncienneCorrectionSansLesNouveauxChampsSeRelit() {
         val c = correction(analyse(noisyPoints(withBands = true)))
-        // Fichier d'avant le sprint 7 : aucune des trois lignes.
+        // File from before sprint 7: none of the three lines.
         val old = CorrectionCodec.encode(c).lines()
             .filterNot { it.startsWith("reliableLow=") || it.startsWith("reliableHigh=") || it.startsWith("micCalibrated=") }
             .joinToString("\n")
@@ -110,11 +110,11 @@ class ReliableBandCorrectionTest {
         assertNull(d.reliableHighHz)
         assertNull(d.micCalibrated)
         assertEquals(c.profile, d.profile)
-        // Pas de restriction : le recalcul reprend la bande de base, comme avant.
+        // No restriction: the recalculation takes the base band again, as before.
         val r = CorrectionRetarget.retarget(d, TargetKind.ROOM) as CorrectionRetarget.Result
         assertEquals(40.0, CorrectionRetarget.roomConfig(d).correctionLowHz, 0.0)
         assertTrue(r.correction.correctionLowHz >= 40.0)
-        // Bande incohérente : ignorée, pas de plantage.
+        // Inconsistent band: ignored, no crash.
         val bad = CorrectionCodec.encode(c).replace("reliableLow=80.0", "reliableLow=9000.0")
         assertNull(CorrectionCodec.decode(bad)!!.reliableLowHz)
     }
@@ -130,7 +130,7 @@ class ReliableBandCorrectionTest {
             val fr = n.profile.filtersResponseDb(grid)
             assertTrue("$t : ${fr[idx(50.0)]} dB à 50 Hz", abs(fr[idx(50.0)]) < 2.5)
         }
-        // Même cible : même profil qu'au calcul d'origine.
+        // Same target: same profile as in the original calculation.
         val same = (CorrectionRetarget.retarget(c, TargetKind.FLAT) as CorrectionRetarget.Result).correction
         assertEquals(c.profile, same.profile)
         assertEquals(c.correctionLowHz, same.correctionLowHz, 0.0)
@@ -138,8 +138,8 @@ class ReliableBandCorrectionTest {
 
     @Test
     fun micCalibreAvecBandeFiableCourteResteCalibre() {
-        // Micro calibré, aigu noyé dans le bruit au-dessus de 4 kHz : la bande enregistrée s'arrête à 4 kHz,
-        // ce qui ferait croire à l'ancienne heuristique (haut ≤ 5 kHz) à un micro non calibré (bas 40 Hz).
+        // Calibrated microphone, treble buried in noise above 4 kHz: the saved band stops at 4 kHz,
+        // which would make the old heuristic (top ≤ 5 kHz) believe in an uncalibrated microphone (bottom 40 Hz).
         val pts = listOf(point(speaker(0), 22.0, 4_000.0, true), point(speaker(1), 21.0, 18_000.0, true))
         val r = analyse(pts)
         assertTrue(r.micCalibrated)
@@ -156,7 +156,7 @@ class ReliableBandCorrectionTest {
         assertEquals(true, n.micCalibrated)
     }
 
-    /** Calibration partielle (fichier 100 Hz–5 kHz → 40 Hz–5 kHz) : bande limitée, mais pas présentée comme bruit. */
+    /** Partial calibration (file 100 Hz–5 kHz → 40 Hz–5 kHz): limited band, but not presented as noise. */
     @Test fun partialCalibrationLimitsBandWithoutNoiseWarning() {
         fun cal(seed: Int) = point(speaker(seed), 40.0, 5_000.0, calibrated = true).let {
             it.copy(result = it.result.copy(calibrationLowHz = 40.0, calibrationHighHz = 5_000.0))
@@ -166,7 +166,7 @@ class ReliableBandCorrectionTest {
         assertFalse(r.reliableBandRestricted)
     }
 
-    /** Bruit au-dessus de la bande de base (bande fiable qui s'arrête à 3 kHz) : avertissement montré. */
+    /** Noise above the base band (reliable band stopping at 3 kHz): warning shown. */
     @Test fun noiseBelowBaseHighShowsWarning() {
         val r = analyse(listOf(point(speaker(1), 40.0, 3_000.0), point(speaker(2), 40.0, 3_000.0)))
         assertEquals(3_000.0, r.correctionHighHz, 1.0)

@@ -15,17 +15,17 @@ import android.util.Log
 import kotlin.math.max
 
 /**
- * Entrées-sorties audio de la mesure : mêmes réglages que le test du micro
- * (audio/MicLinearityTester, validé au sprint 1), recopiés ici pour ne pas toucher au test du micro.
- * À factoriser quand les deux auront été validés sur plusieurs téléphones.
+ * Audio inputs/outputs of the measurement: same settings as the microphone test
+ * (audio/MicLinearityTester, validated in sprint 1), copied here so as not to touch the microphone test.
+ * To be factored out when both have been validated on several phones.
  */
 internal object MeasureAudio {
     const val TAG = "JusteSon/Measure"
 
     class Capture(val record: AudioRecord, val sourceName: String, val isFloat: Boolean)
 
-    /** UNPROCESSED si le téléphone le déclare, sinon VOICE_RECOGNITION ; flottant si possible, sinon 16 bits. */
-    @SuppressLint("MissingPermission") // permission vérifiée par l'appelant
+    /** UNPROCESSED if the phone declares it, otherwise VOICE_RECOGNITION; float if possible, otherwise 16 bits. */
+    @SuppressLint("MissingPermission") // permission checked by the caller
     fun openCapture(sampleRate: Int, unprocessedSupported: Boolean): Capture? {
         val sources = buildList {
             if (unprocessedSupported) add(MediaRecorder.AudioSource.UNPROCESSED to "UNPROCESSED")
@@ -56,7 +56,7 @@ internal object MeasureAudio {
         return null
     }
 
-    /** Crée et désactive AGC, réduction de bruit et annulation d'écho s'ils existent sur la session. */
+    /** Creates and disables AGC, noise suppression and echo cancellation if they exist on the session. */
     fun disableEffects(sessionId: Int, keep: MutableList<AudioEffect>): List<String> {
         val names = mutableListOf<String>()
         fun tryDisable(name: String, available: Boolean, create: () -> AudioEffect?) {
@@ -73,7 +73,7 @@ internal object MeasureAudio {
         return names
     }
 
-    /** Sortie média en flottant mono, en flux. */
+    /** Media output as mono float, streamed. */
     fun openTrack(sampleRate: Int): AudioTrack {
         val min = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
         return AudioTrack.Builder()

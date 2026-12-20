@@ -10,8 +10,8 @@ import java.net.URLDecoder
 import java.net.URLEncoder
 
 /**
- * Format texte maison de la correction enregistrée (une ligne « clé=valeur » par champ), lisible et sans
- * dépendance Android : testable sur JVM. [decode] renvoie null pour tout contenu illisible ou incohérent.
+ * In-house text format of the saved correction (one "key=value" line per field), readable and without
+ * Android dependency: testable on the JVM. [decode] returns null for any unreadable or inconsistent content.
  */
 object CorrectionCodec {
     private const val HEADER = "justeson-correction 1"
@@ -36,7 +36,7 @@ object CorrectionCodec {
         line("targetDb", c.targetDb.joinToString(","))
         c.designInputDb?.let { line("designInput", it.joinToString(",")) }
         c.stdDevDb?.let { line("stdDev", it.joinToString(",")) }
-        // Sprint 7 : lignes facultatives (absentes d'un ancien fichier).
+        // Sprint 7: optional lines (absent from an old file).
         if (c.reliableLowHz != null && c.reliableHighHz != null) {
             line("reliableLow", c.reliableLowHz)
             line("reliableHigh", c.reliableHighHz)
@@ -101,10 +101,10 @@ object CorrectionCodec {
         val intensity = req("intensity").toDouble()
         if (!(intensity in 0.0..1.0)) return null
         val profile = profile("preamp", "sampleRate", filters)
-        // Courbes du recalcul (sprint 7) : facultatives ; ignorées si absentes ou incohérentes.
+        // Curves of the recalculation (sprint 7): optional; ignored if absent or inconsistent.
         fun optArr(k: String): DoubleArray? = if (!single.containsKey(k)) null
             else runCatching { arr(k) }.getOrNull()?.takeIf { a -> a.size == freqs.size && a.all { it.isFinite() } }
-        // Bande fiable (sprint 7) : facultative ; ignorée (pas de restriction) si absente ou incohérente.
+        // Reliable band (sprint 7): optional; ignored (no restriction) if absent or inconsistent.
         val relLo = single["reliableLow"]?.toDoubleOrNull()
         val relHi = single["reliableHigh"]?.toDoubleOrNull()
         val reliable = relLo != null && relHi != null && relLo.isFinite() && relHi.isFinite() && relLo > 0 && relHi > relLo
@@ -129,7 +129,7 @@ object CorrectionCodec {
             reliableLowHz = if (reliable) relLo else null,
             reliableHighHz = if (reliable) relHi else null,
             micCalibrated = single["micCalibrated"]?.let { parseBool(it) },
-            // Niveau de référence (sprint 7) : facultatif ; absent ou illisible → pas de contrôle de volume.
+            // Reference level (sprint 7): optional; absent or unreadable → no volume check.
             referenceLevelDb = single["referenceLevel"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null

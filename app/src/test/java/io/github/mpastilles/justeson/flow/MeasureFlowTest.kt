@@ -14,7 +14,7 @@ class MeasureFlowTest {
     @Test fun freqAxisEndsAndDecades() {
         assertEquals(40f, scale.xOf(20.0), 0.01f)
         assertEquals(1040f, scale.xOf(20000.0), 0.01f)
-        // 200 Hz est à une décade sur trois : un tiers de la largeur
+        // 200 Hz is one decade out of three: a third of the width
         assertEquals(40f + 1000f / 3f, scale.xOf(200.0), 0.1f)
         assertEquals(40f + 2000f / 3f, scale.xOf(2000.0), 0.1f)
     }

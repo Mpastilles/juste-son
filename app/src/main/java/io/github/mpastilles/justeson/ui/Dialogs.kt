@@ -8,7 +8,7 @@ import android.widget.EditText
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.devices.DeviceCategory
 
-/** Boîte de saisie d'un texte court (nom d'appareil, de profil). Texte vide refusé. */
+/** Input box for a short text (device or profile name). Empty text refused. */
 fun Activity.promptText(titleRes: Int, initial: String, onOk: (String) -> Unit) {
     val input = EditText(this).apply {
         setText(initial)

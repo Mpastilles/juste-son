@@ -60,7 +60,7 @@ class EqTestActivity : LocalizedActivity() {
 
     private fun refresh() {
         updating = true
-        // Sprint 4 : le moteur tourne aussi pour la bascule automatique ; l'interrupteur ne montre que l'EQ de test.
+        // Sprint 4: the engine also runs for automatic switching; the switch only shows the test EQ.
         toggle.isChecked = EqEngine.enabled && EqEngine.testMode
         updating = false
         val g = EqEngine.globalState

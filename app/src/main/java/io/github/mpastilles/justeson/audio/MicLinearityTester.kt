@@ -28,25 +28,25 @@ import kotlin.concurrent.thread
 import kotlin.math.max
 
 /**
- * Test de linéarité du micro (US-02) : orchestration des entrées-sorties audio seulement.
- * Le signal joué et toute l'analyse viennent de [ToneLinearity] (module dsp, testé sur JVM).
+ * Microphone linearity test (US-02): orchestration of the audio input and output only.
+ * The played signal and the whole analysis come from [ToneLinearity] (dsp module, tested on the JVM).
  *
- * Déroulé : l'enregistrement démarre ; 0,25 s plus tard la lecture commence par 1,5 s de silence
- * (bruit de fond, et réveil du lien Bluetooth), puis 1 kHz à −24 dBFS (2 s), 0,5 s de silence,
- * 1 kHz à −12 dBFS (2 s). L'enregistrement continue 1,5 s après la fin de la lecture pour couvrir
- * la latence Bluetooth. Le volume du système n'est jamais modifié.
+ * Sequence: the recording starts; 0.25 s later playback begins with 1.5 s of silence
+ * (background noise, and waking up the Bluetooth link), then 1 kHz at −24 dBFS (2 s), 0.5 s of silence,
+ * 1 kHz at −12 dBFS (2 s). The recording continues 1.5 s after the end of playback to cover
+ * the Bluetooth latency. The system volume is never changed.
  */
 class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
     private val main = Handler(Looper.getMainLooper())
 
-    /** Test en cours ; lu et écrit sur le thread principal. */
+    /** Test in progress; read and written on the main thread. */
     private var current: Run? = null
 
     private class Run(val listener: MicLinearityRunner.Listener) {
         @Volatile var cancelled = false
         val lock = Any()
-        /** Protégé par [lock] : [stop] peut le couper depuis le thread principal. */
+        /** Guarded by [lock]: [stop] can cut it from the main thread. */
         var track: AudioTrack? = null
     }
 
@@ -64,7 +64,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
         synchronized(run.lock) { releaseTrack(run) }
     }
 
-    // --- Rappels, toujours sur le thread principal, jamais après stop() ---
+    // --- Callbacks, always on the main thread, never after stop() ---
 
     private fun post(run: Run, terminal: Boolean = false, block: MicLinearityRunner.Listener.() -> Unit) {
         main.post {
@@ -77,7 +77,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
     private fun step(run: Run, s: MicLinearityRunner.Step) = post(run) { onStep(s) }
     private fun fail(run: Run, message: String) = post(run, terminal = true) { onError(message) }
 
-    // --- Déroulé, sur le thread de fond ---
+    // --- Sequence, on the background thread ---
 
     private fun execute(run: Run) {
         var record: AudioRecord? = null
@@ -107,7 +107,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
                 run.track = track
             }
 
-            // Enregistrement : avant, pendant et après la lecture.
+            // Recording: before, during and after playback.
             val startDelay = (0.25 * SAMPLE_RATE).toInt()
             val tailAfter = (1.5 * SAMPLE_RATE).toInt()
             val maxTotal = startDelay + played.size + tailAfter + SAMPLE_RATE
@@ -145,8 +145,8 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
                 recorded += got
 
                 if (playStart < 0 && recorded >= startDelay) {
-                    // Borne basse de l'instant de lecture dans l'enregistrement (des échantillons peuvent
-                    // encore attendre dans le tampon du micro) : l'analyse cherche la latence au-delà.
+                    // Lower bound of the playback instant in the recording (samples may
+                    // still be waiting in the microphone buffer): the analysis searches the latency beyond it.
                     playStart = recorded
                     synchronized(run.lock) { run.track?.play() }
                 }
@@ -175,7 +175,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
             step(run, MicLinearityRunner.Step.ANALYSING)
             val samples = DoubleArray(recorded) { rec[it].toDouble() }
-            if (BuildConfig.DEBUG) saveWav(samples) // D29 : pas d'enregistrement brut en version publiée
+            if (BuildConfig.DEBUG) saveWav(samples) // D29: no raw recording in the release version
             val a = ToneLinearity.analyse(samples, schedule, playStart)
             val outName = deviceName ?: fallbackOutputName(am)
             val result = MicLinearityResult(
@@ -206,8 +206,8 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
 
     private class Capture(val record: AudioRecord, val sourceName: String, val isFloat: Boolean)
 
-    /** UNPROCESSED si le téléphone le déclare, sinon VOICE_RECOGNITION ; flottant si possible, sinon 16 bits. */
-    @SuppressLint("MissingPermission") // permission vérifiée dans execute()
+    /** UNPROCESSED if the phone declares it, otherwise VOICE_RECOGNITION; float if possible, otherwise 16 bits. */
+    @SuppressLint("MissingPermission") // permission checked in execute()
     private fun openCapture(unprocessedSupported: Boolean): Capture? {
         val sources = buildList {
             if (unprocessedSupported) add(MediaRecorder.AudioSource.UNPROCESSED to "UNPROCESSED")
@@ -238,7 +238,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
         return null
     }
 
-    /** Crée et désactive AGC, réduction de bruit et annulation d'écho s'ils existent sur la session. */
+    /** Creates and disables AGC, noise suppression and echo cancellation if they exist on the session. */
     private fun disableEffects(sessionId: Int, keep: MutableList<AudioEffect>): List<String> {
         val names = mutableListOf<String>()
         fun tryDisable(name: String, available: Boolean, create: () -> AudioEffect?) {
@@ -255,7 +255,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
         return names
     }
 
-    // --- Lecture ---
+    // --- Playback ---
 
     private fun openTrack(): AudioTrack {
         val min = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT)
@@ -276,7 +276,7 @@ class MicLinearityTester(private val context: Context) : MicLinearityRunner {
             .also { check(it.state == AudioTrack.STATE_INITIALIZED) { "sortie audio indisponible" } }
     }
 
-    /** Coupe le son tout de suite ; appeler sous run.lock. */
+    /** Cuts the sound right away; call under run.lock. */
     private fun releaseTrack(run: Run) {
         val t = run.track ?: return
         run.track = null

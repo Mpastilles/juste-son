@@ -6,7 +6,7 @@ import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-/** Écriture d'un WAV mono en flottant 32 bits (format 3), pour l'analyse hors ligne. */
+/** Writing of a mono 32-bit float WAV (format 3), for offline analysis. */
 internal object WavFile {
     fun writeFloatMono(file: File, samples: DoubleArray, sampleRate: Int) {
         val dataBytes = samples.size * 4

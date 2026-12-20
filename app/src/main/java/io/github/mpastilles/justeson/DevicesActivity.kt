@@ -22,7 +22,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.screen
 
-/** « Mes appareils » : tous les appareils connus, avec leur catégorie, leur profil actif et leur état (US-12). */
+/** "My devices": all known devices, with their category, their active profile and their state (US-12). */
 class DevicesActivity : LocalizedActivity() {
     private lateinit var list: LinearLayout
     private lateinit var emptyView: TextView
@@ -61,7 +61,7 @@ class DevicesActivity : LocalizedActivity() {
         if (requestCode == REQ_BT) {
             refresh()
             DeviceActions.requestRefresh(this)
-            // Le moteur fusionne l'entrée à adresse masquée dans l'appareil réel : liste relue une fois fait.
+            // The engine merges the masked-address entry into the real device: list read again once done.
             window.decorView.postDelayed({ if (!isFinishing && !isDestroyed) refresh() }, 1_500)
         }
     }
@@ -88,9 +88,9 @@ class DevicesActivity : LocalizedActivity() {
             val state = getString(if (d.enabled) R.string.dev_state_on else R.string.dev_state_off)
             val profile = d.activeProfile?.name ?: getString(R.string.dev_no_profile)
             box.addView(label(size = 14f).apply { text = getString(R.string.dev_row_info, cat, state, profile) })
-            // Courbe d’égalisation du profil actif (sprint 6)
+            // EQ curve of the active profile (sprint 6)
             d.activeProfile?.let { ap -> box.addView(io.github.mpastilles.justeson.ui.MiniCurveView(this).apply { setCorrection(ap.correction) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
-            // Puces d'état : toujours un texte, jamais la couleur seule
+            // State chips: always a text, never colour alone
             val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             if (d.category == null) chips.addView(chip(getString(R.string.dev_new_badge), ChipKind.ACCENT))
             if (d.key == current) chips.addView(chip(getString(R.string.dev_current_badge), ChipKind.OK),

@@ -14,7 +14,7 @@ class RoomAnalysisTest {
 
     @Test
     fun moyenneEnEnergiePondereeEtEcartType() {
-        // Deux points identiques sauf −6 dB entre 100 et 200 Hz sur le second.
+        // Two identical points except −6 dB between 100 and 200 Hz on the second.
         val a = curve { 0.0 }
         val b = curve { if (it in 100.0..200.0) -6.0 else 0.0 }
         val r = RoomAnalysis.analyse(listOf(a, b), target = TargetCurve.FLAT)
@@ -22,7 +22,7 @@ class RoomAnalysisTest {
         assertEquals(10 * log10((1 + FrequencyResponse.dbToPower(-6.0)) / 2), r.averageDb[i], 1e-6)
         assertEquals(3.0, r.stdDevDb[i], 1e-6)
         assertEquals(0.0, r.stdDevDb[idx(1_000.0)], 1e-9)
-        // Mode voiture : conducteur pondéré 2, passager 1.
+        // Car mode: driver weighted 2, passenger 1.
         val w = RoomAnalysis.analyse(listOf(a, b), listOf(2.0, 1.0), TargetCurve.CAR)
         assertEquals(10 * log10((2 + FrequencyResponse.dbToPower(-6.0)) / 3), w.averageDb[i], 1e-6)
         assertEquals(TargetCurves.car(grid).normalized().db[i], w.targetDb[i], 1e-9)
@@ -44,20 +44,20 @@ class RoomAnalysisTest {
         assertTrue(d.rmsErrorAfterDb < d.rmsErrorBeforeDb / 2, "RMS ${d.rmsErrorBeforeDb} → ${d.rmsErrorAfterDb}")
         assertTrue(d.profile.filters.size <= 12)
         assertTrue(d.profile.filters.all { it.gainDb in -12.0..6.0 })
-        // Correction = filtres seuls ; résultat attendu = moyenne + correction.
+        // Correction = filters alone; expected result = average + correction.
         for (i in grid.indices) {
             assertEquals(d.profile.filtersResponseDb(grid[i]), r.correctionDb[i], 1e-9)
             assertEquals(r.averageDb[i] + r.correctionDb[i], r.predictedDb[i], 1e-9)
         }
-        assertTrue(abs(r.correctionDb[idx(120.0)]) > 4.0) // le mode est coupé
+        assertTrue(abs(r.correctionDb[idx(120.0)]) > 4.0) // the mode is cut
         assertTrue(r.profile.toEqualizerApo().startsWith("Preamp: "))
-        // Hors de la bande 40 Hz–5 kHz (micro non calibré), pas de correction visée.
+        // Outside the 40 Hz–5 kHz band (uncalibrated microphone), no correction aimed.
         assertEquals(0.0, d.desiredDb[idx(10_000.0)], 1e-9)
     }
 
     @Test
     fun pasDeCorrectionLaOuLesPointsDivergent() {
-        // Creux de −15 dB à 80 Hz sur un point seulement : écart-type > 6 dB.
+        // −15 dB dip at 80 Hz on one point only: standard deviation > 6 dB.
         val a = curve { 0.0 }
         val b = curve { if (it in 70.0..90.0) -15.0 else 0.0 }
         val r = RoomAnalysis.analyse(listOf(a, b, a, b), target = TargetCurve.FLAT)

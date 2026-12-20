@@ -8,66 +8,66 @@ import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.measure.WeightedPoint
 
 /*
- * Contrat du sprint 3 (appliquer et régler la correction), partagé entre l'interface et le moteur.
- * Une seule correction enregistrée au sprint 3 ; les profils par appareil viennent au sprint 4.
+ * Sprint 3 contract (applying and tuning the correction), shared between the interface and the engine.
+ * A single correction saved in sprint 3; profiles per device come in sprint 4.
  */
 
-/** La correction enregistrée : profil (calculé ou édité), réglages et courbes pour l'affichage. */
+/** The saved correction: profile (computed or edited), settings and curves for display. */
 data class Correction(
-    /** Filtres et préampli. Après édition manuelle, c'est le profil édité. */
+    /** Filters and preamp. After manual editing, it is the edited profile. */
     val profile: EqProfile,
-    /** Intensité 0..1 (curseur 0–100 %). */
+    /** Intensity 0..1 (0–100 % slider). */
     val intensity: Double = 1.0,
-    /** Correction appliquée à tout le son du téléphone. */
+    /** Correction applied to all the phone's sound. */
     val active: Boolean = true,
     val target: TargetKind,
     val mode: MeasureMode,
-    /** Courbes de la mesure d'origine, sur la même grille (1/48 d'octave). */
+    /** Curves of the original measurement, on the same grid (1/48 octave). */
     val freqsHz: DoubleArray,
-    /** Moyenne mesurée sans correction, lissée 1/6 d'octave, normalisée. */
+    /** Average measured without correction, smoothed 1/6 octave, normalized. */
     val measuredDb: DoubleArray,
     val targetDb: DoubleArray,
     val correctionLowHz: Double,
     val correctionHighHz: Double,
-    /** Écart à la cible avant correction (dB rms dans la bande corrigée), mesure d'origine. */
+    /** Deviation from the target before correction (dB rms in the corrected band), original measurement. */
     val rmsErrorBeforeDb: Double,
-    /** Profil modifié à la main après le calcul. */
+    /** Profile modified by hand after the calculation. */
     val edited: Boolean = false,
-    /** Sortie audio mesurée (nom Bluetooth), ou null. */
+    /** Measured audio output (Bluetooth name), or null. */
     val outputName: String?,
     val createdAtMs: Long,
-    /** Ajout sprint 3 (interface) : profil issu du calcul, pour « Rétablir le calcul d'origine ». null = ancien fichier. */
+    /** Added in sprint 3 (interface): profile from the calculation, for "Restore the original calculation". null = old file. */
     val originalProfile: EqProfile? = null,
-    /** Ajout sprint 3 (interface) : nombre de points de la mesure d'origine (0 = inconnu), repris par la vérification. */
+    /** Added in sprint 3 (interface): number of points of the original measurement (0 = unknown), reused by the verification. */
     val pointCount: Int = 0,
     /**
-     * Ajout sprint 7 (D35) : courbe d'entrée exacte du calcul, sur [freqsHz], pour recalculer vers une autre
-     * cible ([CorrectionRetarget]). Pièce / voiture : moyenne lissée pour la correction (1/12 d'octave sous
-     * 300 Hz, 1/3 au-dessus), normalisée. Import : mesure non lissée (0 dB à 1 kHz). null = ancien fichier.
+     * Added in sprint 7 (D35): exact input curve of the calculation, on [freqsHz], to recalculate towards another
+     * target ([CorrectionRetarget]). Room / car: average smoothed for the correction (1/12 octave below
+     * 300 Hz, 1/3 above), normalized. Import: unsmoothed measurement (0 dB at 1 kHz). null = old file.
      */
     val designInputDb: DoubleArray? = null,
-    /** Ajout sprint 7 (D35) : écart-type entre points (pièce / voiture), sur [freqsHz] ; null = inconnu. */
+    /** Added in sprint 7 (D35): standard deviation between points (room / car), on [freqsHz]; null = unknown. */
     val stdDevDb: DoubleArray? = null,
     /**
-     * Ajout sprint 7 : bande donnée au calcul (pièce / voiture), avant la coupure basse : bande de base ∩ bandes
-     * fiables des points ([io.github.mpastilles.justeson.measure.RoomResult.reliableLowHz]). Reprise par
-     * [CorrectionRetarget] pour qu'un changement de cible ne rouvre pas une bande où la mesure était noyée dans
-     * le bruit. null = inconnue (ancien fichier, import, démo) : bande de base, comme avant.
+     * Added in sprint 7: band given to the calculation (room / car), before the low cutoff: base band ∩ reliable
+     * bands of the points ([io.github.mpastilles.justeson.measure.RoomResult.reliableLowHz]). Reused by
+     * [CorrectionRetarget] so that a change of target does not reopen a band where the measurement was buried in
+     * noise. null = unknown (old file, import, demo): base band, as before.
      */
     val reliableLowHz: Double? = null,
     val reliableHighHz: Double? = null,
-    /** Ajout sprint 7 : mesure faite micro calibré (pièce / voiture). null = ancien fichier (déduit de la bande). */
+    /** Added in sprint 7: measurement made with a calibrated microphone (room / car). null = old file (deduced from the band). */
     val micCalibrated: Boolean? = null,
     /**
-     * Ajout sprint 7 : niveau de référence de la mesure d'origine, médiane des niveaux bruts des points
-     * ([io.github.mpastilles.justeson.measure.RoomResult.referenceLevelDb], dB, avant normalisation). Sert au
-     * contrôle de volume de la vérification ([VolumeCheck]). null = inconnu (ancien fichier, import, démo) :
-     * pas de contrôle.
+     * Added in sprint 7: reference level of the original measurement, median of the raw levels of the points
+     * ([io.github.mpastilles.justeson.measure.RoomResult.referenceLevelDb], dB, before normalization). Used for the
+     * volume check of the verification ([VolumeCheck]). null = unknown (old file, import, demo):
+     * no check.
      */
     val referenceLevelDb: Double? = null,
 )
 
-/** Enregistrement de la correction (fichier privé de l'app). Implémentation : interface. */
+/** Saving of the correction (private file of the app). Implementation: interface. */
 interface CorrectionStore {
     fun load(): Correction?
     fun save(correction: Correction)
@@ -75,50 +75,50 @@ interface CorrectionStore {
 }
 
 /**
- * Application de la correction à tout le son (DynamicsProcessing sur la session 0).
- * Implémentation : moteur acoustique, dans `eq/EqEngine` (remplace l'EQ de test du sprint 1).
- * À appeler sur le thread principal.
+ * Application of the correction to all sound (DynamicsProcessing on session 0).
+ * Implementation: acoustic engine, in `eq/EqEngine` (replaces the test EQ of sprint 1).
+ * To be called on the main thread.
  */
 interface CorrectionPlayer {
-    /** Applique [settings] (null = aucune correction). Met à jour l'effet en place, sans coupure. */
+    /** Applies [settings] (null = no correction). Updates the effect in place, without interruption. */
     fun apply(settings: DpEqSettings?)
 
     /**
-     * Contourne la correction sans la perdre : bouton avant / après, et pendant toute mesure
-     * d'étalonnage (la mesure doit voir l'enceinte sans correction). La mesure de vérification,
-     * elle, se fait correction active.
+     * Bypasses the correction without losing it: before / after button, and during every calibration
+     * measurement (the measurement must see the speaker without correction). The verification
+     * measurement, for its part, is made with the correction active.
      */
     fun setBypass(bypass: Boolean)
 
     val bypassed: Boolean
 }
 
-/** Résultat de la mesure de vérification (correction active) comparé à la mesure d'origine. */
+/** Result of the verification measurement (correction active) compared with the original measurement. */
 data class VerificationResult(
     val freqsHz: DoubleArray,
-    /** Moyenne mesurée correction active, lissée 1/6 d'octave, normalisée. */
+    /** Average measured with the correction active, smoothed 1/6 octave, normalized. */
     val correctedDb: DoubleArray,
-    /** Courbes de la mesure d'origine, pour superposer avant / cible / après. */
+    /** Curves of the original measurement, to overlay before / target / after. */
     val originalDb: DoubleArray,
     val targetDb: DoubleArray,
-    /** Écart à la cible dans la bande corrigée (dB rms) : mesure d'origine, attendu, mesuré corrigé. */
+    /** Deviation from the target in the corrected band (dB rms): original measurement, expected, measured corrected. */
     val rmsErrorBeforeDb: Double,
     val rmsErrorPredictedDb: Double,
     val rmsErrorAfterDb: Double,
-    /** Vrai si la vérification est plus proche de la cible que la mesure d'origine. */
+    /** True if the verification is closer to the target than the original measurement. */
     val improved: Boolean,
-    /** Explication en français, prête à afficher. */
+    /** Explanation in French, ready to display. */
     val message: String,
     /**
-     * Ajout sprint 7 : écart de volume de la vérification à la mesure d'origine, correction déduite (dB, signé :
-     * > 0 plus fort), voir [VolumeCheck]. NaN = pas de contrôle (référence ou niveaux inconnus).
-     * [volumeWarning] : |écart| > 3 dB. N'influence aucun autre champ.
+     * Added in sprint 7: volume deviation of the verification from the original measurement, correction removed (dB, signed:
+     * > 0 louder), see [VolumeCheck]. NaN = no check (reference or levels unknown).
+     * [volumeWarning]: |deviation| > 3 dB. Influences no other field.
      */
     val volumeDeviationDb: Double = Double.NaN,
     val volumeWarning: Boolean = false,
 )
 
-/** Analyse de la mesure de vérification. Implémentation : moteur acoustique. */
+/** Analysis of the verification measurement. Implementation: acoustic engine. */
 interface VerificationAnalyzer {
     fun verify(correction: Correction, points: List<WeightedPoint>): VerificationResult
 }

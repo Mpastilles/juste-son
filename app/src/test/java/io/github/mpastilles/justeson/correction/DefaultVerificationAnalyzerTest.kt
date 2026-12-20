@@ -21,7 +21,7 @@ class DefaultVerificationAnalyzerTest {
     private val mapper = DynamicsProcessingMapper()
     private val analyzer = DefaultVerificationAnalyzer(mapper)
 
-    /** Deux positions d'une enceinte simulée, avec des modes de pièce. */
+    /** Two positions of a simulated speaker, with room modes. */
     private val speaker = listOf(
         listOf(EqFilter(FilterType.PEAKING, 55.0, 8.0, 5.0), EqFilter(FilterType.PEAKING, 160.0, -5.0, 3.0), EqFilter(FilterType.PEAKING, 2_500.0, 3.0, 1.0)),
         listOf(EqFilter(FilterType.PEAKING, 57.0, 7.0, 5.0), EqFilter(FilterType.PEAKING, 170.0, -4.0, 3.0), EqFilter(FilterType.PEAKING, 2_500.0, 3.0, 1.0)),

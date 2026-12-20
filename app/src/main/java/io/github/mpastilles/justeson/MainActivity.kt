@@ -29,7 +29,7 @@ class MainActivity : LocalizedActivity() {
         val (sv, col) = screen()
         val title = label(R.string.app_name, 32f, bold = true)
         col.add(title)
-        // Accès caché (build debug seulement) : écran Résultat avec des données de démonstration.
+        // Hidden access (debug build only): Result screen with demo data.
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             title.setOnLongClickListener {
                 MeasureSession.startDemo()
@@ -38,12 +38,12 @@ class MainActivity : LocalizedActivity() {
             }
         }
         col.add(label(if (BuildConfig.DEBUG) R.string.home_subtitle_dev else R.string.home_subtitle, 14f))
-        // Carte d'état : sortie audio et profil actif
+        // State card: audio output and active profile
         val status = card()
         output = label() as TextView
         status.addView(output)
         col.add(status, 16)
-        // Interrupteur général (sprint 7) : met toute la correction en pause, sans relance.
+        // Main switch (sprint 7): pauses the whole correction, without restart.
         val sw = card()
         mainSwitch = android.widget.Switch(this).apply {
             setText(R.string.home_switch)
@@ -52,7 +52,7 @@ class MainActivity : LocalizedActivity() {
                 if (syncing) return@setOnCheckedChangeListener
                 if (on) io.github.mpastilles.justeson.eq.EqService.resume(this@MainActivity)
                 else io.github.mpastilles.justeson.eq.EqService.shutdown(this@MainActivity)
-                // Le service applique la pause de façon asynchrone : on rafraîchit après un court délai.
+                // The service applies the pause asynchronously: refresh after a short delay.
                 output.postDelayed({ refreshState() }, 400)
                 refreshState(paused = !on)
             }
@@ -61,12 +61,12 @@ class MainActivity : LocalizedActivity() {
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
         col.add(sw, 8)
-        // Une seule action principale
+        // A single main action
         col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 16)
         col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
         col.add(button(R.string.home_import) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
         col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 8)
-        // D32 : « Tests techniques » seulement en version de développement.
+        // D32: "Technical tests" only in the development version.
         if (BuildConfig.DEBUG) {
             col.add(label(R.string.home_tests, 18f, bold = true), 24)
             col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { it.asTextButton() }, 0)
@@ -79,10 +79,10 @@ class MainActivity : LocalizedActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Noms par défaut du haut-parleur et de la sortie filaire dans la langue actuelle (si elle a changé).
+        // Default names of the speaker and the wired output in the current language (if it changed).
         io.github.mpastilles.justeson.devices.DeviceActions.ensureBuiltins(this)
-        // La bascule tourne en permanence dès que l’app a été ouverte (un appareil connecté plus tard est
-        // pris en charge), sauf si l’interrupteur général est en pause : start() ne fait alors rien.
+        // Switching runs permanently once the app has been opened (a device connected later is
+        // handled), unless the main switch is paused: start() then does nothing.
         runCatching { io.github.mpastilles.justeson.eq.EqService.start(this) }
         refreshState()
     }

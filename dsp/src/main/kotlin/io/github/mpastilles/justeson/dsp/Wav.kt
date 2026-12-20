@@ -5,14 +5,14 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
-/** Contenu d'un fichier WAV : premier canal en flottants (−1 à 1), fréquence et commentaire (ICMT). */
+/** Content of a WAV file: first channel as floats (−1 to 1), sample rate and comment (ICMT). */
 class WavData(val samples: DoubleArray, val sampleRate: Int, val comment: String? = null)
 
 /**
- * Lecture et écriture de fichiers WAV, en Kotlin pur.
- * Lecture : PCM 8, 16, 24 et 32 bits, flottant 32 et 64 bits, WAVE_FORMAT_EXTENSIBLE ; seul le
- * premier canal est gardé. Écriture : PCM 16 bits mono, avec un commentaire optionnel dans un bloc
- * LIST/INFO/ICMT (lisible par Audacity, ffprobe…), qui porte le plan de mesure.
+ * Reading and writing of WAV files, in pure Kotlin.
+ * Reading: PCM 8, 16, 24 and 32 bits, float 32 and 64 bits, WAVE_FORMAT_EXTENSIBLE; only the
+ * first channel is kept. Writing: PCM 16-bit mono, with an optional comment in a
+ * LIST/INFO/ICMT chunk (readable by Audacity, ffprobe…), which carries the measurement plan.
  */
 object Wav {
 
@@ -76,10 +76,10 @@ object Wav {
         return WavData(out, sampleRate, comment)
     }
 
-    /** WAV PCM 16 bits mono ; les valeurs hors de −1..1 sont écrêtées. */
+    /** PCM 16-bit mono WAV; values outside −1..1 are clipped. */
     fun encodePcm16Mono(samples: DoubleArray, sampleRate: Int, comment: String? = null): ByteArray {
         val text = comment?.toByteArray(Charsets.UTF_8)
-        val textLen = if (text == null) 0 else text.size + 1 // zéro final
+        val textLen = if (text == null) 0 else text.size + 1 // final zero
         val textPadded = textLen + (textLen and 1)
         val listSize = if (text == null) 0 else 4 + 8 + textPadded
         val dataBytes = samples.size * 2

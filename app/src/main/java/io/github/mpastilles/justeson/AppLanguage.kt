@@ -11,23 +11,23 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * Choix de la langue de l'application : « langue du système » (défaut), français ou anglais.
+ * Choice of the application's language: "system language" (default), French or English.
  *
- * - Android 13+ (API 33) : la source de vérité est le [LocaleManager] du système (réglable aussi dans
- *   Paramètres › Langues de l'app) ; le système recrée lui-même les écrans. Rien n'est enregistré ici.
- * - Android 9–12 (API 28–32) : le choix est enregistré dans des préférences et appliqué en enveloppant
- *   le contexte ([wrap]) dans [LocalizedActivity], [JusteSonApp] et EqService.
+ * - Android 13+ (API 33): the source of truth is the system's [LocaleManager] (also settable in
+ *   Settings › App languages); the system recreates the screens itself. Nothing is saved here.
+ * - Android 9–12 (API 28–32): the choice is saved in preferences and applied by wrapping
+ *   the context ([wrap]) in [LocalizedActivity], [JusteSonApp] and EqService.
  */
 object AppLanguage {
     private const val PREFS = "language"
     private const val KEY = "tag"
 
-    /** Les trois choix. [tag] vide = langue du système. */
+    /** The three choices. Empty [tag] = system language. */
     enum class Choice(val tag: String) {
         SYSTEM(""), FRENCH("fr"), ENGLISH("en");
 
         companion object {
-            /** Choix correspondant à une étiquette de langue (« fr », « en-GB », « »…) ; inconnue → système. */
+            /** Choice matching a language tag ("fr", "en-GB", ""…); unknown → system. */
             fun fromTag(tag: String?): Choice {
                 val lang = tag?.trim()?.substringBefore('-')?.substringBefore('_')?.lowercase(Locale.ROOT).orEmpty()
                 return entries.firstOrNull { it.tag.isNotEmpty() && it.tag == lang } ?: SYSTEM
@@ -35,10 +35,10 @@ object AppLanguage {
         }
     }
 
-    /** Choix actuellement appliqué. */
+    /** Currently applied choice. */
     fun current(context: Context): Choice = Choice.fromTag(currentTag(context))
 
-    /** Étiquette appliquée à l'app, ou chaîne vide si l'app suit la langue du système. */
+    /** Tag applied to the app, or an empty string if the app follows the system language. */
     fun currentTag(context: Context): String =
         if (Build.VERSION.SDK_INT >= 33) {
             val list = context.getSystemService(LocaleManager::class.java).applicationLocales
@@ -47,7 +47,7 @@ object AppLanguage {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
         }
 
-    /** Applique le choix. API 33+ : le système recrée les activités ; API 28–32 : à l'appelant de les relancer. */
+    /** Applies the choice. API 33+: the system recreates the activities; API 28–32: up to the caller to restart them. */
     fun set(context: Context, choice: Choice) {
         if (Build.VERSION.SDK_INT >= 33) {
             context.getSystemService(LocaleManager::class.java).applicationLocales =
@@ -57,7 +57,7 @@ object AppLanguage {
         }
     }
 
-    /** Enveloppe le contexte avec la langue choisie (API 28–32 seulement ; inchangé sur 33+ ou en « système »). */
+    /** Wraps the context with the chosen language (API 28–32 only; unchanged on 33+ or with "system"). */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
         val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "").orEmpty()
@@ -70,8 +70,8 @@ object AppLanguage {
     }
 
     /**
-     * Après un changement sur API 28–32 : relance proprement l'accueil (pile vidée) puis rouvre les Réglages,
-     * pour que tous les écrans soient dans la nouvelle langue. Sur API 33+ le système s'en charge.
+     * After a change on API 28–32: cleanly restarts the home screen (cleared stack) then reopens Settings,
+     * so that every screen is in the new language. On API 33+ the system takes care of it.
      */
     fun restartStack(activity: Activity) {
         if (Build.VERSION.SDK_INT >= 33) return
@@ -82,14 +82,14 @@ object AppLanguage {
     }
 }
 
-/** Classe de base de tous les écrans : applique la langue choisie (API 28–32). */
+/** Base class of every screen: applies the chosen language (API 28–32). */
 open class LocalizedActivity : Activity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
 }
 
-/** Application : enveloppe aussi le contexte global (chaînes lues hors écran, service, notifications). */
+/** Application: also wraps the global context (strings read outside screens, service, notifications). */
 class JusteSonApp : Application() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))

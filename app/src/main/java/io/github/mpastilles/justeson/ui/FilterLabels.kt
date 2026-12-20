@@ -13,7 +13,7 @@ fun FilterType.labelRes(): Int = when (this) {
     FilterType.HIGH_SHELF -> R.string.edit_type_high
 }
 
-/** Liste lisible des filtres, une ligne par filtre. */
+/** Readable list of the filters, one line per filter. */
 fun Context.describeFilters(filters: List<EqFilter>): String {
     val l = Locale.getDefault()
     if (filters.isEmpty()) return getString(R.string.none)

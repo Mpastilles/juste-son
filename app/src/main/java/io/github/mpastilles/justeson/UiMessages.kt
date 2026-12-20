@@ -13,15 +13,15 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Textes affichés qui viennent du moteur de calcul (module dsp, sans ressources Android) : le moteur remonte
- * des cas et des chiffres, ce fichier les écrit dans la langue de l'app ([Context] d'un écran, donc déjà
- * localisé) avec les nombres formatés selon la même langue.
+ * Displayed texts that come from the calculation engine (dsp module, without Android resources): the engine reports
+ * cases and figures, this file writes them in the app's language ([Context] of a screen, hence already
+ * localized) with numbers formatted in the same language.
  */
 object UiMessages {
 
-    // --- Point mesuré (PointsActivity) ---
+    // --- Measured point (PointsActivity) ---
 
-    /** Message d'un point à refaire. Sans données structurées (anciens résultats, démo), le texte français du moteur. */
+    /** Message for a point to redo. Without structured data (old results, demo), the engine's French text. */
     fun point(ctx: Context, r: PointResult, l: Locale = Locale.getDefault()): String {
         val a = r.messageArgs ?: return r.message
         return point(ctx, a, l)
@@ -44,23 +44,23 @@ object UiMessages {
         }
     }
 
-    // --- Contrôle de volume (LevelConsistency : avertissements non bloquants) ---
+    // --- Volume check (LevelConsistency: non-blocking warnings) ---
 
-    /** Point plus fort ou plus faible que les autres de [deviationDb] (signé, > 0 : plus fort). */
+    /** Point louder or quieter than the others by [deviationDb] (signed, > 0: louder). */
     fun pointLevel(ctx: Context, deviationDb: Double, l: Locale = Locale.getDefault()): String =
         ctx.getString(if (deviationDb > 0) R.string.point_level_louder else R.string.point_level_quieter, num(l, abs(deviationDb), 1))
 
-    /** Écran de résultat : un point au moins s'écarte de plus de [limitDb] ; [maxDeviationDb] plus grand écart signé. */
+    /** Result screen: at least one point deviates by more than [limitDb]; [maxDeviationDb] largest signed deviation. */
     fun resultLevel(ctx: Context, limitDb: Double, maxDeviationDb: Double, l: Locale = Locale.getDefault()): String =
         ctx.getString(R.string.result_level_warning, num(l, limitDb, 0), signed(l, maxDeviationDb))
 
-    /** Vérification : volume différent de la mesure d'origine de [deviationDb] (signé, correction déduite). */
+    /** Verification: volume different from the original measurement by [deviationDb] (signed, correction removed). */
     fun verificationVolume(ctx: Context, deviationDb: Double, l: Locale = Locale.getDefault()): String =
         ctx.getString(R.string.verif_volume_warning, signed(l, deviationDb))
 
-    // --- Import de fichier (ImportActivity, SettingsActivity) ---
+    // --- File import (ImportActivity, SettingsActivity) ---
 
-    /** Phrase d'un refus ou d'un avertissement d'import. */
+    /** Sentence of an import refusal or warning. */
     fun importIssue(ctx: Context, i: ImportIssue, l: Locale = Locale.getDefault()): String = when (i) {
         is ImportIssue.TooBig -> ctx.getString(R.string.imp_issue_too_big, i.kb, i.maxKb)
         ImportIssue.Empty -> ctx.getString(R.string.imp_issue_empty)
@@ -100,16 +100,16 @@ object UiMessages {
         )
     }
 
-    /** Motif d'un refus d'import ; le texte français brut si la cause n'est pas structurée (erreur de lecture, par exemple). */
+    /** Reason for an import refusal; the raw French text if the cause is not structured (read error, for example). */
     fun importFailure(ctx: Context, f: ImportResult.Failure): String = f.issue?.let { importIssue(ctx, it) } ?: f.message
 
-    /** Avertissements d'un import, dans la langue de l'app. */
+    /** Warnings of an import, in the app's language. */
     fun importWarnings(ctx: Context, r: ImportResult): List<String> =
         if (r.warningIssues.isNotEmpty()) r.warningIssues.map { importIssue(ctx, it) } else r.warnings
 
-    // --- Vérification (VerificationActivity) ---
+    // --- Verification (VerificationActivity) ---
 
-    /** Conclusion de la mesure de vérification : [lo]..[hi] est la bande corrigée. */
+    /** Conclusion of the verification measurement: [lo]..[hi] is the corrected band. */
     fun verification(ctx: Context, r: VerificationResult, lo: Double, hi: Double, l: Locale = Locale.getDefault()): String {
         val band = ctx.getString(R.string.verif_band, verifHz(l, lo), verifHz(l, hi))
         val before = verifDb(l, r.rmsErrorBeforeDb)
@@ -122,22 +122,22 @@ object UiMessages {
         }
     }
 
-    // --- Nombres (même rendu que le texte français du moteur, dans la langue de l'app) ---
+    // --- Numbers (same rendering as the engine's French text, in the app's language) ---
 
-    /** Nombre à [decimals] décimales, avec le vrai signe moins. */
+    /** Number with [decimals] decimals, with the true minus sign. */
     internal fun num(l: Locale, v: Double, decimals: Int): String = String.format(l, "%.${decimals}f", v).replace('-', '−')
 
-    /** Écart signé à une décimale : « +4,2 », « −4,2 » (vrai signe moins). */
+    /** Signed deviation with one decimal: "+4.2", "−4.2" (true minus sign). */
     internal fun signed(l: Locale, v: Double): String = String.format(l, "%+.1f", v).replace('-', '−')
 
-    /** Nombre à une décimale (import : signe « - » ordinaire, comme le texte du moteur). */
+    /** Number with one decimal (import: ordinary "-" sign, like the engine's text). */
     internal fun plain(l: Locale, v: Double): String = String.format(l, "%.1f", v)
 
-    /** Fréquence d'un point mesuré : « 850 Hz », « 1,2 kHz », « ? » si inconnue. */
+    /** Frequency of a measured point: "850 Hz", "1.2 kHz", "?" if unknown. */
     internal fun freq(l: Locale, f: Double): String =
         if (f.isNaN()) "?" else if (f >= 1_000.0) "${num(l, f / 1_000.0, 1)} kHz" else "${f.roundToInt()} Hz"
 
-    /** Fréquence d'un fichier importé : « 20 Hz », « 1,5 kHz ». */
+    /** Frequency of an imported file: "20 Hz", "1.5 kHz". */
     internal fun importHz(l: Locale, f: Double): String =
         if (f >= 1_000.0) String.format(l, "%.1f kHz", f / 1_000.0) else String.format(l, "%.0f Hz", f)
 

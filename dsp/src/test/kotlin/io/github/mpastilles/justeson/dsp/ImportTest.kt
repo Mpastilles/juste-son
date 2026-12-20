@@ -11,13 +11,13 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** Import de fichiers (US-14 à US-16) sur des fichiers d'exemple synthétiques. */
+/** File import (US-14 to US-16) on synthetic sample files. */
 class ImportTest {
 
     private val importer = TextFileImporter()
     private val grid = LogGrid.create()
 
-    /** Courbe d'essai : pente douce + bosse à 3 kHz, niveau absolu 80 dB. */
+    /** Test curve: gentle slope + bump at 3 kHz, absolute level 80 dB. */
     private fun level(f: Double) = 80.0 - 2.0 * log10(f / 1_000.0) + 6.0 / (1.0 + (log10(f / 3_000.0) / 0.1).pow(2))
 
     private fun freqs(n: Int = 200, lo: Double = 20.0, hi: Double = 20_000.0) =
@@ -48,7 +48,7 @@ class ImportTest {
 
     @Test
     fun semicolonDecimalCommaAndExtraColumns() {
-        // En-tête en français, virgule décimale, une colonne de phase AVANT le niveau, colonne en trop.
+        // French header, decimal comma, a phase column BEFORE the level, an extra column.
         val text = "# mesure maison\nFréquence;Phase;SPL;Cohérence\n" +
             freqs().joinToString("\n") { "${fmt(it, 2)};12,5;${fmt(level(it))};0,99".replace('.', ',') }
         assertMatchesLevel(response(importer.import("mesure.txt", text)))
@@ -79,7 +79,7 @@ class ImportTest {
         assertEquals(ImportFormat.FRD, importer.detect("haut-parleur.frd", text))
         val r = importer.import("haut-parleur.frd", text)
         assertMatchesLevel(response(r))
-        // Points sous 20 Hz et au-dessus de 20 kHz ignorés, avec un avertissement.
+        // Points below 20 Hz and above 20 kHz ignored, with a warning.
         assertTrue(r.warnings.any { it.contains("hors de 20 Hz–20 kHz") }, r.warnings.toString())
     }
 
@@ -101,7 +101,7 @@ class ImportTest {
         assertEquals(listOf(FilterType.LOW_SHELF, FilterType.PEAKING, FilterType.HIGH_SHELF, FilterType.PEAKING), p.filters.map { it.type })
         assertEquals(EqFilter(FilterType.PEAKING, 68.0, -4.8, 0.27), p.filters[1])
         assertTrue(r.warnings.any { it.contains("LP") }, r.warnings.toString())
-        // Préampli au moins aussi bas que le gain maximal des filtres (anti-écrêtage).
+        // Preamp at least as low as the maximum gain of the filters (anti-clipping).
         assertTrue(p.preampDb <= minOf(-2.6, -p.filtersResponseDb(grid).max()) + 1e-9)
     }
 
@@ -112,7 +112,7 @@ class ImportTest {
         val maxGain = r.profile.filtersResponseDb(grid).max()
         assertTrue(r.profile.preampDb <= -maxGain + 1e-9, "préampli ${r.profile.preampDb} pour $maxGain dB")
         assertTrue(r.warnings.any { it.contains("préampli", ignoreCase = true) })
-        // « BW Oct 1 » → Q ≈ 1,41.
+        // "BW Oct 1" → Q ≈ 1.41.
         assertEquals(1.414, r.profile.filters[1].q, 0.01)
     }
 
@@ -125,7 +125,7 @@ class ImportTest {
         assertEquals(-1.378, r.sensitivityDb!!, 1e-9)
         assertEquals(0.0, r.response.valueAt(1_000.0), 1e-9)
         assertEquals(2.0, r.response.valueAt(15_000.0), 1e-9)
-        // Sans ligne de sensibilité, l'extension .cal suffit.
+        // Without a sensitivity line, the .cal extension is enough.
         assertEquals(ImportFormat.MIC_CALIBRATION, importer.detect("micro.cal", text.substringAfter('\n')))
     }
 
@@ -145,13 +145,13 @@ class ImportTest {
 
     @Test
     fun refusalsAndWarningsCarryTheirCauseForTranslation() {
-        // Chaque refus porte sa cause structurée, et son texte français par défaut est celui du message.
+        // Each refusal carries its structured cause, and its default French text is that of the message.
         val failure = assertIs<ImportResult.Failure>(importer.import("vide.csv", "  \n"))
         assertEquals(ImportIssue.Empty, failure.issue)
         assertEquals(failure.issue!!.french, failure.message)
         val tooFew = assertIs<ImportResult.Failure>(importer.import("court.csv", "100,1\n1000,2\n5000,3", ImportFormat.FREQUENCY_RESPONSE))
         assertEquals(ImportIssue.TooFewPoints(3, TextFileImporter.MIN_POINTS), tooFew.issue)
-        // Avertissements : mêmes données structurées que les textes français.
+        // Warnings: same structured data as the French texts.
         val pts = freqs(100, 100.0, 10_000.0)
         val r = importer.import("partiel.csv", pts.joinToString("\n") { "$it,${20 * log10(it / 1_000.0)}" })
         assertEquals(r.warnings, r.warningIssues.map { it.french })
@@ -161,7 +161,7 @@ class ImportTest {
 
     @Test
     fun partialRangeIsHeldNotExtrapolated() {
-        // Données de 100 Hz à 10 kHz, pente forte : le niveau est maintenu aux bords, pas prolongé.
+        // Data from 100 Hz to 10 kHz, steep slope: the level is held at the edges, not extended.
         val pts = freqs(100, 100.0, 10_000.0)
         val r = importer.import("partiel.csv", pts.joinToString("\n") { "$it,${20 * log10(it / 1_000.0)}" })
         val resp = response(r)
@@ -172,11 +172,11 @@ class ImportTest {
 
     @Test
     fun resamplingInterpolatesInLogFrequencyAndAveragesDenseData() {
-        // Points espacés : linéaire en log f entre deux points (6 dB par octave ici → 1 dB à mi-chemin de 2 dB).
+        // Spaced points: linear in log f between two points (6 dB per octave here → 1 dB halfway from 2 dB).
         val sparse = freqs(30).joinToString("\n") { "$it,${6.0 * kotlin.math.log2(it / 1_000.0)}" }
         val r = response(importer.import("s.csv", sparse))
         for (i in r.freqs.indices) assertEquals(6.0 * kotlin.math.log2(r.freqs[i] / 1_000.0), r.db[i], 1e-6)
-        // Données denses à pas linéaire (export REW) avec une alternance ±3 dB : la moyenne l'efface dans l'aigu.
+        // Dense data with linear steps (REW export) alternating ±3 dB: the average erases it in the treble.
         val dense = (20..20_000 step 2).joinToString("\n") { f -> "$f,${if ((f / 2) % 2 == 0) 3.0 else -3.0}" }
         val d = response(importer.import("d.csv", dense))
         val hi = d.freqs.indices.filter { d.freqs[it] > 5_000.0 }

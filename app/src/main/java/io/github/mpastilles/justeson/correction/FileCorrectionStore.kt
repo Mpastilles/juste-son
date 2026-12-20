@@ -4,7 +4,7 @@ package io.github.mpastilles.justeson.correction
 import android.content.Context
 import java.io.File
 
-/** Enregistrement de la correction dans un fichier privé de l'app. Un fichier corrompu est ignoré (load → null). */
+/** Saving of the correction in a private file of the app. A corrupted file is ignored (load → null). */
 class FileCorrectionStore(private val file: File) : CorrectionStore {
 
     override fun load(): Correction? {
@@ -12,7 +12,7 @@ class FileCorrectionStore(private val file: File) : CorrectionStore {
         return try { CorrectionCodec.decode(file.readText(Charsets.UTF_8)) } catch (e: Exception) { null }
     }
 
-    /** Écrit d'abord dans un fichier temporaire puis le renomme : jamais de fichier à moitié écrit. */
+    /** Writes to a temporary file first then renames it: never a half-written file. */
     override fun save(correction: Correction) {
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(CorrectionCodec.encode(correction), Charsets.UTF_8)

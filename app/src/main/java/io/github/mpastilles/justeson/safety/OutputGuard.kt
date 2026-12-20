@@ -12,14 +12,14 @@ import android.media.AudioManager
 import android.os.Build
 import io.github.mpastilles.justeson.R
 
-/** Refus de jouer un son de test sur un casque ou des écouteurs (US-03). */
+/** Refusal to play a test sound on headphones or earbuds (US-03). */
 object OutputGuard {
     enum class Decision {
-        /** Sortie compatible (haut-parleur, enceinte…). */
+        /** Compatible output (speaker, loudspeaker…). */
         ALLOWED,
-        /** Casque / écouteurs : on ne joue pas. */
+        /** Headphones / earbuds: nothing is played. */
         BLOCKED_HEADPHONES,
-        /** Bluetooth A2DP dont on ne peut pas vérifier la classe (permission refusée, appareil inconnu) : on laisse passer avec un avertissement. */
+        /** Bluetooth A2DP whose class cannot be checked (permission refused, unknown device): allowed with a warning. */
         ALLOWED_UNVERIFIED,
     }
 
@@ -42,7 +42,7 @@ object OutputGuard {
     fun isHeadsetClass(deviceClass: Int): Boolean = deviceClass in HEADSET_CLASSES
 
     /**
-     * Fonction pure. [type] = AudioDeviceInfo.TYPE_*, [btDeviceClass] = BluetoothClass.Device.* ou null si inconnue.
+     * Pure function. [type] = AudioDeviceInfo.TYPE_*, [btDeviceClass] = BluetoothClass.Device.* or null if unknown.
      */
     fun decide(type: Int, btDeviceClass: Int?): Decision = when {
         isHeadsetType(type) -> Decision.BLOCKED_HEADPHONES
@@ -55,14 +55,14 @@ object OutputGuard {
         else -> Decision.ALLOWED
     }
 
-    /** Sortie média courante, décrite pour l'interface. */
+    /** Current media output, described for the interface. */
     data class OutputInfo(
         val name: String,
         val type: Int,
         val typeLabelRes: Int,
         val decision: Decision,
         val btPermissionMissing: Boolean,
-        /** Adresse de la sortie (Bluetooth : adresse matérielle ; sinon vide ou propre au système). */
+        /** Address of the output (Bluetooth: hardware address; otherwise empty or system-specific). */
         val address: String = "",
     ) {
         val label: String get() = name

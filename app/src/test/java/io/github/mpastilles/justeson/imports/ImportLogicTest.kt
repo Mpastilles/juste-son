@@ -44,7 +44,7 @@ class ImportLogicTest {
         assertEquals(DeviceCategory.EARBUDS, ImportLogic.categoryForTarget(HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS))
         assertEquals(DeviceCategory.HEADPHONES, ImportLogic.categoryForTarget(HeadphoneTarget.HARMAN_OVER_EAR_2018))
         assertEquals(DeviceCategory.HEADPHONES, ImportLogic.categoryForTarget(HeadphoneTarget.DIFFUSE_FIELD))
-        // Une catégorie déjà choisie n'est jamais changée ; sans cible (ParametricEQ) : écouteurs.
+        // A category already chosen is never changed; without a target (ParametricEQ): earbuds.
         assertEquals(DeviceCategory.SPEAKER, ImportLogic.categoryToSave(DeviceCategory.SPEAKER, HeadphoneTarget.HARMAN_IN_EAR_2019))
         assertEquals(DeviceCategory.HEADPHONES, ImportLogic.categoryToSave(null, HeadphoneTarget.HARMAN_OVER_EAR_2018))
         assertEquals(DeviceCategory.EARBUDS, ImportLogic.categoryToSave(null, null))
@@ -62,7 +62,7 @@ class ImportLogicTest {
         assertEquals(c.freqsHz.size, c.measuredDb.size)
         assertEquals(c.freqsHz.size, c.targetDb.size)
         assertEquals(20.0, c.correctionLowHz, 0.5)
-        assertEquals(20000.0, c.correctionHighHz, 150.0) // bords de la grille 1/48 d’octave
+        assertEquals(20000.0, c.correctionHighHz, 150.0) // edges of the 1/48-octave grid
         assertEquals(p, c.originalProfile)
         assertTrue(ImportLogic.isProfileOnly(c))
         assertFalse(ImportLogic.isProfileOnly(c.copy(measuredDb = DoubleArray(c.freqsHz.size) { 1.0 })))

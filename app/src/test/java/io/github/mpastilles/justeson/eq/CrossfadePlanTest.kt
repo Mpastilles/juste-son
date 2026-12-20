@@ -10,7 +10,7 @@ import org.junit.Test
 import kotlin.math.max
 import kotlin.math.min
 
-/** Paliers du fondu entre deux corrections (sprint 4). */
+/** Steps of the fade between two corrections (sprint 4). */
 class CrossfadePlanTest {
     private val cutoffs = listOf(100f, 1_000f, 24_000f)
     private val a = DpEqSettings(-3f, cutoffs.zip(listOf(-6f, 2f, 0f)) { c, g -> DpBand(c, g) })

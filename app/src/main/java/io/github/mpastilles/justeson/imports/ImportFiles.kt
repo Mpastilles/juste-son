@@ -6,7 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 
-/** Choix et lecture d'un fichier par le sélecteur de documents d'Android. */
+/** Choosing and reading a file through Android's document picker. */
 object ImportFiles {
     fun pickIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
         .setType("*/*")
@@ -21,7 +21,7 @@ object ImportFiles {
         return fromProvider ?: uri.lastPathSegment.orEmpty()
     }
 
-    /** Contenu du fichier, ou null s'il dépasse [ImportLogic.MAX_FILE_BYTES]. Lève une exception si illisible. */
+    /** Content of the file, or null if it exceeds [ImportLogic.MAX_FILE_BYTES]. Throws an exception if unreadable. */
     fun readLimited(context: Context, uri: Uri): ByteArray? {
         val max = ImportLogic.MAX_FILE_BYTES
         context.contentResolver.openInputStream(uri)!!.use { input ->

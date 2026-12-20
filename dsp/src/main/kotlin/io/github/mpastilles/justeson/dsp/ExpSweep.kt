@@ -10,11 +10,11 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Sweep sinusoïdal exponentiel (méthode de Farina).
+ * Exponential sine sweep (Farina's method).
  *
- * Valeurs par défaut de la spec : 20 Hz à 20 kHz, 48 kHz, 6 s, fondus de 50 ms,
- * crête à −12 dBFS. L'interface limitera la durée à 3–10 s ; le cœur accepte
- * d'autres valeurs pour les tests.
+ * Default values from the spec: 20 Hz to 20 kHz, 48 kHz, 6 s, 50 ms fades,
+ * peak at −12 dBFS. The interface limits the duration to 3–10 s; the core accepts
+ * other values for tests.
  */
 class ExpSweep(
     val sampleRate: Int = 48_000,
@@ -36,7 +36,7 @@ class ExpSweep(
 
     val length: Int = (durationS * sampleRate).roundToInt()
 
-    /** Fréquence instantanée (Hz) à l'instant [t] en secondes. */
+    /** Instantaneous frequency (Hz) at time [t] in seconds. */
     fun instantaneousFrequency(t: Double): Double =
         startHz * exp(t / durationS * ln(endHz / startHz))
 

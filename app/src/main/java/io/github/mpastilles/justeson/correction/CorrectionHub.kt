@@ -12,59 +12,59 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 
 /**
- * Point d'assemblage de la correction : stockage, moteur, traduction et vérification.
- * Les trois « POINTS D'INTÉGRATION » ci-dessous sont les seuls endroits à brancher sur le moteur acoustique.
+ * Assembly point of the correction: storage, engine, translation and verification.
+ * The three "INTEGRATION POINTS" below are the only places to connect to the acoustic engine.
  */
 object CorrectionHub {
-    // === POINTS D'INTÉGRATION (moteur acoustique) ===
+    // === INTEGRATION POINTS (acoustic engine) ===
 
     /**
-     * Traduction profil → bandes DynamicsProcessing (moteur acoustique), à la fréquence réelle du
-     * mélangeur de sortie : 44,1 kHz en Bluetooth A2DP sur le téléphone de test, 48 kHz sur le
-     * haut-parleur. Une erreur de fréquence décalerait tous les bords de bandes (9 % entre les deux).
+     * Profile → DynamicsProcessing bands translation (acoustic engine), at the actual rate of the
+     * output mixer: 44.1 kHz over Bluetooth A2DP on the test phone, 48 kHz on the
+     * speaker. A rate error would shift all band edges (9 % between the two).
      */
     val mapper: AndroidEqMapper get() = mapperFor(outputSampleRate())
 
     private val mappers = HashMap<Int, AndroidEqMapper>()
 
-    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) { DynamicsProcessingMapper.forOutput(rate) /* FFT de 16384 points à 88,2/96 kHz (sprint 4, moteur) */ }
+    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) { DynamicsProcessingMapper.forOutput(rate) /* 16384-point FFT at 88.2/96 kHz (sprint 4, engine) */ }
 
-    /** Fréquence du mélangeur de la sortie musique actuelle (48 kHz si inconnue). */
+    /** Rate of the mixer of the current music output (48 kHz if unknown). */
     fun outputSampleRate(): Int =
         runCatching { AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC) }.getOrNull()
             ?.takeIf { it in 8_000..192_000 } ?: 48_000
 
-    /** Analyse de la mesure de vérification (moteur acoustique). */
+    /** Analysis of the verification measurement (acoustic engine). */
     val verifier: VerificationAnalyzer get() = DefaultVerificationAnalyzer(mapper)
 
-    /** Application au son (thread principal). */
+    /** Application to the sound (main thread). */
     val player: CorrectionPlayer get() = EqEngine
 
-    // === Fin des points d'intégration ===
+    // === End of the integration points ===
 
     fun store(context: Context): CorrectionStore = FileCorrectionStore.of(context.applicationContext)
 
-    /** Envoie la correction (active) au moteur ; null ou inactive = aucune correction. */
+    /** Sends the correction (active) to the engine; null or inactive = no correction. */
     fun applyNow(c: Correction?) {
         val rate = outputSampleRate()
         Log.i(EqEngine.TAG, "correction : mélangeur à $rate Hz")
         player.apply(if (c != null && c.active) mapperFor(rate).map(c.profile, c.intensity) else null)
     }
 
-    // Réglages en direct (curseur, édition) : la traduction prend ≈ 140 ms sur le téléphone de test,
-    // elle se fait donc hors du thread principal ; seule la dernière demande compte.
+    // Live settings (slider, editing): the translation takes ≈ 140 ms on the test phone,
+    // so it is done off the main thread; only the latest request counts.
     private val worker by lazy { android.os.HandlerThread("JusteSon/map").apply { start() } }
     private val workerHandler by lazy { android.os.Handler(worker.looper) }
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     @Volatile private var pending: Correction? = null
     @Volatile private var pendingSeq = 0
 
-    /** Comme [applyNow], mais calculé en arrière-plan ; les demandes rapprochées sont fusionnées. */
+    /** Like [applyNow], but computed in the background; close requests are merged. */
     fun applyLive(c: Correction) {
         pending = c
         ++pendingSeq
         workerHandler.post {
-            // Traite toujours la demande la plus récente ; rien à faire si elle est déjà traitée.
+            // Always handles the most recent request; nothing to do if it is already handled.
             val target = pendingSeq
             if (target <= computedSeq) return@post
             computedSeq = target
@@ -75,9 +75,9 @@ object CorrectionHub {
     }
     @Volatile private var computedSeq = 0
 
-    /** Démarre (ou rafraîchit) le service qui applique la correction enregistrée. */
+    /** Starts (or refreshes) the service that applies the saved correction. */
     fun startService(context: Context) {
-        if (EqService.isPaused(context)) return  // interrupteur général en pause
+        if (EqService.isPaused(context)) return  // main switch paused
         context.startForegroundService(Intent(context, EqService::class.java).setAction(EqService.ACTION_CORRECTION))
     }
 
@@ -85,22 +85,22 @@ object CorrectionHub {
         context.startService(Intent(context, EqService::class.java).setAction(EqService.ACTION_STOP))
     }
 
-    /** Relance le service si une correction active est enregistrée mais que le moteur ne tourne plus. */
+    /** Restarts the service if an active correction is saved but the engine is no longer running. */
     fun ensureRunning(context: Context, c: Correction?) {
         if (c != null && c.active && !EqEngine.enabled) runCatching { startService(context) }
     }
 
-    // Contournement pendant les mesures : la mesure d'étalonnage voit l'enceinte sans correction,
-    // la mesure de vérification la voit corrigée.
+    // Bypass during measurements: the calibration measurement sees the speaker without correction,
+    // the verification measurement sees it corrected.
     private var bypassBeforeMeasure: Boolean? = null
 
-    /** À appeler avant de jouer un son de mesure. */
+    /** To call before playing a measurement sound. */
     fun beginMeasure(verifying: Boolean) {
         if (bypassBeforeMeasure == null) bypassBeforeMeasure = player.bypassed
         player.setBypass(!verifying)
     }
 
-    /** À appeler quand le son de mesure est terminé ou interrompu (sans effet si rien n'a commencé). */
+    /** To call when the measurement sound is finished or interrupted (no effect if nothing started). */
     fun endMeasure() {
         bypassBeforeMeasure?.let { player.setBypass(it) }
         bypassBeforeMeasure = null

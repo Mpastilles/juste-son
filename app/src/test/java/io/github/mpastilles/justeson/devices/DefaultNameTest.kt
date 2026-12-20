@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Nom par défaut du haut-parleur interne et de la sortie filaire après un changement de langue. */
+/** Default name of the built-in speaker and of the wired output after a language change. */
 class DefaultNameTest {
     private val defaults = setOf("Phone speaker", "Haut-parleur du téléphone")
 
@@ -22,7 +22,7 @@ class DefaultNameTest {
         assertNull(DeviceLogic.relabelDefault("Mon téléphone", defaults, "Phone speaker"))
     }
 
-    /** Une sauvegarde exportée en français se relit, et son nom par défaut sera traduit (ensureBuiltins). */
+    /** A backup exported in French can be read again, and its default name will be translated (ensureBuiltins). */
     @Test fun ancienneSauvegardeEnFrancais() {
         val key = DeviceKey(OutputKind.BUILTIN_SPEAKER, DeviceLogic.BUILTIN_ADDRESS)
         val old = KnownDevice(key, "Haut-parleur du téléphone", DeviceCategory.OTHER, emptyList(), null, false, 1)

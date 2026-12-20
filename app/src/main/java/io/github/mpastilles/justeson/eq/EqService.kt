@@ -38,28 +38,28 @@ import io.github.mpastilles.justeson.devices.OutputWatcher
 import io.github.mpastilles.justeson.dsp.DpEqSettings
 
 /**
- * Service permanent de bascule (sprint 4), au premier plan (type specialUse).
+ * Permanent switching service (sprint 4), in the foreground (specialUse type).
  *
- * - Surveille la sortie musique ([OutputWatcher], sans sondage), choisit le profil de l'appareil
- *   ([DefaultProfileSelector] sur le registre), le traduit à la fréquence du mélangeur de cette
- *   sortie (`CorrectionHub.mapperFor`, hors du thread principal) et l'applique avec un fondu
- *   (en place, sans recréer l'effet : voir [EqEngine.switchOutput]).
- * - Appareil inconnu : aucune correction, enregistré dans le registre (catégorie à choisir ; activé
- *   par défaut en Bluetooth seulement) et notification « Nouvel appareil » qui ouvre DeviceActivity.
- *   La correction du sprint 3 en attente est d'abord rattachée si le nom correspond (`claimLegacy`).
- * - Notification permanente : « Correction : appareil · profil » ou « Aucune correction pour … »,
- *   actions Désactiver (désactive l'appareil courant) et Changer de profil (ouvre DeviceActivity).
- * - Contournement des mesures (`CorrectionHub.beginMeasure/endMeasure`) : géré par [EqEngine], qui
- *   le conserve même si la sortie change pendant la mesure.
- * - Relancé au démarrage du téléphone par `devices/BootReceiver` (exemption BOOT_COMPLETED des
- *   restrictions de démarrage au premier plan, valable pour specialUse jusqu'à Android 15 inclus).
- * - Écran de test du sprint 1 : intent sans action → EQ de test ; ACTION_STOP le quitte et revient à
- *   la bascule si elle était en marche.
+ * - Monitors the music output ([OutputWatcher], without polling), chooses the device's profile
+ *   ([DefaultProfileSelector] on the registry), translates it at the mixer rate of this
+ *   output (`CorrectionHub.mapperFor`, off the main thread) and applies it with a fade
+ *   (in place, without recreating the effect: see [EqEngine.switchOutput]).
+ * - Unknown device: no correction, saved in the registry (category to choose; enabled
+ *   by default for Bluetooth only) and a "New device" notification that opens DeviceActivity.
+ *   The pending sprint 3 correction is attached first if the name matches (`claimLegacy`).
+ * - Permanent notification: "Correction: device · profile" or "No correction for …",
+ *   actions Disable (disables the current device) and Change profile (opens DeviceActivity).
+ * - Bypass during measurements (`CorrectionHub.beginMeasure/endMeasure`): handled by [EqEngine], which
+ *   keeps it even if the output changes during the measurement.
+ * - Restarted at phone boot by `devices/BootReceiver` (BOOT_COMPLETED exemption from the
+ *   foreground start restrictions, valid for specialUse up to Android 15 included).
+ * - Sprint 1 test screen: intent without action → test EQ; ACTION_STOP leaves it and goes back to
+ *   switching if it was running.
  *
- * Journal `JusteSon/EQ` : chaque bascule avec le temps écoulé depuis l'événement de connexion.
+ * Log `JusteSon/EQ`: each switch with the time elapsed since the connection event.
  */
 class EqService : Service() {
-    /** Langue choisie dans l'app (API 28–32) pour les notifications. */
+    /** Language chosen in the app (API 28–32) for the notifications. */
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(io.github.mpastilles.justeson.AppLanguage.wrap(newBase))
     }
@@ -85,15 +85,15 @@ class EqService : Service() {
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
 
-    /** Numéro de la dernière demande de sélection (thread principal) : seules les plus récentes s'appliquent. */
+    /** Number of the latest selection request (main thread): only the most recent ones apply. */
     private var seq = 0
     private var lastOutput: CurrentOutput? = null
-    /** Appareil et réglages actuellement appliqués (thread principal). */
+    /** Device and settings currently applied (main thread). */
     private var appliedKey: DeviceKey? = null
     private var appliedFingerprint: String? = null
     private var appliedOnce = false
 
-    /** Cache de traductions (thread du travailleur) : empreinte → réglages. */
+    /** Translation cache (worker thread): fingerprint → settings. */
     private val mapped = object : LinkedHashMap<String, DpEqSettings>(8, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, DpEqSettings>?) = size > 6
     }
@@ -123,9 +123,9 @@ class EqService : Service() {
                 }
                 return START_STICKY
             }
-            // Intent sans action : écran de test du sprint 1.
+            // Intent without action: sprint 1 test screen.
             intent != null && action == null -> { startTest(); return START_NOT_STICKY }
-            // Démarrage, rafraîchissement (ACTION_REFRESH de l'interface), relance au boot ou par le système.
+            // Start, refresh (ACTION_REFRESH from the interface), restart at boot or by the system.
             else -> {
                 setWanted(this, true)
                 startSwitching()
@@ -143,7 +143,7 @@ class EqService : Service() {
         EqEngine.enableTest()
     }
 
-    /** Passe (ou reste) en bascule automatique et réévalue la sortie tout de suite. */
+    /** Switches to (or stays in) automatic switching and re-evaluates the output right away. */
     private fun startSwitching() {
         if (!startForegroundCompat(switchingNotification())) return
         val wasTest = mode == Mode.TEST
@@ -154,7 +154,7 @@ class EqService : Service() {
         if (w == null) {
             watcher = OutputWatcher(this) { out, eventMs -> onOutput(out, eventMs, force = false) }.also { it.start() }
         } else {
-            // Profil ou registre modifié : on relit tout, même si la sortie est la même.
+            // Profile or registry modified: everything is read again, even if the output is the same.
             onOutput(w.read(), SystemClock.elapsedRealtime(), force = true)
         }
     }
@@ -181,7 +181,7 @@ class EqService : Service() {
 
     private fun registerSessions() {
         if (sessionsRegistered) return
-        // ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION est un broadcast implicite : receiver dynamique obligatoire.
+        // ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION is an implicit broadcast: dynamic receiver required.
         val filter = IntentFilter().apply {
             addAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
             addAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
@@ -199,9 +199,9 @@ class EqService : Service() {
         return Handler(t.looper).also { worker = it }
     }
 
-    // ------------------------------------------------------------------ bascule
+    // ------------------------------------------------------------------ switching
 
-    /** Résultat d'une sélection, calculé hors du thread principal. */
+    /** Result of a selection, computed off the main thread. */
     private class Selection(
         val output: CurrentOutput?,
         val device: KnownDevice?,
@@ -225,19 +225,19 @@ class EqService : Service() {
         }
     }
 
-    /** Thread du travailleur : registre (fichier), découverte, traduction. */
+    /** Worker thread: registry (file), discovery, translation. */
     private fun select(output: CurrentOutput?): Selection {
         if (output == null) return Selection(null, null, null, null, null, false, 0)
         val reg = DeviceHub.registry(this)
         var isNew = false
         synchronized(reg) {
-            // Appareil enregistré sous son adresse masquée (avant l'autorisation Bluetooth) : fusionné dans l'appareil réel.
+            // Device saved under its masked address (before the Bluetooth permission): merged into the real device.
             DeviceLogic.mergeAnonymized(output.key, output.name, reg.all())?.let { m ->
                 m.remove.forEach { reg.remove(it) }
                 reg.save(m.save)
                 Log.i(EqEngine.TAG, "appareil à adresse masquée fusionné : ${output.name} (${m.remove.size} entrée(s))")
             }
-            // Correction du sprint 3 en attente : rattachée à l'enceinte qui porte le nom mesuré.
+            // Pending sprint 3 correction: attached to the speaker that carries the measured name.
             (reg as? FileDeviceRegistry)?.claimLegacy(output.key, output.name)
             if (DefaultProfileSelector.find(output.key, reg) == null) {
                 reg.save(DefaultProfileSelector.newDevice(output, System.currentTimeMillis()))
@@ -259,10 +259,10 @@ class EqService : Service() {
         val key = sel.output?.key
         val keyChanged = !appliedOnce || key != appliedKey
         val same = !keyChanged && sel.fingerprint == appliedFingerprint
-        // Même appareil et mêmes réglages (relecture, nom qui change…) : rien à refaire sur le son.
+        // Same device and same settings (re-read, name that changes…): nothing to redo on the sound.
         if (!same) {
             if (keyChanged) {
-                // Fondu en place ; recréation seulement si demandée (RECREATE_ON_OUTPUT_CHANGE) ET que rien ne joue.
+                // Fade in place; recreation only if requested (RECREATE_ON_OUTPUT_CHANGE) AND nothing is playing.
                 val silent = RECREATE_ON_OUTPUT_CHANGE &&
                     runCatching { !getSystemService(AudioManager::class.java).isMusicActive }.getOrDefault(false)
                 EqEngine.switchOutput(sel.settings, FADE_MS, recreateIfSilent = silent)
@@ -371,7 +371,7 @@ class EqService : Service() {
         notifyManager().notify(id, n)
     }
 
-    /** startForeground protégé : false (et arrêt) si le système refuse (démarrage depuis l'arrière-plan). */
+    /** Protected startForeground: false (and stop) if the system refuses (start from the background). */
     private fun startForegroundCompat(n: Notification, type: Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE): Boolean = try {
         if (Build.VERSION.SDK_INT >= 34) startForeground(NOTIF_ID, n, type) else startForeground(NOTIF_ID, n)
         true
@@ -381,30 +381,30 @@ class EqService : Service() {
         false
     }
 
-    /** État visible de la bascule (pour l'interface). */
+    /** Visible state of the switching (for the interface). */
     data class Status(val output: CurrentOutput?, val device: KnownDevice?, val profile: DeviceProfile?)
 
     companion object {
         const val ACTION_STOP = "io.github.mpastilles.justeson.EQ_STOP"
-        /** Démarre la bascule automatique (et réévalue). Ancien nom conservé pour `CorrectionHub.startService`. */
+        /** Starts automatic switching (and re-evaluates). Old name kept for `CorrectionHub.startService`. */
         const val ACTION_CORRECTION = "io.github.mpastilles.justeson.EQ_CORRECTION"
-        /** Réapplique le profil de la sortie courante (registre modifié). Même valeur que `DeviceActions.ACTION_REFRESH`. */
+        /** Reapplies the profile of the current output (registry modified). Same value as `DeviceActions.ACTION_REFRESH`. */
         const val ACTION_REFRESH = "io.github.mpastilles.justeson.REFRESH"
-        /** Relance au démarrage du téléphone (BootReceiver). */
+        /** Restart at phone boot (BootReceiver). */
         const val ACTION_BOOT = "io.github.mpastilles.justeson.EQ_BOOT"
-        /** Arrête la bascule automatique (plus de relance au démarrage). */
+        /** Stops automatic switching (no more restart at boot). */
         const val ACTION_SHUTDOWN = "io.github.mpastilles.justeson.EQ_SHUTDOWN"
-        /** Bouton « Désactiver » de la notification : désactive l'appareil de l'extra [EXTRA_DEVICE_KEY]. */
+        /** "Disable" button of the notification: disables the device of the extra [EXTRA_DEVICE_KEY]. */
         const val ACTION_DISABLE_DEVICE = "io.github.mpastilles.justeson.EQ_DISABLE_DEVICE"
-        /** Ancien bouton de la notification du sprint 3 : traité comme « désactiver l'appareil courant ». */
+        /** Old button of the sprint 3 notification: handled as "disable the current device". */
         const val ACTION_DISABLE_CORRECTION = ACTION_DISABLE_DEVICE
         const val EXTRA_DEVICE_KEY = "device_key"
 
         const val FADE_MS = 200
         /**
-         * Recréer l'effet session 0 à chaque changement d'appareil (sortie silencieuse seulement).
-         * Désactivé : l'effet suit la musique d'une sortie à l'autre (AOSP, selectOutputForMusicEffects).
-         * À passer à true seulement si `dumpsys media.audio_flinger` montre l'effet resté sur l'ancienne sortie.
+         * Recreate the session 0 effect on each device change (silent output only).
+         * Disabled: the effect follows the music from one output to another (AOSP, selectOutputForMusicEffects).
+         * To set to true only if `dumpsys media.audio_flinger` shows the effect stuck on the old output.
          */
         const val RECREATE_ON_OUTPUT_CHANGE = false
         private const val NOTIF_ID = 1
@@ -415,33 +415,33 @@ class EqService : Service() {
         private const val PREFS = "engine"
         private const val PREF_WANTED = "switching_wanted"
 
-        /** Dernier état appliqué (thread principal). */
+        /** Last applied state (main thread). */
         @Volatile var status: Status = Status(null, null, null)
             private set
 
         /**
-         * Interrupteur général (sprint 7, demande de Mathias) : en pause, aucune correction, pas de
-         * notification, et rien ne relance le service (ouverture de l’app, réglages, démarrage du téléphone).
+         * Main switch (sprint 7, Mathias's request): when paused, no correction, no
+         * notification, and nothing restarts the service (opening the app, settings, phone boot).
          */
         fun isPaused(context: Context): Boolean {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             return prefs.contains(PREF_WANTED) && !prefs.getBoolean(PREF_WANTED, false)
         }
 
-        /** Sort de la pause et relance la bascule automatique. */
+        /** Leaves the pause and restarts automatic switching. */
         fun resume(context: Context) {
             setWanted(context, true)
             start(context)
         }
 
-        /** Démarre (ou rafraîchit) la bascule automatique ; sans effet en pause. */
+        /** Starts (or refreshes) automatic switching; no effect when paused. */
         fun start(context: Context) {
             if (isPaused(context)) return
             runCatching { context.startForegroundService(Intent(context, EqService::class.java).setAction(ACTION_REFRESH)) }
                 .onFailure { Log.w(EqEngine.TAG, "service : démarrage refusé ($it)") }
         }
 
-        /** Arrête la bascule automatique et sa relance au démarrage. */
+        /** Stops automatic switching and its restart at boot. */
         fun shutdown(context: Context) {
             runCatching { context.startService(Intent(context, EqService::class.java).setAction(ACTION_SHUTDOWN)) }
         }
@@ -454,8 +454,8 @@ class EqService : Service() {
         }
 
         /**
-         * Relance au démarrage : si la bascule était en marche, ou (jamais réglée) si au moins un
-         * appareil a une correction active.
+         * Restart at boot: if switching was running, or (never set) if at least one
+         * device has an active correction.
          */
         fun shouldStartAtBoot(context: Context): Boolean {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

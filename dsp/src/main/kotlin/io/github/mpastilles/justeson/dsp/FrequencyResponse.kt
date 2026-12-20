@@ -7,7 +7,7 @@ import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.pow
 
-/** Grille de fréquences logarithmique (1/48 d'octave par défaut, 20 Hz à 20 kHz). */
+/** Logarithmic frequency grid (1/48 octave by default, 20 Hz to 20 kHz). */
 object LogGrid {
     fun create(startHz: Double = 20.0, endHz: Double = 20_000.0, pointsPerOctave: Int = 48): DoubleArray {
         require(startHz > 0 && endHz > startHz && pointsPerOctave > 0)
@@ -16,7 +16,7 @@ object LogGrid {
     }
 }
 
-/** Réponse en fréquence en dB (pondération Z : aucune pondération) sur une grille de fréquences croissantes. */
+/** Frequency response in dB (Z weighting: no weighting) on a grid of increasing frequencies. */
 class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
     init {
         require(freqs.size == db.size) { "freqs et db doivent avoir la même taille" }
@@ -26,7 +26,7 @@ class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
 
     val size: Int get() = freqs.size
 
-    /** Niveau interpolé à [f] (interpolation linéaire en log-fréquence, valeurs extrêmes prolongées). */
+    /** Level interpolated at [f] (linear interpolation in log-frequency, extreme values extended). */
     fun valueAt(f: Double): Double {
         if (f <= freqs.first()) return db.first()
         if (f >= freqs.last()) return db.last()
@@ -43,7 +43,7 @@ class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
     fun resample(grid: DoubleArray): FrequencyResponse =
         FrequencyResponse(grid.copyOf(), DoubleArray(grid.size) { valueAt(grid[it]) })
 
-    /** Moyenne des dB entre [loHz] et [hiHz]. */
+    /** Mean of the dB values between [loHz] and [hiHz]. */
     fun meanDb(loHz: Double, hiHz: Double): Double {
         var s = 0.0
         var c = 0
@@ -52,18 +52,18 @@ class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
         return s / c
     }
 
-    /** Décale la courbe pour que la moyenne 500 Hz–2 kHz soit à 0 dB (étape 7 de la chaîne de calcul). */
+    /** Shifts the curve so that the 500 Hz–2 kHz mean is at 0 dB (step 7 of the calculation chain). */
     fun normalized(loHz: Double = 500.0, hiHz: Double = 2_000.0): FrequencyResponse = offset(-meanDb(loHz, hiHz))
 
     fun offset(deltaDb: Double): FrequencyResponse =
         FrequencyResponse(freqs, DoubleArray(size) { db[it] + deltaDb })
 
-    /** Soustrait une calibration de micro (écart du micro en dB par fréquence). */
+    /** Subtracts a microphone calibration (microphone deviation in dB per frequency). */
     fun minusCalibration(calibration: FrequencyResponse): FrequencyResponse =
         FrequencyResponse(freqs, DoubleArray(size) { db[it] - calibration.valueAt(freqs[it]) })
 
     companion object {
-        /** FFT de la réponse impulsionnelle, puis interpolation des puissances sur [grid]. */
+        /** FFT of the impulse response, then interpolation of the powers on [grid]. */
         fun fromImpulse(ir: ImpulseResponse, grid: DoubleArray = LogGrid.create(), minFftSize: Int = 65_536): FrequencyResponse {
             val n = Fft.nextPowerOfTwo(max(minFftSize, ir.samples.size))
             val re = ir.samples.copyOf(n)

@@ -134,7 +134,7 @@ class CorrectionTest {
 
     @Test fun `le preampli apres edition garde toute la reponse sous 0 dB`() {
         assertEquals(0.0, FilterEditing.preampFor(emptyList()))
-        // Que des coupures : aucun recul nécessaire.
+        // Only cuts: no headroom needed.
         assertEquals(0.0, FilterEditing.preampFor(listOf(EqFilter(FilterType.PEAKING, 500.0, -6.0, 1.0))))
         val boosted = listOf(EqFilter(FilterType.PEAKING, 1000.0, 6.0, 1.0), EqFilter(FilterType.PEAKING, 1100.0, 4.0, 1.0))
         val p = FilterEditing.profileOf(boosted)
@@ -144,7 +144,7 @@ class CorrectionTest {
         while (f <= 20000.0) { worst = maxOf(worst, p.filtersResponseDb(f) + p.preampDb); f *= 1.01 }
         assertTrue(worst <= 0.0 + 1e-6, "dépassement $worst")
         assertTrue(worst > -0.2, "préampli trop prudent : $worst")
-        // Un seul pic de +6 dB : le préampli vaut −6 dB (au dixième).
+        // A single +6 dB peak: the preamp is −6 dB (to the tenth).
         assertEquals(-6.0, FilterEditing.preampFor(listOf(EqFilter(FilterType.PEAKING, 1000.0, 6.0, 1.0))), 0.11)
     }
 }

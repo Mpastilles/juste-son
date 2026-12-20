@@ -26,14 +26,14 @@ class ExpSweepTest {
     fun frequenceInstantaneeExponentielle() {
         assertEquals(20.0, sweep.instantaneousFrequency(0.0), 1e-9)
         assertEquals(20_000.0, sweep.instantaneousFrequency(6.0), 1e-6)
-        // À mi-parcours : moyenne géométrique.
+        // Halfway: geometric mean.
         assertEquals(632.46, sweep.instantaneousFrequency(3.0), 0.01)
     }
 
     @Test
     fun passagesParZeroConfirmentLaFrequence() {
         val x = sweep.generate()
-        // Fenêtre de 20 ms autour de t = 3 s : environ 632 Hz.
+        // 20 ms window around t = 3 s: about 632 Hz.
         val start = 3 * 48_000 - 480
         var crossings = 0
         for (i in start until start + 960) if (x[i] <= 0 && x[i + 1] > 0) crossings++

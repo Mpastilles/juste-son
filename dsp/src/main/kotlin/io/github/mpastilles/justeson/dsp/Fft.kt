@@ -5,10 +5,10 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** FFT complexe radix-2, en place, sans dépendance externe. */
+/** In-place radix-2 complex FFT, without external dependencies. */
 object Fft {
 
-    /** Tables cos/sin par taille, partagées entre threads (quelques Mo au plus pour 2¹⁹). */
+    /** Cos/sin tables per size, shared between threads (a few MB at most for 2¹⁹). */
     private val tables = java.util.concurrent.ConcurrentHashMap<Int, Pair<DoubleArray, DoubleArray>>()
 
     private fun twiddles(n: Int): Pair<DoubleArray, DoubleArray> = tables.getOrPut(n) {
@@ -24,8 +24,8 @@ object Fft {
     }
 
     /**
-     * Transforme [re] et [im] en place. La taille doit être une puissance de 2.
-     * La transformée inverse est normalisée par 1/n.
+     * Transforms [re] and [im] in place. The size must be a power of 2.
+     * The inverse transform is normalized by 1/n.
      */
     fun transform(re: DoubleArray, im: DoubleArray, inverse: Boolean = false) {
         val n = re.size
@@ -33,7 +33,7 @@ object Fft {
         require(n > 0 && (n and (n - 1)) == 0) { "la taille doit être une puissance de 2 : $n" }
         if (n == 1) return
 
-        // Permutation par inversion des bits.
+        // Bit-reversal permutation.
         var j = 0
         for (i in 1 until n) {
             var bit = n shr 1
@@ -48,8 +48,8 @@ object Fft {
             }
         }
 
-        // Tables de facteurs de rotation, calculées une fois par taille (précision et vitesse :
-        // sur téléphone, recalculer n sinus et cosinus à chaque appel coûtait autant que la FFT).
+        // Twiddle factor tables, computed once per size (precision and speed:
+        // on a phone, recomputing n sines and cosines at each call cost as much as the FFT).
         val (cosTable, sinTable) = twiddles(n)
         val sign = if (inverse) 1.0 else -1.0
 

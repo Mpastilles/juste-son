@@ -7,15 +7,15 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Densité spectrale du bruit de fond par la méthode de Welch (segments de [segment] échantillons,
- * fenêtre de Hann, recouvrement de moitié). Unité : puissance par échantillon et par raie, telle
- * qu'un bruit blanc de variance σ² donne σ² à toutes les fréquences. C'est l'unité qu'il faut pour
- * prévoir le bruit d'une réponse déconvoluée (voir [PointAnalyzer]) : bruit filtré par le filtre
- * inverse G puis fenêtré par w ⇒ puissance attendue Σw² · S(f) · |G(f)|² à la fréquence f.
+ * Spectral density of the background noise by Welch's method (segments of [segment] samples,
+ * Hann window, half overlap). Unit: power per sample and per bin, such
+ * that a white noise of variance σ² gives σ² at all frequencies. This is the unit needed to
+ * predict the noise of a deconvolved response (see [PointAnalyzer]): noise filtered by the inverse
+ * filter G then windowed by w ⇒ expected power Σw² · S(f) · |G(f)|² at frequency f.
  */
 class NoiseSpectrum private constructor(private val psd: DoubleArray, private val sampleRate: Int, private val segment: Int) {
 
-    /** Densité à la fréquence [f] (interpolation linéaire entre raies). */
+    /** Density at frequency [f] (linear interpolation between bins). */
     fun at(f: Double): Double {
         val pos = (f * segment / sampleRate).coerceIn(0.0, (psd.size - 1).toDouble())
         val k = pos.toInt().coerceAtMost(psd.size - 2)
@@ -24,7 +24,7 @@ class NoiseSpectrum private constructor(private val psd: DoubleArray, private va
     }
 
     companion object {
-        /** Spectre de [x][from, to[ ; null si l'extrait fait moins d'un segment. */
+        /** Spectrum of [x][from, to[; null if the excerpt is shorter than one segment. */
         fun welch(x: DoubleArray, from: Int, to: Int, sampleRate: Int, segment: Int = 8_192): NoiseSpectrum? {
             val a = max(from, 0)
             val b = min(to, x.size)
@@ -48,7 +48,7 @@ class NoiseSpectrum private constructor(private val psd: DoubleArray, private va
             return NoiseSpectrum(acc, sampleRate, segment)
         }
 
-        /** Le plus grand des deux spectres à chaque fréquence (bruit avant et après les sweeps). */
+        /** The larger of the two spectra at each frequency (noise before and after the sweeps). */
         fun louder(a: NoiseSpectrum?, b: NoiseSpectrum?): NoiseSpectrum? {
             if (a == null) return b
             if (b == null || b.segment != a.segment) return a

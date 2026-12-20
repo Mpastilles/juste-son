@@ -15,66 +15,66 @@ import kotlin.math.abs
 import kotlin.math.max
 
 /**
- * Application de la correction à tout le son : un DynamicsProcessing sur la session 0 (mélange de
- * sortie), piloté par le service au premier plan.
+ * Application of the correction to all sound: a DynamicsProcessing on session 0 (output
+ * mix), driven by the foreground service.
  *
- * - [enable] crée l'effet avec la correction demandée par [apply] (ou neutre s'il n'y en a pas).
- * - [apply] et [setBypass] mettent l'effet à jour EN PLACE (gains des bandes et gain d'entrée) tant que
- *   le nombre de bandes ne change pas : pas de coupure. Le mapper produit toujours le même nombre de
- *   bandes, donc l'effet n'est recréé qu'en passant de l'EQ de test à la correction.
- * - Le contournement remet toutes les bandes et le gain d'entrée à 0 dB sans arrêter l'effet : la
- *   latence reste la même et il n'y a ni trou ni clic (désactiver l'effet viderait ses tampons).
- * - [crossfadeTo] (sprint 4) : passage progressif d'un réglage à l'autre (≈ 200 ms) par paliers de
- *   gains en dB ([CrossfadePlan]). Le contournement reste prioritaire : pendant une mesure
- *   d'étalonnage, la nouvelle correction est seulement retenue, l'effet reste neutre.
- * - [switchOutput] (sprint 4) : changement de sortie audio. On GARDE l'effet existant et on fait un
- *   fondu en place (vers le neutre si l'appareil n'a pas de correction). Raison (AOSP,
- *   AudioPolicyManager) : les effets de la session 0 (AUDIO_SESSION_OUTPUT_MIX) sont enregistrés
- *   comme « effets musique » ; à chaque changement de sortie de la musique, la politique appelle
- *   `selectOutputForMusicEffects()`, qui les déplace (`moveEffects`) vers la nouvelle sortie. Le
- *   reconfigurer à la nouvelle fréquence est le travail d'AudioFlinger. Recréer l'effet pendant que
- *   le son passe (par exemple 350 ms sur le haut-parleur entre deux appareils Bluetooth) insérait un
- *   bloc de latence neuf : c'était le clic entendu au premier essai. La recréation ne se fait plus
- *   que si l'effet est mort ou a perdu le contrôle, ou sur demande explicite ET sortie silencieuse.
- *   Vérification sur le téléphone : l'identifiant journalisé (« effet id=… ») doit apparaître, après
- *   la bascule, sous le fil de sortie de l'appareil Bluetooth dans `dumpsys media.audio_flinger`.
- *   La durée de bloc demandée
- *   (153,6 ms) donne une FFT de 8192 points à 44,1/48 kHz et de 16384 à 88,2/96 kHz : la traduction
- *   doit venir de `DynamicsProcessingMapper.forOutput(fréquence)` (via `CorrectionHub.mapperFor`).
- * - [enableTest] : EQ de test du sprint 1 (écran EqTestActivity), seul mode où les sessions annoncées
- *   par les lecteurs reçoivent aussi leur propre effet (sinon la correction s'appliquerait deux fois).
+ * - [enable] creates the effect with the correction requested by [apply] (or neutral if there is none).
+ * - [apply] and [setBypass] update the effect IN PLACE (band gains and input gain) as long as
+ *   the number of bands does not change: no interruption. The mapper always produces the same number of
+ *   bands, so the effect is only recreated when going from the test EQ to the correction.
+ * - The bypass sets all bands and the input gain to 0 dB without stopping the effect: the
+ *   latency stays the same and there is neither gap nor click (disabling the effect would empty its buffers).
+ * - [crossfadeTo] (sprint 4): gradual transition from one setting to another (≈ 200 ms) in steps of
+ *   gains in dB ([CrossfadePlan]). The bypass keeps priority: during a calibration
+ *   measurement, the new correction is only retained, the effect stays neutral.
+ * - [switchOutput] (sprint 4): audio output change. The existing effect is KEPT and a
+ *   fade is done in place (towards neutral if the device has no correction). Reason (AOSP,
+ *   AudioPolicyManager): the effects of session 0 (AUDIO_SESSION_OUTPUT_MIX) are registered
+ *   as "music effects"; at each change of the music's output, the policy calls
+ *   `selectOutputForMusicEffects()`, which moves them (`moveEffects`) to the new output.
+ *   Reconfiguring it to the new rate is AudioFlinger's job. Recreating the effect while
+ *   the sound goes through (for example 350 ms on the speaker between two Bluetooth devices) inserted a
+ *   fresh latency block: that was the click heard in the first trial. Recreation now only happens
+ *   if the effect is dead or has lost control, or on explicit request AND silent output.
+ *   Check on the phone: the logged identifier ("effet id=…") must appear, after
+ *   the switch, under the output thread of the Bluetooth device in `dumpsys media.audio_flinger`.
+ *   The requested block duration
+ *   (153.6 ms) gives an 8192-point FFT at 44.1/48 kHz and 16384 at 88.2/96 kHz: the translation
+ *   must come from `DynamicsProcessingMapper.forOutput(rate)` (via `CorrectionHub.mapperFor`).
+ * - [enableTest]: test EQ of sprint 1 (EqTestActivity screen), the only mode where the sessions announced
+ *   by players also get their own effect (otherwise the correction would apply twice).
  *
- * Toutes les méthodes sont à appeler sur le thread principal (elles sont aussi synchronisées).
+ * All methods are to be called on the main thread (they are also synchronized).
  */
 object EqEngine : CorrectionPlayer, CrossfadePlayer {
     const val TAG = "JusteSon/EQ"
 
-    /** Traduction profil → bandes à 48 kHz ; sert ici pour la durée de bloc et le découpage neutre. */
+    /** Profile → bands translation at 48 kHz; used here for the block duration and the neutral split. */
     val mapper = DynamicsProcessingMapper()
 
-    /** Durée d'un palier du fondu (ms). */
+    /** Duration of one fade step (ms). */
     const val FADE_STEP_MS = 25
     private const val MAX_CREATE_RETRIES = 3
     private const val CREATE_RETRY_MS = 700L
 
-    /** État d'une méthode : null = pas essayée. */
+    /** State of a method: null = not tried. */
     data class MethodState(val ok: Boolean, val message: String)
 
     private val main = Handler(Looper.getMainLooper())
     private val sessions = LinkedHashMap<Int, DynamicsProcessing>()
     private val sessionApps = LinkedHashMap<Int, String>()
     private var global: DynamicsProcessing? = null
-    /** Nombre de bandes de l'effet global actuel (pour décider entre mise à jour en place et recréation). */
+    /** Number of bands of the current global effect (to decide between in-place update and recreation). */
     private var globalBands = -1
-    /** Derniers réglages réellement écrits dans l'effet global (point de départ d'un fondu). */
+    /** Last settings actually written to the global effect (starting point of a fade). */
     private var lastWritten: DpEqSettings? = null
-    /** Génération du fondu en cours : tout palier d'une génération plus ancienne est ignoré. */
+    /** Generation of the current fade: any step of an older generation is ignored. */
     private var fadeGen = 0
     private var createRetries = 0
 
     private val testSettings = DpEqSettings(0f, TestEq.bands().map { DpBand(it.cutoffHz, it.gainDb) })
 
-    /** Correction demandée (null = aucune). */
+    /** Requested correction (null = none). */
     @Volatile var requested: DpEqSettings? = null
         private set
     @Volatile var testMode = false
@@ -88,17 +88,17 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     @Volatile var lastSessionError: String? = null
         private set
 
-    /** Rappelé (thread principal) à chaque changement d'état. */
+    /** Called back (main thread) on each state change. */
     @Volatile var onChange: (() -> Unit)? = null
 
     override val bypassed: Boolean get() = bypass
 
-    /** Sessions actuellement corrigées (mode test) : (session, application). */
+    /** Sessions currently corrected (test mode): (session, application). */
     @Synchronized fun correctedSessions(): List<Pair<Int, String>> = sessions.keys.map { it to (sessionApps[it] ?: "?") }
 
     private fun notifyChange() { main.post { onChange?.invoke() } }
 
-    // ------------------------------------------------------------------ API de la correction
+    // ------------------------------------------------------------------ correction API
 
     @Synchronized override fun apply(settings: DpEqSettings?) {
         cancelFade()
@@ -116,16 +116,16 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         if (enabled) push()
     }
 
-    /** Fondu vers [settings] (null = neutre). Pendant un contournement, la cible est seulement retenue. */
+    /** Fade towards [settings] (null = neutral). During a bypass, the target is only retained. */
     @Synchronized override fun crossfadeTo(settings: DpEqSettings?, durationMs: Int) {
         switchInternal(settings, durationMs, recreate = false)
     }
 
     /**
-     * Changement de sortie audio : fondu EN PLACE vers [settings] (l'effet suit la musique, voir
-     * l'en-tête). [recreateIfSilent] : recréer l'effet sur la sortie actuelle, à ne demander que si
-     * la sortie est silencieuse et qu'une correction est à appliquer (jamais vers « aucune »).
-     * Le contournement en cours est conservé.
+     * Audio output change: fade IN PLACE towards [settings] (the effect follows the music, see
+     * the header). [recreateIfSilent]: recreate the effect on the current output, to request only if
+     * the output is silent and a correction is to be applied (never towards "none").
+     * The current bypass is kept.
      */
     @Synchronized fun switchOutput(settings: DpEqSettings?, durationMs: Int = 200, recreateIfSilent: Boolean = false) {
         switchInternal(settings, durationMs, recreate = recreateIfSilent && settings != null)
@@ -146,7 +146,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             if (!recreate) Log.w(TAG, "effet ${if (dp == null) "absent" else "mort ou sans contrôle"} : recréation")
             releaseGlobal()
             if (bypass) { create(target); return }
-            // Nouvel effet neutre (avec le découpage de la cible), puis fondu vers la cible.
+            // New neutral effect (with the target's split), then fade towards the target.
             val start = CrossfadePlan.neutralOf(target)
             if (create(start)) startFade(start, target, durationMs)
             return
@@ -155,7 +155,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         startFade(lastWritten ?: CrossfadePlan.neutralOf(target), target, durationMs)
     }
 
-    /** Crée l'effet global (session 0) avec la correction demandée. Sans effet s'il existe déjà. */
+    /** Creates the global effect (session 0) with the requested correction. No effect if it already exists. */
     @Synchronized fun enable() {
         if (enabled && !testMode) return
         val wasTest = testMode
@@ -166,7 +166,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         push()
     }
 
-    /** EQ de test du sprint 1 (coupure de 30 dB au-dessus de 1 kHz), pour l'écran de test. */
+    /** Test EQ of sprint 1 (30 dB cut above 1 kHz), for the test screen. */
     @Synchronized fun enableTest() {
         if (enabled && testMode) return
         cancelFade()
@@ -193,13 +193,13 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         releaseSessions()
     }
 
-    // ------------------------------------------------------------------ réglages effectifs
+    // ------------------------------------------------------------------ effective settings
 
-    /** Ce que l'effet doit appliquer maintenant. */
+    /** What the effect must apply now. */
     private fun effective(): DpEqSettings {
         val base = if (testMode) testSettings else requested
         if (base != null && !bypass) return base
-        // Neutre, en gardant le découpage en bandes courant : mise à jour en place possible.
+        // Neutral, keeping the current band split: in-place update possible.
         val layout = base ?: lastWritten ?: mapper.neutral()
         return CrossfadePlan.neutralOf(layout)
     }
@@ -214,7 +214,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             /* postEqInUse = */ false, 0,
             /* limiterInUse = */ false,
         )
-            // Indispensable : la durée par défaut (10 ms) donne une FFT de 512 points, 94 Hz par case.
+            // Essential: the default duration (10 ms) gives a 512-point FFT, 94 Hz per bin.
             .setPreferredFrameDuration(mapper.frameDurationMs)
             .build()
         config.setPreEqAllChannelsTo(toEq(s))
@@ -228,7 +228,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         return eq
     }
 
-    /** Envoie [effective] à l'effet global : en place si possible, sinon (re)création. */
+    /** Sends [effective] to the global effect: in place if possible, otherwise (re)creation. */
     private fun push() {
         val s = effective()
         if (writeInPlace(s)) { notifyChange(); return }
@@ -236,7 +236,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         create(s)
     }
 
-    /** Mise à jour en place ; false si impossible (pas d'effet, nombre de bandes différent, effet mort). */
+    /** In-place update; false if impossible (no effect, different number of bands, dead effect). */
     private fun writeInPlace(s: DpEqSettings): Boolean {
         val dp = global ?: return false
         if (globalBands != s.bands.size) return false
@@ -251,7 +251,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         }
     }
 
-    /** L'effet est-il encore vivant et maître du réglage ? (un effet mort lève une exception) */
+    /** Is the effect still alive and in control of the setting? (a dead effect throws an exception) */
     private fun healthy(dp: DynamicsProcessing): Boolean =
         runCatching { dp.hasControl() && dp.enabled }.getOrDefault(false)
 
@@ -262,7 +262,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         lastWritten = null
     }
 
-    /** Crée l'effet global avec [s] ; en cas d'échec (serveur audio occupé pendant une bascule), réessaie un peu plus tard. */
+    /** Creates the global effect with [s]; on failure (audio server busy during a switch), retries a little later. */
     private fun create(s: DpEqSettings): Boolean {
         val t0 = SystemClock.elapsedRealtime()
         try {
@@ -270,7 +270,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             created.enabled = true
             created.setControlStatusListener { _, granted ->
                 Log.i(TAG, "session 0 : contrôle ${if (granted) "rendu" else "perdu (autre appli d'effets ?)"}")
-                // Contrôle rendu : on réécrit nos réglages (l'autre appli a pu les changer).
+                // Control regained: our settings are written again (the other app may have changed them).
                 if (granted) main.post { synchronized(this) { if (enabled && global === created) push() } }
             }
             global = created
@@ -299,7 +299,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         }
     }
 
-    // ------------------------------------------------------------------ fondu
+    // ------------------------------------------------------------------ fade
 
     private fun cancelFade() { fadeGen++ }
 
@@ -316,7 +316,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     @Synchronized private fun fadeStep(gen: Int, s: DpEqSettings, last: Boolean) {
         if (gen != fadeGen || !enabled) return
         if (!writeInPlace(s)) {
-            // Effet perdu ou découpage incompatible en cours de fondu : on va directement à la cible.
+            // Effect lost or incompatible split during the fade: go straight to the target.
             fadeGen++
             push()
             return
@@ -326,7 +326,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     private fun describe(s: DpEqSettings?) = s?.let { "${it.bands.size} bandes, entrée ${it.inputGainDb} dB" } ?: "aucune"
 
-    // ------------------------------------------------------------------ sessions (mode test seulement)
+    // ------------------------------------------------------------------ sessions (test mode only)
 
     private fun releaseSessions() {
         sessions.values.forEach { runCatching { it.release() } }
@@ -362,20 +362,20 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 }
 
 /**
- * Paliers d'un fondu entre deux réglages (pur, testable). Interpolation linéaire EN dB des gains de
- * bandes et du gain d'entrée : chaque palier reste entre les deux réglages (bornes comprises), donc
- * sous 0 dB de réponse si les deux extrémités y sont (pas d'écrêtage pendant le fondu).
+ * Steps of a fade between two settings (pure, testable). Linear interpolation IN dB of the band
+ * gains and of the input gain: each step stays between the two settings (bounds included), hence
+ * below 0 dB of response if both ends are (no clipping during the fade).
  *
- * Si les découpages en bandes diffèrent (autre profil, autre fréquence de mélangeur), on descend
- * d'abord vers le neutre avec l'ancien découpage, puis on monte vers la cible avec le nouveau :
- * au neutre (tous les gains à 0 dB), changer les coupures ne s'entend pas.
+ * If the band splits differ (another profile, another mixer rate), first go down
+ * towards neutral with the old split, then up towards the target with the new one:
+ * at neutral (all gains at 0 dB), changing the cutoffs cannot be heard.
  *
- * Remarque : DynamicsProcessing ne prend les nouveaux gains qu'à chaque demi-bloc de FFT (≈ 90 ms) et
- * l'addition-recouvrement lisse déjà chaque changement ; les paliers évitent surtout un saut de
- * plusieurs dB d'un bloc à l'autre.
+ * Note: DynamicsProcessing only takes the new gains at each half FFT block (≈ 90 ms) and
+ * the overlap-add already smooths each change; the steps mostly avoid a jump of
+ * several dB from one block to the next.
  */
 object CrossfadePlan {
-    /** Écart de coupure (Hz) en dessous duquel deux bandes sont considérées identiques. */
+    /** Cutoff difference (Hz) below which two bands are considered identical. */
     private const val CUTOFF_TOLERANCE_HZ = 0.01f
 
     fun neutralOf(s: DpEqSettings): DpEqSettings = DpEqSettings(0f, s.bands.map { it.copy(gainDb = 0f) })
@@ -385,14 +385,14 @@ object CrossfadePlan {
             a.bands.indices.all { abs(a.bands[it].cutoffHz - b.bands[it].cutoffHz) <= CUTOFF_TOLERANCE_HZ }
 
     /**
-     * [count] paliers (au moins 1) menant de [from] (exclu) à [to] (inclus, exactement). Si les
-     * nombres de bandes diffèrent, un seul palier : [to] (l'effet devra être recréé).
+     * [count] steps (at least 1) leading from [from] (excluded) to [to] (included, exactly). If the
+     * numbers of bands differ, a single step: [to] (the effect will have to be recreated).
      */
     fun steps(from: DpEqSettings, to: DpEqSettings, count: Int): List<DpEqSettings> {
         val n = max(1, count)
         if (from.bands.size != to.bands.size) return listOf(to)
         if (sameLayout(from, to)) return (1..n).map { if (it == n) to else lerp(from, to, it.toFloat() / n) }
-        // Découpages différents : descente vers le neutre (ancien découpage), puis montée (nouveau).
+        // Different splits: down towards neutral (old split), then up (new one).
         val down = max(1, n / 2)
         val up = max(1, n - down)
         val fromNeutral = neutralOf(from)
@@ -402,7 +402,7 @@ object CrossfadePlan {
         return first + second
     }
 
-    /** Interpolation des gains (dB) avec le découpage de [b]. */
+    /** Interpolation of the gains (dB) with the split of [b]. */
     private fun lerp(a: DpEqSettings, b: DpEqSettings, t: Float): DpEqSettings = DpEqSettings(
         a.inputGainDb + (b.inputGainDb - a.inputGainDb) * t,
         b.bands.indices.map { i -> DpBand(b.bands[i].cutoffHz, a.bands[i].gainDb + (b.bands[i].gainDb - a.bands[i].gainDb) * t) },

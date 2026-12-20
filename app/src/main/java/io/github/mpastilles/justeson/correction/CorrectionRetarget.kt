@@ -20,20 +20,20 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * Changement du son visé d'un profil enregistré (D35), sans nouvelle mesure : pur calcul, sans Android,
- * quelques centaines de ms (hors du thread principal).
+ * Change of the target sound of a saved profile (D35), without a new measurement: pure calculation, without Android,
+ * a few hundred ms (off the main thread).
  *
- * Le calcul est refait comme à l'origine, depuis la courbe d'entrée enregistrée ([Correction.designInputDb]) :
- * - pièce / voiture : [EqDesigner] avec les réglages de [DefaultRoomAnalyzer] (micro calibré ou non, bande fiable
- *   enregistrée ; anciens profils : micro calibré déduit de la bande enregistrée), même moyenne lissée, même
- *   écart-type entre points, donc même coupure basse détectée ;
- * - import avec mesure : [DefaultHeadphoneEqDesign] sur la mesure non lissée.
- * Profils enregistrés avant le sprint 7 (sans courbe d'entrée) : la courbe d'affichage (lissée 1/6 d'octave)
- * sert de source, relissée comme pour le calcul ; le résultat est proche, pas identique ([Result.exactInput]).
+ * The calculation is redone as originally, from the saved input curve ([Correction.designInputDb]):
+ * - room / car: [EqDesigner] with the settings of [DefaultRoomAnalyzer] (calibrated microphone or not, saved reliable
+ *   band; old profiles: calibrated microphone deduced from the saved band), same smoothed average, same
+ *   standard deviation between points, hence same detected low cutoff;
+ * - import with a measurement: [DefaultHeadphoneEqDesign] on the unsmoothed measurement.
+ * Profiles saved before sprint 7 (without input curve): the display curve (smoothed 1/6 octave)
+ * serves as the source, re-smoothed as for the calculation; the result is close, not identical ([Result.exactInput]).
  */
 object CorrectionRetarget {
 
-    /** Haut de bande au-delà duquel la mesure de pièce était faite micro calibré (20 kHz, sinon 5 kHz). */
+    /** Top of the band beyond which the room measurement was made with a calibrated microphone (20 kHz, otherwise 5 kHz). */
     private const val UNCALIBRATED_HIGH_HZ = 5_000.0
 
     private val roomTargets = listOf(TargetKind.ROOM, TargetKind.CAR, TargetKind.FLAT)
@@ -44,26 +44,26 @@ object CorrectionRetarget {
     )
 
     sealed class Outcome
-    /** Nouvelle correction calculée. */
+    /** New computed correction. */
     class Result(
         val correction: Correction,
-        /** Écart à la cible (dB rms, bande évaluée par le calcul) avant et après correction. */
+        /** Deviation from the target (dB rms, band evaluated by the calculation) before and after correction. */
         val rmsBeforeDb: Double,
         val rmsAfterDb: Double,
-        /** Courbe attendue : mesure affichée + filtres (sans préampli), sur [Correction.freqsHz]. */
+        /** Expected curve: displayed measurement + filters (without preamp), on [Correction.freqsHz]. */
         val predictedDb: DoubleArray,
-        /** Vrai si la courbe d'entrée exacte du calcul d'origine était enregistrée. */
+        /** True if the exact input curve of the original calculation was saved. */
         val exactInput: Boolean,
     ) : Outcome()
-    /** Profil importé tout fait (ParametricEQ) : pas de mesure, rien à recalculer. */
+    /** Ready-made imported profile (ParametricEQ): no measurement, nothing to recalculate. */
     object NoMeasurement : Outcome()
-    /** Cible sans rapport avec la mesure (cible casque pour une pièce, ou l'inverse). */
+    /** Target unrelated to the measurement (headphone target for a room, or the reverse). */
     object UnsupportedTarget : Outcome()
 
-    /** Vrai si le profil a une mesure enregistrée (tout sauf un ParametricEQ importé). */
+    /** True if the profile has a saved measurement (everything except an imported ParametricEQ). */
     fun canRetarget(c: Correction): Boolean = !ImportLogic.isProfileOnly(c)
 
-    /** Cibles possibles pour ce profil, celles qui correspondent au type d'appareil en tête ; vide si non recalculable. */
+    /** Possible targets for this profile, those matching the device type first; empty if not recalculable. */
     fun targetsFor(c: Correction, category: DeviceCategory?): List<TargetKind> {
         if (!canRetarget(c)) return emptyList()
         return if (c.mode == MeasureMode.IMPORT) {
@@ -77,13 +77,13 @@ object CorrectionRetarget {
         }
     }
 
-    /** Recalcule [c] vers [target]. Garde intensité, activation, date, nombre de points et sortie ; edited = false. */
+    /** Recalculates [c] towards [target]. Keeps intensity, enabling, date, number of points and output; edited = false. */
     fun retarget(c: Correction, target: TargetKind): Outcome {
         if (!canRetarget(c)) return NoMeasurement
         return if (c.mode == MeasureMode.IMPORT) headphone(c, target) else room(c, target)
     }
 
-    /** Entrée du calcul de pièce : exacte si enregistrée, sinon la courbe d'affichage relissée comme pour le calcul. */
+    /** Input of the room calculation: exact if saved, otherwise the display curve re-smoothed as for the calculation. */
     private fun roomInput(c: Correction): Pair<DoubleArray, Boolean> =
         c.designInputDb?.takeIf { it.size == c.freqsHz.size }?.let { it to true }
             ?: (Smoothing.forCorrection(FrequencyResponse(c.freqsHz, c.measuredDb)).normalized().db to false)
@@ -92,15 +92,15 @@ object CorrectionRetarget {
         c.designInputDb?.takeIf { it.size == c.freqsHz.size }?.let { it to true } ?: (c.measuredDb to false)
 
     /**
-     * Mesure faite micro calibré : mémorisé depuis le sprint 7 ([Correction.micCalibrated]). Ancien fichier : déduit
-     * de la bande enregistrée (sans restriction de bande fiable à l'époque, elle montait à 20 kHz si calibré).
+     * Measurement made with a calibrated microphone: stored since sprint 7 ([Correction.micCalibrated]). Old file: deduced
+     * from the saved band (without reliable band restriction at the time, it went up to 20 kHz if calibrated).
      */
     private fun calibrated(c: Correction) = c.micCalibrated ?: (c.correctionHighHz > UNCALIBRATED_HIGH_HZ + 1.0)
 
     /**
-     * Règles du calcul d'origine : bande de base (micro calibré ou non) réduite à la bande fiable enregistrée, pour
-     * ne pas rouvrir une bande où la mesure était noyée dans le bruit. Sans bande enregistrée (ancien fichier) ou
-     * bande incohérente : bande de base, comme avant.
+     * Rules of the original calculation: base band (calibrated microphone or not) reduced to the saved reliable band, so as
+     * not to reopen a band where the measurement was buried in noise. Without a saved band (old file) or
+     * with an inconsistent band: base band, as before.
      */
     internal fun roomConfig(c: Correction): EqDesignConfig {
         val base = DefaultRoomAnalyzer.designConfig(calibrated(c))
@@ -134,7 +134,7 @@ object CorrectionRetarget {
         if (ht == null || target !in headphoneTargets) return UnsupportedTarget
         val (input, exact) = headphoneInput(c)
         val r = DefaultHeadphoneEqDesign().design(FrequencyResponse(c.freqsHz, input), ht)
-        // Courbes sur la grille 1/48 d'octave du calcul (celle des profils importés).
+        // Curves on the 1/48-octave grid of the calculation (that of imported profiles).
         val sameGrid = r.freqs.size == c.freqsHz.size
         val filters = r.profile.filtersResponseDb(c.freqsHz)
         val n = c.copy(
@@ -148,10 +148,10 @@ object CorrectionRetarget {
     }
 
     /**
-     * Écart à la cible (dB rms après retrait de l'écart moyen) avant et après le profil [profile] — par défaut celui
-     * de [c] à son intensité —, évalué comme le calcul : même courbe d'entrée, même bande, mêmes fréquences
-     * écartées (écart-type entre points > 6 dB ; aigu au-dessus de 10 kHz pour un casque). Pour un profil tout
-     * juste calculé à 100 %, égal aux chiffres du calcul. null si le profil n'a pas de mesure.
+     * Deviation from the target (dB rms after removing the mean deviation) before and after the profile [profile] — by default that
+     * of [c] at its intensity —, evaluated like the calculation: same input curve, same band, same frequencies
+     * excluded (standard deviation between points > 6 dB; treble above 10 kHz for headphones). For a profile just
+     * computed at 100 %, equal to the figures of the calculation. null if the profile has no measurement.
      */
     fun rmsErrors(c: Correction, profile: EqProfile = c.profile.withIntensity(c.intensity)): Pair<Double, Double>? {
         if (!canRetarget(c)) return null
@@ -189,7 +189,7 @@ object CorrectionRetarget {
         return sqrt(idx.sumOf { val v = e(it) - mean; v * v } / idx.size)
     }
 
-    /** Écart rms entre deux profils sur une grille (outil de test et de journal). */
+    /** Rms deviation between two profiles on a grid (test and log tool). */
     fun profileDistanceDb(a: EqProfile, b: EqProfile, freqs: DoubleArray, loHz: Double, hiHz: Double): Double {
         val idx = freqs.indices.filter { freqs[it] in loHz..hiHz }
         if (idx.isEmpty()) return 0.0

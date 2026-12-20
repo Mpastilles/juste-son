@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Charte « studio sobre » (D31) : thème clair. Le thème sombre redéfinit les mêmes noms dans values-night. -->
+<!-- "Sober studio" design system (D31): light theme. The dark theme redefines the same names in values-night. -->
 <resources>
     <color name="js_bg">#F4F6F7</color>
     <color name="js_surface">#FFFFFF</color>
@@ -19,7 +19,7 @@
     <color name="js_ok_soft">#DDF0E4</color>
     <color name="js_stop">#B3261E</color>
     <color name="js_on_stop">#FFFFFF</color>
-    <!-- Courbes -->
+    <!-- Curves -->
     <color name="js_curve_before">#B85C00</color>
     <color name="js_curve_after">#00736A</color>
     <color name="js_curve_target">#4A555C</color>

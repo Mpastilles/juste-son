@@ -12,12 +12,12 @@ import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
 
 /**
- * Profil d'appareil importé (sprint 5) : construit la [Correction] à enregistrer, sans Android.
- * mode = [MeasureMode.IMPORT], bande corrigée 20 Hz–20 kHz, courbes sur la grille 1/48 d'octave.
+ * Imported device profile (sprint 5): builds the [Correction] to save, without Android.
+ * mode = [MeasureMode.IMPORT], corrected band 20 Hz–20 kHz, curves on the 1/48-octave grid.
  */
 object ImportedCorrection {
 
-    /** Cible de la correction pour une cible casque. */
+    /** Target of the correction for a headphone target. */
     fun targetKind(t: HeadphoneTarget): TargetKind = when (t) {
         HeadphoneTarget.HARMAN_IN_EAR_2019 -> TargetKind.HARMAN_IN_EAR_2019
         HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS -> TargetKind.HARMAN_IN_EAR_2019_NO_BASS
@@ -27,7 +27,7 @@ object ImportedCorrection {
         HeadphoneTarget.FLAT -> TargetKind.FLAT
     }
 
-    /** Cible casque d'une [TargetKind], ou null pour les cibles de pièce / voiture. */
+    /** Headphone target of a [TargetKind], or null for room / car targets. */
     fun headphoneTarget(k: TargetKind): HeadphoneTarget? = when (k) {
         TargetKind.HARMAN_IN_EAR_2019 -> HeadphoneTarget.HARMAN_IN_EAR_2019
         TargetKind.HARMAN_IN_EAR_2019_NO_BASS -> HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS
@@ -39,8 +39,8 @@ object ImportedCorrection {
     }
 
     /**
-     * Correction calculée depuis une mesure importée. La courbe mesurée est lissée au 1/6 d'octave
-     * pour l'affichage (comme les mesures de pièce) ; la cible est celle du calcul, alignée sur la mesure.
+     * Correction computed from an imported measurement. The measured curve is smoothed at 1/6 octave
+     * for display (like room measurements); the target is that of the calculation, aligned on the measurement.
      */
     fun fromDesign(result: HeadphoneEqResult, target: HeadphoneTarget, nowMs: Long, outputName: String? = null): Correction {
         val measured = Smoothing.forDisplay(FrequencyResponse(result.freqs, result.measuredDb)).db
@@ -58,14 +58,14 @@ object ImportedCorrection {
             createdAtMs = nowMs,
             originalProfile = result.profile,
             pointCount = 0,
-            // Mesure non lissée : entrée exacte du calcul, pour changer de cible plus tard (D35).
+            // Unsmoothed measurement: exact input of the calculation, to change target later (D35).
             designInputDb = result.measuredDb.copyOf(),
         )
     }
 
     /**
-     * Correction depuis un profil déjà calculé (ParametricEQ.txt) : aucune mesure, courbes de mesure
-     * et de cible à zéro, cible [TargetKind.FLAT] par convention (la vraie cible n'est pas connue).
+     * Correction from an already computed profile (ParametricEQ.txt): no measurement, measurement and
+     * target curves at zero, target [TargetKind.FLAT] by convention (the real target is not known).
      */
     fun fromProfile(imported: ImportResult.Profile, nowMs: Long, outputName: String? = null): Correction =
         fromProfile(imported.profile, nowMs, outputName)

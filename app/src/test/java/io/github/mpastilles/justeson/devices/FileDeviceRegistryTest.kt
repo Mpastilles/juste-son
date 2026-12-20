@@ -43,7 +43,7 @@ class FileDeviceRegistryTest {
         val a = device("AA:BB:CC:DD:EE:01")
         val b = device("AA:BB:CC:DD:EE:02", "Casque", 0, null).copy(enabled = false)
         reg.save(a); reg.save(b)
-        val again = FileDeviceRegistry(f, legacy) // nouvelle instance : relit le fichier
+        val again = FileDeviceRegistry(f, legacy) // new instance: reads the file again
         assertEquals(2, again.all().size)
         val ra = again.get(a.key)!!
         assertEquals(a.name, ra.name)
@@ -54,7 +54,7 @@ class FileDeviceRegistryTest {
         assertEquals(CorrectionCodec.encode(correction()), CorrectionCodec.encode(ra.profiles[0].correction))
         val rb = again.get(b.key)!!
         assertNull(rb.category); assertNull(rb.activeProfileId); assertFalse(rb.enabled)
-        // remplacement par la même clé, puis suppression
+        // replacement with the same key, then deletion
         again.save(ra.copy(name = "Renommée"))
         assertEquals(2, again.all().size)
         assertEquals("Renommée", FileDeviceRegistry(f, legacy).get(a.key)!!.name)
@@ -71,11 +71,11 @@ class FileDeviceRegistryTest {
             assertTrue("«$junk»", reg.all().isEmpty())
             assertNull(reg.get(DeviceKey(OutputKind.BLUETOOTH, "AA")))
         }
-        // et le registre reste utilisable : le prochain enregistrement répare le fichier
+        // and the registry stays usable: the next save repairs the file
         val reg = FileDeviceRegistry(f, legacy)
         reg.save(device("AA:BB:CC:DD:EE:01"))
         assertEquals(1, FileDeviceRegistry(f, legacy).all().size)
-        // un profil illisible est écarté seul, l'appareil survit
+        // an unreadable profile is discarded on its own, the device survives
         val good = DeviceCodec.encode(RegistryData(listOf(device("AA:BB:CC:DD:EE:03", profiles = 1))))
         f.writeText(good + "profile=p9;x;corrompu\n")
         val d = FileDeviceRegistry(f, legacy).all().single()
@@ -93,10 +93,10 @@ class FileDeviceRegistryTest {
         assertEquals(2, again.all().size)
         assertEquals("p1", again.get(a.key)!!.activeProfileId)
         assertNull(again.get(b.key)!!.activeProfileId)
-        // la sélection du moteur ne confond pas non plus : profil de a, rien pour b
+        // the engine's selection does not mix them up either: profile of a, nothing for b
         assertNotNull(DefaultProfileSelector.select(CurrentOutput(a.key, "Bose SoundLink", 44_100), again))
         assertNull(DefaultProfileSelector.select(CurrentOutput(b.key, "Bose SoundLink", 44_100), again))
-        // même nom, aucune adresse en commun : inconnu
+        // same name, no address in common: unknown
         assertNull(again.get(DeviceKey(OutputKind.BLUETOOTH, "AA:AA:AA:AA:AA:03")))
     }
 
@@ -104,24 +104,24 @@ class FileDeviceRegistryTest {
         val (f, legacy) = files()
         FileCorrectionStore(legacy).save(correction("Enceinte Bose"))
         val reg = FileDeviceRegistry(f, legacy, "Profil 1", clock = { 5_000L })
-        assertTrue(reg.all().isEmpty()) // pas d'adresse connue : rien n'est inventé
+        assertTrue(reg.all().isEmpty()) // no known address: nothing is made up
         assertFalse("ancien fichier supprimé", legacy.exists())
         assertEquals("Enceinte Bose", reg.pendingLegacyName())
-        // la correction en attente survit à un redémarrage
+        // the pending correction survives a restart
         val reg2 = FileDeviceRegistry(f, legacy, "Profil 1", clock = { 5_000L })
         assertEquals("Enceinte Bose", reg2.pendingLegacyName())
-        // un autre nom, ou un appareil non Bluetooth : rien
+        // another name, or a non-Bluetooth device: nothing
         val key = DeviceKey(OutputKind.BLUETOOTH, "11:22:33:44:55:66")
         assertNull(reg2.claimLegacy(key, "Autre enceinte"))
         assertNull(reg2.claimLegacy(DeviceKey(OutputKind.BUILTIN_SPEAKER, "builtin"), "Enceinte Bose"))
-        // première connexion de l'appareil de ce nom
+        // first connection of the device with this name
         val d = reg2.claimLegacy(key, "Enceinte Bose")!!
         assertEquals(DeviceCategory.SPEAKER, d.category)
         assertEquals("Profil 1", d.activeProfile!!.name)
         assertTrue(d.enabled)
         assertEquals(5_000L, d.firstSeenMs)
         assertNull(reg2.pendingLegacyName())
-        assertNull(reg2.claimLegacy(DeviceKey(OutputKind.BLUETOOTH, "AA:AA:AA:AA:AA:AA"), "Enceinte Bose")) // une seule fois
+        assertNull(reg2.claimLegacy(DeviceKey(OutputKind.BLUETOOTH, "AA:AA:AA:AA:AA:AA"), "Enceinte Bose")) // only once
         val reloaded = FileDeviceRegistry(f, legacy).get(key)!!
         assertEquals(CorrectionCodec.encode(correction("Enceinte Bose")), CorrectionCodec.encode(reloaded.activeProfile!!.correction))
         assertNull(FileDeviceRegistry(f, legacy).pendingLegacyName())
@@ -132,7 +132,7 @@ class FileDeviceRegistryTest {
         FileCorrectionStore(legacy).save(correction("Bose", active = false))
         val reg = FileDeviceRegistry(f, legacy)
         val key = DeviceKey(OutputKind.BLUETOOTH, "11:22:33:44:55:66")
-        reg.save(KnownDevice(key, "Bose", null, emptyList(), null, true, 10L)) // créé par le service comme « nouvel appareil »
+        reg.save(KnownDevice(key, "Bose", null, emptyList(), null, true, 10L)) // created by the service as a "new device"
         val d = reg.claimLegacy(key, "Bose")!!
         assertEquals(1, reg.all().size)
         assertEquals(DeviceCategory.SPEAKER, d.category)

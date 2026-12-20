@@ -146,7 +146,7 @@
     <string name="result_copy">Copier le profil Equalizer APO</string>
     <string name="result_copied">Profil copié dans le presse-papiers.</string>
 
-    <!-- Sprint 3 : appliquer et régler la correction -->
+    <!-- Sprint 3: apply and tune the correction -->
     <string name="home_devices">Mes appareils</string>
     <string name="home_profile_line">Profil : %1$s</string>
     <string name="home_profile_none">Aucune correction pour cette sortie</string>
@@ -215,7 +215,7 @@
     <string name="verif_rms_after">Écart mesuré avec la correction : %1$s dB</string>
     <string name="verif_back">Retour au profil</string>
 
-    <!-- Sprint 4 : profils par appareil -->
+    <!-- Sprint 4: per-device profiles -->
     <string name="profile_default_name">Profil %1$d</string>
     <string name="cat_speaker">Enceinte</string>
     <string name="cat_car">Voiture</string>
@@ -269,7 +269,7 @@
     <string name="device_forget_title">Oublier cet appareil ?</string>
     <string name="device_forget_body">L’appareil « %1$s » et tous ses profils seront supprimés.</string>
 
-    <!-- Sprint 5 : import d’un profil, réglages (interface) -->
+    <!-- Sprint 5: profile import, settings (interface) -->
     <string name="home_import">Importer un profil</string>
     <string name="home_settings">Réglages</string>
     <string name="device_import">Importer un profil pour cet appareil</string>
@@ -352,7 +352,7 @@
     <string name="set_about_mit_show">Afficher la licence MIT</string>
     <string name="set_about_mit_title">Licence MIT (AutoEq)</string>
     <string name="mini_curve_desc">Courbe d’égalisation, %d filtres</string>
-    <!-- Son visé d’un profil (sprint 7, D35) -->
+    <!-- Target sound of a profile (sprint 7, D35) -->
     <string name="corr_target_title">Son visé</string>
     <string name="corr_target_intro">Le profil est recalculé à partir de la mesure enregistrée, sans nouvelle mesure. Écoutez, puis enregistrez si le son vous plaît.</string>
     <string name="corr_t_room">Pièce</string>
@@ -397,7 +397,7 @@
     <string name="set_report_copied">Infos copiées : collez-les dans votre message.</string>
     <string name="pos_car_front">Avant</string>
 
-    <!-- Textes venus du moteur de calcul (PointMessages, ImportMessages, VerificationMessages) et de l'audio -->
+    <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">Aucun sweep n\'a été détecté dans l\'enregistrement. Vérifiez que l\'enceinte est allumée, connectée au téléphone et que son volume n\'est pas à zéro, puis refaites le point.</string>
     <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS, −3 dBFS au plus). Baissez le volume de l\'enceinte ou éloignez le téléphone, puis refaites le point.</string>
     <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires de 100 Hz à 5 kHz). Montez le volume de l\'enceinte ou faites le silence autour, puis refaites le point.</string>
@@ -411,7 +411,7 @@
     <string name="verif_msg_ok">La correction fonctionne : l’écart à la cible passe de %1$s à %2$s (%3$s ; attendu : %4$s).</string>
     <string name="verif_band">de %1$s à %2$s</string>
 
-    <!-- Contrôle de volume entre points (avertissements non bloquants) -->
+    <!-- Volume check between points (non-blocking warnings) -->
     <string name="point_level_louder">Ce point est %1$s dB plus fort que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume.</string>
     <string name="point_level_quieter">Ce point est %1$s dB plus faible que les autres : le volume a-t-il changé ? Si oui, refaites tous les points au même volume.</string>
     <string name="result_level_warning">Le niveau varie de plus de %1$s dB entre les points (écart maximal %2$s dB : volume changé ?) : la correction peut être faussée. Refaites les points au même volume.</string>

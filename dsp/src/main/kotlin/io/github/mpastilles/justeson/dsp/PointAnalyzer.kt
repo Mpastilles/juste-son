@@ -11,13 +11,13 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-/** Raisons de refaire un point (mêmes noms que PointIssue côté app). */
+/** Reasons to redo a point (same names as PointIssue on the app side). */
 enum class PointProblem { CLIPPING, LOW_SNR, SWEEPS_MISMATCH, GAIN_MOVED, NO_SIGNAL }
 
 /**
- * Ce qu'il faut pour écrire le message d'un point : les problèmes et les chiffres cités. [mismatchDb] et
- * [mismatchAtHz] : l'écart entre sweeps montré (cœur de bande s'il échoue, sinon ailleurs) ; [noiseChangeDb] :
- * bruit après − avant ; [snrAtHz] NaN si inconnue.
+ * What is needed to write a point's message: the problems and the figures quoted. [mismatchDb] and
+ * [mismatchAtHz]: the deviation between sweeps shown (core of the band if it fails, elsewhere otherwise); [noiseChangeDb]:
+ * noise after − before; [snrAtHz] NaN if unknown.
  */
 data class PointMessageArgs(
     val problems: List<PointProblem>,
@@ -31,61 +31,61 @@ data class PointMessageArgs(
 )
 
 /**
- * Seuils des contrôles d'un point (US-04 CA2). Justification :
- * - [maxPeakDbfs] −3 dBFS : marge de capture de la spec ; au-delà, un écrêtage du micro ou du
- *   convertisseur est probable sur les crêtes.
- * - [minSnrDb] 20 dB, RSB PAR FRÉQUENCE après déconvolution (et non plus 40 dB en large bande sur le
- *   signal brut, critère mal posé : la déconvolution d'un sweep de 6 s rejette l'essentiel du bruit,
- *   et un bruit grave ou aigu hors de la bande utile faisait échouer des mesures justes). Le bruit
- *   de fond mesuré avant et après les sweeps (le plus fort des deux) est passé dans le même filtre
- *   inverse et la même fenêtre que la réponse : on compare donc la réponse au bruit qu'elle contient
- *   réellement, fréquence par fréquence, après lissage 1/6 d'octave. À 20 dB, le bruit vaut 0,1 fois
- *   la réponse en amplitude : erreur ≤ 0,8 dB sur une raie isolée dans le pire cas, 0,6 dB efficaces,
- *   et < 0,4 dB après le lissage 1/6 d'octave (au moins 3 raies indépendantes de 2 Hz dès 40 Hz avec
- *   la fenêtre de 500 ms) et la moyenne de 2 sweeps. Exigé sur [snrCoreLoHz]–[snrCoreHiHz] (100 Hz–5 kHz),
- *   cœur de la bande de correction. Entre 40 et 100 Hz (souvent sous la coupure de l'enceinte) et
- *   au-dessus de 5 kHz (hors correction, micro non calibré), un RSB plus faible ne fait pas échouer
- *   le point : la bande fiable ([PointAnalysis.reliableLowHz]–[PointAnalysis.reliableHighHz]) est
- *   exposée, transmise avec le résultat du point, et le calcul de l'EQ limite sa bande corrigée à
- *   l'intersection des bandes fiables de tous les points utilisés ([ReliableBand]).
- *   Le RSB rapporté ([PointAnalysis.snrDb]) est le MINIMUM sur 100 Hz–5 kHz, pas la médiane : la
- *   médiane serait confortable même si une octave entière était noyée dans le bruit, alors que la
- *   correction a besoin de toutes les fréquences de la bande. Le lissage 1/6 d'octave évite qu'une
- *   raie isolée (creux de pièce étroit) décide seule.
- * - [maxMismatchDb] 1 dB entre les sweeps d'un point, contrôlé À LA RÉSOLUTION ET SUR LA BANDE QUE
- *   LA CORRECTION UTILISE RÉELLEMENT : courbes lissées comme pour le calcul de l'EQ
- *   ([Smoothing.forCorrection] : 1/12 d'octave sous 300 Hz, 1/3 au-dessus ; au-dessus de 500 Hz
- *   l'EQ ne place que des filtres larges, Q ≤ 2, qu'un détail de 1/6 d'octave ne déplace pas).
- *   Deux sweeps joués au même endroit ne doivent différer que par le bruit ; au-delà, un bruit
- *   parasite, un mouvement ou un gain qui dérive a faussé un sweep. Le seuil est donc 1 dB AU-DELÀ
- *   de ce que le bruit mesuré explique à cette résolution (RSB à la même résolution, voir
- *   [PointAnalyzer.mismatchToleranceDb]) : au 1/3 d'octave (au-dessus de 300 Hz), le bruit
- *   n'ajoute que quelques centièmes de dB et le seuil reste 1 dB ; au 1/12 d'octave sous 300 Hz,
- *   une ou trois raies indépendantes seulement, le bruit seul crée 0,6 à 0,9 dB d'écart vers
- *   100–160 Hz sur les mesures réelles (RSB 23–27 dB) et le seuil y monte à 1,8–2,1 dB. Même règle
- *   dans le cœur (100 Hz–[snrCoreHiHz], RSB ≥ [minSnrDb]) et ailleurs dans la bande corrigée
- *   ([correctionLowHz]–100 Hz, ou RSB < 20 dB, où la tolérance s'élargit avec le bruit local) ;
- *   base 1 dB, ou [mismatchHighBaseDb] 3 dB au-dessus de [snrCoreHiHz] si la bande corrigée y monte
- *   (micro calibré).
- *   SEULE la bande corrigée [correctionLowHz]–[correctionHighHz] peut refuser le point : elle suit
- *   [EqDesignConfig] (micro interne non calibré : 40 Hz–5 kHz ; avec un fichier de calibration,
- *   20 Hz–20 kHz, voir [forCorrection]). Au-dessus (jusqu'à [mismatchHiHz]), l'écart, comparé au
- *   tiers d'octave, n'est qu'une information des journaux : bande non corrigée, micro de téléphone
- *   peu fiable, longueurs d'onde de 2 à 7 cm qu'un mouvement millimétrique (main, tête) suffit à
- *   changer. Les mesures réelles du sprint 2 montrent jusqu'à 3,7 dB d'écart au 1/6 d'octave vers
- *   13–16 kHz avec un RSB ≥ 40 dB, alors que le cœur reste sous 0,9 dB.
- * - [gainMoveLimitDb] 1 dB (spec), dans les deux sens : le bruit de fond est comparé avant et après
- *   les sweeps dans la bande [gainLoHz]–[gainHiHz]. Bande large et au-dessus du grondement : le
- *   niveau y est surtout le bruit propre du micro, qui suit son gain, et l'estimation sur 1,5 s est
- *   stable à quelques centièmes de dB. Le sprint 1 a vu le gain remonter (+1,5 dB) à très bas niveau.
- * - [minProminenceDb] 20 dB : pic de la réponse impulsionnelle face au bruit qui le précède. Pour
- *   du bruit seul, le maximum de 10⁵ échantillons gaussiens est à ≈ 14 dB de leur moyenne
- *   quadratique ; un vrai sweep dépasse largement 40 dB grâce au gain de la déconvolution.
- * - [irPreMs] 40 ms gardés avant le pic, dont un fondu de [irFadeInMs] 10 ms seulement au début :
- *   les mesures réelles par Bluetooth (sprint 2) montrent une cadence de lecture qui varie pendant
- *   un sweep (jusqu'à ≈ 3 000 ppm) ; le grave arrive alors jusqu'à 15 ms avant le pic, que l'ancien
- *   fondu de 5 ms coupait. 30 ms à plat tolèrent ±5 000 ppm sur 40 Hz–16 kHz ; les harmoniques de
- *   distorsion arrivent bien plus tôt (≥ 0,6 s avant le pic) et restent dehors.
+ * Thresholds of the checks of a point (US-04 CA2). Rationale:
+ * - [maxPeakDbfs] −3 dBFS: capture headroom from the spec; beyond it, clipping of the microphone or of the
+ *   converter is likely on the peaks.
+ * - [minSnrDb] 20 dB, SNR PER FREQUENCY after deconvolution (and no longer 40 dB wideband on the
+ *   raw signal, an ill-posed criterion: deconvolving a 6 s sweep rejects most of the noise,
+ *   and low or high noise outside the useful band made correct measurements fail). The background
+ *   noise measured before and after the sweeps (the louder of the two) goes through the same inverse
+ *   filter and the same window as the response: the response is thus compared with the noise it actually
+ *   contains, frequency by frequency, after 1/6-octave smoothing. At 20 dB, the noise is 0.1 times
+ *   the response in amplitude: error ≤ 0.8 dB on an isolated bin in the worst case, 0.6 dB rms,
+ *   and < 0.4 dB after the 1/6-octave smoothing (at least 3 independent 2 Hz bins from 40 Hz with
+ *   the 500 ms window) and the average of 2 sweeps. Required over [snrCoreLoHz]–[snrCoreHiHz] (100 Hz–5 kHz),
+ *   core of the correction band. Between 40 and 100 Hz (often below the speaker's cutoff) and
+ *   above 5 kHz (outside the correction, uncalibrated microphone), a lower SNR does not fail
+ *   the point: the reliable band ([PointAnalysis.reliableLowHz]–[PointAnalysis.reliableHighHz]) is
+ *   exposed, passed on with the point's result, and the EQ calculation limits its corrected band to
+ *   the intersection of the reliable bands of all points used ([ReliableBand]).
+ *   The reported SNR ([PointAnalysis.snrDb]) is the MINIMUM over 100 Hz–5 kHz, not the median: the
+ *   median would be comfortable even if a whole octave were buried in noise, whereas the
+ *   correction needs every frequency of the band. The 1/6-octave smoothing prevents a single
+ *   isolated bin (narrow room dip) from deciding alone.
+ * - [maxMismatchDb] 1 dB between the sweeps of a point, checked AT THE RESOLUTION AND OVER THE BAND THAT
+ *   THE CORRECTION ACTUALLY USES: curves smoothed as for the EQ calculation
+ *   ([Smoothing.forCorrection]: 1/12 octave below 300 Hz, 1/3 above; above 500 Hz
+ *   the EQ only places wide filters, Q ≤ 2, which a 1/6-octave detail does not move).
+ *   Two sweeps played at the same spot should only differ by the noise; beyond that, a parasitic
+ *   noise, a movement or a drifting gain has distorted a sweep. The threshold is therefore 1 dB BEYOND
+ *   what the measured noise explains at this resolution (SNR at the same resolution, see
+ *   [PointAnalyzer.mismatchToleranceDb]): at 1/3 octave (above 300 Hz), the noise
+ *   adds only a few hundredths of a dB and the threshold stays 1 dB; at 1/12 octave below 300 Hz,
+ *   only one to three independent bins, the noise alone creates 0.6 to 0.9 dB of deviation around
+ *   100–160 Hz on the real measurements (SNR 23–27 dB) and the threshold rises there to 1.8–2.1 dB. Same rule
+ *   in the core (100 Hz–[snrCoreHiHz], SNR ≥ [minSnrDb]) and elsewhere in the corrected band
+ *   ([correctionLowHz]–100 Hz, or SNR < 20 dB, where the tolerance widens with the local noise);
+ *   base 1 dB, or [mismatchHighBaseDb] 3 dB above [snrCoreHiHz] if the corrected band goes up there
+ *   (calibrated microphone).
+ *   ONLY the corrected band [correctionLowHz]–[correctionHighHz] can refuse the point: it follows
+ *   [EqDesignConfig] (uncalibrated built-in microphone: 40 Hz–5 kHz; with a calibration file,
+ *   20 Hz–20 kHz, see [forCorrection]). Above it (up to [mismatchHiHz]), the deviation, compared at
+ *   third-octave, is only log information: uncorrected band, unreliable phone
+ *   microphone, wavelengths of 2 to 7 cm that a millimetre movement (hand, head) is enough to
+ *   change. The real measurements of sprint 2 show up to 3.7 dB of deviation at 1/6 octave around
+ *   13–16 kHz with an SNR ≥ 40 dB, while the core stays below 0.9 dB.
+ * - [gainMoveLimitDb] 1 dB (spec), in both directions: the background noise is compared before and after
+ *   the sweeps in the band [gainLoHz]–[gainHiHz]. Wide band and above the rumble: the
+ *   level there is mostly the microphone's self-noise, which follows its gain, and the estimate over 1.5 s is
+ *   stable to a few hundredths of a dB. Sprint 1 saw the gain rise (+1.5 dB) at very low level.
+ * - [minProminenceDb] 20 dB: peak of the impulse response against the noise that precedes it. For
+ *   noise alone, the maximum of 10⁵ Gaussian samples is ≈ 14 dB above their root mean
+ *   square; a real sweep far exceeds 40 dB thanks to the deconvolution gain.
+ * - [irPreMs] 40 ms kept before the peak, with a fade-in of only [irFadeInMs] 10 ms at the start:
+ *   real Bluetooth measurements (sprint 2) show a playback rate that varies during
+ *   a sweep (up to ≈ 3,000 ppm); the bass then arrives up to 15 ms before the peak, which the old
+ *   5 ms fade cut off. 30 ms flat tolerate ±5,000 ppm over 40 Hz–16 kHz; the distortion
+ *   harmonics arrive much earlier (≥ 0.6 s before the peak) and stay out.
  */
 data class PointAnalysisConfig(
     val maxPeakDbfs: Double = -3.0,
@@ -94,32 +94,32 @@ data class PointAnalysisConfig(
     val snrCoreHiHz: Double = 5_000.0,
     val maxMismatchDb: Double = 1.0,
     /**
-     * Bande corrigée par l'EQ (mêmes valeurs que [EqDesignConfig.correctionLowHz] et
-     * [EqDesignConfig.correctionHighHz]) : seule bande où l'écart entre sweeps peut refuser le point.
-     * Par défaut micro interne non calibré (40 Hz–5 kHz) ; voir [forCorrection].
+     * Band corrected by the EQ (same values as [EqDesignConfig.correctionLowHz] and
+     * [EqDesignConfig.correctionHighHz]): the only band where the deviation between sweeps can refuse the point.
+     * By default uncalibrated built-in microphone (40 Hz–5 kHz); see [forCorrection].
      */
     val correctionLowHz: Double = 40.0,
     val correctionHighHz: Double = 5_000.0,
-    /** Haut de la bande où l'écart entre sweeps est relevé pour les journaux (au-delà de la bande corrigée). */
+    /** Top of the band where the deviation between sweeps is recorded for the logs (beyond the corrected band). */
     val mismatchHiHz: Double = 16_000.0,
-    /** Base de la tolérance au-dessus de [snrCoreHiHz], avant le terme de bruit. */
+    /** Base of the tolerance above [snrCoreHiHz], before the noise term. */
     val mismatchHighBaseDb: Double = 3.0,
     val gainMoveLimitDb: Double = 1.0,
     val minProminenceDb: Double = 20.0,
-    /** Bande des niveaux large bande des journaux (sweep, bruit). */
+    /** Band of the wideband levels in the logs (sweep, noise). */
     val levelLoHz: Double = 40.0,
     val levelHiHz: Double = 16_000.0,
     val gainLoHz: Double = 500.0,
     val gainHiHz: Double = 8_000.0,
-    /** Fenêtre de la réponse impulsionnelle (spec : 500 ms). */
+    /** Window of the impulse response (spec: 500 ms). */
     val irLengthMs: Double = 500.0,
     val irPreMs: Double = 40.0,
     val irFadeInMs: Double = 10.0,
     /**
-     * Déconvolue par un sweep étiré quand l'écart de cadence moyen entre sweeps dépasse
-     * [driftCompensationMinPpm]. Juste pour un écart de fréquence d'échantillonnage CONSTANT ; les
-     * mesures Bluetooth réelles montrent une cadence qui varie d'un sweep à l'autre, et la fenêtre
-     * large ([irPreMs]) suffit alors à garder le module exact. Désactivé par défaut (voir les tests).
+     * Deconvolves by a stretched sweep when the average rate deviation between sweeps exceeds
+     * [driftCompensationMinPpm]. Correct for a CONSTANT sample rate deviation; the
+     * real Bluetooth measurements show a rate that varies from one sweep to the next, and the wide
+     * window ([irPreMs]) is then enough to keep the magnitude exact. Disabled by default (see the tests).
      */
     val compensateDrift: Boolean = false,
     val driftCompensationMinPpm: Double = 2.0,
@@ -129,7 +129,7 @@ data class PointAnalysisConfig(
     }
 
     companion object {
-        /** Contrôles alignés sur la bande corrigée de [eq] (micro calibré : 20 Hz–20 kHz, par exemple). */
+        /** Checks aligned on the corrected band of [eq] (calibrated microphone: 20 Hz–20 kHz, for example). */
         fun forCorrection(eq: EqDesignConfig) = PointAnalysisConfig(
             correctionLowHz = eq.correctionLowHz,
             correctionHighHz = eq.correctionHighHz,
@@ -138,96 +138,96 @@ data class PointAnalysisConfig(
     }
 }
 
-/** Résultat de l'analyse d'un point. Toutes les courbes sur [freqs] (1/48 d'octave, 20 Hz–20 kHz). */
+/** Result of the analysis of a point. All curves on [freqs] (1/48 octave, 20 Hz–20 kHz). */
 class PointAnalysis(
     val problems: List<PointProblem>,
-    /** Message en français prêt à afficher (vide si aucun problème) : texte par défaut, voir [messageArgs]. */
+    /** Message in French ready to display (empty if no problem): default text, see [messageArgs]. */
     val message: String,
-    /** Les mêmes informations en données, pour que l'application écrive le message dans la langue choisie. */
+    /** The same information as data, so that the application writes the message in the chosen language. */
     val messageArgs: PointMessageArgs,
     val freqs: DoubleArray,
-    /** Moyenne en énergie des sweeps, non lissée, normalisée à 0 dB sur 500 Hz–2 kHz (zéros si NO_SIGNAL). */
+    /** Energy average of the sweeps, unsmoothed, normalized to 0 dB over 500 Hz–2 kHz (zeros if NO_SIGNAL). */
     val levelDb: DoubleArray,
-    /** Réponse de chaque sweep, non normalisée (dB re pleine échelle). */
+    /** Response of each sweep, not normalized (dB re full scale). */
     val sweepResponses: List<FrequencyResponse>,
     /**
-     * Niveau brut du point : moyenne (dB) de la réponse moyenne des sweeps sur 500 Hz–2 kHz AVANT
-     * normalisation, c'est-à-dire ce que la normalisation retranche pour obtenir [levelDb]. Indépendant du
-     * niveau du sweep joué (filtre inverse calculé sur le sweep joué) et de toute calibration du micro ; suit
-     * le volume de l'enceinte et la distance. Sert au contrôle de volume entre points ([LevelConsistency]),
-     * jamais au calcul. NaN si NO_SIGNAL.
+     * Raw level of the point: mean (dB) of the sweeps' average response over 500 Hz–2 kHz BEFORE
+     * normalization, i.e. what the normalization subtracts to obtain [levelDb]. Independent of the
+     * level of the played sweep (inverse filter computed on the played sweep) and of any microphone calibration; follows
+     * the speaker volume and the distance. Used for the volume check between points ([LevelConsistency]),
+     * never in the calculation. NaN if NO_SIGNAL.
      */
     val rawLevelDb: Double,
-    /** RSB minimal (dB) sur 100 Hz–5 kHz, par fréquence après déconvolution, lissé 1/6 d'octave. */
+    /** Minimum SNR (dB) over 100 Hz–5 kHz, per frequency after deconvolution, smoothed 1/6 octave. */
     val snrDb: Double,
-    /** Fréquence de ce minimum. */
+    /** Frequency of this minimum. */
     val snrAtHz: Double,
-    /** RSB par fréquence sur [freqs] (dB, lissé 1/6 d'octave ; vide si NO_SIGNAL). */
+    /** SNR per frequency on [freqs] (dB, smoothed 1/6 octave; empty if NO_SIGNAL). */
     val snrByFreqDb: DoubleArray,
-    /** Bande continue autour de 1 kHz où le RSB atteint le seuil (NaN si 1 kHz lui-même n'y est pas). */
+    /** Continuous band around 1 kHz where the SNR reaches the threshold (NaN if 1 kHz itself is not in it). */
     val reliableLowHz: Double,
     val reliableHighHz: Double,
     val peakDbfs: Double,
     /**
-     * Plus grand écart entre sweeps sur 100 Hz–5 kHz dans la bande corrigée (là où le RSB suffit),
-     * courbes lissées comme pour le calcul de la correction (1/12 d'octave sous 300 Hz, 1/3 au-dessus).
+     * Largest deviation between sweeps over 100 Hz–5 kHz in the corrected band (where the SNR is sufficient),
+     * curves smoothed as for the correction calculation (1/12 octave below 300 Hz, 1/3 above).
      */
     val sweepMismatchDb: Double,
-    /** Fréquence où cet écart est le plus grand. */
+    /** Frequency where this deviation is largest. */
     val mismatchAtHz: Double,
     /**
-     * Ailleurs dans la bande corrigée (sous 100 Hz, ou RSB insuffisant) : écart là où il est le plus
-     * près de sa tolérance (ou le plus au-delà), et sa fréquence. 0 et NaN si aucune fréquence.
+     * Elsewhere in the corrected band (below 100 Hz, or insufficient SNR): deviation where it is
+     * closest to its tolerance (or furthest beyond), and its frequency. 0 and NaN if no frequency.
      */
     val mismatchOutsideDb: Double,
     val mismatchOutsideAtHz: Double,
     /**
-     * Au-dessus de la bande corrigée (jusqu'à 16 kHz), tiers d'octave : plus grand écart et sa
-     * fréquence. Information seulement, jamais bloquant ; [mismatchAboveWarning] s'il dépasse la
-     * tolérance des aigus (3 dB + bruit).
+     * Above the corrected band (up to 16 kHz), third octave: largest deviation and its
+     * frequency. Information only, never blocking; [mismatchAboveWarning] if it exceeds the
+     * treble tolerance (3 dB + noise).
      */
     val mismatchAboveDb: Double,
     val mismatchAboveAtHz: Double,
     val mismatchAboveWarning: Boolean,
     /**
-     * Écart moins sa tolérance, au point de la bande corrigée le plus près du seuil (ou le plus au-delà),
-     * dB : > 0 si SWEEPS_MISMATCH. Sert aux journaux et aux tests (verdict net ou de justesse).
+     * Deviation minus its tolerance, at the point of the corrected band closest to the threshold (or furthest beyond),
+     * dB: > 0 if SWEEPS_MISMATCH. Used for logs and tests (clear or narrow verdict).
      */
     val sweepMismatchMarginDb: Double,
     val latencyMs: Double,
     /**
-     * Écart de cadence moyen entre sweeps (ppm) : écart mesuré entre les pics / écart prévu − 1 ;
-     * > 0 : l'enregistrement est plus long que prévu. 0 si un seul sweep.
+     * Average rate deviation between sweeps (ppm): measured spacing between peaks / expected spacing − 1;
+     * > 0: the recording is longer than expected. 0 if a single sweep.
      */
     val clockDriftPpm: Double,
     val driftCompensated: Boolean,
     /**
-     * Pour chaque sweep après le premier : retard relatif au premier dans l'aigu (4–10 kHz) moins
-     * dans le médium (300 Hz–1 kHz), ms. ≈ 0 si la cadence est la même pendant les deux sweeps
-     * (même constante) ; ≠ 0 si elle varie au cours de la mesure (lien Bluetooth).
+     * For each sweep after the first: delay relative to the first in the treble (4–10 kHz) minus
+     * in the midrange (300 Hz–1 kHz), ms. ≈ 0 if the rate is the same during both sweeps
+     * (same constant); ≠ 0 if it varies during the measurement (Bluetooth link).
      */
     val warpMs: DoubleArray,
-    /** Niveau RMS du sweep capté dans la bande des niveaux, dBFS. */
+    /** RMS level of the captured sweep in the level band, dBFS. */
     val sweepLevelDbfs: Double,
-    /** Bruit de fond avant les sweeps dans la bande des niveaux, dBFS. */
+    /** Background noise before the sweeps in the level band, dBFS. */
     val noiseDbfs: Double,
-    /** Bruit avant et après dans la bande du contrôle de gain, dBFS (NaN si non mesurable). */
+    /** Noise before and after in the gain check band, dBFS (NaN if not measurable). */
     val noiseBeforeDbfs: Double,
     val noiseAfterDbfs: Double,
-    /** Proéminence la plus faible des pics de réponse impulsionnelle, dB. */
+    /** Weakest prominence of the impulse response peaks, dB. */
     val prominenceDb: Double,
-    /** Positions des pics des sweeps dans l'enregistrement (échantillons). */
+    /** Positions of the sweeps' peaks in the recording (samples). */
     val arrivals: IntArray,
     val analysisMs: Long,
 ) {
     val ok: Boolean get() = problems.isEmpty()
 
-    /** RSB large bande du signal brut (diagnostic seulement, ancien critère). */
+    /** Wideband SNR of the raw signal (diagnostics only, old criterion). */
     val broadbandSnrDb: Double get() =
         if (sweepLevelDbfs.isNaN() || noiseDbfs.isNaN()) Double.NaN
         else 10 * log10(max(10.0.pow(sweepLevelDbfs / 10) - 10.0.pow(noiseDbfs / 10), 1e-30)) - noiseDbfs
 
-    /** Résumé pour les journaux. */
+    /** Summary for the logs. */
     fun summary(): String {
         fun f(v: Double) = String.format(Locale.ROOT, "%.2f", v)
         fun hz(v: Double) = if (v.isNaN()) "?" else v.roundToInt().toString()
@@ -245,7 +245,7 @@ class PointAnalysis(
             "proéminence=${f(prominenceDb)} dB pics=${arrivals.joinToString(",")} analyse=$analysisMs ms"
     }
 
-    /** RSB lissé à quelques fréquences, pour les journaux. */
+    /** Smoothed SNR at a few frequencies, for the logs. */
     fun snrSummary(): String {
         if (snrByFreqDb.isEmpty()) return ""
         val fr = FrequencyResponse(freqs, snrByFreqDb)
@@ -255,13 +255,13 @@ class PointAnalysis(
 }
 
 /**
- * Analyse d'un point : localisation des sweeps sans connaître la latence, cadence, déconvolution,
- * réponse en fréquence, RSB par fréquence, contrôles. Kotlin pur ; aucune hypothèse sur l'appareil.
+ * Analysis of a point: locating the sweeps without knowing the latency, rate, deconvolution,
+ * frequency response, SNR per frequency, checks. Pure Kotlin; no assumption about the device.
  *
- * Coût (objectif < 3 s sur un téléphone d'entrée de gamme) : une seule paire de FFT de 2¹⁹ pour
- * déconvoluer deux sweeps à la fois (extraits assez longs pour couvrir toute la latence cherchée,
- * donc pas de passe grossière séparée), filtre inverse gardé d'un point à l'autre, tables de la FFT
- * calculées une fois, filtres de niveau appliqués aux seuls extraits utiles.
+ * Cost (target < 3 s on an entry-level phone): a single pair of 2¹⁹ FFTs to
+ * deconvolve two sweeps at once (excerpts long enough to cover the whole searched latency,
+ * hence no separate coarse pass), inverse filter kept from one point to the next, FFT tables
+ * computed once, level filters applied to the useful excerpts only.
  */
 class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = PointAnalysisConfig()) {
 
@@ -270,13 +270,13 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
 
     private fun sec(s: Double) = (s * fs).roundToInt()
 
-    /** Longueur des extraits déconvolués et taille de FFT correspondante. */
+    /** Length of the deconvolved excerpts and corresponding FFT size. */
     private val extractLength get() = sec(0.1) + sec(plan.maxLatencyS) + plan.sweepLength + sec(0.5)
     private val fftSize get() = Fft.nextPowerOfTwo(extractLength)
 
     /**
-     * Calcule à l'avance ce qui ne dépend que du plan (filtre inverse, tables de FFT) : à appeler
-     * pendant l'enregistrement, l'analyse qui suit dure alors moitié moins (85 ms au lieu de 190 ms sur JVM).
+     * Precomputes what depends only on the plan (inverse filter, FFT tables): to be called
+     * during the recording, the analysis that follows then takes half as long (85 ms instead of 190 ms on the JVM).
      */
     fun prepare() {
         SweepInverse.cached(plan.sweep, fftSize)
@@ -284,30 +284,30 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
     }
 
     /**
-     * @param recording enregistrement complet, en flottants (−1 à 1).
-     * @param playStartIndex index de l'enregistrement où la lecture a été lancée (borne basse :
-     *   la latence est cherchée de −50 ms à [SweepPlan.maxLatencyS] au-delà). 0 si inconnu.
-     * @param onProgress avancement de 0 à 1.
+     * @param recording full recording, as floats (−1 to 1).
+     * @param playStartIndex index of the recording where playback was started (lower bound:
+     *   the latency is searched from −50 ms to [SweepPlan.maxLatencyS] beyond). 0 if unknown.
+     * @param onProgress progress from 0 to 1.
      */
     fun analyse(recording: DoubleArray, playStartIndex: Int = 0, onProgress: (Double) -> Unit = {}): PointAnalysis {
         val t0 = System.nanoTime()
         val sweep = plan.sweep
         val len = plan.sweepLength
         val count = plan.sweepsPerPoint
-        // Extrait de chaque sweep : 0,1 s avant sa position prévue sans latence, toute la latence
-        // cherchée, le sweep et 0,5 s de réponse au moins.
+        // Excerpt of each sweep: 0.1 s before its expected position without latency, the whole searched
+        // latency, the sweep and at least 0.5 s of response.
         val margin = sec(0.1)
         val extractLength = this.extractLength
         val n = fftSize
         val nominal = SweepInverse.cached(sweep, n)
         onProgress(0.15)
 
-        // 1. Déconvolution de tous les sweeps (par paires) à leurs positions nominales.
+        // 1. Deconvolution of all sweeps (in pairs) at their nominal positions.
         val starts = IntArray(count) { playStartIndex + plan.sweepStart(it) - margin }
         var raws = deconvolveAll(nominal, recording, starts, extractLength)
         onProgress(0.55)
 
-        // 2. Pic du sweep 1 dans toute la plage de latence, puis des suivants autour de la même position.
+        // 2. Peak of sweep 1 over the whole latency range, then of the following ones around the same position.
         val searchFrom = max(margin - sec(0.05), 0)
         val searchTo = margin + sec(plan.maxLatencyS)
         val peaks = IntArray(count)
@@ -320,7 +320,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         }
         if (minProminence < config.minProminenceDb) return noSignal(recording, minProminence, t0)
 
-        // 3. Cadence moyenne : retard fin entre le pic du sweep 1 et ceux des suivants.
+        // 3. Average rate: fine delay between the peak of sweep 1 and those of the following ones.
         var driftPpm = 0.0
         if (count >= 2) {
             val spacings = DoubleArray(count - 1) { (plan.sweepStart(it + 1) - plan.sweepStart(0)).toDouble() }
@@ -339,7 +339,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         }
         onProgress(0.75)
 
-        // 4. Réponses en fréquence de chaque sweep, puis moyenne en énergie.
+        // 4. Frequency responses of each sweep, then energy average.
         val irs = (0 until count).map { k ->
             Deconvolution.extractAt(
                 raws[k], fs, peaks[k], preMs = config.irPreMs, fadeInMs = config.irFadeInMs, lengthMs = config.irLengthMs,
@@ -348,13 +348,13 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val responses = irs.map { FrequencyResponse.fromImpulse(it, grid) }
         val mean = if (responses.size == 1) responses[0] else SpatialAverage.average(responses).mean
         val level = mean.normalized()
-        // Niveau que la normalisation retranche : contrôle de volume entre points seulement.
+        // Level that the normalization subtracts: volume check between points only.
         val rawLevel = mean.meanDb(LevelConsistency.LEVEL_LO_HZ, LevelConsistency.LEVEL_HI_HZ)
         val warp = DoubleArray(count - 1) { warpMs(irs[0], irs[it + 1]) }
         val arrivals = IntArray(count) { starts[it] + peaks[it] }
         onProgress(0.85)
 
-        // 5. RSB par fréquence : bruit de fond passé dans le même filtre inverse et la même fenêtre.
+        // 5. SNR per frequency: background noise passed through the same inverse filter and the same window.
         val noiseFrom = arrivals[0] - sec(plan.noiseS + 0.1)
         val noiseTo = arrivals[0] - sec(0.1)
         val lastEnd = arrivals.last() + len
@@ -364,8 +364,8 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             NoiseSpectrum.welch(recording, noiseFrom, noiseTo, fs),
             NoiseSpectrum.welch(recording, afterFrom, afterTo, fs),
         )
-        // RSB à deux résolutions : 1/6 d'octave (contrôle LOW_SNR, bande fiable) et celle du calcul de
-        // la correction (tolérance de l'écart entre sweeps, comparés à cette même résolution).
+        // SNR at two resolutions: 1/6 octave (LOW_SNR check, reliable band) and that of the correction
+        // calculation (tolerance of the deviation between sweeps, compared at this same resolution).
         var snrForCorrection = DoubleArray(grid.size) { Double.POSITIVE_INFINITY }
         val snr = if (noise == null) DoubleArray(grid.size) { Double.POSITIVE_INFINITY } else {
             val w = Deconvolution.window(fs, config.irPreMs, config.irFadeInMs, config.irLengthMs, 0.2)
@@ -388,9 +388,9 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         }
         val (reliableLo, reliableHi) = reliableBand(snr)
 
-        // 6. Écart entre sweeps, à la résolution du calcul de la correction. Seule la bande corrigée
-        //    peut refuser le point : 1 dB au-delà de ce que le bruit explique (voir [mismatchToleranceDb]) ;
-        //    au-dessus, l'écart au tiers d'octave n'est relevé que pour les journaux.
+        // 6. Deviation between sweeps, at the resolution of the correction calculation. Only the corrected band
+        //    can refuse the point: 1 dB beyond what the noise explains (see [mismatchToleranceDb]);
+        //    above it, the third-octave deviation is only recorded for the logs.
         var mismatch = 0.0
         var mismatchAt = Double.NaN
         var coreMargin = Double.NEGATIVE_INFINITY
@@ -403,7 +403,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         var aboveWarning = false
         if (responses.size >= 2) {
             val smoothed = responses.map { Smoothing.forCorrection(it) }
-            // Au-dessus de la bande corrigée : tiers d'octave (équilibre tonal, pas les interférences étroites).
+            // Above the corrected band: third octave (tonal balance, not narrow interferences).
             val third = responses.map { Smoothing.fractionalOctave(it, 3.0) }
             for (k in 1 until smoothed.size) {
                 for (i in grid.indices) {
@@ -423,7 +423,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
                         if (d > mismatch) { mismatch = d; mismatchAt = f }
                         if (m > coreMargin) { coreMargin = m; coreWorst = d to f }
                     } else if (m > outsideMargin) {
-                        // Point le plus près de sa tolérance (ou le plus au-delà).
+                        // Point closest to its tolerance (or furthest beyond).
                         outsideMargin = m; outside = d; outsideAt = f
                     }
                 }
@@ -433,7 +433,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val coreFails = coreMargin > 0.0
         val outsideFails = outsideMargin > 0.0
 
-        // 7. Niveaux : pic, niveaux large bande (journaux), bruit avant/après dans la bande du gain.
+        // 7. Levels: peak, wideband levels (logs), noise before/after in the gain band.
         val peakDbfs = MeasurementChecks.peakDbfs(slice(recording, arrivals[0] - sec(0.2), lastEnd + sec(0.5)))
         val levelBand = { from: Int, to: Int -> bandPower(recording, from, to, config.levelLoHz, config.levelHiHz) }
         val noiseP = levelBand(noiseFrom, noiseTo)
@@ -495,15 +495,15 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
     }
 
     /**
-     * Écart toléré entre deux sweeps à [f], courbes lissées au 1/[fraction] d'octave, où le RSB à la
-     * même résolution vaut [snrDb] : base ([maxMismatchDb], ou [mismatchHighBaseDb] au-dessus de
-     * [snrCoreHiHz]) plus l'écart que le bruit mesuré peut créer entre deux sweeps,
-     * 2 × 20·log10(1 + k·10^(−RSB/20)). Le lissage moyenne N raies indépendantes (espacées de
-     * 1/durée de la fenêtre, 2 Hz pour 500 ms) : l'écart dû au bruit sur la puissance moyenne a un
-     * écart-type relatif de 2·10^(−RSB/20)/√(2N) ; k = 3/√(2N) couvre 99,7 % des cas. Au 1/12 d'octave,
-     * N ≈ 1 à 40 Hz (k ≈ 2), 3 à 100 Hz (k ≈ 1,2) ; au 1/3 d'octave, N ≈ 35 à 300 Hz (k ≈ 0,36), et
-     * le bruit n'explique plus que quelques centièmes de dB dès 1 kHz. Bloquant dans la bande
-     * corrigée, seuil d'avertissement des journaux au-dessus.
+     * Tolerated deviation between two sweeps at [f], curves smoothed to 1/[fraction] octave, where the SNR at the
+     * same resolution is [snrDb]: base ([maxMismatchDb], or [mismatchHighBaseDb] above
+     * [snrCoreHiHz]) plus the deviation that the measured noise can create between two sweeps,
+     * 2 × 20·log10(1 + k·10^(−SNR/20)). The smoothing averages N independent bins (spaced by
+     * 1/window duration, 2 Hz for 500 ms): the deviation due to noise on the average power has a
+     * relative standard deviation of 2·10^(−SNR/20)/√(2N); k = 3/√(2N) covers 99.7 % of cases. At 1/12 octave,
+     * N ≈ 1 at 40 Hz (k ≈ 2), 3 at 100 Hz (k ≈ 1.2); at 1/3 octave, N ≈ 35 at 300 Hz (k ≈ 0.36), and
+     * the noise explains only a few hundredths of a dB from 1 kHz. Blocking in the corrected
+     * band, warning threshold for the logs above it.
      */
     fun mismatchToleranceDb(f: Double, snrDb: Double, fraction: Double): Double {
         val bandwidthHz = f * (2.0.pow(0.5 / fraction) - 2.0.pow(-0.5 / fraction))
@@ -513,7 +513,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             2 * 20 * log10(1 + k * 10.0.pow(-max(snrDb, -20.0) / 20))
     }
 
-    /** Déconvolution des extraits [starts] par [inverse], deux à deux. */
+    /** Deconvolution of the excerpts [starts] by [inverse], two at a time. */
     private fun deconvolveAll(inverse: SweepInverse, recording: DoubleArray, starts: IntArray, length: Int): List<DoubleArray> {
         val out = arrayOfNulls<DoubleArray>(starts.size)
         var k = 0
@@ -531,7 +531,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         return out.map { it!! }
     }
 
-    /** Bande continue autour de 1 kHz où le RSB atteint [PointAnalysisConfig.minSnrDb]. */
+    /** Continuous band around 1 kHz where the SNR reaches [PointAnalysisConfig.minSnrDb]. */
     private fun reliableBand(snr: DoubleArray): Pair<Double, Double> {
         val i = grid.indices.minByOrNull { abs(log10(grid[it] / 1_000.0)) } ?: return Double.NaN to Double.NaN
         if (snr[i] < config.minSnrDb) return Double.NaN to Double.NaN
@@ -543,9 +543,9 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
     }
 
     /**
-     * Retard de [b] relatif à [a] dans l'aigu moins dans le médium (ms), par la pente de phase de leur
-     * interspectre dans chaque bande (les deux réponses sont prises à leur propre pic : seule une
-     * différence de forme compte). Les réflexions de la pièce, communes aux deux, s'annulent.
+     * Delay of [b] relative to [a] in the treble minus in the midrange (ms), from the phase slope of their
+     * cross-spectrum in each band (both responses are taken at their own peak: only a
+     * difference in shape counts). Room reflections, common to both, cancel out.
      */
     private fun warpMs(a: ImpulseResponse, b: ImpulseResponse): Double {
         val m = Fft.nextPowerOfTwo(max(a.samples.size, b.samples.size))
@@ -559,10 +559,10 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             var prevR = 0.0
             var prevI = 0.0
             for (k in (lo * m / fs).toInt()..(hi * m / fs).toInt()) {
-                // C = B · conj(A) ; si b(t) = a(t − τ), C ∝ e^(−iωτ).
+                // C = B · conj(A); if b(t) = a(t − τ), C ∝ e^(−iωτ).
                 val cr = br[k] * ar[k] + bi[k] * ai[k]
                 val ci = bi[k] * ar[k] - br[k] * ai[k]
-                // Somme de C(k) · conj(C(k−1)) : sa phase vaut −Δω·τ.
+                // Sum of C(k) · conj(C(k−1)): its phase is −Δω·τ.
                 sr += cr * prevR + ci * prevI
                 si += ci * prevR - cr * prevI
                 prevR = cr; prevI = ci
@@ -617,11 +617,11 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         return best
     }
 
-    /** Pic face au bruit de la réponse avant lui (de [from] à 5 ms avant le pic), en dB. */
+    /** Peak against the noise of the response before it (from [from] to 5 ms before the peak), in dB. */
     private fun prominenceDb(x: DoubleArray, peakIndex: Int, from: Int): Double {
         val to = peakIndex - sec(0.005)
         val (a, b) = if (to - from >= sec(0.02)) max(from, 0) to to
-        else (peakIndex + sec(0.6)) to min(peakIndex + sec(1.0), x.size) // repli : après la réponse
+        else (peakIndex + sec(0.6)) to min(peakIndex + sec(1.0), x.size) // fallback: after the response
         var s = 0.0
         for (i in a until b) s += x[i] * x[i]
         val p = s / max(b - a, 1)
@@ -637,8 +637,8 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
     }
 
     /**
-     * Puissance moyenne de [x][from, to[ filtré dans [lo]–[hi] ; NaN si moins de 0,25 s. Le filtre
-     * ne voit que l'extrait (et 0,1 s avant, jeté, le temps que le filtre s'établisse).
+     * Average power of [x][from, to[ filtered in [lo]–[hi]; NaN if less than 0.25 s. The filter
+     * only sees the excerpt (and 0.1 s before, discarded, while the filter settles).
      */
     private fun bandPower(x: DoubleArray, from: Int, to: Int, lo: Double, hi: Double): Double {
         val a = max(from, 0)
@@ -659,7 +659,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
 
         private val NO_SIGNAL_ARGS = PointMessageArgs(listOf(PointProblem.NO_SIGNAL), 0.0, 0.0, Double.NaN, 20.0, 0.0, 0.0, 0.0)
 
-        /** Message en français, une phrase par problème, avec l'action à faire. */
+        /** Message in French, one sentence per problem, with the action to take. */
         fun message(args: PointMessageArgs): String = with(args) { problems.joinToString(" ") { p ->
             when (p) {
                 PointProblem.NO_SIGNAL ->

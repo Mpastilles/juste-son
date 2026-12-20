@@ -5,11 +5,11 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-// Signature de la version publiée (D34) : paramètres lus dans un fichier HORS du dépôt.
-// Chemin : variable d'environnement JUSTESON_KEYSTORE_PROPERTIES, sinon ~/.justeson/keystore.properties.
-// Clés : storeFile, storePassword, keyAlias, keyPassword. Sans fichier, la release est construite non signée,
-// puis signée à la main par Mathias avec apksigner ; F-Droid publie cette APK signée après avoir vérifié
-// qu'elle est identique à sa propre construction (D43). Voir docs/signature.md.
+// Signing of the published version (D34): settings read from a file OUTSIDE the repository.
+// Path: environment variable JUSTESON_KEYSTORE_PROPERTIES, otherwise ~/.justeson/keystore.properties.
+// Keys: storeFile, storePassword, keyAlias, keyPassword. Without the file, the release is built unsigned,
+// then signed by hand by Mathias with apksigner; F-Droid publishes this signed APK after checking
+// that it is identical to its own build (D43). See docs/signature.md.
 val keystorePropertiesFile: File = System.getenv("JUSTESON_KEYSTORE_PROPERTIES")?.takeIf { it.isNotBlank() }?.let(::File)
     ?: File(System.getProperty("user.home"), ".justeson/keystore.properties")
 val keystoreProperties: Properties? = keystorePropertiesFile.takeIf { it.isFile }?.let { f ->
@@ -34,7 +34,7 @@ android {
         buildConfig = true
     }
 
-    // Construction reproductible : pas de métadonnées de dépendances (bloc de signature) dans l'APK ni le bundle.
+    // Reproducible build: no dependency metadata (signing block) in the APK or the bundle.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -56,7 +56,7 @@ android {
             optimization {
                 enable = true
             }
-            // Signée seulement si le fichier de propriétés existe ; jamais avec la clé de debug.
+            // Signed only if the properties file exists; never with the debug key.
             if (keystoreProperties != null) signingConfig = signingConfigs.getByName("release")
             vcsInfo {
                 include = false

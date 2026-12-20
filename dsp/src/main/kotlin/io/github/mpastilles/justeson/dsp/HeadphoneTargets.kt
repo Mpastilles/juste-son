@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Courbes cibles pour écouteurs et casques, reprises du projet AutoEq :
-// AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licence MIT.
-// Texte complet de la licence : docs/licences/AutoEq-MIT.txt (et dsp/src/main/resources/licences/AutoEq-MIT.txt).
-// Source : https://github.com/jaakkopasanen/AutoEq (dossier targets/), fichiers CSV « frequency,raw ».
+// Target curves for earbuds and headphones, taken from the AutoEq project:
+// AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT licence.
+// Full licence text: docs/licences/AutoEq-MIT.txt (and dsp/src/main/resources/licences/AutoEq-MIT.txt).
+// Source: https://github.com/jaakkopasanen/AutoEq (targets/ folder), CSV files "frequency,raw".
 //
-// Forme compacte : points (fréquence Hz, dB) du fichier d'origine retenus par l'algorithme de
-// Douglas–Peucker en (log f, dB) avec une tolérance de 0,04 dB, puis normalisés à 0 dB à 1 kHz et
-// arrondis au centième. L'interpolation linéaire en log-fréquence redonne la courbe d'origine à
-// moins de 0,05 dB près sur 20 Hz–20 kHz (vérifié par HeadphoneTargetsTest si build/autoeq existe).
+// Compact form: points (frequency Hz, dB) of the original file kept by the
+// Douglas–Peucker algorithm in (log f, dB) with a tolerance of 0.04 dB, then normalized to 0 dB at 1 kHz and
+// rounded to the hundredth. Linear interpolation in log-frequency gives back the original curve
+// within 0.05 dB over 20 Hz–20 kHz (checked by HeadphoneTargetsTest if build/autoeq exists).
 package io.github.mpastilles.justeson.dsp
 
-/** Cibles AutoEq (MIT) pour écouteurs et casques, mesurés sur coupleur avec pavillon (GRAS 43AG / 45CA). */
+/** AutoEq targets (MIT) for earbuds and headphones, measured on a coupler with pinna (GRAS 43AG / 45CA). */
 object HeadphoneTargets {
 
-    /** Courbe de [target] sur [freqs] (dB, 0 dB à 1 kHz). FLAT = 0 partout. */
+    /** Curve of [target] on [freqs] (dB, 0 dB at 1 kHz). FLAT = 0 everywhere. */
     fun curve(target: HeadphoneTarget, freqs: DoubleArray): DoubleArray {
         val pts = points(target) ?: return DoubleArray(freqs.size)
         val r = FrequencyResponse(DoubleArray(pts.size / 2) { pts[2 * it] }, DoubleArray(pts.size / 2) { pts[2 * it + 1] })
@@ -25,7 +25,7 @@ object HeadphoneTargets {
     fun response(target: HeadphoneTarget, freqs: DoubleArray = LogGrid.create()) =
         FrequencyResponse(freqs.copyOf(), curve(target, freqs))
 
-    /** Paires (fréquence, dB) à plat, ou null pour la cible plate. */
+    /** Flattened (frequency, dB) pairs, or null for the flat target. */
     internal fun points(target: HeadphoneTarget): DoubleArray? = when (target) {
         HeadphoneTarget.HARMAN_IN_EAR_2019 -> HARMAN_IN_EAR_2019
         HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS -> HARMAN_IN_EAR_2019_NO_BASS
@@ -35,7 +35,7 @@ object HeadphoneTargets {
         HeadphoneTarget.FLAT -> null
     }
 
-    /** Nom du fichier AutoEq d'origine, pour les mentions. */
+    /** Name of the original AutoEq file, for the credits. */
     fun sourceName(target: HeadphoneTarget): String? = when (target) {
         HeadphoneTarget.HARMAN_IN_EAR_2019 -> "Harman in-ear 2019"
         HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS -> "Harman in-ear 2019 without bass"
@@ -45,10 +45,10 @@ object HeadphoneTargets {
         HeadphoneTarget.FLAT -> null
     }
 
-    /** Mention à afficher dans l'app (écran « À propos » / import). */
+    /** Credit to show in the app ("About" / import screen). */
     const val ATTRIBUTION = "Courbes cibles : AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licence MIT."
 
-    /** Texte complet de la licence MIT d'AutoEq, embarqué en ressource Java (licences/AutoEq-MIT.txt). */
+    /** Full text of AutoEq's MIT licence, embedded as a Java resource (licences/AutoEq-MIT.txt). */
     fun licenceText(): String? =
         HeadphoneTargets::class.java.getResourceAsStream("/licences/AutoEq-MIT.txt")?.use { it.readBytes().toString(Charsets.UTF_8) }
 

@@ -8,13 +8,13 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Validation sur les données AutoEq locales (`build/autoeq/`, jamais versionnées, D28) :
- * mesure oratory1990 des Sony WF-1000XM5, résultat AutoEq publié et cibles d'origine.
- * Test SAUTÉ si le dossier est absent.
+ * Validation on the local AutoEq data (`build/autoeq/`, never versioned, D28):
+ * oratory1990 measurement of the Sony WF-1000XM5, published AutoEq result and original targets.
+ * Test SKIPPED if the folder is absent.
  */
 class AutoEqValidationTest {
 
-    // JUSTESON_AUTOEQ_DIR : autre dossier de données (ou un dossier absent pour vérifier que le test est sauté).
+    // JUSTESON_AUTOEQ_DIR: another data folder (or an absent folder to check that the test is skipped).
     private val dir: File? = (System.getenv("JUSTESON_AUTOEQ_DIR")?.let { listOf(File(it)) } ?: listOf(File("../build/autoeq"), File("build/autoeq")))
         .firstOrNull { it.isDirectory }
 
@@ -23,7 +23,7 @@ class AutoEqValidationTest {
         return File(dir, name)
     }
 
-    /** Colonnes d'un CSV AutoEq (en-tête de noms, séparateur virgule). */
+    /** Columns of an AutoEq CSV (header of names, comma separator). */
     private fun csv(name: String): Map<String, DoubleArray> {
         val lines = file(name).readLines().filter { it.isNotBlank() }
         val head = lines[0].split(',')
@@ -65,7 +65,7 @@ class AutoEqValidationTest {
         val autoEq = (importer.import(peqFile.name, peqFile.readText()) as ImportResult.Profile).profile
         val grid = LogGrid.create()
 
-        // Quelle cible AutoEq a utilisée : la colonne target comparée aux cibles Harman embarquées.
+        // Which target AutoEq used: the target column compared with the embedded Harman targets.
         val csvTarget = onGrid(result, "target", grid)
         for (t in listOf(HeadphoneTarget.HARMAN_IN_EAR_2019, HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS, HeadphoneTarget.DIFFUSE_FIELD)) {
             val h = HeadphoneTargets.curve(t, grid)
@@ -109,7 +109,7 @@ class AutoEqValidationTest {
         assertTrue(vsPeq < 1.0, "écart rms au profil AutoEq sur 20 Hz–10 kHz : $vsPeq dB")
         assertTrue(ours.profile.preampDb <= -(oursDb.maxOrNull() ?: 0.0) + 0.05, "préampli anti-écrêtage")
 
-        // Avec la cible embarquée Harman intra 2019 : le profil reste proche (cibles voisines).
+        // With the embedded Harman in-ear 2019 target: the profile stays close (neighbouring targets).
         val harman = design.design(meas.response, HeadphoneTarget.HARMAN_IN_EAR_2019)
         println("cible Harman intra 2019 embarquée :\n" + harman.profile.toEqualizerApo())
         println("rms avant ${r(harman.rmsErrorBeforeDb)} dB, après ${r(harman.rmsErrorAfterDb)} dB")

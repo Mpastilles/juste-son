@@ -9,14 +9,14 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Calibration du micro importée (US-16), gardée dans un fichier privé de l'app.
+ * Imported microphone calibration (US-16), kept in a private file of the app.
  *
- * Une fois enregistrée, chaque point mesuré en est corrigé ([SweepPointMeasurer]) et la bande corrigée
- * s'élargit à 20 Hz–20 kHz ([DefaultRoomAnalyzer]). Une mesure faite avant l'import (ou après
- * l'effacement) garde son état : chaque point dit s'il a été calibré ([PointResult.micCalibrated]).
+ * Once saved, each measured point is corrected by it ([SweepPointMeasurer]) and the corrected band
+ * widens to 20 Hz–20 kHz ([DefaultRoomAnalyzer]). A measurement made before the import (or after
+ * the deletion) keeps its state: each point says whether it was calibrated ([PointResult.micCalibrated]).
  *
- * Format du fichier (texte UTF-8) : `name=…`, `sens=…` (facultatif), puis une ligne « fréquence dB »
- * par point de la grille 1/48 d'octave. Lecture tolérante : fichier abîmé = pas de calibration.
+ * File format (UTF-8 text): `name=…`, `sens=…` (optional), then one "frequency dB" line
+ * per point of the 1/48-octave grid. Tolerant reading: damaged file = no calibration.
  */
 object MicCalibrationStore {
 
@@ -26,27 +26,27 @@ object MicCalibrationStore {
         val name: String,
         val sensitivityDb: Double?,
         val response: FrequencyResponse,
-        /** Plage couverte par le fichier importé ; 20 Hz–20 kHz pour un ancien enregistrement sans `range=`. */
+        /** Range covered by the imported file; 20 Hz–20 kHz for an old record without `range=`. */
         val coverageLowHz: Double = 20.0,
         val coverageHighHz: Double = 20_000.0,
     )
 
-    /** Cache mémoire ; [loaded] faux tant que le fichier n'a pas été lu. */
+    /** Memory cache; [loaded] false as long as the file has not been read. */
     @Volatile private var cache: Entry? = null
     @Volatile private var loaded = false
 
     private fun file(ctx: Context) = File(ctx.applicationContext.filesDir, FILE_NAME)
 
-    /** Calibration enregistrée (dB à retrancher de la mesure, sur la grille), ou null. */
+    /** Saved calibration (dB to subtract from the measurement, on the grid), or null. */
     fun load(ctx: Context): FrequencyResponse? = entry(ctx)?.response
 
-    /** Nom affiché de la calibration (nom du fichier importé), ou null s'il n'y en a pas. */
+    /** Displayed name of the calibration (name of the imported file), or null if there is none. */
     fun name(ctx: Context): String? = entry(ctx)?.name
 
-    /** Sensibilité indiquée par le fichier (« Sens Factor »), pour information. */
+    /** Sensitivity given by the file ("Sens Factor"), for information. */
     fun sensitivityDb(ctx: Context): Double? = entry(ctx)?.sensitivityDb
 
-    /** Bande de correction permise par la calibration enregistrée ([MicCalibrationBand]), ou null sans calibration. */
+    /** Correction band allowed by the saved calibration ([MicCalibrationBand]), or null without calibration. */
     fun correctionBand(ctx: Context): Pair<Double, Double>? =
         entry(ctx)?.let { MicCalibrationBand.limits(it.coverageLowHz, it.coverageHighHz) }
 
@@ -118,8 +118,8 @@ object MicCalibrationStore {
 }
 
 /**
- * Réponse d'un point corrigée par la calibration du micro : la calibration (écart du micro) est
- * retranchée à chaque fréquence, puis la courbe est remise à 0 dB sur 500 Hz–2 kHz comme avant.
+ * Response of a point corrected by the microphone calibration: the calibration (microphone deviation) is
+ * subtracted at each frequency, then the curve is brought back to 0 dB over 500 Hz–2 kHz as before.
  */
 fun applyMicCalibration(freqsHz: DoubleArray, levelDb: DoubleArray, calibration: FrequencyResponse): DoubleArray {
     val r = FrequencyResponse(freqsHz, levelDb).minusCalibration(calibration)

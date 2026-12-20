@@ -31,7 +31,7 @@ class EqDesignerTest {
     @Test
     fun corrigeUneEnceinteSimuleeVersUneCiblePlate() {
         val speaker = listOf(
-            EqFilter(FilterType.PEAKING, 55.0, 7.0, 5.0),   // mode de pièce
+            EqFilter(FilterType.PEAKING, 55.0, 7.0, 5.0),   // room mode
             EqFilter(FilterType.PEAKING, 180.0, 4.0, 2.0),
             EqFilter(FilterType.PEAKING, 3_000.0, -3.0, 1.0),
             EqFilter(FilterType.HIGH_SHELF, 9_000.0, 3.0, 0.7),
@@ -40,10 +40,10 @@ class EqDesignerTest {
         val config = EqDesignConfig()
         val result = EqDesigner(config).design(measured, TargetCurves.flat(grid))
         assertConstraints(result, config)
-        // Écart rms après retrait de l'écart moyen (comme la vérification) : 1,8 dB ici (un peu plus sans ce retrait).
+        // Rms deviation after removing the mean deviation (as in the verification): 1.8 dB here (a bit more without this removal).
         assertTrue(result.rmsErrorBeforeDb > 1.5, "erreur avant : ${result.rmsErrorBeforeDb} dB")
         assertTrue(result.rmsErrorAfterDb < 0.6, "erreur après : ${result.rmsErrorAfterDb} dB")
-        // Le mode de 55 Hz est coupé, et pas qu'un peu.
+        // The 55 Hz mode is cut, and not just a little.
         assertTrue(result.profile.filtersResponseDb(55.0) < -5.0)
     }
 
@@ -57,7 +57,7 @@ class EqDesignerTest {
 
     @Test
     fun neBoostePasSousLaCoupureBasse() {
-        // Enceinte qui chute de 24 dB par octave sous 60 Hz.
+        // Speaker rolling off at 24 dB per octave below 60 Hz.
         val measured = responseOf(emptyList()) { f -> if (f < 60.0) -24.0 * kotlin.math.log2(60.0 / f) else 0.0 }
         val result = EqDesigner().design(measured, TargetCurves.flat(grid))
         val cutoff = result.lowCutoffHz
@@ -69,8 +69,8 @@ class EqDesignerTest {
 
     @Test
     fun aucuneAmplificationSousLaCoupureMemeAvecUnGraveEnDessousDeLaCible() {
-        // Enceinte qui chute sous 70 Hz, grave un peu en dessous de la cible pièce jusqu'à 250 Hz :
-        // l'ancien calcul posait un plateau grave qui montait et amplifiait aussi sous la coupure.
+        // Speaker rolling off below 70 Hz, bass a little under the room target up to 250 Hz:
+        // the old calculation placed a rising low shelf that also boosted below the cutoff.
         val measured = responseOf(listOf(EqFilter(FilterType.PEAKING, 150.0, -4.0, 0.8))) { f ->
             if (f < 70.0) -24.0 * kotlin.math.log2(70.0 / f) else 0.0
         }
@@ -83,7 +83,7 @@ class EqDesignerTest {
             assertTrue(result.profile.filtersResponseDb(f) <= 0.05, "boost à $f Hz : ${result.profile.filtersResponseDb(f)}")
         }
         assertTrue(result.profile.filters.none { it.gainDb > 0 && it.type == FilterType.LOW_SHELF })
-        // Le creux large de 150 Hz est quand même un peu remonté, par une cloche large.
+        // The wide 150 Hz dip is still raised a little, by a wide bell.
         assertTrue(result.profile.filtersResponseDb(150.0) > 1.0, "à 150 Hz : ${result.profile.filtersResponseDb(150.0)}")
         assertTrue(result.profile.filters.filter { it.gainDb > 0 }.all { it.q <= config.maxBoostQ + 1e-9 })
         assertTrue(result.rmsErrorAfterDb < result.rmsErrorBeforeDb)
@@ -91,7 +91,7 @@ class EqDesignerTest {
 
     @Test
     fun unCreuxDePieceNEstPasUneCoupure() {
-        // Annulation de −14 dB à 110 Hz, enceinte pleine jusqu'à 20 Hz : pas de coupure détectée.
+        // −14 dB cancellation at 110 Hz, full-range speaker down to 20 Hz: no cutoff detected.
         val measured = responseOf(listOf(EqFilter(FilterType.PEAKING, 110.0, -14.0, 6.0)))
         val result = EqDesigner(EqDesignConfig.uncalibratedInternalMic()).design(measured, TargetCurves.flat(grid))
         assertEquals(null, result.lowCutoffHz)
@@ -100,7 +100,7 @@ class EqDesignerTest {
 
     @Test
     fun boostLimiteParLeReglage() {
-        // Large creux de −10 dB autour de 400 Hz : le boost doit plafonner à +3 dB.
+        // Wide −10 dB dip around 400 Hz: the boost must cap at +3 dB.
         val measured = responseOf(listOf(EqFilter(FilterType.PEAKING, 400.0, -10.0, 0.7)))
         val config = EqDesignConfig(maxBoostDb = 3.0)
         val result = EqDesigner(config).design(measured, TargetCurves.flat(grid))
@@ -134,7 +134,7 @@ class EqDesignerTest {
             EqFilter(FilterType.PEAKING, 120.0, -5.0, 3.0),
             EqFilter(FilterType.PEAKING, 800.0, 3.0, 1.5),
         )
-        // Trois points de mesure, légèrement différents.
+        // Three measurement points, slightly different.
         val points = (0 until 3).map { k ->
             val variant = room + EqFilter(FilterType.PEAKING, 300.0 + 50 * k, 1.0 - k, 2.0)
             val rec = TestSignals.simulateRecording(x, variant, fs, latencySamples = 5_000 + 1_000 * k, noiseRms = 3e-4, seed = k)
@@ -145,7 +145,7 @@ class EqDesignerTest {
         val target = TargetCurves.room(grid)
         val result = EqDesigner().design(smoothed, target, avg.stdDevDb)
         assertTrue(result.rmsErrorAfterDb < 1.0, "erreur après : ${result.rmsErrorAfterDb} dB")
-        // Le mode de 45 Hz est coupé, et la réponse corrigée y rejoint la cible.
+        // The 45 Hz mode is cut, and the corrected response meets the target there.
         val eqAt45 = result.profile.filtersResponseDb(45.0)
         val corrected = smoothed.normalized().valueAt(45.0) + eqAt45
         val gap = corrected - target.normalized().valueAt(45.0)

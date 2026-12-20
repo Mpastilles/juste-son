@@ -11,29 +11,29 @@ import io.github.mpastilles.justeson.dsp.TextFileImporter
 import io.github.mpastilles.justeson.measure.MicCalibrationStore
 
 /**
- * Seul point d'instanciation des classes du moteur pour l'import (sprint 5) : lecteur de fichiers,
- * calcul de l'EQ casque, calibration du micro.
+ * Single instantiation point of the engine classes for the import (sprint 5): file reader,
+ * headphone EQ calculation, microphone calibration.
  */
 object ImportHub {
-    /** Lecteur de fichiers du moteur (CSV, REW, FRD, ParametricEQ, calibration). */
+    /** File reader of the engine (CSV, REW, FRD, ParametricEQ, calibration). */
     val importer: FileImporter by lazy { TextFileImporter() }
 
-    /** Calcul de l'EQ casque (quelques centaines de ms : hors du thread principal). */
+    /** Headphone EQ calculation (a few hundred ms: off the main thread). */
     val design: HeadphoneEqDesign by lazy { DefaultHeadphoneEqDesign() }
 
-    /** Calibration du micro, partagée avec la chaîne de mesure ([MicCalibrationStore]). */
+    /** Microphone calibration, shared with the measurement chain ([MicCalibrationStore]). */
     fun micCalibration(context: Context): MicCalibrationAccess = StoreMicCalibration(context.applicationContext)
 }
 
-/** Calibration du micro enregistrée : nom du fichier d'origine. */
+/** Saved microphone calibration: name of the original file. */
 interface MicCalibrationAccess {
-    /** Nom du fichier chargé, ou null s'il n'y en a pas. */
+    /** Name of the loaded file, or null if there is none. */
     fun fileName(): String?
     fun save(fileName: String, text: String)
     fun clear()
 }
 
-/** Adaptateur vers [MicCalibrationStore] : le texte est relu par le lecteur du moteur. */
+/** Adapter to [MicCalibrationStore]: the text is read again by the engine's reader. */
 private class StoreMicCalibration(private val ctx: Context) : MicCalibrationAccess {
     override fun fileName(): String? = MicCalibrationStore.name(ctx)
 

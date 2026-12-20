@@ -13,9 +13,9 @@ import kotlin.math.abs
 import kotlin.math.ln
 
 /**
- * Aperçu compact de la courbe d'égalisation d'un profil (sprint 6, demande de Mathias) :
- * réponse des filtres × intensité, 20 Hz–20 kHz, échelle fixe ±12 dB (élargie si besoin),
- * repères 100 Hz / 1 kHz / 10 kHz et ligne 0 dB. Pas d'interaction : la ligne parente reste cliquable.
+ * Compact preview of a profile's equalization curve (sprint 6, Mathias's request):
+ * filter response × intensity, 20 Hz–20 kHz, fixed scale ±12 dB (widened if needed),
+ * 100 Hz / 1 kHz / 10 kHz marks and 0 dB line. No interaction: the parent row stays clickable.
  */
 class MiniCurveView(context: Context) : View(context) {
     private val freqs = LogGrid.create(20.0, 20_000.0, 12)
@@ -51,7 +51,7 @@ class MiniCurveView(context: Context) : View(context) {
         val mid = (top + bottom) / 2f
         fun yOf(v: Double) = (mid - (v.coerceIn(-range, range) / range) * (bottom - top) / 2.0).toFloat()
 
-        // Repères discrets
+        // Discreet marks
         p.style = Paint.Style.STROKE
         p.strokeWidth = context.dp(1).toFloat()
         p.pathEffect = null

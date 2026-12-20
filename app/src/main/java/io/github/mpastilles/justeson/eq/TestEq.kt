@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.eq
 
-/** Une bande de l'EQ : [cutoffHz] = fréquence haute de la bande, [gainDb] = gain appliqué. */
+/** One band of the EQ: [cutoffHz] = upper frequency of the band, [gainDb] = applied gain. */
 data class BandSpec(val cutoffHz: Float, val gainDb: Float)
 
 /**
- * EQ de test, volontairement immanquable : tout ce qui est au-dessus de 1 kHz est coupé de 30 dB
- * (le son devient sourd, « dans une boîte »). Dessous : inchangé.
+ * Test EQ, deliberately unmistakable: everything above 1 kHz is cut by 30 dB
+ * (the sound becomes dull, "in a box"). Below: unchanged.
  */
 object TestEq {
     const val CORNER_HZ = 1000f

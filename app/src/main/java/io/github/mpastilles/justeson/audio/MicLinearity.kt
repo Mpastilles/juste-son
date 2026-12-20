@@ -2,14 +2,14 @@
 package io.github.mpastilles.justeson.audio
 
 /**
- * Contrat du test de linéarité du micro (US-02), partagé entre l'interface et le moteur audio.
- * Tous les rappels du [Listener] arrivent sur le thread principal.
+ * Contract of the microphone linearity test (US-02), shared between the interface and the audio engine.
+ * All [Listener] callbacks arrive on the main thread.
  */
 interface MicLinearityRunner {
-    /** Lance le test. Ne fait rien si un test est déjà en cours. */
+    /** Starts the test. Does nothing if a test is already running. */
     fun start(listener: Listener)
 
-    /** Coupe le son immédiatement et abandonne le test (bouton Arrêt). Sans effet si rien ne tourne. */
+    /** Cuts the sound immediately and abandons the test (Stop button). No effect if nothing is running. */
     fun stop()
 
     interface Listener {
@@ -22,36 +22,36 @@ interface MicLinearityRunner {
 }
 
 enum class MicVerdict {
-    /** Écart mesuré de 12 dB ± 0,5 dB : aucun limiteur actif. */
+    /** Measured difference of 12 dB ± 0.5 dB: no active limiter. */
     LINEAR,
-    /** Écart hors tolérance : un limiteur ou un contrôle de gain agit. */
+    /** Difference out of tolerance: a limiter or a gain control is acting. */
     LIMITER_DETECTED,
-    /** Le son de test n'est pas assez au-dessus du bruit de fond pour conclure : monter le volume. */
+    /** The test sound is not far enough above the background noise to conclude: raise the volume. */
     TOO_QUIET,
-    /** Pic capté au-dessus de −3 dBFS : baisser le volume de l'enceinte. */
+    /** Captured peak above −3 dBFS: lower the speaker volume. */
     CLIPPING,
-    /** Mesure inexploitable (bruit parasite, son non détecté…). */
+    /** Unusable measurement (parasitic noise, sound not detected…). */
     INCONCLUSIVE,
 }
 
 data class MicLinearityResult(
     val verdict: MicVerdict,
-    /** Source de capture utilisée : "UNPROCESSED" ou "VOICE_RECOGNITION". */
+    /** Capture source used: "UNPROCESSED" or "VOICE_RECOGNITION". */
     val audioSource: String,
-    /** Le téléphone déclare PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED. */
+    /** The phone declares PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED. */
     val unprocessedSupported: Boolean,
-    /** Effets trouvés sur la session de capture et désactivés (ex. "AGC", "NS", "AEC"). */
+    /** Effects found on the capture session and disabled (e.g. "AGC", "NS", "AEC"). */
     val effectsDisabled: List<String>,
-    /** Niveau capté du 1 kHz joué à −24 dBFS, en dBFS. */
+    /** Captured level of the 1 kHz played at −24 dBFS, in dBFS. */
     val levelLowDbfs: Double,
-    /** Niveau capté du 1 kHz joué à −12 dBFS, en dBFS. */
+    /** Captured level of the 1 kHz played at −12 dBFS, in dBFS. */
     val levelHighDbfs: Double,
-    /** levelHighDbfs − levelLowDbfs ; 12 dB attendus. */
+    /** levelHighDbfs − levelLowDbfs; 12 dB expected. */
     val deltaDb: Double,
-    /** Bruit de fond mesuré avant les sons, en dBFS. */
+    /** Background noise measured before the sounds, in dBFS. */
     val noiseFloorDbfs: Double,
-    /** Pic d'échantillon le plus fort capté, en dBFS. */
+    /** Loudest sample peak captured, in dBFS. */
     val peakDbfs: Double,
-    /** Nom de la sortie audio utilisée pour jouer les sons (ex. nom de l'enceinte). */
+    /** Name of the audio output used to play the sounds (e.g. name of the speaker). */
     val outputDeviceName: String,
 )

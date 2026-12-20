@@ -12,21 +12,21 @@ import io.github.mpastilles.justeson.dsp.TargetCurve
 import kotlin.math.roundToInt
 
 /**
- * Analyse multipoint et calcul de l'EQ : simple conversion vers le module dsp ([RoomAnalysis],
- * testé sur JVM). Mode voiture : conducteur et passager sont des points ordinaires, pondérés par
- * l'interface. Calcul de quelques centaines de ms : à appeler hors du thread principal.
+ * Multi-point analysis and EQ calculation: a simple conversion to the dsp module ([RoomAnalysis],
+ * tested on the JVM). Car mode: driver and passenger are ordinary points, weighted by
+ * the interface. Calculation of a few hundred ms: to be called off the main thread.
  *
- * Sprint 5 (US-16) : si tous les points ont été corrigés par la calibration du micro, la bande corrigée
- * s'élargit à 20 Hz–20 kHz ; un seul point non calibré ramène à 40 Hz–5 kHz.
+ * Sprint 5 (US-16): if all points were corrected by the microphone calibration, the corrected band
+ * widens to 20 Hz–20 kHz; a single uncalibrated point brings it back to 40 Hz–5 kHz.
  *
- * Sprint 7 : cette bande de base est réduite à l'intersection des bandes fiables des points utilisés
- * (RSB ≥ 20 dB, [PointResult.reliableLowHz]) : l'EQ ne corrige pas là où la mesure est noyée dans le bruit
- * (règle et cas limites : [ReliableBand]). La coupure basse de l'enceinte s'applique ensuite par-dessus.
+ * Sprint 7: this base band is reduced to the intersection of the reliable bands of the points used
+ * (SNR ≥ 20 dB, [PointResult.reliableLowHz]): the EQ does not correct where the measurement is buried in noise
+ * (rule and edge cases: [ReliableBand]). The speaker's low cutoff is then applied on top.
  */
 class DefaultRoomAnalyzer : RoomAnalyzer {
 
     override fun analyse(points: List<WeightedPoint>, target: TargetKind, mode: MeasureMode): RoomResult {
-        // Un point sans sweep détecté n'a pas de courbe ; les autres restent au choix de l'utilisateur.
+        // A point without a detected sweep has no curve; the others remain the user's choice.
         val usable = points.filter { PointIssue.NO_SIGNAL !in it.result.issues && it.weight > 0.0 }
         require(usable.isNotEmpty()) { "Aucun point exploitable" }
         val calibrated = usable.all { it.result.micCalibrated }
@@ -36,12 +36,12 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         val r = RoomAnalysis.analyse(
             points = usable.map { FrequencyResponse(it.result.freqsHz, it.result.levelDb) },
             weights = usable.map { it.weight },
-            // Les cibles casque (sprint 5) ne concernent pas une pièce : cible pièce par défaut.
+            // Headphone targets (sprint 5) do not concern a room: default room target.
             target = runCatching { TargetCurve.valueOf(target.name) }.getOrDefault(TargetCurve.ROOM),
             config = config,
         )
         runCatching { Log.i(TAG, bandLog(base, usable, band, r.design.lowCutoffHz, r.design.evalLowHz, r.design.evalHighHz)) }
-        // Contrôle de volume entre points (avertissement seulement, n'influence pas le calcul ci-dessus).
+        // Volume check between points (warning only, does not influence the calculation above).
         val levels = levelCheck(usable)
         runCatching { Log.i(TAG, levelLog(usable, levels)) }
         val profile = r.profile
@@ -56,7 +56,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             filters = profile.filters.map {
                 FilterInfo(type = typeName(it.type), freqHz = it.freqHz, gainDb = it.gainDb, q = it.q)
             },
-            // Bande utile : l'écart avant/après et la vérification sont évalués à partir de la coupure.
+            // Useful band: the before/after deviation and the verification are evaluated from the cutoff.
             correctionLowHz = r.design.evalLowHz,
             correctionHighHz = r.design.evalHighHz,
             speakerLowCutoffHz = r.design.lowCutoffHz,
@@ -76,22 +76,22 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
     }
 
     /**
-     * Contrôle de volume des points utilisés ([LevelConsistency]) : [deviationsDb] dans l'ordre des points (NaN si
-     * pas de contrôle), [referenceDb] médiane des niveaux bruts (référence de la vérification).
+     * Volume check of the points used ([LevelConsistency]): [deviationsDb] in the order of the points (NaN if
+     * no check), [referenceDb] median of the raw levels (reference of the verification).
      */
     class LevelCheck(val deviationsDb: List<Double>, val maxDeviationDb: Double, val warning: Boolean, val referenceDb: Double)
 
     companion object {
         private const val TAG = "JusteSon/Measure"
 
-        /** Règles de l'EQ : micro calibré → 20 Hz–20 kHz, sinon micro interne → 40 Hz–5 kHz. */
+        /** EQ rules: calibrated microphone → 20 Hz–20 kHz, otherwise built-in microphone → 40 Hz–5 kHz. */
         fun designConfig(micCalibrated: Boolean): EqDesignConfig =
             if (micCalibrated) EqDesignConfig() else EqDesignConfig.uncalibratedInternalMic()
 
         /**
-         * Vrai si le bruit limite réellement la bande corrigée : la bande fiable est plus étroite que la base ET,
-         * côté grave, au-dessus de la coupure de l'enceinte (sinon c'est la coupure qui fixe la limite, et un
-         * RSB faible sous une enceinte qui ne descend pas n'est pas une mesure « trop bruitée »).
+         * True if noise really limits the corrected band: the reliable band is narrower than the base AND,
+         * on the bass side, above the speaker's cutoff (otherwise the cutoff sets the limit, and a
+         * low SNR below a speaker that does not go that low is not a "too noisy" measurement).
          */
         fun noiseLimits(base: EqDesignConfig, band: ReliableBand.Result, cutoffHz: Double?): Boolean {
             if (band.fallback) return true
@@ -101,10 +101,10 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         }
 
         /**
-         * Bande de base de l'analyse : [designConfig], et avec calibration la bande que permet le fichier de
-         * chaque point ([PointResult.calibrationLowHz], plage couverte, jamais plus étroite que 40 Hz–5 kHz).
-         * Ainsi la bande fiable ne réduit la base que pour cause de bruit, et l'écran ne parle de mesure
-         * « trop bruitée » que dans ce cas. Points sans bande de calibration connue : pas de limite.
+         * Base band of the analysis: [designConfig], and with calibration the band allowed by the file of
+         * each point ([PointResult.calibrationLowHz], covered range, never narrower than 40 Hz–5 kHz).
+         * That way the reliable band only reduces the base because of noise, and the screen only talks about a
+         * "too noisy" measurement in that case. Points without a known calibration band: no limit.
          */
         fun baseConfig(micCalibrated: Boolean, usable: List<WeightedPoint>): EqDesignConfig {
             val base = designConfig(micCalibrated)
@@ -117,9 +117,9 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
         }
 
         /**
-         * Bande retenue pour [usable] sur la bande de base de [base]. Un point à bande inconnue (NaN des deux
-         * côtés : démo, tests, outils) n'apporte aucune restriction ; la mesure réelle remplit toujours la bande
-         * (le cœur 100 Hz–5 kHz si le RSB manque à 1 kHz, voir [PointResult.reliableLowHz]).
+         * Band kept for [usable] on the base band of [base]. A point with an unknown band (NaN on both
+         * sides: demo, tests, tools) brings no restriction; the real measurement always fills the band
+         * (the core 100 Hz–5 kHz if the SNR is lacking at 1 kHz, see [PointResult.reliableLowHz]).
          */
         fun reliableBand(base: EqDesignConfig, usable: List<WeightedPoint>): ReliableBand.Result =
             ReliableBand.intersect(
@@ -129,9 +129,9 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             )
 
         /**
-         * Écart du niveau brut de chaque point utilisé à la médiane des AUTRES points utilisés (même règle que
-         * pendant la mesure, [LevelConsistency]) : avec deux points seulement, la médiane de tous diviserait
-         * l'écart par deux. Niveaux inconnus (NaN : démo, tests) ignorés.
+         * Deviation of the raw level of each point used from the median of the OTHER points used (same rule as
+         * during the measurement, [LevelConsistency]): with only two points, the median of all would halve
+         * the deviation. Unknown levels (NaN: demo, tests) ignored.
          */
         fun levelCheck(usable: List<WeightedPoint>): LevelCheck {
             val levels = usable.map { it.result.rawLevelDb }
@@ -144,7 +144,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             )
         }
 
-        /** Ligne de journal : niveau brut et écart à la médiane des autres, par point. */
+        /** Log line: raw level and deviation from the median of the others, per point. */
         fun levelLog(usable: List<WeightedPoint>, check: LevelCheck): String {
             fun f(v: Double) = if (v.isNaN()) "?" else String.format(java.util.Locale.ROOT, "%+.1f", v)
             val points = usable.indices.joinToString(" ") { i ->
@@ -154,7 +154,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
                 (if (check.warning) " AVERTISSEMENT volume (> ${LevelConsistency.MAX_DEVIATION_DB} dB)" else "")
         }
 
-        /** Ligne de journal : bande de base, bandes fiables par point, bande retenue, coupure basse. */
+        /** Log line: base band, reliable bands per point, kept band, low cutoff. */
         fun bandLog(
             base: EqDesignConfig, usable: List<WeightedPoint>, band: ReliableBand.Result,
             cutoffHz: Double?, evalLowHz: Double, evalHighHz: Double,

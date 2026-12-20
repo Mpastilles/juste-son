@@ -12,7 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Règle de bascule du moteur (sprint 4). */
+/** Switching rule of the engine (sprint 4). */
 class ProfileSelectorTest {
     private class MemoryRegistry(vararg devices: KnownDevice) : DeviceRegistry {
         val map = LinkedHashMap<DeviceKey, KnownDevice>().apply { devices.forEach { put(it.key, it) } }
@@ -60,7 +60,7 @@ class ProfileSelectorTest {
         )
         assertEquals("a", DefaultProfileSelector.select(out(bose, "Bose Solo"), reg)?.id)
         assertEquals("b", DefaultProfileSelector.select(out(other, "Bose Solo"), reg)?.id)
-        // Adresse en minuscules (ancien fichier) : retrouvée quand même, jamais par le nom.
+        // Address in lower case (old file): found anyway, never by the name.
         assertEquals("b", DefaultProfileSelector.select(out(bt("aa:bb:cc:dd:ee:02"), "Bose Solo"), reg)?.id)
     }
 
@@ -90,7 +90,7 @@ class ProfileSelectorTest {
         assertEquals(bose, k)
         assertEquals("BLUETOOTH|AA:BB:CC:DD:EE:01", OutputWatcher.encodeKey(k))
         assertEquals(k, OutputWatcher.decodeKey(OutputWatcher.encodeKey(k)))
-        // HFP (SCO) et A2DP du même casque : même appareil.
+        // HFP (SCO) and A2DP of the same headphones: same device.
         assertEquals(k, OutputWatcher.keyFor(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, "AA:BB:CC:DD:EE:01"))
         assertNull(OutputWatcher.decodeKey("n'importe quoi"))
     }

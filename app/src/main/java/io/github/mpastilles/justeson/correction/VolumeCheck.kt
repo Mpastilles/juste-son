@@ -7,25 +7,25 @@ import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.measure.WeightedPoint
 
 /**
- * Contrôle de volume de la mesure de vérification face à la mesure d'origine (avertissement seulement : aucun
- * effet sur les écarts calculés ni sur la correction).
+ * Volume check of the verification measurement against the original measurement (warning only: no
+ * effect on the computed deviations or on the correction).
  *
- * La vérification se fait correction ACTIVE : le niveau capté sur 500 Hz–2 kHz est décalé par la correction
- * elle-même (gain d'entrée négatif, gains des filtres dans cette bande). Le sweep, lui, est joué plus fort
- * ([io.github.mpastilles.justeson.flow.MeasureSession.pointConfig]) mais sans effet sur ce niveau : la réponse
- * est déconvoluée par le sweep réellement joué. On compare donc :
+ * The verification is made with the correction ACTIVE: the level captured over 500 Hz–2 kHz is shifted by the correction
+ * itself (negative input gain, gains of the filters in this band). The sweep is played louder
+ * ([io.github.mpastilles.justeson.flow.MeasureSession.pointConfig]) but without effect on this level: the response
+ * is deconvolved by the sweep actually played. So we compare:
  *
- *   écart = médiane(niveaux bruts des points de vérification) − (référence + C)
+ *   deviation = median(raw levels of the verification points) − (reference + C)
  *
- * où référence = [Correction.referenceLevelDb] (médiane des niveaux bruts de la mesure d'origine) et C la
- * moyenne en dB, sur la grille entre 500 Hz et 2 kHz (même moyenne que la normalisation), de la réponse que
- * DynamicsProcessing produit réellement avec la correction à l'intensité appliquée, gain d'entrée compris
- * ([AndroidEqMapper.realizedDb] de [AndroidEqMapper.map] (profil, intensité)). Avertissement si |écart| >
+ * where reference = [Correction.referenceLevelDb] (median of the raw levels of the original measurement) and C the
+ * mean in dB, on the grid between 500 Hz and 2 kHz (same mean as the normalization), of the response that
+ * DynamicsProcessing actually produces with the correction at the applied intensity, input gain included
+ * ([AndroidEqMapper.realizedDb] of [AndroidEqMapper.map] (profile, intensity)). Warning if |deviation| >
  * [LevelConsistency.MAX_DEVIATION_DB].
  */
 object VolumeCheck {
 
-    /** Décalage C (dB) du niveau 500 Hz–2 kHz dû à la correction appliquée ([settings]), sur la grille [freqsHz]. */
+    /** Offset C (dB) of the 500 Hz–2 kHz level due to the applied correction ([settings]), on the grid [freqsHz]. */
     fun correctionOffsetDb(mapper: AndroidEqMapper, settings: DpEqSettings, freqsHz: DoubleArray): Double {
         val realized = mapper.realizedDb(settings, freqsHz)
         val idx = freqsHz.indices.filter { freqsHz[it] in LevelConsistency.LEVEL_LO_HZ..LevelConsistency.LEVEL_HI_HZ }
@@ -34,8 +34,8 @@ object VolumeCheck {
     }
 
     /**
-     * Écart signé (dB) de la vérification [points] à la référence de [correction], décalage [correctionOffsetDb]
-     * déduit ; NaN si la référence ou les niveaux des points sont inconnus.
+     * Signed deviation (dB) of the verification [points] from the reference of [correction], offset [correctionOffsetDb]
+     * removed; NaN if the reference or the levels of the points are unknown.
      */
     fun deviationDb(correction: Correction, points: List<WeightedPoint>, correctionOffsetDb: Double): Double {
         val ref = correction.referenceLevelDb ?: return Double.NaN

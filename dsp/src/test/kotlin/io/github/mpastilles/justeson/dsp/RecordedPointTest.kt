@@ -9,16 +9,16 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * Enregistrements rejoués depuis src/test/resources/points/ (WAV écrits par l'app ou par
- * [ecritLaFixtureSynthetique]). Le commentaire du WAV porte le plan de mesure et l'index de début
- * de lecture. Pour ajouter un enregistrement du téléphone :
+ * Recordings replayed from src/test/resources/points/ (WAV files written by the app or by
+ * [ecritLaFixtureSynthetique]). The WAV comment carries the measurement plan and the playback
+ * start index. To add a recording from the phone:
  * adb pull /sdcard/Android/data/io.github.mpastilles.justeson/files/points/point-….wav dsp/src/test/resources/points/reel/
- * Le dossier reel/ reste hors du dépôt (enregistrements faits chez Mathias, .gitignore) : sans lui,
- * seuls les enregistrements synthétiques sont rejoués.
+ * The reel/ folder stays outside the repository (recordings made at Mathias's home, .gitignore): without it,
+ * only the synthetic recordings are replayed.
  */
 class RecordedPointTest {
 
-    /** Scénario de la fixture synthétique : latence 730 ms, dérive +35 ppm, 16 bits. */
+    /** Scenario of the synthetic fixture: latency 730 ms, drift +35 ppm, 16 bits. */
     private val fixtureScenario = PointScenario(latencyS = 0.73, driftPpm = 35.0, seed = 11)
 
     @Test
@@ -33,7 +33,7 @@ class RecordedPointTest {
         val (plan2, start) = assertNotNull(SweepPlan.fromComment(back.comment))
         assertEquals(plan, plan2)
         assertEquals(12_345, start)
-        // Le WAV flottant 32 bits du test du micro (sprint 1) se relit aussi.
+        // The 32-bit float WAV from the microphone test (sprint 1) is read back too.
         val f = java.nio.ByteBuffer.allocate(44 + 8).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         f.put("RIFF".toByteArray()).putInt(36 + 8).put("WAVE".toByteArray()).put("fmt ".toByteArray()).putInt(16)
         f.putShort(3).putShort(1).putInt(48_000).putInt(192_000).putShort(4).putShort(32)
@@ -45,7 +45,7 @@ class RecordedPointTest {
     @Test
     fun enregistrementsRejouesTraversentToutLaChaine() {
         val dir = javaClass.getResource("/points")?.let { File(it.toURI()) }
-        // Enregistrements synthétiques à la racine, enregistrements du téléphone dans reel/.
+        // Synthetic recordings at the root, recordings from the phone in reel/.
         val files = listOfNotNull(dir, dir?.let { File(it, "reel") }).flatMap { d ->
             d.listFiles { f -> f.name.endsWith(".wav") }?.sortedBy { it.name }.orEmpty()
         }
@@ -75,11 +75,11 @@ class RecordedPointTest {
                 assertTrue(worst < 0.5, "écart $worst dB")
             }
         }
-        // Répétabilité (critère de validation du sprint 2, validé par Mathias le 19/12/2026) : deux mesures
-        // successives au même point, téléphone posé sur un support et non touché, 28 s d'intervalle.
-        // Courbes normalisées au 1/6 d'octave sur 100 Hz–5 kHz : rms 0,31 dB, au pire 1,05 dB à 446 Hz.
-        // (135012 a été refusé pour écart entre ses deux sweeps, mais sa courbe moyenne reste proche.)
-        // À titre de comparaison, deux mesures téléphone en main (135325 / 135351) : rms 1,9 dB, au pire 6,3 dB.
+        // Repeatability (sprint 2 validation criterion, approved by Mathias on 19/12/2026): two successive
+        // measurements at the same point, phone on a stand and untouched, 28 s apart.
+        // Curves normalized at 1/6 octave over 100 Hz–5 kHz: rms 0.31 dB, worst 1.05 dB at 446 Hz.
+        // (135012 was refused for the deviation between its two sweeps, but its average curve stays close.)
+        // For comparison, two measurements with the phone in hand (135325 / 135351): rms 1.9 dB, worst 6.3 dB.
         val r1 = analyses["point-20261219-135012.wav"]
         val r2 = analyses["point-20261219-135040.wav"]
         if (r1 != null && r2 != null) {
@@ -99,7 +99,7 @@ class RecordedPointTest {
         }
     }
 
-    /** Plus grand écart entre les deux premiers sweeps sur 100 Hz–5 kHz à plusieurs résolutions (journaux). */
+    /** Largest deviation between the first two sweeps over 100 Hz–5 kHz at several resolutions (logs). */
     private fun diag(a: PointAnalysis): String {
         if (a.sweepResponses.size < 2) return "?"
         fun worst(smooth: (FrequencyResponse) -> FrequencyResponse): String {
@@ -117,20 +117,20 @@ class RecordedPointTest {
     }
 
     /**
-     * Mesures réelles (sprint 2) : Ulefone Armor X31 Pro, VOICE_RECOGNITION, Bose Solo en A2DP,
-     * pièce d'habitation, sweep joué à −24 dBFS. Toutes montrent la même cadence irrégulière du lien
-     * Bluetooth (≈ +2 700 ppm en moyenne entre les sweeps, aigu du second sweep ≈ 5 ms plus tôt que
-     * celui du premier) ; la réponse n'en souffre pas.
-     * - 184028 : capté trop bas (−36 dBFS), RSB 13 dB : à refaire.
-     * - 184119, 184158, 184410 : bons (écart dans la bande corrigée ≤ 0,9 dB).
-     * - 192039 (centre) et 192204 (gauche) : bons ; au 1/6 d'octave, 0,8 dB vers 5 kHz et 3,2 dB vers
-     *   13 kHz (hors bande corrigée) les faisaient refuser à tort.
-     * - 192130 (gauche) : refusé à juste titre. Au tiers d'octave (résolution de la correction), les
-     *   deux sweeps diffèrent de 2,2 dB vers 4,8 kHz avec un RSB de 35 dB (le bruit n'explique que
-     *   0,03 dB) et le bruit de fond n'a pas bougé : l'acoustique a changé entre les deux sweeps
-     *   (mouvement du téléphone ou d'une personne).
-     * Le verdict n'est vérifié que si l'écart est à plus de 0,15 dB de son seuil (sinon il dépend
-     * des réglages fins) ; les autres seuils sont larges pour la même raison.
+     * Real measurements (sprint 2): Ulefone Armor X31 Pro, VOICE_RECOGNITION, Bose Solo over A2DP,
+     * living space, sweep played at −24 dBFS. All show the same irregular rate of the Bluetooth
+     * link (≈ +2,700 ppm on average between the sweeps, treble of the second sweep ≈ 5 ms earlier than
+     * that of the first); the response does not suffer from it.
+     * - 184028: captured too low (−36 dBFS), SNR 13 dB: to redo.
+     * - 184119, 184158, 184410: good (deviation in the corrected band ≤ 0.9 dB).
+     * - 192039 (centre) and 192204 (left): good; at 1/6 octave, 0.8 dB around 5 kHz and 3.2 dB around
+     *   13 kHz (outside the corrected band) wrongly made them refused.
+     * - 192130 (left): rightly refused. At third octave (resolution of the correction), the
+     *   two sweeps differ by 2.2 dB around 4.8 kHz with an SNR of 35 dB (the noise explains only
+     *   0.03 dB) and the background noise has not moved: the acoustics changed between the two sweeps
+     *   (movement of the phone or of a person).
+     * The verdict is only checked if the deviation is more than 0.15 dB from its threshold (otherwise it depends
+     * on fine settings); the other thresholds are wide for the same reason.
      */
     private fun checkReal(name: String, a: PointAnalysis) {
         val expectedOk = when (name) {
@@ -142,7 +142,7 @@ class RecordedPointTest {
         assertTrue(a.latencyMs in 200.0..1_000.0, "$name : latence ${a.latencyMs} ms")
         assertTrue(a.clockDriftPpm in 2_000.0..3_500.0, "$name : cadence ${a.clockDriftPpm} ppm")
         assertTrue(a.warpMs.single() in -8.0..-2.0, "$name : déformation ${a.warpMs.single()} ms")
-        // Verdict net seulement : à moins de 0,15 dB du seuil, il n'est pas vérifié.
+        // Clear verdict only: within 0.15 dB of the threshold, it is not checked.
         val clearCut = abs(a.sweepMismatchMarginDb) >= 0.15
         if (expectedOk) {
             assertTrue(PointProblem.LOW_SNR !in a.problems, "$name : ${a.summary()}")
@@ -151,14 +151,14 @@ class RecordedPointTest {
             assertTrue(a.snrDb > 21.0, "$name : RSB ${a.snrDb} dB")
             assertTrue(a.sweepMismatchDb < 1.2, "$name : écart ${a.sweepMismatchDb} dB")
             assertTrue(a.reliableLowHz < 60.0 && a.reliableHighHz > 16_000.0, "$name : bande fiable ${a.reliableLowHz}–${a.reliableHighHz} Hz")
-            // Hors bande corrigée : jamais bloquant, même au-delà de la tolérance des aigus (192204 : 3,2 dB).
+            // Outside the corrected band: never blocking, even beyond the treble tolerance (192204: 3.2 dB).
             assertTrue(a.mismatchAboveDb < 5.0, "$name : écart au-dessus de la bande corrigée ${a.mismatchAboveDb} dB")
         } else if (name == "point-20261218-184028.wav") {
             assertTrue(PointProblem.LOW_SNR in a.problems, "$name : ${a.summary()}")
             assertTrue(a.snrDb < 17.0, "$name : RSB ${a.snrDb} dB")
             assertTrue(a.sweepMismatchDb < 3.0, "$name : écart ${a.sweepMismatchDb} dB")
         } else {
-            // 192130 : seul l'écart entre sweeps le fait refuser, nettement (marge ≈ +1,2 dB).
+            // 192130: only the deviation between sweeps makes it refused, clearly (margin ≈ +1.2 dB).
             assertTrue(PointProblem.LOW_SNR !in a.problems, "$name : ${a.summary()}")
             if (clearCut) assertEquals(listOf(PointProblem.SWEEPS_MISMATCH), a.problems, "$name : ${a.summary()}")
             assertTrue(a.sweepMismatchDb in 1.5..3.0 && a.mismatchAtHz in 3_000.0..5_000.0, "$name : ${a.summary()}")
@@ -167,7 +167,7 @@ class RecordedPointTest {
     }
 
     /**
-     * Régénère la fixture synthétique (16 bits mono 48 kHz, < 2 Mo) :
+     * Regenerates the synthetic fixture (16-bit mono 48 kHz, < 2 MB):
      * JUSTESON_WRITE_FIXTURE=1 ./gradlew :dsp:test --tests '*RecordedPointTest*'
      */
     @Test

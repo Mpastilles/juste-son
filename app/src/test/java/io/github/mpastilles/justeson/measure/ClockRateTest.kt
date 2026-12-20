@@ -22,7 +22,7 @@ class ClockRateTest {
         return s
     }
 
-    /** Lecture à 48 kHz dont la position est comptée au débit de la sortie A2DP (44,1 kHz), à 10 ppm près. */
+    /** Playback at 48 kHz whose position is counted at the A2DP output rate (44.1 kHz), within 10 ppm. */
     @Test
     fun positionAuDebitDeLaSortieNeDonnePlus88000Ppm() {
         val s = series(44_100.0 * (1 - 10e-6), 14.0, jitterNs = 200_000)
@@ -42,7 +42,7 @@ class ClockRateTest {
         assertFalse(ClockRate.describe(s, 48_000, playback = false).contains("comptées"))
     }
 
-    /** Horodatage non renouvelé (position figée après la fin du son) : relevé ignoré. */
+    /** Timestamp not renewed (position frozen after the end of the sound): reading ignored. */
     @Test
     fun releveFigeIgnoreEtSerieTropCourte() {
         val s = ClockRate.Series()

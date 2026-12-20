@@ -7,28 +7,28 @@ import kotlin.math.cos
 import kotlin.math.sqrt
 
 /**
- * Dérive d'horloge entre la lecture (horloge de l'enceinte Bluetooth) et la capture (horloge du
- * téléphone), risque R4.
+ * Clock drift between playback (Bluetooth speaker clock) and capture (phone
+ * clock), risk R4.
  *
- * Méthode : les sweeps d'un point sont joués à un écart connu (en échantillons de lecture). Dans
- * l'enregistrement, l'écart entre les réponses impulsionnelles des sweeps vaut cet écart × (1 + ε).
- * Le retard entre deux réponses est mesuré à une fraction d'échantillon près par la pente de la
- * phase de leur interspectre (les deux réponses ont la même forme, seule leur position diffère).
- * Avec 7,5 s d'écart, 0,05 échantillon de précision donne 0,15 ppm.
+ * Method: the sweeps of a point are played at a known spacing (in playback samples). In the
+ * recording, the spacing between the impulse responses of the sweeps equals this spacing × (1 + ε).
+ * The delay between two responses is measured to a fraction of a sample by the slope of the
+ * phase of their cross-spectrum (both responses have the same shape, only their position differs).
+ * With 7.5 s of spacing, 0.05 sample of precision gives 0.15 ppm.
  *
- * Effet d'une dérive ε sur un sweep exponentiel : l'enregistrement est le sweep étiré d'un facteur
- * 1 + ε. Chaque fréquence arrive alors en avance ou en retard d'environ ε × (instant où le sweep la
- * joue) : la réponse impulsionnelle s'étale en un petit « chirp » (1,2 ms de 20 Hz à 20 kHz pour
- * 200 ppm sur 6 s). Le module n'est presque pas touché, mais le pic se décale de l'aigu, que la
- * fenêtre d'extraction (fondu de 5 ms avant le pic) atténue. Compensation : déconvoluer par le sweep
- * étiré du même facteur, ce qui revient à rééchantillonner l'enregistrement, sans en avoir le coût.
+ * Effect of a drift ε on an exponential sweep: the recording is the sweep stretched by a factor
+ * 1 + ε. Each frequency then arrives early or late by about ε × (time at which the sweep
+ * plays it): the impulse response spreads into a small "chirp" (1.2 ms from 20 Hz to 20 kHz for
+ * 200 ppm over 6 s). The magnitude is barely affected, but the peak moves away from the treble, which the
+ * extraction window (5 ms fade before the peak) attenuates. Compensation: deconvolve by the sweep
+ * stretched by the same factor, which amounts to resampling the recording, without its cost.
  */
 object ClockDrift {
 
     /**
-     * Retard de [b] par rapport à [a] (en échantillons, fraction comprise), mesuré sur des extraits
-     * de [length] échantillons commençant [pre] échantillons avant leurs pics [peakA] et [peakB].
-     * Résultat : (peakB − peakA) + correction fractionnaire.
+     * Delay of [b] relative to [a] (in samples, fraction included), measured on excerpts
+     * of [length] samples starting [pre] samples before their peaks [peakA] and [peakB].
+     * Result: (peakB − peakA) + fractional correction.
      */
     fun delaySamples(
         a: DoubleArray, peakA: Int,
@@ -44,26 +44,26 @@ object ClockDrift {
         val ar = DoubleArray(n); val ai = DoubleArray(n)
         val br = DoubleArray(n); val bi = DoubleArray(n)
         for (i in 0 until n) {
-            // Fenêtre de Hann identique pour les deux extraits.
+            // Same Hann window for both excerpts.
             val w = 0.5 * (1.0 - cos(2.0 * PI * (i + 0.5) / n))
             ar[i] = w * at(a, peakA - pre + i)
             br[i] = w * at(b, peakB - pre + i)
         }
         Fft.transform(ar, ai)
         Fft.transform(br, bi)
-        // Pas entier éventuel (deux pics voisins de même hauteur) : on le cherche d'abord
-        // sur l'intercorrélation, puis on affine par la phase.
+        // Possible whole-sample step (two neighbouring peaks of the same height): first searched
+        // on the cross-correlation, then refined by the phase.
         val integer = integerLag(ar, ai, br, bi)
         var num = 0.0
         var den = 0.0
         for (k in 1 until n / 2) {
             val f = k.toDouble() * sampleRate / n
             if (f < loHz || f > hiHz) continue
-            // C = A · conj(B) ; si b(t) = a(t − τ), arg C = ω τ.
+            // C = A · conj(B); if b(t) = a(t − τ), arg C = ω τ.
             val cr = ar[k] * br[k] + ai[k] * bi[k]
             val ci = ai[k] * br[k] - ar[k] * bi[k]
             val omega = 2.0 * PI * k / n
-            // Retire la part entière avant de lire la phase (pas de repliement).
+            // Remove the whole part before reading the phase (no wrapping).
             val rot = omega * integer
             val rr = cr * cos(rot) + ci * kotlin.math.sin(rot)
             val ri = ci * cos(rot) - cr * kotlin.math.sin(rot)
@@ -76,7 +76,7 @@ object ClockDrift {
         return (peakB - peakA) + integer + frac
     }
 
-    /** Dérive en ppm, par moindres carrés sur les retards mesurés [delays] pour les écarts nominaux [spacings]. */
+    /** Drift in ppm, by least squares on the measured delays [delays] for the nominal spacings [spacings]. */
     fun driftPpm(spacings: DoubleArray, delays: DoubleArray): Double {
         require(spacings.size == delays.size && spacings.isNotEmpty())
         var num = 0.0
@@ -88,7 +88,7 @@ object ClockDrift {
         return num / den * 1e6
     }
 
-    /** Sweep tel qu'il est capté quand l'enregistrement est étiré d'un facteur 1 + ppm·10⁻⁶. */
+    /** Sweep as captured when the recording is stretched by a factor 1 + ppm·10⁻⁶. */
     fun stretched(sweep: ExpSweep, ppm: Double): ExpSweep {
         val a = 1.0 + ppm * 1e-6
         return ExpSweep(
@@ -103,13 +103,13 @@ object ClockDrift {
 
     private fun at(x: DoubleArray, i: Int) = if (i in x.indices) x[i] else 0.0
 
-    /** Décalage entier (−8..8) qui maximise l'intercorrélation (calculée par la FFT inverse). */
+    /** Whole shift (−8..8) that maximizes the cross-correlation (computed by inverse FFT). */
     private fun integerLag(ar: DoubleArray, ai: DoubleArray, br: DoubleArray, bi: DoubleArray): Int {
         val n = ar.size
         val cr = DoubleArray(n)
         val ci = DoubleArray(n)
         for (k in 0 until n) {
-            // conj(A) · B : pic de l'intercorrélation au retard de b sur a.
+            // conj(A) · B: cross-correlation peak at the delay of b relative to a.
             cr[k] = ar[k] * br[k] + ai[k] * bi[k]
             ci[k] = ar[k] * bi[k] - ai[k] * br[k]
         }

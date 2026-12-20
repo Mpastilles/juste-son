@@ -14,7 +14,7 @@ enum class FilterType(val apoCode: String) {
     HIGH_SHELF("HSC"),
 }
 
-/** Filtre d'EQ paramétrique (formules RBJ « Audio EQ Cookbook »), à phase minimale. */
+/** Parametric EQ filter (RBJ "Audio EQ Cookbook" formulas), minimum phase. */
 data class EqFilter(
     val type: FilterType,
     val freqHz: Double,
@@ -65,7 +65,7 @@ data class EqFilter(
     fun magnitudeDb(f: Double, sampleRate: Int): Double = coefficients(sampleRate).magnitudeDb(f, sampleRate)
 }
 
-/** Coefficients normalisés (a0 = 1). */
+/** Normalized coefficients (a0 = 1). */
 data class BiquadCoefficients(val b0: Double, val b1: Double, val b2: Double, val a1: Double, val a2: Double) {
 
     fun magnitudeDb(f: Double, sampleRate: Int): Double {
@@ -85,7 +85,7 @@ data class BiquadCoefficients(val b0: Double, val b1: Double, val b2: Double, va
     }
 }
 
-/** Biquad en forme directe II transposée, pour traiter un signal (tests, simulation, rendu hors ligne). */
+/** Biquad in transposed direct form II, to process a signal (tests, simulation, offline rendering). */
 class Biquad(private val c: BiquadCoefficients) {
     private var z1 = 0.0
     private var z2 = 0.0

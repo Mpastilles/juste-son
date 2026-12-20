@@ -3,8 +3,8 @@ package io.github.mpastilles.justeson.devices
 
 import android.content.Context
 
-/** Point d'accès partagé au registre des appareils (interface et moteur). */
+/** Shared access point to the device registry (interface and engine). */
 object DeviceHub {
-    /** Registre enregistré dans un fichier privé. Implémentation : interface (`FileDeviceRegistry`). */
+    /** Registry saved in a private file. Implementation: interface (`FileDeviceRegistry`). */
     fun registry(context: Context): DeviceRegistry = FileDeviceRegistry.of(context.applicationContext)
 }

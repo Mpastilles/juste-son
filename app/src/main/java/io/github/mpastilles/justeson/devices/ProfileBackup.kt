@@ -2,25 +2,25 @@
 package io.github.mpastilles.justeson.devices
 
 /**
- * Sauvegarde des appareils et profils (sprint 7, demande de Mathias) : export du registre dans un fichier
- * choisi par l'utilisateur, import par fusion. Sans dépendance Android (testable sur JVM).
+ * Backup of devices and profiles (sprint 7, Mathias's request): export of the registry to a file
+ * chosen by the user, import by merging. Without Android dependency (testable on the JVM).
  *
- * Le fichier est exactement le format du registre ([DeviceCodec]) : une sauvegarde faite par câble
- * (fichier `devices.txt`) s'importe aussi.
+ * The file is exactly the registry format ([DeviceCodec]): a backup made by cable
+ * (`devices.txt` file) can be imported too.
  */
 object ProfileBackup {
-    /** Résultat d'une fusion : nouvel état et ce qui a été ajouté. */
+    /** Result of a merge: new state and what was added. */
     data class Merge(val devices: List<KnownDevice>, val addedDevices: Int, val addedProfiles: Int)
 
     fun export(devices: List<KnownDevice>): String = DeviceCodec.encode(RegistryData(devices = devices))
 
-    /** Lit un fichier de sauvegarde ; null s'il est illisible ou ne contient aucun appareil. */
+    /** Reads a backup file; null if it is unreadable or contains no device. */
     fun read(text: String): List<KnownDevice>? = DeviceCodec.decode(text)?.devices?.takeIf { it.isNotEmpty() }
 
     /**
-     * Fusion sans rien écraser : un appareil absent est ajouté tel quel ; pour un appareil déjà connu, seuls
-     * les profils absents (même identifiant) sont ajoutés, et son profil actif est repris de la sauvegarde
-     * s'il n'en avait pas. Nom, type et activation de l'appareil existant sont conservés.
+     * Merge without overwriting anything: a missing device is added as is; for an already known device, only
+     * the missing profiles (same identifier) are added, and its active profile is taken from the backup
+     * if it had none. Name, type and enabling of the existing device are kept.
      */
     fun merge(current: List<KnownDevice>, backup: List<KnownDevice>): Merge {
         val out = current.toMutableList()

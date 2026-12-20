@@ -17,12 +17,12 @@ import io.github.mpastilles.justeson.flow.ChartScale
 import io.github.mpastilles.justeson.measure.RoomResult
 import java.util.Locale
 
-/** Courbes affichables du graphe. */
+/** Curves that can be shown on the chart. */
 enum class Curve { AVERAGE, TARGET, CORRECTION, PREDICTED, AFTER }
 
 /**
- * Style d'une courbe : couleur de la charte, épaisseur et motif. Le motif distingue les courbes sans passer par la couleur seule
- * (daltonisme) : mesure « avant » en tirets, cible en pointillé fin, correction en tiret-point, résultat « après » en trait plein épais.
+ * Style of a curve: palette colour, width and pattern. The pattern tells curves apart without relying on colour alone
+ * (colour blindness): "before" measurement dashed, target thin dotted, correction dash-dot, "after" result thick solid line.
  */
 object CurveStyle {
     fun color(c: Context, cv: Curve): Int = c.col(when (cv) {
@@ -53,7 +53,7 @@ object CurveStyle {
     }
 }
 
-/** Échantillon de trait pour la légende (même style que la courbe). */
+/** Line sample for the legend (same style as the curve). */
 private class LineSwatch(context: Context, private val cv: Curve) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(context.dp(40), context.dp(24))
@@ -65,8 +65,8 @@ private class LineSwatch(context: Context, private val cv: Curve) : View(context
 }
 
 /**
- * Légende des courbes : échantillon de trait + nom. Avec [onToggle], chaque ligne est une case à cocher qui masque / montre la courbe ;
- * [onBox] reçoit la case de chaque courbe.
+ * Legend of the curves: line sample + name. With [onToggle], each row is a checkbox that hides / shows the curve;
+ * [onBox] receives each curve's checkbox.
  */
 fun Context.curveLegend(
     items: List<Pair<Curve, Int>>,
@@ -99,7 +99,7 @@ fun Context.curveLegend(
     }
 }
 
-/** Graphe de courbes dessiné à la main : fréquence logarithmique 20 Hz–20 kHz, dB linéaire. */
+/** Hand-drawn curve chart: logarithmic frequency 20 Hz–20 kHz, linear dB. */
 class CurveChartView(context: Context) : View(context) {
     private var freqs = DoubleArray(0)
     private var series: Map<Curve, DoubleArray> = emptyMap()
@@ -128,7 +128,7 @@ class CurveChartView(context: Context) : View(context) {
         )
     }
 
-    /** Courbes quelconques sur la grille [freqsHz] ; [stdDevDb] (facultatif) dessine la zone d'écart autour de AVERAGE. */
+    /** Any curves on the grid [freqsHz]; [stdDevDb] (optional) draws the deviation area around AVERAGE. */
     fun setCurves(freqsHz: DoubleArray, curves: Map<Curve, DoubleArray>, lowHz: Double, highHz: Double, stdDevDb: DoubleArray? = null) {
         freqs = freqsHz; series = curves; bandLow = lowHz; bandHigh = highHz; stdDev = stdDevDb; hasData = true
         invalidate()
@@ -143,7 +143,7 @@ class CurveChartView(context: Context) : View(context) {
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
-        // Hauteur : 3/4 de la largeur en portrait ; en paysage, plafonnée à 65 % de la hauteur de l'écran pour que les boutons restent accessibles.
+        // Height: 3/4 of the width in portrait; in landscape, capped at 65 % of the screen height so that the buttons stay reachable.
         val cap = (context.screenHeightPx() * 0.65f).toInt()
         val h = minOf((w * 0.75f).toInt(), cap).coerceAtLeast(minOf(context.dp(160), (w * 0.75f).toInt()))
         setMeasuredDimension(w, h)
@@ -156,7 +156,7 @@ class CurveChartView(context: Context) : View(context) {
 
     override fun onDraw(c: Canvas) {
         val dp1 = context.dp(1).toFloat()
-        // Fond de carte
+        // Card background
         p.pathEffect = null
         p.style = Paint.Style.FILL
         p.color = surface
@@ -178,13 +178,13 @@ class CurveChartView(context: Context) : View(context) {
         val (dbMin, dbMax) = ChartScale.dbRange(series.values.toList() + band)
         val s = ChartScale(left, top, right, bottom, dbMin, dbMax)
 
-        // Hors bande de correction : grisé
+        // Outside the correction band: greyed out
         p.style = Paint.Style.FILL
         p.color = outBand
         if (bandLow > s.fMin) c.drawRect(left, top, s.xOf(bandLow), bottom, p)
         if (bandHigh < s.fMax) c.drawRect(s.xOf(bandHigh), top, right, bottom, p)
 
-        // Quadrillage discret et graduations
+        // Discreet grid and ticks
         p.strokeWidth = 1f
         p.textSize = context.dp(11).toFloat()
         p.typeface = android.graphics.Typeface.DEFAULT
@@ -214,7 +214,7 @@ class CurveChartView(context: Context) : View(context) {
 
         c.save()
         c.clipRect(left, top, right, bottom)
-        // Zone d'écart ±σ
+        // Deviation area ±σ
         if (Curve.AVERAGE in visible && avg != null && std != null) {
             val path = Path()
             for (i in freqs.indices) {
@@ -227,7 +227,7 @@ class CurveChartView(context: Context) : View(context) {
             p.color = (colorOf(Curve.AVERAGE) and 0x00FFFFFF) or 0x33000000
             c.drawPath(path, p)
         }
-        // Ordre de tracé : la cible et la correction dessous, le résultat « après » dessus.
+        // Drawing order: target and correction below, "after" result on top.
         for (cv in listOf(Curve.TARGET, Curve.CORRECTION, Curve.AVERAGE, Curve.AFTER, Curve.PREDICTED)) {
             if (cv !in visible) continue
             val v = series[cv] ?: continue

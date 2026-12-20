@@ -5,15 +5,15 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Cadence réelle d'un flux audio d'après ses horodatages (position en trames, horloge monotone en
- * ns), pour la sonde d'horloges de [SweepPointMeasurer]. Kotlin pur, testable sur la JVM.
+ * Actual rate of an audio stream from its timestamps (position in frames, monotonic clock in
+ * ns), for the clock probe of [SweepPointMeasurer]. Pure Kotlin, testable on the JVM.
  */
 internal object ClockRate {
 
-    /** Débits standard : la position d'une sortie peut être comptée au débit du matériel (44,1 kHz en A2DP). */
+    /** Standard rates: an output's position may be counted at the hardware rate (44.1 kHz over A2DP). */
     val STANDARD_RATES = intArrayOf(8_000, 11_025, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000, 88_200, 96_000)
 
-    /** Relevés (position, instant) ; un relevé au même instant que le précédent (horodatage non renouvelé) est ignoré. */
+    /** Readings (position, time); a reading at the same time as the previous one (timestamp not renewed) is ignored. */
     class Series {
         val frames = ArrayList<Long>()
         val nanos = ArrayList<Long>()
@@ -25,7 +25,7 @@ internal object ClockRate {
         }
     }
 
-    /** Débit (trames/s) par moindres carrés sur tous les relevés ; null si moins de 3 relevés ou 2 s. */
+    /** Rate (frames/s) by least squares over all readings; null if fewer than 3 readings or 2 s. */
     fun framesPerSecond(s: Series): Double? {
         val n = s.frames.size
         if (n < 3) return null
@@ -48,13 +48,13 @@ internal object ClockRate {
         return if (stt > 0) stf / stt else null
     }
 
-    /** Débit standard le plus proche de [rate] (en écart relatif). */
+    /** Standard rate closest to [rate] (in relative deviation). */
     fun nearestStandard(rate: Double): Int = STANDARD_RATES.minByOrNull { abs(rate / it - 1) }!!
 
     /**
-     * Écart de cadence en ppm, signe de l'analyse (> 0 : l'enregistrement paraît plus long que
-     * prévu, c'est-à-dire lecture plus lente ou capture plus rapide), rapporté au débit standard
-     * le plus proche du débit mesuré, et ce débit s'il diffère de [nominal].
+     * Rate deviation in ppm, with the analysis's sign (> 0: the recording looks longer than
+     * expected, i.e. slower playback or faster capture), relative to the standard rate
+     * closest to the measured rate, and that rate if it differs from [nominal].
      */
     fun ppm(rate: Double, playback: Boolean): Pair<Double, Int> {
         val ref = nearestStandard(rate)

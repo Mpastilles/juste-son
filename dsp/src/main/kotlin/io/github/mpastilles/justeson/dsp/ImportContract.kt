@@ -2,50 +2,50 @@
 package io.github.mpastilles.justeson.dsp
 
 /*
- * Contrat du sprint 5 (côté calcul) : import de fichiers et EQ d'écouteurs / casques.
- * Implémentation : moteur acoustique. Pur Kotlin, sans Android.
+ * Sprint 5 contract (calculation side): file import and EQ for earbuds / headphones.
+ * Implementation: acoustic engine. Pure Kotlin, without Android.
  */
 
-/** Format d'un fichier importé. */
+/** Format of an imported file. */
 enum class ImportFormat {
-    /** CSV ou TXT fréquence / dB (AutoEq, Squiglink, mesure perso). */
+    /** CSV or TXT frequency / dB (AutoEq, Squiglink, own measurement). */
     FREQUENCY_RESPONSE,
-    /** Export texte REW (fréquence, niveau, phase). */
+    /** REW text export (frequency, level, phase). */
     REW,
-    /** FRD (fréquence, niveau, phase). */
+    /** FRD (frequency, level, phase). */
     FRD,
-    /** ParametricEQ.txt (Equalizer APO / AutoEq) : filtres déjà calculés. */
+    /** ParametricEQ.txt (Equalizer APO / AutoEq): filters already computed. */
     PARAMETRIC_EQ,
-    /** Calibration de micro (.cal / .txt, type UMIK) : écart du micro par fréquence. */
+    /** Microphone calibration (.cal / .txt, UMIK type): microphone deviation per frequency. */
     MIC_CALIBRATION,
 }
 
 /**
- * Résultat d'un import. [warnings] est le texte français par défaut (journaux, tests) ; l'application affiche
- * plutôt [warningIssues], traduits dans la langue choisie.
+ * Result of an import. [warnings] is the default French text (logs, tests); the application shows
+ * [warningIssues] instead, translated into the chosen language.
  */
 sealed class ImportResult {
     abstract val warnings: List<String>
     abstract val warningIssues: List<ImportIssue>
 
-    /** Réponse en fréquence sur la grille 1/48 d'octave 20 Hz–20 kHz, normalisée à 0 dB à 1 kHz. */
+    /** Frequency response on the 1/48-octave 20 Hz–20 kHz grid, normalized to 0 dB at 1 kHz. */
     data class Response(val format: ImportFormat, val response: FrequencyResponse, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
-    /** Profil déjà calculé (ParametricEQ.txt). */
+    /** Profile already computed (ParametricEQ.txt). */
     data class Profile(val profile: EqProfile, override val warnings: List<String>, override val warningIssues: List<ImportIssue> = emptyList()) : ImportResult()
 
-    /** Calibration de micro sur la grille (dB à retrancher de la mesure), sensibilité éventuelle. */
+    /** Microphone calibration on the grid (dB to subtract from the measurement), sensitivity if any. */
     data class Calibration(
         val response: FrequencyResponse,
         val sensitivityDb: Double?,
         override val warnings: List<String>,
         override val warningIssues: List<ImportIssue> = emptyList(),
-        /** Plage réellement couverte par le fichier (Hz) ; hors de cette plage, la courbe prolonge la valeur du bord. */
+        /** Range actually covered by the file (Hz); outside this range, the curve extends the edge value. */
         val coverageLowHz: Double = 20.0,
         val coverageHighHz: Double = 20_000.0,
     ) : ImportResult()
 
-    /** Fichier illisible ou incohérent : [message] (français) dit pourquoi ; [issue] porte la cause pour la traduire. */
+    /** Unreadable or inconsistent file: [message] (French) says why; [issue] carries the cause to translate it. */
     data class Failure(
         val message: String,
         override val warnings: List<String> = emptyList(),
@@ -54,34 +54,34 @@ sealed class ImportResult {
     ) : ImportResult()
 }
 
-/** Lecture des fichiers. [fileName] sert d'indice (extension) ; [hint] force le format. */
+/** Reading of files. [fileName] serves as a hint (extension); [hint] forces the format. */
 interface FileImporter {
     fun detect(fileName: String, text: String): ImportFormat?
     fun import(fileName: String, text: String, hint: ImportFormat? = null): ImportResult
 }
 
-/** Cible pour écouteurs et casques (mesures sur coupleur avec pavillon, type GRAS 43AG / 45CA). */
-/** Défauts : HARMAN_IN_EAR_2019 (écouteurs), HARMAN_OVER_EAR_2018 (casques) — D30. */
+/** Target for earbuds and headphones (measurements on a coupler with pinna, GRAS 43AG / 45CA type). */
+/** Defaults: HARMAN_IN_EAR_2019 (earbuds), HARMAN_OVER_EAR_2018 (headphones) — D30. */
 enum class HeadphoneTarget {
     HARMAN_IN_EAR_2019, HARMAN_IN_EAR_2019_NO_BASS,
     HARMAN_OVER_EAR_2018, HARMAN_OVER_EAR_2018_NO_BASS,
     DIFFUSE_FIELD, FLAT,
 }
 
-/** EQ inverse d'écouteurs / casque, sur 20 Hz–20 kHz. */
+/** Inverse EQ for earbuds / headphones, over 20 Hz–20 kHz. */
 class HeadphoneEqResult(
     val profile: EqProfile,
     val freqs: DoubleArray,
     val measuredDb: DoubleArray,
     val targetDb: DoubleArray,
-    /** Mesure + filtres (sans préampli), pour comparer à la cible. */
+    /** Measurement + filters (without preamp), to compare with the target. */
     val predictedDb: DoubleArray,
     val rmsErrorBeforeDb: Double,
     val rmsErrorAfterDb: Double,
 )
 
 interface HeadphoneEqDesign {
-    /** Courbe cible sur [freqs] (dB, normalisée comme la mesure). */
+    /** Target curve on [freqs] (dB, normalized like the measurement). */
     fun target(target: HeadphoneTarget, freqs: DoubleArray): DoubleArray
     fun design(measured: FrequencyResponse, target: HeadphoneTarget): HeadphoneEqResult
 }

@@ -13,16 +13,16 @@ import java.util.Locale
 import kotlin.math.sqrt
 
 /**
- * Analyse de la mesure de vérification (US-11), faite correction active.
+ * Analysis of the verification measurement (US-11), made with the correction active.
  *
- * - Moyenne des points exactement comme l'analyse multipoint ([io.github.mpastilles.justeson.dsp.RoomAnalysis]) :
- *   chaque point normalisé 500 Hz–2 kHz, moyenne en énergie pondérée, lissage 1/6 d'octave, normalisation.
- * - Les trois écarts (avant, attendu, après) sont calculés de la même façon, sur les mêmes courbes
- *   lissées 1/6 d'octave, dans la bande corrigée : rms de (courbe − cible) après retrait de l'écart
- *   moyen (un simple décalage de niveau n'est pas une erreur de correction). L'écart « avant » est
- *   donc recalculé ici et peut différer un peu de [Correction.rmsErrorBeforeDb] (calculé par le
- *   calcul de l'EQ sur des courbes lissées autrement).
- * - L'attendu = mesure d'origine + réponse que DynamicsProcessing produit réellement (modèle du mapper).
+ * - Average of the points exactly as in the multi-point analysis ([io.github.mpastilles.justeson.dsp.RoomAnalysis]):
+ *   each point normalized 500 Hz–2 kHz, weighted energy average, 1/6-octave smoothing, normalization.
+ * - The three deviations (before, expected, after) are computed the same way, on the same curves
+ *   smoothed 1/6 octave, in the corrected band: rms of (curve − target) after removing the mean
+ *   deviation (a simple level offset is not a correction error). The "before" deviation is
+ *   therefore recomputed here and may differ a little from [Correction.rmsErrorBeforeDb] (computed by the
+ *   EQ calculation on curves smoothed differently).
+ * - Expected = original measurement + response that DynamicsProcessing actually produces (mapper model).
  */
 class DefaultVerificationAnalyzer(
     private val mapper: AndroidEqMapper = DynamicsProcessingMapper(),
@@ -48,7 +48,7 @@ class DefaultVerificationAnalyzer(
         val expected = rmsToTarget(freqs, predicted.db, correction.targetDb, lo, hi)
         val after = rmsToTarget(freqs, corrected, correction.targetDb, lo, hi)
         val improved = after < before
-        // Contrôle de volume face à la mesure d'origine, correction appliquée déduite (avertissement seulement).
+        // Volume check against the original measurement, applied correction removed (warning only).
         val offset = VolumeCheck.correctionOffsetDb(mapper, settings, freqs)
         val volume = VolumeCheck.deviationDb(correction, usable, offset)
         runCatching {
@@ -96,7 +96,7 @@ class DefaultVerificationAnalyzer(
     else String.format(Locale.FRANCE, "%.0f Hz", v)
 
     companion object {
-        /** Écart rms (dB) entre [curve] et [target] sur [lo]..[hi], après retrait de l'écart moyen. */
+        /** Rms deviation (dB) between [curve] and [target] over [lo]..[hi], after removing the mean deviation. */
         fun rmsToTarget(freqs: DoubleArray, curve: DoubleArray, target: DoubleArray, lo: Double, hi: Double): Double {
             val idx = freqs.indices.filter { freqs[it] in lo..hi }
             if (idx.isEmpty()) return 0.0

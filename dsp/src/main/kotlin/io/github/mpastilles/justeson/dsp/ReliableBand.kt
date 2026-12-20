@@ -5,40 +5,40 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Bande de correction réellement permise par la mesure : la bande de base de l'EQ (micro calibré :
- * 20 Hz–20 kHz ; micro interne : 40 Hz–5 kHz) restreinte aux fréquences où CHAQUE point utilisé a un RSB
- * suffisant ([PointAnalysis.reliableLowHz]–[PointAnalysis.reliableHighHz], RSB lissé 1/6 d'octave ≥ 20 dB).
+ * Correction band actually allowed by the measurement: the EQ's base band (calibrated microphone:
+ * 20 Hz–20 kHz; built-in microphone: 40 Hz–5 kHz) restricted to the frequencies where EVERY point used has a sufficient
+ * SNR ([PointAnalysis.reliableLowHz]–[PointAnalysis.reliableHighHz], SNR smoothed 1/6 octave ≥ 20 dB).
  *
- * Pourquoi tous les points : la moyenne en énergie d'un point noyé dans le bruit y est surestimée (le
- * bruit s'ajoute à la réponse) ; l'EQ couperait alors une bosse qui n'existe pas. Le plus étroit l'emporte.
+ * Why all points: the energy average of a point buried in noise is overestimated there (the
+ * noise adds to the response); the EQ would then cut a peak that does not exist. The narrowest wins.
  *
- * Règle :
- * - bas = max(bas de base, bas fiable de chaque point), haut = min(haut de base, haut fiable de chaque point) ;
- * - un point à bande inconnue (NaN : RSB < 20 dB à 1 kHz même) compte pour le cœur [coreLowHz]–[coreHighHz],
- *   seule bande que le contrôle LOW_SNR garantit ;
- * - si le résultat est vide ou trop étroit (haut ≤ 2 × bas, moins d'une octave), repli sur le cœur borné à la
- *   bande de base, signalé par [Result.fallback].
- * La coupure basse de l'enceinte ([EqDesigner]) s'applique ensuite par-dessus.
+ * Rule:
+ * - low = max(base low, reliable low of each point), high = min(base high, reliable high of each point);
+ * - a point with an unknown band (NaN: SNR < 20 dB even at 1 kHz) counts as the core [coreLowHz]–[coreHighHz],
+ *   the only band that the LOW_SNR check guarantees;
+ * - if the result is empty or too narrow (high ≤ 2 × low, less than one octave), fall back to the core limited to the
+ *   base band, flagged by [Result.fallback].
+ * The speaker's low cutoff ([EqDesigner]) then applies on top.
  */
 object ReliableBand {
-    /** Cœur de la bande de correction, où le contrôle LOW_SNR exige déjà 20 dB (voir [PointAnalysisConfig]). */
+    /** Core of the correction band, where the LOW_SNR check already requires 20 dB (see [PointAnalysisConfig]). */
     const val CORE_LOW_HZ = 100.0
     const val CORE_HIGH_HZ = 5_000.0
 
-    /** Largeur minimale (rapport haut / bas) d'une bande retenue. */
+    /** Minimum width (high / low ratio) of a kept band. */
     const val MIN_RATIO = 2.0
 
     data class Result(
         val lowHz: Double,
         val highHz: Double,
-        /** Intersection vide ou dégénérée : repli sur le cœur. */
+        /** Empty or degenerate intersection: fallback to the core. */
         val fallback: Boolean,
-        /** Vrai si la bande retenue est plus étroite que la bande de base. */
+        /** True if the kept band is narrower than the base band. */
         val restricted: Boolean,
     )
 
     /**
-     * @param bands bande fiable (bas, haut) de chaque point utilisé ; NaN = inconnue (compte pour le cœur).
+     * @param bands reliable band (low, high) of each point used; NaN = unknown (counts as the core).
      */
     fun intersect(
         baseLowHz: Double,
@@ -63,7 +63,7 @@ object ReliableBand {
         return Result(lo, hi, fallback = false, restricted = lo > baseLowHz || hi < baseHighHz)
     }
 
-    /** Règles de l'EQ [base] limitées à la bande retenue [r]. */
+    /** EQ rules [base] limited to the kept band [r]. */
     fun apply(base: EqDesignConfig, r: Result): EqDesignConfig =
         if (!r.restricted) base else base.copy(correctionLowHz = r.lowHz, correctionHighHz = r.highHz)
 }

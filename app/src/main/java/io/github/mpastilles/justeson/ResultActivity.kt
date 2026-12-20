@@ -36,13 +36,13 @@ import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 import kotlin.concurrent.thread
 
-/** Courbes mesurées, cible, correction et filtres (US-07). */
+/** Measured curves, target, correction and filters (US-07). */
 class ResultActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var chart: CurveChartView
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
-    /** Avertissement non bloquant : niveau trop variable entre les points (volume changé ?). */
+    /** Non-blocking warning: level too variable between the points (volume changed?). */
     private lateinit var levelView: TextView
     private lateinit var copyBtn: View
     private lateinit var applyBtn: View
@@ -135,7 +135,7 @@ class ResultActivity : LocalizedActivity() {
     private fun show(r: RoomResult) {
         result = r
         statusView.text = ""
-        // Contrôle de volume entre points (DefaultRoomAnalyzer.levelCheck) : informe seulement.
+        // Volume check between points (DefaultRoomAnalyzer.levelCheck): informs only.
         levelView.text = if (r.levelWarning)
             UiMessages.resultLevel(this, LevelConsistency.MAX_DEVIATION_DB, r.maxLevelDeviationDb) else ""
         chart.setData(r)
@@ -154,7 +154,7 @@ class ResultActivity : LocalizedActivity() {
         }
         sb.append('\n').append(getString(R.string.result_rms, f(r.rmsErrorBeforeDb), f(r.rmsErrorAfterDb)))
         r.speakerLowCutoffHz?.let { sb.append("\n").append(getString(R.string.result_cutoff, String.format(l, "%.0f", it))) }
-        // Bande réduite par une mesure trop bruitée (bande fiable des points, voir DefaultRoomAnalyzer).
+        // Band reduced by a too noisy measurement (reliable band of the points, see DefaultRoomAnalyzer).
         if (r.reliableBandRestricted) sb.append("\n").append(getString(
             if (r.reliableBandFallback) R.string.result_reliable_fallback else R.string.result_reliable_band,
             String.format(l, "%.0f", r.reliableLowHz), String.format(l, "%.0f", r.reliableHighHz),
@@ -164,9 +164,9 @@ class ResultActivity : LocalizedActivity() {
     }
 
     /**
-     * Enregistre la correction calculée comme nouveau profil de l'appareil en sortie, le rend actif, demande au
-     * service de l'appliquer, puis ouvre l'écran du profil. Pour un appareil Bluetooth, l'autorisation
-     * BLUETOOTH_CONNECT est d'abord expliquée et demandée (refusée : on continue, en mode dégradé).
+     * Saves the computed correction as a new profile of the output device, makes it active, asks the
+     * service to apply it, then opens the profile screen. For a Bluetooth device, the BLUETOOTH_CONNECT
+     * permission is first explained and requested (refused: continue, in degraded mode).
      */
     private fun applyCorrection() {
         if (result == null) return
@@ -210,7 +210,7 @@ class ResultActivity : LocalizedActivity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         @Suppress("DEPRECATION")
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_BT) saveAndOpen() // accordée ou refusée : on enregistre dans les deux cas
+        if (requestCode == REQ_BT) saveAndOpen() // granted or refused: save in both cases
     }
 
     private fun copyProfile() {

@@ -3,7 +3,7 @@ package io.github.mpastilles.justeson.dsp
 
 import kotlin.random.Random
 
-/** Simulation d'une chaîne de mesure : enceinte + pièce (filtres), latence, bruit. */
+/** Simulation of a measurement chain: speaker + room (filters), latency, noise. */
 object TestSignals {
     fun simulateRecording(
         sweep: DoubleArray,

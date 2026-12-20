@@ -6,19 +6,19 @@ import kotlin.math.log2
 import kotlin.math.sqrt
 
 /**
- * EQ inverse d'écouteurs ou de casque à partir d'une mesure sur coupleur (sprint 5, US-14).
+ * Inverse EQ for earbuds or headphones from a coupler measurement (sprint 5, US-14).
  *
- * Même calcul que pour une pièce ([EqDesigner]), avec des réglages inspirés d'AutoEq, l'outil de
- * référence pour ce cas (Jaakko Pasanen, MIT) :
- * - bande 20 Hz–20 kHz, aucune coupure basse cherchée (pas d'enceinte qui chute, pas de mode de pièce) ;
- * - un creux peut être rempli (pas de limitation à la tendance d'octave), boost total ≤ +6 dB
- *   (« max gain » d'AutoEq), cloches qui amplifient aussi fines que celles qui coupent (Q ≤ 6) ;
- * - plateau grave fixe à 105 Hz et plateau aigu fixe à 10 kHz (Q 0,7, gain seul optimisé), 8 cloches
- *   au plus, de Q 0,18 à 6 et centrées sous 10 kHz : 10 filtres en tout, comme AutoEq ;
- * - lissage de la mesure au 1/12 d'octave, élargi à 2 octaves au-dessus de 8 kHz (transition depuis
- *   6 kHz) : dans l'aigu, la mesure sur coupleur dépend du placement et des résonances du conduit ;
- *   au-dessus de 10 kHz l'écart compte moins (poids 0,3) et seul le plateau aigu y agit ;
- * - préampli négatif qui couvre le plus grand gain cumulé des filtres (pas d'écrêtage).
+ * Same calculation as for a room ([EqDesigner]), with settings inspired by AutoEq, the reference
+ * tool for this case (Jaakko Pasanen, MIT):
+ * - band 20 Hz–20 kHz, no low cutoff searched (no rolling-off speaker, no room mode);
+ * - a dip can be filled (no limit to the octave trend), total boost ≤ +6 dB
+ *   (AutoEq's "max gain"), boosting bells as narrow as cutting ones (Q ≤ 6);
+ * - low shelf fixed at 105 Hz and high shelf fixed at 10 kHz (Q 0.7, gain only optimized), at most 8 bells,
+ *   Q from 0.18 to 6 and centred below 10 kHz: 10 filters in all, like AutoEq;
+ * - measurement smoothed to 1/12 octave, widened to 2 octaves above 8 kHz (transition from
+ *   6 kHz): in the treble, the coupler measurement depends on placement and ear-canal resonances;
+ *   above 10 kHz the deviation counts less (weight 0.3) and only the high shelf acts there;
+ * - negative preamp covering the largest cumulative gain of the filters (no clipping).
  */
 data class HeadphoneEqSettings(
     val maxPeakingFilters: Int = 8,
@@ -29,13 +29,13 @@ data class HeadphoneEqSettings(
     val lowShelfHz: Double = 105.0,
     val highShelfHz: Double = 10_000.0,
     val peakingMaxHz: Double = 10_000.0,
-    /** Lissage normal (1/N d'octave). */
+    /** Normal smoothing (1/N octave). */
     val smoothingFraction: Double = 12.0,
-    /** Lissage de l'aigu (1/N d'octave : 0,5 = 2 octaves), de [trebleLowHz] à [trebleHighHz] en fondu. */
+    /** Treble smoothing (1/N octave: 0.5 = 2 octaves), faded in from [trebleLowHz] to [trebleHighHz]. */
     val trebleSmoothingFraction: Double = 0.5,
     val trebleLowHz: Double = 6_000.0,
     val trebleHighHz: Double = 8_000.0,
-    /** Au-dessus, poids réduit de l'écart (fiabilité du coupleur). */
+    /** Above this, reduced weight of the deviation (coupler reliability). */
     val trebleWeightAboveHz: Double = 10_000.0,
     val trebleWeight: Double = 0.3,
     val cutPenalty: Double = 1.0,
@@ -71,7 +71,7 @@ data class HeadphoneEqSettings(
     )
 }
 
-/** Implémentation de [HeadphoneEqDesign]. Pur calcul, quelques centaines de ms : hors du thread principal. */
+/** Implementation of [HeadphoneEqDesign]. Pure calculation, a few hundred ms: off the main thread. */
 class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = HeadphoneEqSettings()) : HeadphoneEqDesign {
 
     override fun target(target: HeadphoneTarget, freqs: DoubleArray): DoubleArray = HeadphoneTargets.curve(target, freqs)
@@ -80,24 +80,24 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
         designForCurve(measured, HeadphoneTargets.response(target, LogGrid.create()))
 
     /**
-     * Calcul vers une courbe cible quelconque [target] (dB, toute grille). La mesure est ramenée sur
-     * la grille 1/48 d'octave 20 Hz–20 kHz si besoin.
+     * Calculation towards any target curve [target] (dB, any grid). The measurement is brought onto
+     * the 1/48-octave 20 Hz–20 kHz grid if needed.
      *
-     * Courbes du résultat : [HeadphoneEqResult.measuredDb] = mesure (0 dB à 1 kHz), non lissée ;
-     * [HeadphoneEqResult.targetDb] = cible décalée pour coïncider en moyenne avec la mesure sur
-     * 500 Hz–2 kHz (comme dans le calcul) ; [HeadphoneEqResult.predictedDb] = mesure + filtres.
-     * Écarts rms (après retrait de l'écart moyen) sur 20 Hz–10 kHz, sur l'écart lissé du calcul.
+     * Result curves: [HeadphoneEqResult.measuredDb] = measurement (0 dB at 1 kHz), unsmoothed;
+     * [HeadphoneEqResult.targetDb] = target shifted to match the measurement on average over
+     * 500 Hz–2 kHz (as in the calculation); [HeadphoneEqResult.predictedDb] = measurement + filters.
+     * Rms deviations (after removing the mean deviation) over 20 Hz–10 kHz, on the smoothed deviation of the calculation.
      */
     fun designForCurve(measured: FrequencyResponse, target: FrequencyResponse): HeadphoneEqResult {
         val grid = LogGrid.create()
         val m = if (sameGrid(measured.freqs, grid)) measured else measured.resample(grid)
         val t = target.resample(grid)
-        // Mesure et cible lissées de la même façon : c'est l'écart qui est lissé (comme AutoEq), une
-        // mesure déjà sur la cible ne demande aucune correction, même dans l'aigu très lissé.
+        // Measurement and target smoothed the same way: it is the deviation that is smoothed (as in AutoEq), a
+        // measurement already on target needs no correction, even in the heavily smoothed treble.
         val config = settings.toDesignConfig()
         val design = EqDesigner(config).design(smooth(m), smooth(t))
         val filters = design.profile.filtersResponseDb(grid)
-        // Même alignement que dans EqDesigner : cible et mesure ramenées l'une sur l'autre sur 500 Hz–2 kHz.
+        // Same alignment as in EqDesigner: target and measurement brought onto each other over 500 Hz–2 kHz.
         val shift = m.meanDb(500.0, 2_000.0) - t.meanDb(500.0, 2_000.0)
         val targetDb = DoubleArray(grid.size) { t.db[it] + shift }
         return HeadphoneEqResult(
@@ -111,11 +111,11 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
         )
     }
 
-    /** Lissage de la mesure pour le calcul (moyenne des dB, fenêtre variable). */
+    /** Smoothing of the measurement for the calculation (mean of the dB values, variable window). */
     fun smooth(response: FrequencyResponse): FrequencyResponse {
         val s = settings
         return FrequencyResponse(response.freqs, smoothDb(response.freqs, response.db) { f ->
-            // Fondu en log-fréquence entre le lissage normal et celui de l'aigu (en largeur d'octave).
+            // Fade in log-frequency between the normal smoothing and the treble one (in octave width).
             val x = (log2(f / s.trebleLowHz) / log2(s.trebleHighHz / s.trebleLowHz)).coerceIn(0.0, 1.0)
             val width = (1 - x) / s.smoothingFraction + x / s.trebleSmoothingFraction
             1.0 / width
@@ -124,9 +124,9 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
 
     companion object {
         /**
-         * Moyenne glissante des dB sur 1/N d'octave centré, N = [fractionAt] (f). Grille logarithmique
-         * régulière. Aux bords, la fenêtre reste centrée : les points manquants prennent la valeur du
-         * bord (comme AutoEq), sinon la chute de l'extrême aigu serait noyée par le haut médium.
+         * Moving average of the dB values over a centred 1/N octave, N = [fractionAt] (f). Regular logarithmic
+         * grid. At the edges, the window stays centred: missing points take the edge
+         * value (as in AutoEq), otherwise the extreme treble roll-off would be drowned by the upper midrange.
          */
         fun smoothDb(freqs: DoubleArray, values: DoubleArray, fractionAt: (Double) -> Double): DoubleArray {
             if (freqs.size < 2) return values.copyOf()
@@ -142,7 +142,7 @@ class DefaultHeadphoneEqDesign(private val settings: HeadphoneEqSettings = Headp
         private fun sameGrid(a: DoubleArray, b: DoubleArray) =
             a.size == b.size && a.indices.all { abs(a[it] / b[it] - 1.0) < 1e-9 }
 
-        /** Écart rms entre deux courbes sur [loHz]–[hiHz], après retrait de l'écart moyen. Outil de comparaison. */
+        /** Rms deviation between two curves over [loHz]–[hiHz], after removing the mean deviation. Comparison tool. */
         fun rmsDiff(freqs: DoubleArray, a: DoubleArray, b: DoubleArray, loHz: Double, hiHz: Double, removeMean: Boolean = true): Double {
             val idx = freqs.indices.filter { freqs[it] in loHz..hiHz }
             if (idx.isEmpty()) return 0.0

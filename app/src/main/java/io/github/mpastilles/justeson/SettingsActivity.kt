@@ -26,7 +26,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import kotlin.concurrent.thread
 
-/** Réglages : calibration du micro (US-16) et « À propos » (licences, version). */
+/** Settings: microphone calibration (US-16) and "About" (licences, version). */
 class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var micView: TextView
@@ -39,7 +39,7 @@ class SettingsActivity : LocalizedActivity() {
         val (sv, col) = screen()
         col.add(label(R.string.set_title, 26f, bold = true))
 
-        // Langue (système, français, anglais)
+        // Language (system, French, English)
         col.add(label(R.string.set_lang_title, 18f, bold = true), 16)
         val langCard = card()
         langCard.addView(label(R.string.set_lang_intro, 13f))
@@ -61,7 +61,7 @@ class SettingsActivity : LocalizedActivity() {
             refresh()
         }.also { it.asTextButton() }, 0) as android.widget.Button
 
-        // Sauvegarde des appareils et profils (sprint 7) : export dans un fichier, import par fusion.
+        // Backup of devices and profiles (sprint 7): export to a file, import by merging.
         col.add(label(R.string.set_backup_title, 18f, bold = true), 24)
         val backupCard = card()
         backupCard.addView(label(R.string.set_backup_intro, 13f))
@@ -93,11 +93,11 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun languageName(c: AppLanguage.Choice): String = when (c) {
         AppLanguage.Choice.SYSTEM -> getString(R.string.set_lang_system)
-        AppLanguage.Choice.FRENCH -> "Français"   // noms affichés dans leur propre langue, non traduits
+        AppLanguage.Choice.FRENCH -> "Français"   // names shown in their own language, not translated
         AppLanguage.Choice.ENGLISH -> "English"
     }
 
-    /** Choix à sélection unique ; l'application de la langue recrée les écrans (voir [AppLanguage]). */
+    /** Single-choice list; applying the language recreates the screens (see [AppLanguage]). */
     private fun chooseLanguage() {
         val choices = AppLanguage.Choice.entries
         val current = AppLanguage.current(this)
@@ -107,7 +107,7 @@ class SettingsActivity : LocalizedActivity() {
                 dialog.dismiss()
                 if (choices[which] == current) return@setSingleChoiceItems
                 AppLanguage.set(this, choices[which])
-                // API 33+ : le système recrée l'activité lui-même ; API 28–32 : on relance la pile.
+                // API 33+: the system recreates the activity itself; API 28–32: the stack is restarted.
                 AppLanguage.restartStack(this)
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -121,7 +121,7 @@ class SettingsActivity : LocalizedActivity() {
         removeBtn.isEnabled = name != null
     }
 
-    /** Copie les infos techniques (sans donnée personnelle) pour un signalement. */
+    /** Copies the technical info (without personal data) for a bug report. */
     private fun copyReport() {
         val text = ReportInfo.build(this)
         getSystemService(android.content.ClipboardManager::class.java)
@@ -148,7 +148,7 @@ class SettingsActivity : LocalizedActivity() {
         if (requestCode == REQ_RESTORE) { restoreFrom(uri); return }
         if (requestCode != REQ_PICK) return
         thread(name = "calibration-read") {
-            // Retour : message à afficher, nom du fichier enregistré (null = échec)
+            // Return: message to show, name of the saved file (null = failure)
             val out: Pair<String, Boolean> = try {
                 val name = ImportFiles.displayName(this, uri)
                 val bytes = ImportFiles.readLimited(this, uri)
@@ -175,7 +175,7 @@ class SettingsActivity : LocalizedActivity() {
         }
     }
 
-    /** Écrit tous les appareils et profils dans le fichier choisi. */
+    /** Writes all devices and profiles to the chosen file. */
     private fun exportTo(uri: android.net.Uri) {
         thread(name = "backup-export") {
             val msg = try {
@@ -190,7 +190,7 @@ class SettingsActivity : LocalizedActivity() {
         }
     }
 
-    /** Lit une sauvegarde, demande confirmation, puis fusionne sans rien écraser. */
+    /** Reads a backup, asks for confirmation, then merges without overwriting anything. */
     private fun restoreFrom(uri: android.net.Uri) {
         thread(name = "backup-read") {
             val backup = try {
@@ -204,7 +204,7 @@ class SettingsActivity : LocalizedActivity() {
         }
     }
 
-    /** Fichier de sauvegarde : nom daté, texte. */
+    /** Backup file: dated name, text. */
     private object BackupFiles {
         fun createIntent(): Intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain")

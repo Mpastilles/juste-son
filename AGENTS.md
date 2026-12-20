@@ -56,7 +56,8 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash, PC 
 
 ## Règles d'écriture
 
-- **Commentaires et documentation en français**, style des fichiers existants ; en-tête
+- **Commentaires du code en anglais** (depuis le 20/12/2026, dépôt public), **documentation en français**,
+  style des fichiers existants ; en-tête
   `// SPDX-License-Identifier: GPL-3.0-or-later` sur chaque nouveau fichier.
 - **Textes visibles par l'utilisateur** : toujours dans `app/src/main/res/values/strings.xml` (anglais,
   langue de repli pour toute langue non traduite) **et** `values-fr/strings.xml` (français), jamais écrits en

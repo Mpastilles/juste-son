@@ -15,58 +15,58 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Réglages du calcul de correction, valeurs par défaut de la spec. */
+/** Settings of the correction calculation, default values from the spec. */
 data class EqDesignConfig(
     val sampleRate: Int = 48_000,
     val maxPeakingFilters: Int = 10,
     val useShelves: Boolean = true,
-    /** Coupure maximale (dB, négatif). */
+    /** Maximum cut (dB, negative). */
     val maxCutDb: Double = -12.0,
-    /** Boost maximal (dB), réglable par l'utilisateur. */
+    /** Maximum boost (dB), adjustable by the user. */
     val maxBoostDb: Double = 6.0,
     val minQ: Double = 0.5,
     val maxQ: Double = 10.0,
-    /** Au-dessus de cette fréquence, seulement des corrections larges (mode pièce). null pour désactiver. */
+    /** Above this frequency, only wide corrections (room mode). null to disable. */
     val broadOnlyAboveHz: Double? = 500.0,
     val maxQBroad: Double = 2.0,
-    /** Bande corrigée. Micro interne sans calibration : 40 Hz à 5 kHz. */
+    /** Corrected band. Built-in microphone without calibration: 40 Hz to 5 kHz. */
     val correctionLowHz: Double = 20.0,
     val correctionHighHz: Double = 20_000.0,
-    /** Au-delà de cet écart-type entre points, la correction est désactivée. */
+    /** Beyond this standard deviation between points, the correction is disabled. */
     val stdDevLimitDb: Double = 6.0,
-    /** Chute (dB sous la référence 500 Hz–2 kHz) qui définit la coupure basse de l'enceinte. */
+    /** Drop (dB below the 500 Hz–2 kHz reference) that defines the speaker's low cutoff. */
     val lowCutoffDropDb: Double = 10.0,
-    /** On arrête d'ajouter des filtres quand l'écart restant est sous ce seuil (dB). */
+    /** Stop adding filters when the remaining deviation is below this threshold (dB). */
     val toleranceDb: Double = 1.0,
-    /** Q maximal d'une cloche qui amplifie : on ne remplit un creux que largement. */
+    /** Maximum Q of a boosting bell: a dip is only filled broadly. */
     val maxBoostQ: Double = 1.5,
     /**
-     * Au-dessus de la coupure basse, le boost permis croît de 0 à [maxBoostDb] sur cette largeur
-     * (octaves) : on ne pousse pas un haut-parleur dans sa zone de chute.
+     * Above the low cutoff, the allowed boost grows from 0 to [maxBoostDb] over this width
+     * (octaves): a driver is not pushed in its roll-off region.
      */
     val boostRampOctaves: Double = 1.0,
     /**
-     * Régularisation : coût d'un filtre ≈ pénalité × |gain| (dB² d'écart sur la grille 1/48 d'octave
-     * par dB de gain), plus fort pour les boosts. Empêche le surajustement et les filtres qui se
-     * combattent ; linéaire, il n'incite pas à répartir une correction sur des filtres identiques.
+     * Regularization: cost of a filter ≈ penalty × |gain| (dB² of deviation on the 1/48-octave grid
+     * per dB of gain), higher for boosts. Prevents overfitting and filters fighting each
+     * other; being linear, it does not encourage splitting a correction over identical filters.
      */
     val cutPenalty: Double = 3.0,
     val boostPenalty: Double = 10.0,
-    /** Coût par dB d'un filtre qui en contrarie un autre de signe opposé et proche en fréquence. */
+    /** Cost per dB of a filter that counteracts another of opposite sign and close in frequency. */
     val fightPenalty: Double = 30.0,
-    /** Détection de la coupure basse d'une enceinte (sans objet pour des écouteurs ou un casque). */
+    /** Detection of a speaker's low cutoff (not applicable to earbuds or headphones). */
     val detectLowCutoff: Boolean = true,
-    /** Un boost ne dépasse pas la tendance de l'écart lissée sur une octave (pièce : aucun creux étroit rempli). */
+    /** A boost does not exceed the deviation trend smoothed over one octave (room: no narrow dip filled). */
     val boostFollowsBroadTrend: Boolean = true,
-    /** Fréquences de départ des plateaux grave et aigu. */
+    /** Start frequencies of the low and high shelves. */
     val lowShelfHz: Double = 105.0,
     val highShelfHz: Double = 8_000.0,
-    /** Plateaux à fréquence et Q fixes ([shelfQ]) : seul leur gain est optimisé (comme AutoEq). */
+    /** Shelves with fixed frequency and Q ([shelfQ]): only their gain is optimized (as in AutoEq). */
     val fixedShelves: Boolean = false,
     val shelfQ: Double = 0.7,
-    /** Fréquence maximale du centre des cloches, ou null (haut de la bande corrigée). */
+    /** Maximum frequency of the bells' centre, or null (top of the corrected band). */
     val peakingMaxHz: Double? = null,
-    /** Au-dessus de cette fréquence, l'écart compte avec le poids [trebleWeight] et aucune cloche n'y est visée. */
+    /** Above this frequency, the deviation counts with weight [trebleWeight] and no bell targets it. */
     val trebleWeightAboveHz: Double? = null,
     val trebleWeight: Double = 0.3,
 ) {
@@ -82,26 +82,26 @@ data class EqDesignConfig(
     fun maxQAt(f: Double): Double = if (broadOnlyAboveHz != null && f > broadOnlyAboveHz) min(maxQ, maxQBroad) else maxQ
 
     companion object {
-        /** Micro interne sans calibration : correction limitée de 40 Hz à 5 kHz. */
+        /** Built-in microphone without calibration: correction limited to 40 Hz–5 kHz. */
         fun uncalibratedInternalMic() = EqDesignConfig(correctionLowHz = 40.0, correctionHighHz = 5_000.0)
     }
 }
 
-/** Profil d'EQ : préampli négatif et filtres biquad à phase minimale. */
+/** EQ profile: negative preamp and minimum-phase biquad filters. */
 data class EqProfile(val preampDb: Double, val filters: List<EqFilter>, val sampleRate: Int = 48_000) {
 
-    /** Réponse des filtres seuls (sans préampli), en dB. */
+    /** Response of the filters alone (without preamp), in dB. */
     fun filtersResponseDb(f: Double): Double = filters.sumOf { it.magnitudeDb(f, sampleRate) }
 
     fun filtersResponseDb(freqs: DoubleArray): DoubleArray = DoubleArray(freqs.size) { filtersResponseDb(freqs[it]) }
 
-    /** Profil appliqué à une intensité de 0 à 1 (curseur 0–100 %) : gains et préampli mis à l'échelle. */
+    /** Profile applied at an intensity from 0 to 1 (0–100 % slider): gains and preamp scaled. */
     fun withIntensity(intensity: Double): EqProfile {
         require(intensity in 0.0..1.0)
         return copy(preampDb = preampDb * intensity, filters = filters.map { it.copy(gainDb = it.gainDb * intensity) })
     }
 
-    /** Export texte Equalizer APO / AutoEq (ParametricEQ.txt). */
+    /** Equalizer APO / AutoEq text export (ParametricEQ.txt). */
     fun toEqualizerApo(): String = buildString {
         append("Preamp: ").append(fmt(preampDb, 1)).append(" dB\n")
         filters.forEachIndexed { i, f ->
@@ -114,56 +114,56 @@ data class EqProfile(val preampDb: Double, val filters: List<EqFilter>, val samp
 
     private fun fmt(v: Double, decimals: Int): String {
         val s = String.format(java.util.Locale.ROOT, "%.${decimals}f", v)
-        // Évite « -0.0 ».
+        // Avoids "-0.0".
         return if (s.trimStart('-').all { it == '0' || it == '.' }) s.trimStart('-') else s
     }
 }
 
 class EqDesignResult(
     val profile: EqProfile,
-    /** Correction visée à chaque fréquence, après application des règles (dB). */
+    /** Correction aimed at each frequency, after applying the rules (dB). */
     val desiredDb: DoubleArray,
     val weights: DoubleArray,
-    /** Point −10 dB de l'enceinte, s'il a été détecté. */
+    /** −10 dB point of the speaker, if detected. */
     val lowCutoffHz: Double?,
     /**
-     * Écart quadratique moyen à la cible sur la bande utile [evalLowHz]–[evalHighHz], avant et après
-     * (dB), après retrait de l'écart moyen : un simple décalage de niveau n'est pas une erreur.
+     * Root mean square deviation from the target over the useful band [evalLowHz]–[evalHighHz], before and after
+     * (dB), after removing the mean deviation: a simple level offset is not an error.
      */
     val rmsErrorBeforeDb: Double,
     val rmsErrorAfterDb: Double,
-    /** Bande utile : de max(bas de la bande corrigée, coupure basse de l'enceinte) au haut de la bande corrigée. */
+    /** Useful band: from max(bottom of the corrected band, speaker's low cutoff) to the top of the corrected band. */
     val evalLowHz: Double,
     val evalHighHz: Double,
 )
 
 /**
- * Calcul de l'EQ correctif : placement glouton des filtres sur les plus grands écarts,
- * puis optimisation par moindres carrés régularisés (Levenberg–Marquardt) sur la grille logarithmique.
+ * Corrective EQ calculation: greedy placement of filters on the largest deviations,
+ * then regularized least-squares optimization (Levenberg–Marquardt) on the logarithmic grid.
  *
- * Règles (philosophie de la spec) :
- * - on coupe les bosses plutôt que de remplir les creux : un boost ne dépasse pas la tendance de
- *   l'écart lissée sur une octave, reste large (Q ≤ [EqDesignConfig.maxBoostQ]) et coûte plus cher
- *   qu'une coupure dans la régularisation ;
- * - rien n'est visé sous la coupure basse de l'enceinte, et la correction n'y amplifie jamais
- *   (contrainte unilatérale forte, plateau grave limité aux coupures, vérification finale) ;
- * - au-dessus de la coupure, le boost permis croît progressivement sur [EqDesignConfig.boostRampOctaves]
- *   octave(s), et une cloche qui amplifie est centrée au-delà de cette rampe ;
- * - chaque filtre a un coût proportionnel à son gain et garde le signe choisi à sa pose ; une cloche
- *   qui amplifie ne se pose que là où un boost est voulu : pas de paires de filtres opposés qui
- *   se compensent pour suivre un détail.
+ * Rules (philosophy of the spec):
+ * - cut peaks rather than fill dips: a boost does not exceed the deviation trend
+ *   smoothed over one octave, stays wide (Q ≤ [EqDesignConfig.maxBoostQ]) and costs more
+ *   than a cut in the regularization;
+ * - nothing is targeted below the speaker's low cutoff, and the correction never boosts there
+ *   (strong one-sided constraint, low shelf limited to cuts, final check);
+ * - above the cutoff, the allowed boost grows gradually over [EqDesignConfig.boostRampOctaves]
+ *   octave(s), and a boosting bell is centred beyond this ramp;
+ * - each filter has a cost proportional to its gain and keeps the sign chosen when placed; a
+ *   boosting bell is only placed where a boost is wanted: no pairs of opposite filters that
+ *   compensate each other to follow a detail.
  */
 class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
 
     /**
-     * @param measured réponse moyenne, lissée pour la correction (voir [Smoothing.forCorrection]).
-     * @param target courbe cible (voir [TargetCurves]).
-     * @param stdDevDb écart-type entre points de mesure, sur la même grille, ou null.
+     * @param measured average response, smoothed for the correction (see [Smoothing.forCorrection]).
+     * @param target target curve (see [TargetCurves]).
+     * @param stdDevDb standard deviation between measurement points, on the same grid, or null.
      */
     fun design(measured: FrequencyResponse, target: FrequencyResponse, stdDevDb: DoubleArray? = null): EqDesignResult {
         val freqs = measured.freqs
         if (stdDevDb != null) require(stdDevDb.size == freqs.size)
-        // Normalisation sur 500 Hz–2 kHz : la zone sous la coupure n'y entre pas.
+        // Normalization over 500 Hz–2 kHz: the region below the cutoff is not included.
         val m = measured.normalized()
         val t = target.resample(freqs).normalized()
         val cutoff = if (config.detectLowCutoff) detectLowCutoff(m) else null
@@ -172,12 +172,12 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh }
 
         val e = DoubleArray(freqs.size) { t.db[it] - m.db[it] }
-        // Tendance large de l'écart, calculée dans la bande utile seulement (la chute sous la
-        // coupure, de plusieurs dizaines de dB, la fausserait).
+        // Broad trend of the deviation, computed in the useful band only (the drop below the
+        // cutoff, several tens of dB, would distort it).
         val eBroad = bandDbAverage(freqs, e, inBand, 1.0)
         val desired = DoubleArray(freqs.size)
         val weights = DoubleArray(freqs.size)
-        // Sous la coupure basse de l'enceinte : pas de cible, et interdiction d'amplifier.
+        // Below the speaker's low cutoff: no target, and boosting is forbidden.
         val noBoost = BooleanArray(freqs.size) { cutoff != null && freqs[it] <= cutoff }
         for (i in freqs.indices) {
             val f = freqs[i]
@@ -188,7 +188,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
                     desired[i] = e[i].coerceIn(config.maxCutDb, config.maxBoostDb); weights[i] = config.trebleWeight
                 }
                 e[i] > 0.0 -> {
-                    // Pas de boost sur un creux étroit (tendance large seulement), ni dans la chute de l'enceinte.
+                    // No boost on a narrow dip (broad trend only), nor in the speaker's roll-off.
                     val broad = if (config.boostFollowsBroadTrend) max(eBroad[i], 0.0) else Double.MAX_VALUE
                     desired[i] = minOf(e[i], broad, boostCapAt(f, cutoff))
                     weights[i] = 1.0
@@ -197,14 +197,14 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             }
         }
 
-        // Plateau grave : en coupure seulement si l'enceinte a une coupure basse détectée (un
-        // plateau qui monte amplifierait aussi tout ce qui est en dessous).
+        // Low shelf: as a cut only if the speaker has a detected low cutoff (a rising
+        // shelf would also boost everything below it).
         val lowShelfCutOnly = cutoff != null
         val boostMinHz = cutoff?.let { it * 2.0.pow(config.boostRampOctaves) } ?: evalLow
         val model = Model(freqs, desired, weights, noBoost, evalLow, boostMinHz)
         val filters = mutableListOf<EqFilter>()
-        // Signe imposé à chaque filtre (+1 amplifie seulement, −1 coupe seulement, 0 libre) : une
-        // cloche placée pour couper une bosse ne se retourne pas en boost pendant l'optimisation.
+        // Sign imposed on each filter (+1 boosts only, −1 cuts only, 0 free): a
+        // bell placed to cut a peak does not turn into a boost during optimization.
         val signs = mutableListOf<Int>()
         if (config.useShelves) {
             filters += EqFilter(FilterType.LOW_SHELF, clampFreq(FilterType.LOW_SHELF, cutoff ?: config.lowShelfHz), 0.0, config.shelfQ)
@@ -216,7 +216,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             optimize(model, filters, signs)
         }
 
-        // Zones où une cloche a déjà été essayée sans bénéfice : on passe au plus grand écart suivant.
+        // Regions where a bell was already tried without benefit: move on to the next largest deviation.
         val excluded = BooleanArray(freqs.size)
         val (pkLo, pkHi) = freqBounds(FilterType.PEAKING, evalLow)
         var peaking = 0
@@ -229,8 +229,8 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             for (i in freqs.indices) {
                 if (weights[i] < 1.0 || excluded[i]) continue
                 val r = desired[i] - current[i]
-                // Un boost ne se place que là où un boost est voulu (pas pour remplir le creux creusé par
-                // des coupures voisines), et au-dessus de la rampe de la coupure basse.
+                // A boost is only placed where a boost is wanted (not to fill the dip dug by
+                // neighbouring cuts), and above the ramp of the low cutoff.
                 if (r > 0 && (desired[i] <= 0.0 || freqs[i] < boostMinHz)) continue
                 if (abs(r) > bestAbs) { bestAbs = abs(r); best = i }
             }
@@ -242,7 +242,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             while (hi < freqs.size - 1 && sameLobe(desired[hi + 1] - current[hi + 1], r0)) hi++
             val f0 = freqs[best].coerceIn(pkLo, pkHi)
             val sign = if (r0 > 0) 1 else -1
-            // Pas de doublon : une cloche de même signe déjà à moins de 1/24 d'octave.
+            // No duplicate: a bell of the same sign already within 1/24 octave.
             if (filters.indices.any { k ->
                     filters[k].type == FilterType.PEAKING && signs[k] == sign && abs(log2(filters[k].freqHz / f0)) < 1.0 / 24
                 }) {
@@ -251,8 +251,8 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             }
             val bw = freqs[hi] - freqs[lo]
             val (qLo, qHi) = qBounds(FilterType.PEAKING, f0, r0)
-            // Un boost part de son Q maximal (déjà large) : parti trop large, il déborderait sous la
-            // coupure et l'optimisation le ramènerait vers zéro au lieu de le resserrer.
+            // A boost starts at its maximum Q (already wide): starting too wide, it would spill below the
+            // cutoff and the optimization would pull it towards zero instead of narrowing it.
             val q = if (bw <= 0.0 || r0 > 0) qHi else (f0 / bw).coerceIn(qLo, qHi)
             val before = model.cost(filters)
             val trial = filters.toMutableList()
@@ -260,7 +260,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             trial += EqFilter(FilterType.PEAKING, f0, r0.coerceIn(config.maxCutDb, config.maxBoostDb), q)
             trialSigns += sign
             optimize(model, trial, trialSigns)
-            // Un filtre qui n'apporte presque rien (régularisation comprise) n'est pas gardé.
+            // A filter that brings almost nothing (regularization included) is not kept.
             if (model.cost(trial) > before * 0.99) {
                 for (i in lo..hi) excluded[i] = true
                 continue
@@ -296,9 +296,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     }
 
     /**
-     * Élagage : un filtre posé tôt peut devenir inutile une fois les suivants en place (par exemple
-     * une coupure qui compensait un boost depuis réduit). On retire, un par un, les cloches dont
-     * l'absence coûte moins de 1 % (régularisation comprise), en réoptimisant les autres.
+     * Pruning: a filter placed early can become useless once the following ones are in place (for example
+     * a cut that compensated a boost since reduced). Bells whose absence costs less than 1 %
+     * (regularization included) are removed one by one, re-optimizing the others.
      */
     private fun prune(model: Model, filters: MutableList<EqFilter>, signs: MutableList<Int>) {
         var changed = true
@@ -320,8 +320,8 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         }
     }
 
-    /** Boost permis à [f]
- : nul à la coupure basse, plein [EqDesignConfig.boostRampOctaves] octaves au-dessus. */
+    /** Boost allowed at [f]
+ : zero at the low cutoff, full [EqDesignConfig.boostRampOctaves] octaves above. */
     private fun boostCapAt(f: Double, cutoff: Double?): Double {
         if (cutoff == null || config.boostRampOctaves == 0.0) return config.maxBoostDb
         val x = (log2(f / cutoff) / config.boostRampOctaves).coerceIn(0.0, 1.0)
@@ -329,11 +329,11 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     }
 
     /**
-     * Garantie finale : la correction n'amplifie pas sous la coupure basse (au plus
-     * [NO_BOOST_TOLERANCE_DB]). Une cloche large qui amplifie au-dessus de la coupure déborde un peu
-     * en dessous : on pose alors un plateau grave en coupure sur la coupure (protection du
-     * haut-parleur) et on réoptimise ; s'il reste un dépassement, on creuse ce plateau, puis, en
-     * dernier recours, on réduit les gains positifs. Vrai si le profil a été modifié.
+     * Final guarantee: the correction does not boost below the low cutoff (at most
+     * [NO_BOOST_TOLERANCE_DB]). A wide bell boosting above the cutoff spills a little
+     * below it: a low shelf cut is then placed at the cutoff (driver
+     * protection) and the profile re-optimized; if an excess remains, that shelf is deepened, then, as a
+     * last resort, the positive gains are reduced. True if the profile was modified.
      */
     private fun enforceNoBoostBelow(model: Model, filters: MutableList<EqFilter>, signs: MutableList<Int>, cutoff: Double?): Boolean {
         if (cutoff == null || model.maxBoostBelow(filters) <= NO_BOOST_TOLERANCE_DB) return false
@@ -362,9 +362,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     }
 
     /**
-     * Point −[EqDesignConfig.lowCutoffDropDb] dB : en montant depuis le bas de la grille, première
-     * fréquence qui repasse au-dessus du seuil (un creux de pièce dans le haut grave ne compte pas
-     * comme une coupure). null si la réponse est au-dessus du seuil dès le bas de la grille.
+     * −[EqDesignConfig.lowCutoffDropDb] dB point: going up from the bottom of the grid, first
+     * frequency that goes back above the threshold (a room dip in the upper bass does not count
+     * as a cutoff). null if the response is above the threshold from the bottom of the grid.
      */
     fun detectLowCutoff(normalized: FrequencyResponse): Double? {
         val f = normalized.freqs
@@ -378,7 +378,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
 
     private fun sameLobe(r: Double, r0: Double) = r * r0 > 0 && abs(r) > abs(r0) / 2
 
-    /** Écart rms après retrait de l'écart moyen, sur les points [mask]. */
+    /** Rms deviation after removing the mean deviation, on the points [mask]. */
     private fun rmsInBand(mask: BooleanArray, err: (Int) -> Double): Double {
         val idx = mask.indices.filter { mask[it] }
         if (idx.isEmpty()) return 0.0
@@ -386,7 +386,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         return sqrt(idx.sumOf { val v = err(it) - mean; v * v } / idx.size)
     }
 
-    /** Moyenne glissante en dB sur 1/[fraction] d'octave, limitée aux points [mask] (0 si aucun). */
+    /** Moving average in dB over 1/[fraction] octave, limited to the points [mask] (0 if none). */
     private fun bandDbAverage(freqs: DoubleArray, values: DoubleArray, mask: BooleanArray, fraction: Double): DoubleArray {
         val halfWidth = 0.5 / fraction
         return DoubleArray(freqs.size) { i ->
@@ -399,7 +399,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         }
     }
 
-    /** Bornes de fréquence ; les cloches restent dans la bande utile (à partir de [peakingLowHz]). */
+    /** Frequency bounds; bells stay in the useful band (from [peakingLowHz]). */
     private fun freqBounds(type: FilterType, peakingLowHz: Double = config.correctionLowHz): Pair<Double, Double> {
         val nyquistSafe = 0.45 * config.sampleRate
         val lo = config.correctionLowHz
@@ -417,7 +417,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         return f.coerceIn(lo, hi)
     }
 
-    /** Bornes de Q ; une cloche qui amplifie reste large. */
+    /** Q bounds; a boosting bell stays wide. */
     private fun qBounds(type: FilterType, f: Double, gain: Double): Pair<Double, Double> = when (type) {
         FilterType.PEAKING -> config.minQ to (if (gain > 0) min(config.maxQAt(f), config.maxBoostQ) else config.maxQAt(f))
         else -> 0.5 to 1.0
@@ -430,14 +430,14 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             val f0 = clampFreq(type, if (type == FilterType.LOW_SHELF) config.lowShelfHz else config.highShelfHz)
             return EqFilter(type, f0, g, config.shelfQ)
         }
-        // Une cloche qui amplifie est centrée au-dessus de la rampe de la coupure basse.
+        // A boosting bell is centred above the ramp of the low cutoff.
         val fMin = if (type == FilterType.PEAKING && g > 0) max(fLo, model.boostMinHz).coerceAtMost(fHi) else fLo
         val f = exp(logF).coerceIn(fMin, fHi)
         val (qLo, qHi) = qBounds(type, f, g)
         return EqFilter(type, f, g, exp(logQ).coerceIn(qLo, qHi))
     }
 
-    /** Levenberg–Marquardt avec jacobien numérique ; paramètres (ln f, gain, ln Q), bornés après chaque pas. */
+    /** Levenberg–Marquardt with numerical Jacobian; parameters (ln f, gain, ln Q), clamped after each step. */
     private fun optimize(model: Model, filters: MutableList<EqFilter>, signs: List<Int>, maxIterations: Int = 80) {
         val nP = filters.size * 3
         val nR = model.residualSize(filters.size)
@@ -523,7 +523,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         return out
     }
 
-    /** Élimination de Gauss avec pivot partiel ; null si la matrice est singulière. */
+    /** Gaussian elimination with partial pivoting; null if the matrix is singular. */
     private fun solve(a: Array<DoubleArray>, b: DoubleArray): DoubleArray? {
         val n = b.size
         for (col in 0 until n) {
@@ -554,21 +554,21 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val freqs: DoubleArray,
         val desired: DoubleArray,
         val weights: DoubleArray,
-        /** Points où la correction ne doit pas amplifier (sous la coupure basse). */
+        /** Points where the correction must not boost (below the low cutoff). */
         val noBoost: BooleanArray,
         val evalLowHz: Double,
-        /** Fréquence minimale du centre des cloches qui amplifient. */
+        /** Minimum centre frequency of boosting bells. */
         val boostMinHz: Double,
     ) {
         private val sqrtW = DoubleArray(weights.size) { sqrt(weights[it]) }
 
-        // cos/sin de ω et 2ω sur la grille, calculés une fois (même calcul que BiquadCoefficients.magnitudeDb).
+        // cos/sin of ω and 2ω on the grid, computed once (same calculation as BiquadCoefficients.magnitudeDb).
         private val cos1 = DoubleArray(freqs.size) { cos(2.0 * PI * freqs[it] / config.sampleRate) }
         private val sin1 = DoubleArray(freqs.size) { sin(2.0 * PI * freqs[it] / config.sampleRate) }
         private val cos2 = DoubleArray(freqs.size) { cos(4.0 * PI * freqs[it] / config.sampleRate) }
         private val sin2 = DoubleArray(freqs.size) { sin(4.0 * PI * freqs[it] / config.sampleRate) }
 
-        /** Réponse d'un filtre sur la grille (dB). */
+        /** Response of one filter on the grid (dB). */
         fun filterDb(filter: EqFilter): DoubleArray {
             val c = filter.coefficients(config.sampleRate)
             return DoubleArray(freqs.size) { i ->
@@ -592,13 +592,13 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         fun residualSize(filterCount: Int) = freqs.size + filterCount + filterCount * (filterCount - 1) / 2
 
         /**
-         * Écarts pondérés à la correction visée, puis un terme de régularisation par filtre.
-         * Sous la coupure basse, toute amplification est pénalisée fortement ([NO_BOOST_WEIGHT]), comme
-         * partout un cumul de boosts au-delà de [EqDesignConfig.maxBoostDb].
+         * Weighted deviations from the aimed correction, then one regularization term per filter.
+         * Below the low cutoff, any boost is strongly penalized ([NO_BOOST_WEIGHT]), as is
+         * everywhere a sum of boosts beyond [EqDesignConfig.maxBoostDb].
          */
         fun residual(filters: List<EqFilter>): DoubleArray = residual(filters, response(filters))
 
-        /** Comme [residual], la réponse totale [resp] des filtres étant déjà connue. */
+        /** Like [residual], the total response [resp] of the filters being already known. */
         fun residual(filters: List<EqFilter>, resp: DoubleArray): DoubleArray {
             val r = DoubleArray(residualSize(filters.size))
             for (i in resp.indices) {
@@ -607,13 +607,13 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
                 r[i] = if (forbidden) SQRT_NO_BOOST * d else sqrtW[i] * d
             }
             for ((k, f) in filters.withIndex()) {
-                // Coût ≈ pénalité × |gain| (adouci près de 0) : linéaire, il n'avantage pas le partage
-                // d'une correction entre plusieurs filtres identiques.
+                // Cost ≈ penalty × |gain| (softened near 0): being linear, it does not favour sharing
+                // a correction between several identical filters.
                 val pen = if (f.gainDb > 0) config.boostPenalty else config.cutPenalty
                 r[freqs.size + k] = sqrt(pen * sqrt(f.gainDb * f.gainDb + PENALTY_SOFTENING_DB2))
             }
-            // Filtres de signes opposés proches (moins d'une demi-octave environ) : ils se combattent.
-            // Coût ∝ le plus petit des deux gains × recouvrement ; l'optimisation l'écarte ou l'annule.
+            // Close filters of opposite signs (less than about half an octave): they fight each other.
+            // Cost ∝ the smaller of the two gains × overlap; the optimization separates or cancels them.
             var p = freqs.size + filters.size
             for (a in filters.indices) for (b in a + 1 until filters.size) {
                 val ga = filters[a].gainDb
@@ -640,7 +640,7 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     private companion object {
         const val NO_BOOST_WEIGHT = 30.0
         const val FIGHT_WIDTH_OCTAVES = 0.5
-        /** Amplification tolérée sous la coupure basse (dB) : arrondis seulement. */
+        /** Boost tolerated below the low cutoff (dB): rounding only. */
         const val NO_BOOST_TOLERANCE_DB = 0.05
         const val PENALTY_SOFTENING_DB2 = 0.25
         val SQRT_NO_BOOST = sqrt(NO_BOOST_WEIGHT)

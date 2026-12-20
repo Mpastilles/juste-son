@@ -6,7 +6,7 @@ import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.sqrt
 
-/** Contrôles de qualité d'une mesure (spec : saturation, bruit, cohérence, limiteur du micro). */
+/** Quality checks of a measurement (spec: clipping, noise, coherence, microphone limiter). */
 object MeasurementChecks {
 
     fun peakDbfs(samples: DoubleArray): Double = 20.0 * log10(max(samples.maxOfOrNull { abs(it) } ?: 0.0, 1e-15))
@@ -18,15 +18,15 @@ object MeasurementChecks {
         return 20.0 * log10(max(sqrt(s / (to - from)), 1e-15))
     }
 
-    /** Le pic enregistré doit rester sous −3 dBFS. */
+    /** The recorded peak must stay below −3 dBFS. */
     fun hasCaptureHeadroom(recording: DoubleArray, limitDbfs: Double = -3.0) = peakDbfs(recording) < limitDbfs
 
-    /** Rapport signal sur bruit (dB) entre la partie sweep et le bruit de fond mesuré avant. Seuil spec : 40 dB. */
+    /** Signal-to-noise ratio (dB) between the sweep part and the background noise measured before. Spec threshold: 40 dB. */
     fun snrDb(sweepPart: DoubleArray, noiseFloor: DoubleArray) = rmsDbfs(sweepPart) - rmsDbfs(noiseFloor)
 
     /**
-     * Cohérence des deux sweeps d'un même point : plus grand écart (dB) entre leurs
-     * réponses lissées, dans la bande donnée. Au-delà de ~1 dB, un bruit parasite est probable.
+     * Coherence of the two sweeps of one point: largest deviation (dB) between their
+     * smoothed responses, in the given band. Beyond ~1 dB, a parasitic noise is likely.
      */
     fun sweepMismatchDb(a: FrequencyResponse, b: FrequencyResponse, loHz: Double = 40.0, hiHz: Double = 16_000.0): Double {
         val sa = Smoothing.forDisplay(a)
@@ -37,12 +37,12 @@ object MeasurementChecks {
     }
 
     /**
-     * Test de linéarité : 1 kHz joué à −24 puis −12 dBFS, l'écart capté doit valoir 12 dB ± 0,5 dB.
-     * Sinon un limiteur ou un contrôle automatique de gain est actif.
+     * Linearity test: 1 kHz played at −24 then −12 dBFS, the captured difference must be 12 dB ± 0.5 dB.
+     * Otherwise a limiter or automatic gain control is active.
      */
     fun isLinear(capturedLowDb: Double, capturedHighDb: Double, expectedStepDb: Double = 12.0, toleranceDb: Double = 0.5) =
         abs((capturedHighDb - capturedLowDb) - expectedStepDb) <= toleranceDb
 
-    /** Le bruit de fond a baissé de plus de 1 dB entre avant et après le sweep : le gain a bougé, point à refaire. */
+    /** The background noise dropped by more than 1 dB between before and after the sweep: the gain moved, point to redo. */
     fun gainMoved(noiseBeforeDb: Double, noiseAfterDb: Double, limitDb: Double = 1.0) = noiseBeforeDb - noiseAfterDb > limitDb
 }

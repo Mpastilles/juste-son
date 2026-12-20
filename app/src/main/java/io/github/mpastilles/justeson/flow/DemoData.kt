@@ -14,7 +14,7 @@ import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
 
-/** Données de démonstration (build debug) : courbes plausibles, sans aucune mesure. */
+/** Demo data (debug build): plausible curves, without any measurement. */
 object DemoData {
     private fun grid(): DoubleArray = DoubleArray(97) { 20.0 * 1000.0.pow(it / 96.0) }
 
@@ -29,7 +29,7 @@ object DemoData {
         else -> 0.0
     }.coerceIn(-12.0, 8.0)
 
-    /** Réponse « mesurée » fictive : bosse grave, creux médium, aigu qui descend. */
+    /** Fictitious "measured" response: bass bump, midrange dip, falling treble. */
     private fun measured(f: Double): Double {
         val rolloff = if (f < 70.0) -12.0 * ln(70.0 / f) / ln(2.0) / 1.0 else 0.0
         return bump(f, 110.0, 6.0, 0.6) + bump(f, 400.0, -4.0, 0.5) + bump(f, 3000.0, 3.0, 0.5) +
@@ -44,14 +44,14 @@ object DemoData {
         val avg = DoubleArray(f.size) { measured(f[it]) }
         val std = DoubleArray(f.size) { 1.0 + 3.0 * exp(-ln(f[it] / 60.0).let { x -> x * x } / 2.0) + 0.5 * abs(sin(f[it] / 300.0)) }
         val tgt = DoubleArray(f.size) { target(kind, f[it]) }
-        // Cible alignée sur la moyenne autour de 1 kHz
+        // Target aligned on the average around 1 kHz
         val offset = avg.indices.filter { f[it] in 500.0..2000.0 }.map { avg[it] - tgt[it] }.average()
         for (i in tgt.indices) tgt[i] += offset
         val corr = DoubleArray(f.size) { i ->
             if (f[i] in lo..hi) (tgt[i] - avg[i]).coerceIn(-8.0, 5.0) else 0.0
         }
         val pre = -(corr.max().coerceAtLeast(0.0)) - 0.5
-        // Correction affichée sans le préampli (gain global, donné à part) : le résultat suit la cible.
+        // Correction displayed without the preamp (global gain, given separately): the result follows the target.
         val shown = corr.copyOf()
         val pred = DoubleArray(f.size) { avg[it] + shown[it] }
         val filters = listOf(
@@ -74,7 +74,7 @@ object DemoData {
         }
     }
 
-    /** Analyseur de démonstration : ignore les points. */
+    /** Demo analyzer: ignores the points. */
     class DemoAnalyzer : RoomAnalyzer {
         override fun analyse(points: List<WeightedPoint>, target: TargetKind, mode: MeasureMode): RoomResult = roomResult(target)
     }

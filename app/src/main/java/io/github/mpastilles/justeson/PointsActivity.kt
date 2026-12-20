@@ -36,7 +36,7 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 
-/** Prise des points un par un, guidée par un schéma des positions (US-05, US-06). */
+/** Taking the points one by one, guided by a diagram of the positions (US-05, US-06). */
 class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var measurer: PointMeasurer
     private lateinit var view: PositionsView
@@ -49,7 +49,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var stopBtn: Button
     private lateinit var statusView: TextView
     private lateinit var detailsView: TextView
-    /** Avertissement non bloquant : niveau du point écarté des autres (volume changé ?). */
+    /** Non-blocking warning: level of the point away from the others (volume changed?). */
     private lateinit var levelView: TextView
     private lateinit var redoBtn: Button
     private lateinit var nextBtn: Button
@@ -75,7 +75,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         weightGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL; setPadding(dp(12), 0, 0, 0) }
         for (w in MeasurePlan.WEIGHTS) {
             val rb = RadioButton(this).apply {
-                // Séparateur décimal de la langue de l'app : « 0,5 » en français, « 0.5 » en anglais.
+                // Decimal separator of the app's language: "0,5" in French, "0.5" in English.
                 text = java.text.NumberFormat.getInstance(Locale.getDefault()).format(w)
                 id = View.generateViewId()
                 setOnClickListener { if (!measuring) entries[current].weight = w }
@@ -142,7 +142,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         refresh()
     }
 
-    /** Remet tout l'affichage en accord avec l'état. */
+    /** Brings the whole display in line with the state. */
     private fun refresh() {
         val e = entries[current]
         header.text = getString(R.string.point_header, current + 1, entries.size, getString(labelRes(e.slot.id)))
@@ -164,7 +164,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         if (!measuring) {
             if (r == null) { statusView.text = ""; detailsView.text = "" } else showPointResult(r)
         }
-        // Contrôle de volume (LevelConsistency) : informe seulement, ne change ni l'état du point ni le calcul.
+        // Volume check (LevelConsistency): informs only, changes neither the point's state nor the calculation.
         val deviation = if (!measuring && r != null) MeasureSession.levelDeviationDb(current) else Double.NaN
         levelView.text = if (LevelConsistency.warns(deviation)) UiMessages.pointLevel(this, deviation) else ""
         resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)

@@ -7,16 +7,16 @@ import io.github.mpastilles.justeson.correction.FileCorrectionStore
 import java.io.File
 
 /**
- * Registre des appareils dans un fichier privé (`devices.txt`, format : [DeviceCodec]).
+ * Device registry in a private file (`devices.txt`, format: [DeviceCodec]).
  *
- * - Une seule instance par fichier dans l'app ([of]) ; toutes les méthodes sont synchronisées, donc sûres
- *   depuis le service et l'interface en même temps. Pour enchaîner lecture + écriture sans intercalation :
+ * - A single instance per file in the app ([of]); all methods are synchronized, hence safe
+ *   from the service and the interface at the same time. To chain read + write without interleaving:
  *   `synchronized(registry) { … }`.
- * - Écriture atomique (fichier temporaire puis renommage). Fichier illisible → registre vide, sans exception.
- * - Migration du sprint 3 : au premier accès, l'ancien [legacyFile] (`correction.txt`) est lu, rangé dans
- *   le registre (champ `legacy`, voir [RegistryData.legacy]) puis supprimé. Il n'enregistrait pas l'adresse de
- *   l'appareil mesuré, seulement son nom : [claimLegacy] le rattache à la première connexion d'un appareil
- *   Bluetooth portant ce nom (appelée par le moteur et par l'interface avant de déclarer un appareil nouveau).
+ * - Atomic writing (temporary file then rename). Unreadable file → empty registry, without exception.
+ * - Sprint 3 migration: on first access, the old [legacyFile] (`correction.txt`) is read, stored in
+ *   the registry (`legacy` field, see [RegistryData.legacy]) then deleted. It did not save the address of
+ *   the measured device, only its name: [claimLegacy] attaches it on the first connection of a
+ *   Bluetooth device with that name (called by the engine and by the interface before declaring a device new).
  */
 class FileDeviceRegistry(
     private val file: File,
@@ -42,14 +42,14 @@ class FileDeviceRegistry(
     private fun migrate(d: RegistryData): RegistryData {
         val lf = legacyFile?.takeIf { it.isFile } ?: return d
         val c = FileCorrectionStore(lf).load()
-        if (c == null || d.legacy != null) { lf.delete(); return d } // illisible, ou déjà migrée
+        if (c == null || d.legacy != null) { lf.delete(); return d } // unreadable, or already migrated
         val n = d.copy(legacy = c)
         return try {
             write(n)
             lf.delete()
             n
         } catch (e: Exception) {
-            d // on réessaiera au prochain démarrage ; l'ancien fichier reste
+            d // will retry at the next start; the old file stays
         }
     }
 
@@ -83,13 +83,13 @@ class FileDeviceRegistry(
         if (s.devices.any { it.key == key }) commit(s.copy(devices = s.devices.filter { it.key != key }))
     }
 
-    /** Nom de l'appareil auquel la correction du sprint 3 attend d'être rattachée, ou null. */
+    /** Name of the device to which the sprint 3 correction is waiting to be attached, or null. */
     @Synchronized fun pendingLegacyName(): String? = state().legacy?.let { it.outputName ?: "" }
 
     /**
-     * Rattache la correction du sprint 3 à [key] si c'est un appareil Bluetooth dont [name] est le nom
-     * mesuré et s'il n'a pas encore de profil : crée l'appareil si besoin (catégorie Enceinte), avec un
-     * « Profil 1 » actif. Renvoie l'appareil mis à jour, ou null (rien à rattacher).
+     * Attaches the sprint 3 correction to [key] if it is a Bluetooth device whose [name] is the measured
+     * name and if it has no profile yet: creates the device if needed (Speaker category), with an active
+     * "Profile 1". Returns the updated device, or null (nothing to attach).
      */
     @Synchronized fun claimLegacy(key: DeviceKey, name: String): KnownDevice? {
         val s = state()
