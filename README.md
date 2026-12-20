@@ -63,6 +63,17 @@ L'app préfère corriger moins que corriger à tort :
 - Tous les biais connus sont décrits dans la [méthode de mesure](docs/methode-de-mesure.md)
   ([English](docs/measurement-method.md)), avec les sources dans le code.
 
+## Documentation
+
+| Document | Contenu |
+| --- | --- |
+| [Méthode de mesure](docs/methode-de-mesure.md) ([English](docs/measurement-method.md)) | Pour les ingénieurs du son et acousticiens : chaîne de mesure (sweep, déconvolution, latence, dérive d'horloge), contrôles de validité, calcul de la correction, application dans Android, calibration, vérification, biais et limites, exemple réel chiffré, sources dans le code. |
+| [Notice d'utilisation](docs/notice.md) | Mode d'emploi complet, dépannage. |
+| [Spécification de la V1](Spécification%20application%20de%20correction%20EQ%20par%20mesure%20acoustique.md) | Besoin d'origine. |
+| [Journal des décisions](docs/decisions.md) | Choix du projet et leurs raisons (prioritaire sur la spécification). |
+| [Guide des testeurs](docs/testeurs.md) | Ce qu'on attend des testeurs et comment signaler un problème. |
+| [Journal des versions](CHANGELOG.md) | Nouveautés de chaque version. |
+
 ## Confidentialité
 
 Aucune publicité, aucun traceur, aucune télémétrie, **aucune permission Internet** : rien ne quitte le

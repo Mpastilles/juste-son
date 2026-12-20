@@ -64,6 +64,17 @@ The app would rather correct less than correct wrongly:
 - All known biases are described in the [measurement method](docs/measurement-method.md), with the sources
   in the code.
 
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [Measurement method](docs/measurement-method.md) ([français](docs/methode-de-mesure.md)) | For sound engineers and acousticians: measurement chain (sweep, deconvolution, latency, clock drift), validity checks, correction design, application in Android, calibration, verification, biases and limitations, real worked example, sources in the code. |
+| [User guide](docs/notice.md) (French) | Complete instructions, troubleshooting. |
+| [V1 specification](Spécification%20application%20de%20correction%20EQ%20par%20mesure%20acoustique.md) (French) | Original requirements. |
+| [Decision log](docs/decisions.md) (French) | Project choices and their reasons (takes precedence over the specification). |
+| [Tester guide](docs/testeurs.md) (French) | What is expected from testers and how to report a problem. |
+| [Changelog](CHANGELOG.md) | What's new in each version. |
+
 ## Privacy
 
 No ads, no trackers, no telemetry, **no Internet permission**: nothing leaves the phone. The microphone is
