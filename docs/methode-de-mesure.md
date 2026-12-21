@@ -237,6 +237,11 @@ sur les points utilisés (`BandExplanation.worstMargin`) est enregistré avec le
 et Profil tracent le son mesuré, le bruit placé sous lui par cette marge (`BandChartView`), et nomment la cause
 de chaque limite (`BandExplanation.lowCause`, `highCause`) : coupure de l'enceinte, bruit, ou micro (bande de
 base sans calibration, ou plage du fichier de calibration). Ce tracé n'intervient jamais dans le calcul.
+La marge de chaque point est aussi enregistrée (D53, `Correction.pointMarginsDb`) : la fenêtre « Détails » la
+trace en traits fins, et la carte nomme le point qui fixe une limite par son bruit, avec la limite que le
+bruit des autres points donnerait sans lui (`BandExplanation.lowLimiter`, `highLimiter`). La règle reste la
+marge la plus faible : le bruit ajoute de l'énergie à chaque point (biais que la moyenne ne retire pas), gonfle
+l'écart-type entre points et peut ne toucher qu'un point (bruit passager).
 
 ### 3.3 Écart entre sweeps
 
