@@ -451,6 +451,8 @@ class EqService : Service() {
 
         private fun setWanted(context: Context, wanted: Boolean) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_WANTED, wanted).apply()
+            // D58: the Quick Settings tile shows the same switch.
+            CorrectionTileService.refresh(context)
         }
 
         /**

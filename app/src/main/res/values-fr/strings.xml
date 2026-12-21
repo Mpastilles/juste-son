@@ -176,9 +176,6 @@
     <string name="corr_exported">Fichier enregistré.</string>
     <string name="corr_export_error">Export impossible : %1$s</string>
     <string name="corr_delete">Supprimer ce profil</string>
-    <string name="corr_delete_title">Supprimer ce profil ?</string>
-    <string name="corr_delete_body">Ce profil sera supprimé ; s’il était actif, l’appareil n’aura plus de correction. Vous pourrez refaire une mesure à tout moment.</string>
-    <string name="corr_delete_ok">Supprimer</string>
     <string name="curve_before">Avant (mesure d’origine)</string>
     <string name="curve_after">Après correction (mesuré)</string>
 
@@ -272,14 +269,10 @@
     <string name="device_profile_rename">Renommer</string>
     <string name="device_profile_rename_title">Nom du profil</string>
     <string name="device_profile_delete">Supprimer</string>
-    <string name="device_profile_delete_title">Supprimer ce profil ?</string>
-    <string name="device_profile_delete_body">Le profil « %1$s » sera supprimé définitivement.</string>
     <string name="device_measure">Nouvelle mesure pour cet appareil</string>
     <string name="device_measure_headphones">Pas de mesure au micro pour un casque ou des écouteurs : le micro du téléphone ne peut pas mesurer ce qui arrive dans l’oreille, et un son de mesure fort y serait dangereux. Importez un profil (AutoEq…).</string>
     <string name="device_not_current">Cet appareil n’est pas la sortie audio actuelle. Connectez-le et envoyez-lui le son du téléphone, puis relancez la mesure.</string>
     <string name="device_forget">Oublier cet appareil</string>
-    <string name="device_forget_title">Oublier cet appareil ?</string>
-    <string name="device_forget_body">L’appareil « %1$s » et tous ses profils seront supprimés.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
     <string name="home_settings">Réglages</string>
@@ -636,4 +629,15 @@
     <string name="set_about_apache_title">Licence Apache 2.0 (Material Symbols)</string>
     <string name="mic_err_phone_speaker">Le son sortirait par le haut-parleur du téléphone, que son propre micro ne peut pas mesurer. Connectez l’enceinte à corriger (Bluetooth ou câble) et envoyez-lui le son.</string>
     <string name="device_measure_phone_speaker">Pas de mesure au micro pour le haut-parleur du téléphone : le micro, à quelques centimètres dans le même boîtier, n’entend pas ce qui arrive à vos oreilles.</string>
+    <!-- D58 : standards actuels -->
+    <string name="undo">Annuler</string>
+    <string name="undo_profile_deleted">Profil « %1$s » supprimé</string>
+    <string name="undo_device_forgotten">« %1$s » oublié</string>
+    <string name="tile_label">Juste son</string>
+    <string name="tile_no_profile">Aucune correction</string>
+    <string name="tile_paused">En pause</string>
+    <string name="shortcut_measure_short">Mesurer</string>
+    <string name="shortcut_measure_long">Nouvelle mesure</string>
+    <string name="shortcut_devices_short">Mes appareils</string>
+    <string name="shortcut_devices_long">Mes appareils et profils</string>
 </resources>

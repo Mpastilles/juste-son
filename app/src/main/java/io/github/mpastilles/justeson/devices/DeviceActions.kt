@@ -27,8 +27,22 @@ object DeviceActions {
     /** Action agreed with the engine: "reapply the profile of the current output". */
     const val ACTION_REFRESH = "io.github.mpastilles.justeson.REFRESH"
 
+    /**
+     * D58: shows the "Undo" bar for a deletion made on a screen that has since closed ([UndoDelete]), if it concerns
+     * [key] (any device if null) and is recent. Undoing puts the deleted items back, then calls [onRestored].
+     */
+    fun showPendingUndo(activity: android.app.Activity, key: DeviceKey?, onRestored: () -> Unit) {
+        val p = UndoDelete.take(key, System.currentTimeMillis()) ?: return
+        io.github.mpastilles.justeson.ui.UndoBar.show(activity, p.message) {
+            UndoDelete.restore(FileDeviceRegistry.of(activity), p.before, p.wholeDevice)
+            requestRefresh(activity)
+            onRestored()
+        }
+    }
+
     /** Asks the service to reapply (after a change of profile, intensity, enabling…). */
     fun requestRefresh(context: Context) {
+        io.github.mpastilles.justeson.eq.CorrectionTileService.refresh(context)  // D58: tile subtitle = active profile
         CorrectionHub.cancelLive()  // a preview still in flight must not land after the saved profile
         if (EqService.isPaused(context)) return  // main switch paused: nothing restarts
         runCatching { context.startForegroundService(Intent(context, EqService::class.java).setAction(ACTION_REFRESH)) }

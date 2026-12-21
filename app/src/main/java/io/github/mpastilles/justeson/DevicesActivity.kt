@@ -77,6 +77,8 @@ class DevicesActivity : LocalizedActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        // A device forgotten from its screen (D58): "Undo" here, where that screen returns.
+        io.github.mpastilles.justeson.devices.DeviceActions.showPendingUndo(this, null) { refresh() }
         // Registering calls onAudioDevicesAdded at once with the current devices: one extra reading, harmless.
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
     }

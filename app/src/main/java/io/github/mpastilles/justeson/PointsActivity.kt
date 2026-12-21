@@ -28,6 +28,8 @@ import io.github.mpastilles.justeson.measure.SweepPointMeasurer
 import io.github.mpastilles.justeson.safety.OutputChangeWatch
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.withIcon
+import io.github.mpastilles.justeson.ui.Haptic
+import io.github.mpastilles.justeson.ui.haptic
 import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
 import io.github.mpastilles.justeson.ui.add
@@ -326,6 +328,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         refresh()
         // Person outside during the countdown: rising = point accepted, falling = point to redo.
         ChimePlayer.play(result.ok)
+        window.decorView.haptic(if (result.ok) Haptic.CONFIRM else Haptic.REJECT)  // D58
     }
 
     override fun onError(message: String) {
@@ -334,6 +337,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         refresh()
         errorView.text = message
         ChimePlayer.play(false)
+        window.decorView.haptic(Haptic.REJECT)  // D58
     }
 
     private fun openResult() {

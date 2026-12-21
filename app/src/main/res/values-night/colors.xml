@@ -20,6 +20,8 @@
     <color name="js_on_accent_fill">#00201D</color>
     <color name="js_accent_fill_expert">#E040FB</color>
     <color name="js_on_accent_fill_expert">#2A0033</color>
+    <color name="js_undo_action">#00736A</color>
+    <color name="js_undo_action_expert">#A100E0</color>
     <color name="js_error">#FF8F86</color>
     <color name="js_error_soft">#3D2220</color>
     <color name="js_warn">#E8B04A</color>

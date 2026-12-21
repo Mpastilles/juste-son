@@ -61,7 +61,16 @@ class LevelMeterView(context: Context, private val level: Float) : View(context)
             duration = (1400 * abs(target - shown)).toLong().coerceAtLeast(200)
             startDelay = delayMs
             interpolator = PathInterpolator(0.25f, 0.1f, 0.25f, 1f)
-            addUpdateListener { shown = it.animatedValue as Float; lastShown = shown; invalidate() }
+            // D58: on a mode change (the person's gesture), a light tick per segment, like the notches of a knob.
+            var lit = (shown * segments).toInt()
+            addUpdateListener {
+                shown = it.animatedValue as Float
+                lastShown = shown
+                val now = (shown * segments).toInt()
+                if (onEnd != null && now != lit) haptic(Haptic.TICK)
+                lit = now
+                invalidate()
+            }
             if (onEnd != null) addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
                 override fun onAnimationCancel(animation: Animator) { cancelled = true }

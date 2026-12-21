@@ -11,6 +11,7 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.withIcon
+import io.github.mpastilles.justeson.ui.haptic
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.caption
@@ -29,6 +30,7 @@ class MainActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        publishShortcuts()
         val (sv, col) = screen()
         val title = label(R.string.app_name, 32f, bold = true)
         col.add(title)
@@ -50,6 +52,7 @@ class MainActivity : LocalizedActivity() {
             textSize = 18f
             setOnCheckedChangeListener { _, on ->
                 if (syncing) return@setOnCheckedChangeListener
+                this.haptic(if (on) io.github.mpastilles.justeson.ui.Haptic.TOGGLE_ON else io.github.mpastilles.justeson.ui.Haptic.TOGGLE_OFF)  // D58
                 if (on) io.github.mpastilles.justeson.eq.EqService.resume(this@MainActivity)
                 else io.github.mpastilles.justeson.eq.EqService.shutdown(this@MainActivity)
                 // The service applies the pause asynchronously: refresh after a short delay.
@@ -97,6 +100,8 @@ class MainActivity : LocalizedActivity() {
         // handled), unless the main switch is paused: start() then does nothing.
         runCatching { io.github.mpastilles.justeson.eq.EqService.start(this) }
         refreshState()
+        // A profile deleted from a screen that returns here (D58): "Undo" at the bottom.
+        io.github.mpastilles.justeson.devices.DeviceActions.showPendingUndo(this, null) { refreshState() }
     }
 
     private fun refreshState(paused: Boolean = io.github.mpastilles.justeson.eq.EqService.isPaused(this)) {
@@ -115,6 +120,29 @@ class MainActivity : LocalizedActivity() {
         // Only when paused, and only in Normal mode: Expert shows no text under the switch (pause is in the line).
         switchHint.setText(R.string.home_switch_off)
         switchHint.visibility = if (paused && !AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    /**
+     * D58: long press on the app icon offers "New measurement" and "My devices". Dynamic shortcuts (not a static XML
+     * file): they follow the package of the build (the dev build has its own) and the language of the app.
+     * Each opens over the home screen, so that back returns to it.
+     */
+    private fun publishShortcuts() {
+        val sm = getSystemService(android.content.pm.ShortcutManager::class.java) ?: return
+        val home = Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
+        fun shortcut(id: String, short: Int, long: Int, icon: Int, target: Class<*>) =
+            android.content.pm.ShortcutInfo.Builder(this, id)
+                .setShortLabel(getString(short))
+                .setLongLabel(getString(long))
+                .setIcon(android.graphics.drawable.Icon.createWithResource(this, icon))
+                .setIntents(arrayOf(home, Intent(this, target).setAction(Intent.ACTION_VIEW)))
+                .build()
+        runCatching {
+            sm.dynamicShortcuts = listOf(
+                shortcut("measure", R.string.shortcut_measure_short, R.string.shortcut_measure_long, R.drawable.shortcut_measure, MeasureSetupActivity::class.java),
+                shortcut("devices", R.string.shortcut_devices_short, R.string.shortcut_devices_long, R.drawable.shortcut_devices, DevicesActivity::class.java),
+            )
+        }
     }
 
     /** Normal | Expert (D55): two buttons side by side, the chosen one filled; changing rebuilds the screen. */

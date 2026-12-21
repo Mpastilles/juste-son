@@ -71,8 +71,13 @@ points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doi
   (ParametricEQ.txt) n'a pas de mesure : son son visé ne peut pas être changé.
 - Le profil coché est chargé automatiquement à chaque connexion de l'appareil. Un appareil nouveau est signalé
   par une notification et le badge NOUVEAU : choisissez son type.
-- Vous pouvez renommer, supprimer un profil ou « oublier » un appareil. Autorisez Bluetooth pour que les
-  appareils soient reconnus.
+- Vous pouvez renommer, supprimer un profil ou « oublier » un appareil. La suppression est immédiate, sans
+  question : un bandeau en bas de l'écran propose **Annuler** pendant quelques secondes. Autorisez Bluetooth pour
+  que les appareils soient reconnus.
+
+**Raccourcis.** Un appui long sur l'icône de l'app propose **Nouvelle mesure** et **Mes appareils**. Dans les
+réglages rapides d'Android (volet déroulant, crayon pour modifier), ajoutez la tuile **Juste son** : elle active
+ou met en pause la correction automatique, comme l'interrupteur de l'accueil, et affiche le profil en cours.
 
 ## 6. Importer des écouteurs ou un casque
 **Casque ou écouteurs** (écran « Importer un profil ») accepte :

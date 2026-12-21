@@ -39,6 +39,7 @@ private fun expertColor(res: Int): Int = when (res) {
     R.color.js_accent_soft -> R.color.js_accent_soft_expert
     R.color.js_accent_fill -> R.color.js_accent_fill_expert
     R.color.js_on_accent_fill -> R.color.js_on_accent_fill_expert
+    R.color.js_undo_action -> R.color.js_undo_action_expert
     else -> res
 }
 
@@ -309,4 +310,23 @@ fun Context.notice(kind: ChipKind): TextView = label(size = 14f).apply {
         override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
         override fun afterTextChanged(s: android.text.Editable?) { visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE }
     })
+}
+
+// ---------------------------------------------------------------- Haptics (D58)
+
+/** Light vibrations of current apps, those of the system (no permission; off if the person turned them off). */
+enum class Haptic { TICK, CONFIRM, REJECT, PRESS, RELEASE, TOGGLE_ON, TOGGLE_OFF }
+
+fun View.haptic(h: Haptic) {
+    val sdk = Build.VERSION.SDK_INT
+    val c = when (h) {
+        Haptic.TICK -> android.view.HapticFeedbackConstants.CLOCK_TICK
+        Haptic.CONFIRM -> if (sdk >= 30) android.view.HapticFeedbackConstants.CONFIRM else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+        Haptic.REJECT -> if (sdk >= 30) android.view.HapticFeedbackConstants.REJECT else android.view.HapticFeedbackConstants.LONG_PRESS
+        Haptic.PRESS -> android.view.HapticFeedbackConstants.KEYBOARD_PRESS
+        Haptic.RELEASE -> android.view.HapticFeedbackConstants.KEYBOARD_RELEASE
+        Haptic.TOGGLE_ON -> if (sdk >= 34) android.view.HapticFeedbackConstants.TOGGLE_ON else android.view.HapticFeedbackConstants.CLOCK_TICK
+        Haptic.TOGGLE_OFF -> if (sdk >= 34) android.view.HapticFeedbackConstants.TOGGLE_OFF else android.view.HapticFeedbackConstants.CLOCK_TICK
+    }
+    performHapticFeedback(c)
 }

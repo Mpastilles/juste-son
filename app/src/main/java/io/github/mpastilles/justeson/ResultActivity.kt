@@ -58,6 +58,12 @@ class ResultActivity : LocalizedActivity() {
     private var destroyed = false
     private var btAsked = false
 
+    override fun onResume() {
+        super.onResume()
+        // The profile just added was deleted from its screen (D58): "Undo" here, where that screen returns.
+        io.github.mpastilles.justeson.devices.DeviceActions.showPendingUndo(this, null) {}
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Process killed by the system during the measurement: the session (memory only) is gone.

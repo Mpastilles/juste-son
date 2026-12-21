@@ -176,9 +176,6 @@
     <string name="corr_exported">File saved.</string>
     <string name="corr_export_error">Export failed: %1$s</string>
     <string name="corr_delete">Delete this profile</string>
-    <string name="corr_delete_title">Delete this profile?</string>
-    <string name="corr_delete_body">This profile will be deleted; if it was active, the device will have no correction. You can measure again at any time.</string>
-    <string name="corr_delete_ok">Delete</string>
     <string name="curve_before">Before (original measurement)</string>
     <string name="curve_after">After correction (measured)</string>
 
@@ -272,14 +269,10 @@
     <string name="device_profile_rename">Rename</string>
     <string name="device_profile_rename_title">Profile name</string>
     <string name="device_profile_delete">Delete</string>
-    <string name="device_profile_delete_title">Delete this profile?</string>
-    <string name="device_profile_delete_body">The profile “%1$s” will be permanently deleted.</string>
     <string name="device_measure">New measurement for this device</string>
     <string name="device_measure_headphones">No microphone measurement for headphones or earbuds: the phone’s microphone cannot measure what reaches the ear, and a loud measurement sound would be dangerous there. Import a profile (AutoEq…).</string>
     <string name="device_not_current">This device is not the current audio output. Connect it and send the phone’s sound to it, then start the measurement again.</string>
     <string name="device_forget">Forget this device</string>
-    <string name="device_forget_title">Forget this device?</string>
-    <string name="device_forget_body">The device “%1$s” and all its profiles will be deleted.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
     <string name="home_settings">Settings</string>
@@ -636,4 +629,15 @@
     <string name="set_about_apache_title">Apache License 2.0 (Material Symbols)</string>
     <string name="mic_err_phone_speaker">The sound would come out of the phone’s loudspeaker, which its own microphone cannot measure. Connect the speaker to correct (Bluetooth or cable) and send the sound to it.</string>
     <string name="device_measure_phone_speaker">No microphone measurement for the phone’s loudspeaker: the microphone, a few centimetres away in the same body, does not hear what reaches your ears.</string>
+    <!-- D58: modern standards -->
+    <string name="undo">Undo</string>
+    <string name="undo_profile_deleted">Profile “%1$s” deleted</string>
+    <string name="undo_device_forgotten">“%1$s” forgotten</string>
+    <string name="tile_label">Juste son</string>
+    <string name="tile_no_profile">No correction</string>
+    <string name="tile_paused">Paused</string>
+    <string name="shortcut_measure_short">Measure</string>
+    <string name="shortcut_measure_long">New measurement</string>
+    <string name="shortcut_devices_short">My devices</string>
+    <string name="shortcut_devices_long">My devices and profiles</string>
 </resources>

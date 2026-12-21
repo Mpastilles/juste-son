@@ -22,6 +22,7 @@ import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
+import io.github.mpastilles.justeson.ui.UndoBar
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.asTextButton
@@ -111,7 +112,11 @@ class DeviceActivity : LocalizedActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::key.isInitialized) refresh()
+        if (::key.isInitialized) {
+            refresh()
+            // A profile deleted from its own screen (D58): "Undo" here, where that screen returns.
+            DeviceActions.showPendingUndo(this, key) { refresh() }
+        }
     }
 
     private fun device(): KnownDevice? = registry.get(key)
@@ -234,29 +239,24 @@ class DeviceActivity : LocalizedActivity() {
 
     private fun setDeviceEnabled(on: Boolean) = change { it.copy(enabled = on) }
 
+    /** D58: deleted at once, with "Undo" at the bottom of the screen instead of a confirmation dialog. */
     private fun deleteProfile(id: String, name: String) {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.device_profile_delete_title)
-            .setMessage(getString(R.string.device_profile_delete_body, name))
-            .setPositiveButton(R.string.corr_delete_ok) { _, _ ->
-                change { d -> d.copy(profiles = d.profiles.filter { it.id != id }, activeProfileId = if (d.activeProfileId == id) null else d.activeProfileId) }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        val before = device() ?: return
+        change { d -> d.copy(profiles = d.profiles.filter { it.id != id }, activeProfileId = if (d.activeProfileId == id) null else d.activeProfileId) }
+        UndoBar.show(this, getString(R.string.undo_profile_deleted, name)) {
+            io.github.mpastilles.justeson.devices.UndoDelete.restore(registry, before, wholeDevice = false)
+            DeviceActions.requestRefresh(this)
+            refresh()
+        }
     }
 
+    /** D58: forgotten at once; "Undo" is offered on the list of devices, where this screen returns. */
     private fun forget() {
         val d = device() ?: return
-        AlertDialog.Builder(this)
-            .setTitle(R.string.device_forget_title)
-            .setMessage(getString(R.string.device_forget_body, d.name))
-            .setPositiveButton(R.string.corr_delete_ok) { _, _ ->
-                registry.remove(key)
-                DeviceActions.requestRefresh(this)
-                finish()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        registry.remove(key)
+        io.github.mpastilles.justeson.devices.UndoDelete.offer(d, wholeDevice = true, getString(R.string.undo_device_forgotten, d.name), System.currentTimeMillis())
+        DeviceActions.requestRefresh(this)
+        finish()
     }
 
     /** The measurement is made on the current output: the device must therefore be that one. */

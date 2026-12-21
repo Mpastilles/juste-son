@@ -580,3 +580,22 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Code** : `ui/LevelMeterView.kt` ; `Context.col` (`ui/Ui.kt`) remplace la famille d'accent en Expert ;
   `ThemeOverlay.Justeson.Expert` appliqué par `LocalizedActivity` ; couleurs `js_accent_fill*`, `js_*_expert`,
   `js_meter_*` (`values`, `values-night`).
+
+## D58 — Standards actuels : tuile, raccourcis, retour prédictif, « Annuler », vibrations (21/12/2026)
+
+- **Demande de Mathias** : rendre l'app plus proche des applications actuelles ; retenus parmi les propositions :
+  1 à 5 (les transitions entre écrans, le widget et la barre de navigation basse ne sont pas faits).
+- **Tuile de réglages rapides** « Juste son » : même interrupteur que l'accueil (pause / reprise, rien ne redémarre
+  en pause), sous-titre = profil de la sortie actuelle. `eq/CorrectionTileService.kt` ; vérifiée sur émulateur
+  (le service de correction redémarre bien depuis la tuile).
+- **Raccourcis de l'icône** « Nouvelle mesure » et « Mes appareils » : raccourcis dynamiques (ils suivent le paquet
+  de la version de développement et la langue), ouverts au-dessus de l'accueil. `MainActivity.publishShortcuts`.
+- **Retour prédictif** (Android 13+) activé dans le manifeste ; le guide gardait déjà son propre retour page à page.
+- **« Annuler » au lieu de confirmer** : supprimer un profil ou oublier un appareil se fait tout de suite, un
+  bandeau propose « Annuler » quelques secondes (plus longtemps si des services d'accessibilité le demandent).
+  La suppression est écrite immédiatement (rien ne se perd si l'app s'arrête) ; « Annuler » remet ce qui a été
+  supprimé sans défaire ce qui a été fait depuis, et rend ses réglages à un appareil oublié que l'app aurait déjà
+  recréé vierge (cas trouvé sur émulateur). `devices/UndoDelete.kt` (testé), `ui/UndoBar.kt`.
+- **Vibrations légères** du système (aucune permission, coupées si la personne les a désactivées) : un cran par
+  segment du niveau au changement de mode, interrupteur de l'accueil, appui et relâchement de « Maintenir pour
+  écouter », point accepté ou refusé (après l'enregistrement, jamais pendant). `ui/Ui.kt` (`haptic`).

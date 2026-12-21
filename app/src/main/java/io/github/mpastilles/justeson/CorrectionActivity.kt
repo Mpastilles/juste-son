@@ -31,6 +31,8 @@ import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.caption
 import io.github.mpastilles.justeson.ui.col
+import io.github.mpastilles.justeson.ui.Haptic
+import io.github.mpastilles.justeson.ui.haptic
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -139,8 +141,8 @@ class CorrectionActivity : LocalizedActivity() {
             withIcon(R.drawable.ic_hearing)
             setOnTouchListener { v, ev ->
                 when (ev.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> { v.isPressed = true; setBypass(true) }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { v.isPressed = false; setBypass(false) }
+                    MotionEvent.ACTION_DOWN -> { v.isPressed = true; v.haptic(Haptic.PRESS); setBypass(true) }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { v.isPressed = false; v.haptic(Haptic.RELEASE); setBypass(false) }
                 }
                 true
             }
@@ -479,17 +481,16 @@ class CorrectionActivity : LocalizedActivity() {
         }
     }
 
+    /** D58: deleted at once; "Undo" is offered on the device screen, where this screen returns. */
     private fun onDelete() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.corr_delete_title)
-            .setMessage(R.string.corr_delete_body)
-            .setPositiveButton(R.string.corr_delete_ok) { _, _ ->
-                store.clear()
-                DeviceActions.requestRefresh(this)
-                finish()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        val key = DeviceActions.keyOf(intent)
+        val before = key?.let { FileDeviceRegistry.of(this).get(it) }
+        val name = before?.profiles?.firstOrNull { it.id == DeviceActions.profileIdOf(intent) }?.name ?: ""
+        store.clear()
+        if (before != null) io.github.mpastilles.justeson.devices.UndoDelete.offer(
+            before, wholeDevice = false, getString(R.string.undo_profile_deleted, name), System.currentTimeMillis())
+        DeviceActions.requestRefresh(this)
+        finish()
     }
 
     private companion object {

@@ -22,6 +22,9 @@
     <color name="js_on_accent_fill">#00201D</color>
     <color name="js_accent_fill_expert">#A100E0</color>
     <color name="js_on_accent_fill_expert">#FFFFFF</color>
+    <!-- Action of the "Undo" bar, on the inverse (dark) bar. -->
+    <color name="js_undo_action">#3DFFD0</color>
+    <color name="js_undo_action_expert">#E9A6FF</color>
     <color name="js_error">#B3261E</color>
     <color name="js_error_soft">#F9E1DF</color>
     <color name="js_warn">#8A5300</color>
