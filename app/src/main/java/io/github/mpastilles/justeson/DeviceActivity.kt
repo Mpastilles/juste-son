@@ -64,7 +64,7 @@ class DeviceActivity : LocalizedActivity() {
         val (sv, col) = screen()
         col.add(label(R.string.device_title, 14f))
         nameView = col.add(label(size = 26f, bold = true)) as TextView
-        keyView = col.add(label(size = 12f)) as TextView
+        keyView = col.add(label(size = 12f).expertOnly()) as TextView
         col.add(button(R.string.device_rename) { rename() }, 8)
         // Device still "new": reminder at the top, the type choice is further down (after the profiles).
         categoryNote = col.add(notice(ChipKind.WARN).also { it.setText(R.string.device_category_unset) }, 8) as TextView
@@ -86,9 +86,8 @@ class DeviceActivity : LocalizedActivity() {
         col.add(enabledCard, 24)
         col.add(label(R.string.device_enabled_hint, 13f).expertOnly(), 4)
 
-        col.add(label(R.string.device_profiles, 18f, bold = true), 24)
+        col.add(GuideActivity.withHelp(label(R.string.device_profiles, 18f, bold = true)) { Guide.DEVICE }, 24)
         col.add(label(R.string.device_profiles_hint, 13f))
-        col.add(GuideActivity.reviewButton(this) { Guide.DEVICE })
         profilesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.add(profilesBox, 8)
 

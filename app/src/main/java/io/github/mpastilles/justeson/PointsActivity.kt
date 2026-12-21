@@ -27,6 +27,7 @@ import io.github.mpastilles.justeson.measure.PointResult
 import io.github.mpastilles.justeson.measure.SweepPointMeasurer
 import io.github.mpastilles.justeson.safety.OutputChangeWatch
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
 import io.github.mpastilles.justeson.ui.add
@@ -83,7 +84,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         shownNight = nightBits(resources.configuration)
         measurer = SweepPointMeasurer(this)
         val (sv, col) = screen()
-        header = col.add(label(size = 18f, bold = true)) as TextView
+        header = label(size = 18f, bold = true)
+        col.add(GuideActivity.withHelp(header) { pointsGuide() })
         hintView = col.add(label(size = 14f), 4) as TextView
         view = PositionsView(this)
         view.caption = getString(if (MeasureSession.mode == MeasureMode.ROOM) R.string.schema_room else R.string.schema_car)
@@ -109,11 +111,10 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         if (!AppMode.expert(this) || !ExpertSettings.weightsEditable(this)) wRow.visibility = View.GONE
 
         col.add(label(R.string.point_reminder, size = 14f), 8)
-        col.add(GuideActivity.reviewButton(this) { pointsGuide() })
         stepView = col.add(label(size = 16f, bold = true), 8) as TextView
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; visibility = View.GONE }
         col.add(progress)
-        measureBtn = col.add(button(R.string.point_measure) { onMeasureClicked() }.also { it.asPrimary() }, 8) as Button
+        measureBtn = col.add(button(R.string.point_measure) { onMeasureClicked() }.also { it.asPrimary() }.withIcon(R.drawable.ic_mic), 8) as Button
         nowBtn = col.add(button(R.string.countdown_now) { countdown.finishNow() }.also { it.visibility = View.GONE }, 8) as Button
         stopBtn = col.add(button(R.string.mic_stop) { stopMeasure(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
         countdown = Countdown(

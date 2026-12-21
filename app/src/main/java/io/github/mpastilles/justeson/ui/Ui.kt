@@ -194,6 +194,33 @@ fun Context.button(textRes: Int, onClick: () -> Unit): Button = Button(this).app
     setOnClickListener { onClick() }
 }
 
+/**
+ * Puts a small icon before the text (D55; Material Symbols, Apache 2.0, see res/raw/apache_license.txt). The icon
+ * takes the current text color, so it fades with the text when the button is disabled. Call it after the
+ * style ([asPrimary]…) and after any change of the text; screen readers read the text alone.
+ */
+fun <T : TextView> T.withIcon(iconRes: Int): T {
+    val plain = text.toString()
+    val d = context.getDrawable(iconRes)!!.mutate()
+    val size = (textSize * 1.3f).toInt()
+    d.setBounds(0, 0, size, size)
+    val owner = this
+    val align = if (Build.VERSION.SDK_INT >= 29) android.text.style.DynamicDrawableSpan.ALIGN_CENTER
+        else android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM
+    val span = object : android.text.style.ImageSpan(d, align) {
+        override fun draw(canvas: android.graphics.Canvas, text: CharSequence?, start: Int, end: Int, x: Float,
+                          top: Int, y: Int, bottom: Int, paint: android.graphics.Paint) {
+            d.setTint(owner.currentTextColor)
+            super.draw(canvas, text, start, end, x, top, y, bottom, paint)
+        }
+    }
+    text = android.text.SpannableString("\uFFFC\u2002" + plain).apply {
+        setSpan(span, 0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    contentDescription = plain
+    return this
+}
+
 // ---------------------------------------------------------------- Layout
 
 /** Adds [v] at full width, with a top margin brought to the 8 dp grid. */

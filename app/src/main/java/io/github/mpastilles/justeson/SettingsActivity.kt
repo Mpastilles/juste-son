@@ -35,8 +35,7 @@ class SettingsActivity : LocalizedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
-        col.add(label(R.string.set_title, 26f, bold = true))
-        col.add(GuideActivity.reviewButton(this) { Guide.SETTINGS })
+        col.add(GuideActivity.withHelp(label(R.string.set_title, 26f, bold = true)) { Guide.SETTINGS })
 
         // Language (system, French, English)
         col.add(label(R.string.set_lang_title, 18f, bold = true), 16)
@@ -61,11 +60,13 @@ class SettingsActivity : LocalizedActivity() {
         val aboutCard = card()
         aboutCard.addView(label(R.string.set_about_license, 14f))
         aboutCard.addView(label(R.string.set_about_autoeq, 14f))
+        aboutCard.addView(label(R.string.set_about_icons, 14f))
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
         aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
         col.add(aboutCard, 8)
         col.add(button(R.string.set_intro_show) { GuideActivity.show(this) }, 8)
-        col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
+        col.add(button(R.string.set_about_mit_show) { showLicense(R.raw.autoeq_license, R.string.set_about_mit_title) }, 8)
+        col.add(button(R.string.set_about_apache_show) { showLicense(R.raw.apache_license, R.string.set_about_apache_title) }, 8)
         if (expert) col.add(button(R.string.set_report_copy) { copyReport() }, 8)
         setContentView(sv)
         // D50: what this screen is for (backing up the profiles above all), the first time.
@@ -117,10 +118,10 @@ class SettingsActivity : LocalizedActivity() {
         Toast.makeText(this, R.string.set_report_copied, Toast.LENGTH_SHORT).show()
     }
 
-    private fun showMit() {
-        val text = resources.openRawResource(R.raw.autoeq_license).bufferedReader().use { it.readText() }
+    private fun showLicense(raw: Int, title: Int) {
+        val text = resources.openRawResource(raw).bufferedReader().use { it.readText() }
         AlertDialog.Builder(this)
-            .setTitle(R.string.set_about_mit_title)
+            .setTitle(title)
             .setMessage(text)
             .setPositiveButton(android.R.string.ok, null)
             .show()

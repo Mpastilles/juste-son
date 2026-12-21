@@ -31,41 +31,39 @@ import io.github.mpastilles.justeson.ui.label
 import kotlin.math.abs
 
 /**
- * One page of a guide: title, text and animated diagram. Normal mode (D55) shows [short], a sentence or two;
- * Expert mode shows [text], the full explanation. An [expertOnly] page explains a function hidden in Normal mode.
+ * One page of a guide: title, short text (a sentence or two, the same in both modes since D55) and animated
+ * diagram.
  */
-class GuidePage(val title: Int, val text: Int, val scene: Scene, val short: Int, val expertOnly: Boolean = false)
+class GuidePage(val title: Int, val text: Int, val scene: Scene)
 
 /**
  * The guides (D49, D50): the intro of the app (5 pages) and one page for each screen of the home and each
- * step of a measurement, shown the first time the screen opens and again from its "Show the explanation
- * again" button. Each guide remembers on its own that it has been seen.
+ * step of a measurement, shown the first time the screen opens and again from the "?" next to its title.
+ * Each guide remembers on its own that it has been seen.
  */
 enum class Guide(vararg val pages: GuidePage) {
     APP(
-        GuidePage(R.string.intro_title_0, R.string.intro_text_0, Scene.APP, R.string.intro_text_0_short),
-        GuidePage(R.string.intro_title_1, R.string.intro_text_1, Scene.MEASURE, R.string.intro_text_1_short),
-        GuidePage(R.string.intro_title_2, R.string.intro_text_2, Scene.CORRECT, R.string.intro_text_2_short),
-        GuidePage(R.string.intro_title_3, R.string.intro_text_3, Scene.DEVICES, R.string.intro_text_3_short),
-        GuidePage(R.string.intro_title_4, R.string.intro_text_4, Scene.PRIVACY, R.string.intro_text_4_short),
+        GuidePage(R.string.intro_title_0, R.string.intro_text_0, Scene.APP),
+        GuidePage(R.string.intro_title_1, R.string.intro_text_1, Scene.MEASURE),
+        GuidePage(R.string.intro_title_2, R.string.intro_text_2, Scene.CORRECT),
+        GuidePage(R.string.intro_title_3, R.string.intro_text_3, Scene.DEVICES),
+        GuidePage(R.string.intro_title_4, R.string.intro_text_4, Scene.PRIVACY),
     ),
-    PLACEMENT_ROOM(GuidePage(R.string.guide_placement_room_title, R.string.guide_placement_room_text, Scene.PLACEMENT_ROOM, R.string.guide_placement_room_text_short)),
-    PLACEMENT_CAR(GuidePage(R.string.guide_placement_car_title, R.string.guide_placement_car_text, Scene.PLACEMENT_CAR, R.string.guide_placement_car_text_short)),
-    LEVEL(GuidePage(R.string.guide_level_title, R.string.guide_level_text, Scene.LEVEL, R.string.guide_level_text_short)),
-    POINTS_ROOM(GuidePage(R.string.guide_points_room_title, R.string.guide_points_room_text, Scene.POINTS_ROOM, R.string.guide_points_room_text_short)),
-    POINTS_CAR(GuidePage(R.string.guide_points_car_title, R.string.guide_points_car_text, Scene.POINTS_CAR, R.string.guide_points_car_text_short)),
-    DEVICES(GuidePage(R.string.guide_devices_title, R.string.guide_devices_text, Scene.DEVICES, R.string.guide_devices_text_short)),
-    IMPORT(GuidePage(R.string.guide_import_title, R.string.guide_import_text, Scene.IMPORT, R.string.guide_import_text_short)),
-    SETTINGS(GuidePage(R.string.guide_settings_title, R.string.guide_settings_text, Scene.BACKUP, R.string.guide_settings_text_short)),
-    DEVICE(GuidePage(R.string.guide_device_title, R.string.guide_device_text, Scene.PROFILES, R.string.guide_device_text_short)),
+    PLACEMENT_ROOM(GuidePage(R.string.guide_placement_room_title, R.string.guide_placement_room_text, Scene.PLACEMENT_ROOM)),
+    PLACEMENT_CAR(GuidePage(R.string.guide_placement_car_title, R.string.guide_placement_car_text, Scene.PLACEMENT_CAR)),
+    LEVEL(GuidePage(R.string.guide_level_title, R.string.guide_level_text, Scene.LEVEL)),
+    POINTS_ROOM(GuidePage(R.string.guide_points_room_title, R.string.guide_points_room_text, Scene.POINTS_ROOM)),
+    POINTS_CAR(GuidePage(R.string.guide_points_car_title, R.string.guide_points_car_text, Scene.POINTS_CAR)),
+    DEVICES(GuidePage(R.string.guide_devices_title, R.string.guide_devices_text, Scene.DEVICES)),
+    IMPORT(GuidePage(R.string.guide_import_title, R.string.guide_import_text, Scene.IMPORT)),
+    SETTINGS(GuidePage(R.string.guide_settings_title, R.string.guide_settings_text, Scene.BACKUP)),
+    DEVICE(GuidePage(R.string.guide_device_title, R.string.guide_device_text, Scene.PROFILES)),
     PROFILE(
-        GuidePage(R.string.guide_curves_title, R.string.guide_curves_text, Scene.CURVES, R.string.guide_curves_text_short),
-        GuidePage(R.string.guide_tune_title, R.string.guide_tune_text, Scene.TUNE, R.string.guide_tune_text_short),
-        GuidePage(R.string.guide_target_title, R.string.guide_target_text, Scene.TARGET, R.string.guide_target_text_short),
-        GuidePage(R.string.guide_band_title, R.string.guide_band_text, Scene.BAND, R.string.guide_band_text, expertOnly = true),
-        GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS, R.string.guide_filters_text_short),
-        GuidePage(R.string.guide_verify_title, R.string.guide_verify_text, Scene.VERIFY, R.string.guide_verify_text_short),
-        GuidePage(R.string.guide_export_title, R.string.guide_export_text, Scene.EXPORT, R.string.guide_export_text, expertOnly = true),
+        GuidePage(R.string.guide_curves_title, R.string.guide_curves_text, Scene.CURVES),
+        GuidePage(R.string.guide_tune_title, R.string.guide_tune_text, Scene.TUNE),
+        GuidePage(R.string.guide_target_title, R.string.guide_target_text, Scene.TARGET),
+        GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS),
+        GuidePage(R.string.guide_verify_title, R.string.guide_verify_text, Scene.VERIFY),
     ),
 }
 
@@ -85,8 +83,7 @@ class GuideActivity : LocalizedActivity() {
     private var backCallback: Any? = null
     private lateinit var swipe: GestureDetector
 
-    private val expert by lazy { AppMode.expert(this) }
-    private val pages by lazy { guide.pages.filter { expert || !it.expertOnly } }
+    private val pages get() = guide.pages
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -187,7 +184,7 @@ class GuideActivity : LocalizedActivity() {
     private fun show(animate: Boolean) {
         val p = pages[page]
         title.setText(p.title)
-        body.setText(if (expert) p.text else p.short)
+        body.setText(p.text)
         illus.scene = p.scene
         val last = page == pages.lastIndex
         next.setText(
@@ -244,6 +241,29 @@ class GuideActivity : LocalizedActivity() {
         }
 
         /** "Show the explanation again" text button, for the screen that [guide] explains. */
+        /**
+         * [title] with a "?" icon at its end that shows [guide] again (D55: replaces the "Show the explanation
+         * again" text button, one line less on each screen).
+         */
+        fun withHelp(title: TextView, guide: () -> Guide): View {
+            val c = title.context
+            val help = android.widget.ImageButton(c).apply {
+                setImageResource(R.drawable.ic_help)
+                imageTintList = android.content.res.ColorStateList.valueOf(c.col(R.color.js_accent))
+                val v = android.util.TypedValue()
+                c.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, v, true)
+                setBackgroundResource(v.resourceId)
+                contentDescription = c.getString(R.string.guide_review)
+                setOnClickListener { show(c, guide()) }
+            }
+            return LinearLayout(c).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(help, LinearLayout.LayoutParams(c.dp(48), c.dp(48)))
+            }
+        }
+
         fun reviewButton(context: Context, guide: () -> Guide): Button =
             context.button(R.string.guide_review) { show(context, guide()) }.also { it.asTextButton() }
     }

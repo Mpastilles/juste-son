@@ -20,6 +20,7 @@ import io.github.mpastilles.justeson.correction.FilterConversion
 import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.card
@@ -113,7 +114,7 @@ class ResultActivity : LocalizedActivity() {
         applyNote.visibility = View.GONE
         applyBtn = col.add(button(R.string.result_apply) { applyCorrection() }.also { it.asPrimary() }, 8)
         applyBtn.visibility = View.GONE
-        copyBtn = col.add(button(R.string.result_copy) { copyProfile() }, 8)
+        copyBtn = col.add(button(R.string.result_copy) { copyProfile() }.withIcon(R.drawable.ic_share), 8)
         copyBtn.visibility = View.GONE
         setContentView(sv)
         compute()

@@ -15,6 +15,7 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
+import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
@@ -52,9 +53,8 @@ class DevicesActivity : LocalizedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
-        col.add(label(R.string.dev_title, 26f, bold = true))
+        col.add(GuideActivity.withHelp(label(R.string.dev_title, 26f, bold = true)) { Guide.DEVICES })
         col.add(label(R.string.dev_intro, 14f).expertOnly())
-        col.add(GuideActivity.reviewButton(this) { Guide.DEVICES })
 
         btBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
@@ -64,7 +64,7 @@ class DevicesActivity : LocalizedActivity() {
         col.add(btBox, 16)
 
         // Tester feedback: a device just connected must be visible without leaving the screen.
-        col.add(button(R.string.dev_refresh) { discoverAndRefresh() }, 8)
+        col.add(button(R.string.dev_refresh) { discoverAndRefresh() }.withIcon(R.drawable.ic_refresh), 8)
         legacyView = col.add(label(size = 14f), 8) as TextView
         emptyView = col.add(label(R.string.dev_empty), 16) as TextView
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }

@@ -107,9 +107,8 @@ class MeasureSetupActivity : LocalizedActivity() {
         choices.add(col.add(pointsRow, 8))
         setPoints(points)
 
-        col.add(label(R.string.setup_placement_title, 18f, bold = true), 24)
+        col.add(GuideActivity.withHelp(label(R.string.setup_placement_title, 18f, bold = true)) { placementGuide() }, 24)
         col.add(label(AppMode.text(this, R.string.setup_placement_short, R.string.setup_placement), 14f))
-        col.add(GuideActivity.reviewButton(this) { placementGuide() })
 
         carBox = card()
         carBox.visibility = View.GONE

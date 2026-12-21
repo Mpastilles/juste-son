@@ -10,6 +10,7 @@ import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.caption
@@ -39,7 +40,6 @@ class MainActivity : LocalizedActivity() {
                 true
             }
         }
-        col.add(label(if (BuildConfig.DEBUG) R.string.home_subtitle_dev else R.string.home_subtitle, 14f))
         val expert = AppMode.expert(this)
         col.add(modeSelector(expert), 12)
         // State card: audio output and active profile
@@ -67,21 +67,21 @@ class MainActivity : LocalizedActivity() {
         col.add(sw, 8)
         // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
         col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
-        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 8)
+        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }.withIcon(R.drawable.ic_speaker), 8)
         col.add(caption(R.string.home_fix_speaker_hint))
-        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
+        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }.withIcon(R.drawable.ic_headphones), 8)
         col.add(caption(R.string.home_fix_headphones_hint))
         col.add(label(R.string.home_devices, 18f, bold = true), 24)
-        col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
+        col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.withIcon(R.drawable.ic_format_list_bulleted), 8)
         if (expert) {
             // D55 (replaces D32): the technical tools, also in the published version, in Expert mode only.
-            col.add(label(R.string.home_tools, 18f, bold = true), 24)
+            col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
             col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }, 8)
             col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }, 8)
             col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
             col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 8)
         }
-        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 24)
+        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }.withIcon(R.drawable.ic_settings), 24)
         if (expert) {
             val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
             col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 8)

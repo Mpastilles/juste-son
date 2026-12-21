@@ -30,8 +30,8 @@ class GuideIllustrationView(context: Context) : View(context) {
         LEVEL(R.string.guide_illus_level), POINTS_ROOM(R.string.guide_illus_points_room),
         POINTS_CAR(R.string.guide_illus_points_car), IMPORT(R.string.guide_illus_import), BACKUP(R.string.guide_illus_backup),
         PROFILES(R.string.guide_illus_profiles), CURVES(R.string.guide_illus_curves), TUNE(R.string.guide_illus_tune),
-        BAND(R.string.guide_illus_band), TARGET(R.string.guide_illus_target), FILTERS(R.string.guide_illus_filters),
-        VERIFY(R.string.guide_illus_verify), EXPORT(R.string.guide_illus_export),
+        TARGET(R.string.guide_illus_target), FILTERS(R.string.guide_illus_filters),
+        VERIFY(R.string.guide_illus_verify),
     }
 
     var scene = Scene.APP
@@ -80,11 +80,9 @@ class GuideIllustrationView(context: Context) : View(context) {
             Scene.PROFILES -> drawProfiles(canvas, ph(7000, 0.5f))
             Scene.CURVES -> drawCurves(canvas, ph(8000, 0.95f))
             Scene.TUNE -> drawTune(canvas, ph(7000, 0.45f))
-            Scene.BAND -> drawBand(canvas, ph(7000, 0.95f))
             Scene.TARGET -> drawTarget(canvas, ph(9000, 0.1f))
             Scene.FILTERS -> drawFilters(canvas, ph(9000, 0.5f))
             Scene.VERIFY -> drawVerify(canvas, ph(7000, 0.95f))
-            Scene.EXPORT -> drawExport(canvas, ph(5000, 0.6f))
         }
         if (animated) postInvalidateOnAnimation()
     }
@@ -843,61 +841,6 @@ class GuideIllustrationView(context: Context) : View(context) {
         if (held) { fill(alpha(c(R.color.js_text), 0.4f)); cv.drawCircle(rect.right - px(22f), by, px(10f), p) }
     }
 
-    /** Corrected band: the noise rises under the sound; where the gap falls under 20 dB, nothing is corrected. */
-    private fun drawBand(cv: Canvas, phase: Float) {
-        val plot = plotBox(cv, 8f, 52f)
-        val rise = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.4f))
-        val reveal = GuideMotion.segment(phase, 0.45f, 0.7f)
-        val span = 40.0
-        val centre = -12.0
-        fun sound(x: Double) = GuideMotion.roomDb(x) * 0.6 - centre
-        fun noise(x: Double) = -34.0 + 40.0 * kotlin.math.exp(-x / 0.15) + 40.0 * ((x - 0.8) / 0.2).coerceAtLeast(0.0) -
-            centre - 25.0 * (1f - rise)
-        fun yOf(db: Double) = plot.centerY() - (db / span).toFloat() * plot.height() / 2
-        // Gap filled: green where it reaches the threshold, orange where it does not.
-        if (reveal > 0f) {
-            val n = 100
-            // Columns edge to edge without anti-aliasing: no seams between them.
-            p.isAntiAlias = false
-            for (i in 0 until n) {
-                val x = i.toDouble() / n
-                val ok = sound(x) - noise(x) >= 20.0
-                fill(alpha(c(if (ok) R.color.js_ok else R.color.js_warn), 0.3f * reveal))
-                val x0 = plot.left + plot.width() * i / n
-                val x1 = plot.left + plot.width() * (i + 1) / n
-                cv.drawRect(x0, yOf(sound(x)), x1, yOf(noise(x)), p)
-            }
-            p.isAntiAlias = true
-            // Limits: first and last frequencies around the middle where the gap reaches 20 dB.
-            var lo = 0.5
-            while (lo > 0.0 && sound(lo - 0.01) - noise(lo - 0.01) >= 20.0) lo -= 0.01
-            var hi = 0.5
-            while (hi < 1.0 && sound(hi + 0.01) - noise(hi + 0.01) >= 20.0) hi += 0.01
-            val out = c(R.color.js_chart_outband)
-            fill(alpha(out, (out ushr 24) / 255f * reveal))
-            val xl = plot.left + plot.width() * lo.toFloat()
-            val xh = plot.left + plot.width() * hi.toFloat()
-            cv.drawRect(plot.left, plot.top, xl, plot.bottom, p)
-            cv.drawRect(xh, plot.top, plot.right, plot.bottom, p)
-            stroke(alpha(c(R.color.js_text), reveal), 1.5f)
-            cv.drawLine(xl, plot.top, xl, plot.bottom, p); cv.drawLine(xh, plot.top, xh, plot.bottom, p)
-            // Written upwards inside the narrow bass zone.
-            cv.save()
-            cv.rotate(-90f, (plot.left + xl) / 2f + px(4f), plot.centerY())
-            caption(cv, R.string.guide_label_not_corrected, (plot.left + xl) / 2f + px(4f), plot.centerY(), alpha(c(R.color.js_text), reveal))
-            cv.restore()
-        }
-        val clip = cv.save()
-        cv.clipRect(plot)
-        plotCurve(cv, plot, 1f, span, c(R.color.js_text2), 2f, null) { noise(it) }
-        plotCurve(cv, plot, 1f, span, c(R.color.js_curve_before), 2.5f, null) { sound(it) }
-        cv.restoreToCount(clip)
-        legend2(cv, listOf(
-            Triple(R.color.js_curve_before, R.string.band_legend_sound, null),
-            Triple(R.color.js_text2, R.string.band_legend_noise, null),
-        ), if (rise < 1f) 1 else -1, height - px(40f))
-    }
-
     /** Shape of each target sound in the diagrams (x 0..1 from bass to treble, dB). */
     private fun targetDb(kind: Int, x: Double): Double = when (kind) {
         0 -> 3.0 - 6.0 * x
@@ -1019,36 +962,6 @@ class GuideIllustrationView(context: Context) : View(context) {
             val y = base - maxH * 0.3f - px(26f)
             cv.drawLine(x - px(10f), y, x - px(3f), y + px(8f), p)
             cv.drawLine(x - px(3f), y + px(8f), x + px(12f), y - px(10f), p)
-        }
-    }
-
-    /** Export: the filters leave the phone as a text file for a computer equalizer. */
-    private fun drawExport(cv: Canvas, phase: Float) {
-        val cy = height * 0.45f
-        val a = width * 0.2f
-        val b = width * 0.78f
-        phone(cv, a, cy, height * 0.5f)
-        // Computer screen and stand.
-        val sw = width * 0.3f
-        val sh = height * 0.36f
-        rect.set(b - sw / 2, cy - sh / 2, b + sw / 2, cy + sh / 2)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(6f), px(6f), p)
-        stroke(c(R.color.js_text2)); cv.drawRoundRect(rect, px(6f), px(6f), p)
-        cv.drawLine(b, cy + sh / 2, b, cy + sh / 2 + px(14f), p)
-        cv.drawLine(b - px(24f), cy + sh / 2 + px(14f), b + px(24f), cy + sh / 2 + px(14f), p)
-        val arrived = GuideMotion.segment(phase, 0.55f, 0.65f)
-        curveGlyph(cv, RectF(rect.left + px(10f), rect.top + px(10f), rect.right - px(10f), rect.bottom - px(10f)), 1f,
-            alpha(c(R.color.js_curve_after), arrived))
-        caption(cv, R.string.guide_label_pc, b, cy + sh / 2 + px(34f))
-        stroke(alpha(c(R.color.js_text2), 0.6f), 1.5f); p.pathEffect = dash
-        cv.drawLine(a + height * 0.13f + px(6f), cy, b - sw / 2 - px(6f), cy, p)
-        p.pathEffect = null
-        val t = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.55f))
-        if (t > 0f && t < 1f) {
-            val x = a + (b - a) * t
-            file(cv, x, cy, height * 0.2f, c(R.color.js_accent))
-            fill(c(R.color.js_text2)); p.textSize = px(11f); p.textAlign = Paint.Align.CENTER
-            cv.drawText("ParametricEQ.txt", x, cy - height * 0.14f, p)
         }
     }
 }

@@ -527,3 +527,20 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Code : `AppMode`, `expertOnly()`, `GuidePage.short`/`expertOnly`, `MainActivity`, `SettingsActivity`,
   `MicCalibrationActivity`, `MethodActivity`, `PointsActivity.showMargin`, `BandCard` ; textes `*_short` et `method_*`
   (anglais et français).
+- **Compléments du 21/12/2026 (choix de Mathias)** :
+  - l'option des poids des points est sur l'écran de préparation de la mesure, sous le nombre de points (Expert) ;
+  - les **guides animés sont les mêmes dans les deux modes**, avec les textes courts : les textes longs ne
+    contenaient presque rien qu'on ne trouve ailleurs en Expert. Les quatre informations qui n'étaient nulle part
+    ailleurs sont reprises : « un appareil non configuré n'est jamais modifié » et « Renommer et Supprimer ne
+    touchent que ce profil » dans les textes des guides ; « la correction est à peu près l'inverse de la mesure »
+    dans la note sous les courbes et « rien n'est envoyé » sous le bouton d'export (Expert). Les pages « Pourquoi
+    la correction s'arrête » et « Exporter » du guide du profil sont retirées (la carte de bande et la note
+    d'export les remplacent en Expert) ;
+  - moins de texte : icône « ? » à droite du titre au lieu du bouton « Revoir l'explication », légende des
+    courbes sur deux colonnes, sous-titre de l'accueil retiré, en-tête du profil sur une ligne, « Pour : appareil »
+    au-dessus du bouton Appliquer, identifiant technique d'un appareil en Expert seulement ;
+  - **petites icônes** devant les boutons principaux (enceinte, casque, liste, réglages, outils, micro, écoute,
+    filtres, vérification, export, suppression, actualisation), tirées de **Material Symbols** (Google, licence
+    Apache 2.0, compatible GPL v3) : simples fichiers de dessin copiés dans l'app, sans bibliothèque. Mention et
+    texte de la licence dans « À propos » (`res/raw/apache_license.txt`). Code : `withIcon()` (`ui/Ui.kt`),
+    `GuideActivity.withHelp`.

@@ -28,6 +28,8 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
+import io.github.mpastilles.justeson.ui.withIcon
+import io.github.mpastilles.justeson.ui.caption
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -103,9 +105,8 @@ class CorrectionActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val (sv, col) = screen()
-        col.add(label(R.string.corr_title, 26f, bold = true))
+        col.add(GuideActivity.withHelp(label(R.string.corr_title, 26f, bold = true)) { Guide.PROFILE })
         infoView = col.add(label(size = 14f)) as TextView
-        col.add(GuideActivity.reviewButton(this) { Guide.PROFILE })
 
         statusView = col.add(label(size = 14f), 8) as TextView
 
@@ -134,6 +135,7 @@ class CorrectionActivity : LocalizedActivity() {
         holdBtn = Button(this).apply {
             setText(R.string.corr_ab_hold)
             asPrimary()
+            withIcon(R.drawable.ic_hearing)
             setOnTouchListener { v, ev ->
                 when (ev.actionMasked) {
                     MotionEvent.ACTION_DOWN -> { v.isPressed = true; setBypass(true) }
@@ -169,11 +171,12 @@ class CorrectionActivity : LocalizedActivity() {
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
         weightsView = col.add(label(size = 13f)) as TextView
 
-        col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
-        verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }, 8) as Button
+        col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }.withIcon(R.drawable.ic_tune), 16)
+        verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }.withIcon(R.drawable.ic_verified), 8) as Button
         verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
-        col.add(button(R.string.corr_export) { if (!busy()) onExport() }.expertOnly(), 8)
-        col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
+        col.add(button(R.string.corr_export) { if (!busy()) onExport() }.withIcon(R.drawable.ic_share).expertOnly(), 8)
+        col.add(caption(R.string.corr_export_hint).expertOnly())
+        col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }.withIcon(R.drawable.ic_delete), 16)
         setContentView(sv)
         if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.PROFILE)
     }
@@ -242,9 +245,6 @@ class CorrectionActivity : LocalizedActivity() {
         val c = corr ?: return
         val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(c.createdAtMs))
         val imported = c.mode == MeasureMode.IMPORT
-        infoView.text = if (imported) getString(R.string.corr_import_info, date)
-        else if (c.outputName.isNullOrBlank()) getString(R.string.corr_info, date)
-        else getString(R.string.corr_info_output, date, c.outputName)
         // Imported profile: no verification measurement; without a measurement (ParametricEQ), no measurement or target curves.
         verifyBtn.visibility = if (imported) View.GONE else View.VISIBLE
         verifyNote.visibility = if (imported) View.VISIBLE else View.GONE
@@ -255,7 +255,9 @@ class CorrectionActivity : LocalizedActivity() {
         }
         val dev = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }
         val profileName = dev?.profiles?.firstOrNull { it.id == DeviceActions.profileIdOf(intent) }?.name ?: "?"
-        infoView.text = getString(R.string.corr_device_profile, dev?.name ?: "?", profileName) + "\n" + infoView.text
+        // One line (D55): device · profile · date.
+        infoView.text = getString(R.string.corr_header, dev?.name ?: "?", profileName,
+            if (imported) getString(R.string.corr_header_imported, date) else date)
         statusView.setText(if (live) R.string.corr_live else R.string.corr_idle)
         seek.progress = Math.round(c.intensity * 100).toInt()
         holdBtn.isEnabled = live

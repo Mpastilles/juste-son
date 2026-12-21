@@ -7,7 +7,7 @@ d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 
 Au premier lancement, une courte introduction illustrée (5 pages) présente ce principe ; on peut la passer, et
 la revoir dans **Réglages › Revoir l'introduction**. Chaque écran de l'accueil et chaque étape de la mesure ont
-aussi leur page animée, montrée au premier passage et revisible par le bouton **Revoir l'explication**.
+aussi leur page animée, montrée au premier passage et revisible par l'icône **?** à droite du titre de l'écran.
 
 **Modes Normal et Expert.** En haut de l'accueil, choisissez **Normal** (par défaut : l'essentiel pour mesurer et
 corriger, textes courts) ou **Expert** (toutes les fonctions et les explications techniques : graphique « Pourquoi

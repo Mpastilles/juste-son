@@ -74,6 +74,7 @@ fun Context.curveLegend(
     onBox: ((Curve, CheckBox) -> Unit)? = null,
 ): LinearLayout = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
+    val cells = ArrayList<LinearLayout>()
     for ((cv, res) in items) {
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         row.addView(LineSwatch(context, cv))
@@ -95,7 +96,14 @@ fun Context.curveLegend(
                 setPadding(dp(8), dp(4), 0, dp(4))
             })
         }
-        addView(row, LinearLayout.LayoutParams(-1, -2))
+        cells.add(row)
+    }
+    // Two items per line (D55): half the height of one per line, each cell still 48 dp high to touch.
+    for (pair in cells.chunked(2)) {
+        val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        for (cell in pair) line.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
+        if (pair.size == 1) line.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
+        addView(line, LinearLayout.LayoutParams(-1, -2))
     }
 }
 

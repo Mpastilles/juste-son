@@ -110,11 +110,10 @@ class ImportActivity : LocalizedActivity() {
         selectedKey?.let { k -> target = ImportLogic.defaultTarget(registry.get(k)?.category) }
 
         val (sv, col) = screen()
-        col.add(label(R.string.imp_title, 26f, bold = true))
+        col.add(GuideActivity.withHelp(label(R.string.imp_title, 26f, bold = true)) { Guide.IMPORT })
         // D50: this screen is first of all for earphones and headphones (they cannot be measured with the phone).
         col.add(notice(ChipKind.ACCENT).also { it.setText(R.string.imp_headphones_notice) }, 8)
         col.add(label(R.string.imp_intro, 14f).expertOnly(), 8)
-        col.add(GuideActivity.reviewButton(this) { Guide.IMPORT })
         chooseBtn = col.add(button(R.string.imp_choose) { pickFile() }.also { it.asPrimary() }, 12) as android.widget.Button
         // Help: where to find the measurement of one's headphones (sprint 7, Mathias's request). Collapsed by default.
         val helpCard = card().apply {
