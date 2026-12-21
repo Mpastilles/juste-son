@@ -8,7 +8,15 @@ votre téléphone.
 
 ## Installer
 
-1. Ouvrez le fichier `juste-son-1.0.0.apk` (environ 480 Ko) fourni par Mathias sur votre téléphone.
+**Avec Obtainium (mises à jour automatiques)** : dans Obtainium, « Ajouter une app », collez
+`https://github.com/Mpastilles/juste-son`, cochez **« Inclure les pré-versions »** (les versions de test
+`1.0.0-rc…` sont des pré-versions), puis « Ajouter » et « Installer ». Obtainium proposera ensuite chaque
+nouvelle version. Elle s'installe par-dessus l'APK reçue de Mathias, sans perdre vos profils.
+
+**À la main** :
+
+1. Ouvrez sur votre téléphone l'APK `juste-son-….apk` (environ 500 Ko) fournie par Mathias ou téléchargée
+   depuis la page « Releases » du dépôt GitHub.
 2. Android demande d'autoriser l'installation depuis cette source (messagerie, gestionnaire de
    fichiers…) : acceptez, puis « Installer ».
 3. Au premier lancement, autorisez le micro (pour mesurer), les notifications et le Bluetooth (pour

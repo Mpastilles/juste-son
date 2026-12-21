@@ -618,3 +618,16 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   la forme d'icône du téléphone ; décorative pour les lecteurs d'écran (le nom est lu à côté).
 - Fichiers : `res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml` ; icône F-Droid 512 px
   (`fastlane/metadata/android/*/images/icon.png`), rendue depuis le même dessin.
+
+## D60 — Pré-versions avant la 1.0.0 (21/12/2026)
+
+- **Besoin de Mathias** : que les testeurs mettent l'app à jour avec Obtainium (depuis les releases GitHub),
+  sans rien publier sur F-Droid, et garder **1.0.0** pour la version finale.
+- **Choix** : des **pré-versions** `1.0.0-rc1`, `1.0.0-rc2`… (release candidate), publiées sur GitHub comme
+  « Pre-release », étiquettes `v1.0.0-rc1`… Le *versionCode* (compteur caché qu'Android exige croissant) suit :
+  101, 102… ; les testeurs ont déjà une APK `1.0.0` en 100. La **1.0.0 finale** prendra le versionCode **110**,
+  plus grand que toutes les pré-versions : elle s'installe par-dessus.
+- **À la version finale** : renommer `fastlane/metadata/android/*/changelogs/100.txt` en `110.txt` et passer
+  `docs/fdroid/io.github.mpastilles.justeson.yml` à `versionCode: 110`.
+- Signature inchangée (D34, docs/signature.md) : toutes les pré-versions sont signées par Mathias avec la clé de
+  la version publiée.
