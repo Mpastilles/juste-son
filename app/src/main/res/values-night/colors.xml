@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- "Sober studio" design system (D31): dark theme. -->
 <resources>
-    <color name="js_bg">#121416</color>
-    <color name="js_surface">#1B1E21</color>
-    <color name="js_surface2">#262A2E</color>
-    <color name="js_divider">#2E3338</color>
+    <color name="js_bg">#000000</color>
+    <color name="js_surface">#121416</color>
+    <color name="js_surface2">#1F2226</color>
+    <color name="js_divider">#2A2F34</color>
     <color name="js_outline">#6B767D</color>
     <color name="js_text">#E8ECEE</color>
     <color name="js_text2">#A3ADB3</color>
     <color name="js_accent">#1DE9B6</color>
     <color name="js_on_accent">#00201D</color>
     <color name="js_accent_soft">#17332F</color>
-    <color name="js_accent_expert">#E040FB</color>
-    <color name="js_on_accent_expert">#2A0033</color>
-    <color name="js_accent_soft_expert">#3A1742</color>
+    <color name="js_accent_expert">#A855F7</color>
+    <color name="js_on_accent_expert">#14001F</color>
+    <color name="js_accent_soft_expert">#2A1740</color>
     <color name="js_meter_low">#13B58E</color>
     <color name="js_meter_blue">#448AFF</color>
     <color name="js_accent_fill">#1DE9B6</color>
     <color name="js_on_accent_fill">#00201D</color>
-    <color name="js_accent_fill_expert">#E040FB</color>
-    <color name="js_on_accent_fill_expert">#2A0033</color>
+    <color name="js_accent_fill_expert">#A855F7</color>
+    <color name="js_on_accent_fill_expert">#14001F</color>
     <color name="js_undo_action">#00736A</color>
     <color name="js_undo_action_expert">#A100E0</color>
     <color name="js_error">#FF8F86</color>

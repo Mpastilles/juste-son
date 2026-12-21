@@ -570,7 +570,7 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
     violet ; Normal l'allume à moitié, Expert entièrement. Au changement de mode, la barre glisse sur l'écran affiché,
     puis l'écran est reconstruit (sinon la reconstruction coupe l'animation) ; chaque segment se remplit en continu ;
   - **toute l'app prend la couleur du mode** : en Expert, boutons, interrupteurs, cases, curseurs, liens et
-    dialogues passent au violet (#A100E0 clair, #E040FB sombre) ; en Normal, aplats vert menthe fluo (#00DDB4 clair,
+    dialogues passent au violet (#A100E0 clair, #A855F7 sombre) ; en Normal, aplats vert menthe fluo (#00DDB4 clair,
     texte foncé dessus) ;
   - **lisibilité d'abord** : en thème clair, les textes, liens, contours et commandes du mode Normal gardent la
     sarcelle foncée (#00736A), un vert fluo sur blanc n'atteignant pas le contraste minimal du texte (4,5:1) ;
@@ -580,6 +580,10 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Code** : `ui/LevelMeterView.kt` ; `Context.col` (`ui/Ui.kt`) remplace la famille d'accent en Expert ;
   `ThemeOverlay.Justeson.Expert` appliqué par `LocalizedActivity` ; couleurs `js_accent_fill*`, `js_*_expert`,
   `js_meter_*` (`values`, `values-night`).
+- **Complément du 21/12/2026 (choix de Mathias)** : en thème sombre, **fond noir pur** (#000000, cartes #121416 pour
+  qu'elles restent visibles) au lieu du gris foncé : les couleurs fluo ressortent, et un écran OLED consomme moins ;
+  violet de l'Expert plus bleuté (#A855F7 au lieu du magenta #E040FB, qui tirait vers le rose de la courbe de
+  correction), texte foncé dessus.
 
 ## D58 — Standards actuels : tuile, raccourcis, retour prédictif, « Annuler », vibrations (21/12/2026)
 
