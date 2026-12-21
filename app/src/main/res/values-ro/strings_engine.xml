@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Ieșire audio</string>
+    <string name="eng_no_output">nicio ieșire</string>
+    <string name="eng_channel_switch">Corecție automată</string>
+    <string name="eng_channel_new">Dispozitive noi</string>
+    <string name="eng_notif_on">Corecție: %1$s · %2$s</string>
+    <string name="eng_notif_off">Nicio corecție pentru %1$s</string>
+    <string name="eng_notif_bypass">Corecție în pauză în timpul măsurătorii</string>
+    <string name="eng_action_disable">Dezactivează</string>
+    <string name="eng_action_change">Schimbă profilul</string>
+    <string name="eng_action_pause">Întrerupe</string>
+    <string name="eng_new_title">Dispozitiv nou: %1$s</string>
+    <string name="eng_new_text">Alege-i tipul și profilul.</string>
+    <string name="eng_mic_calibrated">Microfon calibrat: corecție de la %1$s Hz la %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Calibrarea microfonului: %1$s</string>
+    <string name="eng_autoeq_attribution">Curbe țintă: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licența MIT.</string>
+</resources>

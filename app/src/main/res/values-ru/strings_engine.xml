@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Аудиовыход</string>
+    <string name="eng_no_output">нет аудиовыхода</string>
+    <string name="eng_channel_switch">Автоматическая коррекция</string>
+    <string name="eng_channel_new">Новые устройства</string>
+    <string name="eng_notif_on">Коррекция: %1$s · %2$s</string>
+    <string name="eng_notif_off">Без коррекции: %1$s</string>
+    <string name="eng_notif_bypass">Коррекция приостановлена на время измерения</string>
+    <string name="eng_action_disable">Отключить</string>
+    <string name="eng_action_change">Сменить профиль</string>
+    <string name="eng_action_pause">Приостановить</string>
+    <string name="eng_new_title">Новое устройство: %1$s</string>
+    <string name="eng_new_text">Выберите тип устройства и профиль.</string>
+    <string name="eng_mic_calibrated">Микрофон откалиброван: коррекция от %1$s Hz до %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Калибровка микрофона: %1$s</string>
+    <string name="eng_autoeq_attribution">Целевые кривые: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, лицензия MIT.</string>
+</resources>

@@ -31,11 +31,9 @@ object UiMessages {
         when (p) {
             PointProblem.NO_SIGNAL -> ctx.getString(R.string.point_msg_no_signal)
             PointProblem.CLIPPING -> ctx.getString(R.string.point_msg_clipping, num(l, a.peakDbfs, 1))
-            PointProblem.LOW_SNR -> ctx.getString(
-                R.string.point_msg_low_snr, num(l, a.snrDb, 0),
-                if (a.snrAtHz.isNaN()) "" else ctx.getString(R.string.point_msg_low_snr_near, freq(l, a.snrAtHz)),
-                num(l, a.minSnrDb, 0),
-            )
+            PointProblem.LOW_SNR ->
+                if (a.snrAtHz.isNaN()) ctx.getString(R.string.point_msg_low_snr, num(l, a.snrDb, 0), num(l, a.minSnrDb, 0))
+                else ctx.getString(R.string.point_msg_low_snr_near, num(l, a.snrDb, 0), freq(l, a.snrAtHz), num(l, a.minSnrDb, 0))
             PointProblem.SWEEPS_MISMATCH -> ctx.getString(R.string.point_msg_mismatch, num(l, a.mismatchDb, 1), freq(l, a.mismatchAtHz))
             PointProblem.GAIN_MOVED -> ctx.getString(
                 if (a.noiseChangeDb > 0) R.string.point_msg_noise_up else R.string.point_msg_noise_down,
@@ -57,6 +55,14 @@ object UiMessages {
     /** Verification: volume different from the original measurement by [deviationDb] (signed, correction removed). */
     fun verificationVolume(ctx: Context, deviationDb: Double, l: Locale = Locale.getDefault()): String =
         ctx.getString(R.string.verif_volume_warning, signed(l, deviationDb))
+
+    // --- Profile backup (SettingsActivity, DeviceActions) ---
+
+    /** "3 devices", agreed according to the language. */
+    fun devices(ctx: Context, n: Int): String = ctx.resources.getQuantityString(R.plurals.backup_devices, n, n)
+
+    /** "2 profiles", agreed according to the language. */
+    fun profiles(ctx: Context, n: Int): String = ctx.resources.getQuantityString(R.plurals.backup_profiles, n, n)
 
     // --- File import (ImportActivity, SettingsActivity) ---
 
@@ -87,9 +93,9 @@ object UiMessages {
         is ImportIssue.FilterSlope -> ctx.getString(R.string.imp_issue_filter_slope, i.label)
         is ImportIssue.PreampAdded -> ctx.getString(R.string.imp_issue_preamp_added, plain(l, i.neededDb))
         is ImportIssue.PreampRaised -> ctx.getString(R.string.imp_issue_preamp_raised, plain(l, i.fileDb), plain(l, i.neededDb))
-        is ImportIssue.SkippedLines -> ctx.getString(R.string.imp_issue_skipped_lines, i.count)
-        is ImportIssue.DuplicateFreqs -> ctx.getString(R.string.imp_issue_dup_freqs, i.count)
-        is ImportIssue.OutOfBand -> ctx.getString(R.string.imp_issue_out_of_band, i.count)
+        is ImportIssue.SkippedLines -> ctx.resources.getQuantityString(R.plurals.imp_issue_skipped_lines, i.count, i.count)
+        is ImportIssue.DuplicateFreqs -> ctx.resources.getQuantityString(R.plurals.imp_issue_dup_freqs, i.count, i.count)
+        is ImportIssue.OutOfBand -> ctx.resources.getQuantityString(R.plurals.imp_issue_out_of_band, i.count, i.count)
         is ImportIssue.StartsAt -> ctx.getString(
             if (i.subject == ImportIssue.Subject.MEASUREMENT) R.string.imp_issue_starts_measure else R.string.imp_issue_starts_cal,
             importHz(l, i.hz),

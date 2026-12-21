@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">音频输出</string>
+    <string name="eng_no_output">无输出</string>
+    <string name="eng_channel_switch">自动校正</string>
+    <string name="eng_channel_new">新设备</string>
+    <string name="eng_notif_on">校正：%1$s · %2$s</string>
+    <string name="eng_notif_off">无校正：%1$s</string>
+    <string name="eng_notif_bypass">测量期间校正已暂停</string>
+    <string name="eng_action_disable">停用</string>
+    <string name="eng_action_change">更改配置</string>
+    <string name="eng_action_pause">暂停</string>
+    <string name="eng_new_title">新设备：%1$s</string>
+    <string name="eng_new_text">请选择其类型和配置。</string>
+    <string name="eng_mic_calibrated">麦克风已校准：校正范围为 %1$s Hz–%2$s Hz。</string>
+    <string name="eng_mic_calibration_name">麦克风校准：%1$s</string>
+    <string name="eng_autoeq_attribution">目标曲线：AutoEq，Copyright (c) 2018-2022 Jaakko Pasanen，MIT 许可证。</string>
+</resources>

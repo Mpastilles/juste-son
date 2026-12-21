@@ -296,7 +296,7 @@ class CorrectionActivity : LocalizedActivity() {
         for ((i, t) in list.withIndex()) {
             val (l, d) = targetLabels(t)
             val rb = RadioButton(this).apply {
-                text = getString(l) + if (i == 0) " (" + getString(R.string.imp_target_recommended) + ")" else ""
+                text = if (i == 0) getString(R.string.imp_target_recommended_label, getString(l)) else getString(l)
                 minHeight = dp(48)
                 setOnClickListener { onTarget(t) }
             }

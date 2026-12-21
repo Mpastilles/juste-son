@@ -11,7 +11,7 @@ import android.os.LocaleList
 import java.util.Locale
 
 /**
- * Choice of the application's language: "system language" (default), French or English.
+ * Choice of the application's language: "system language" (default) or one of the translated languages ([TAGS]).
  *
  * - Android 13+ (API 33): the source of truth is the system's [LocaleManager] (also settable in
  *   Settings › App languages); the system recreates the screens itself. Nothing is saved here.
@@ -22,17 +22,52 @@ object AppLanguage {
     private const val PREFS = "language"
     private const val KEY = "tag"
 
-    /** The three choices. Empty [tag] = system language. */
-    enum class Choice(val tag: String) {
-        SYSTEM(""), FRENCH("fr"), ENGLISH("en");
+    /**
+     * Translated languages, as BCP 47 tags (one per res/values-* folder, see D46). Order does not matter: the
+     * picker sorts them by name. When a language has two variants, the most spoken one comes first: it is the
+     * one a tag without a region gets ("pt" → "pt-BR").
+     */
+    val TAGS: List<String> = listOf(
+        "fr", "en",
+        // European Union (official languages)
+        "bg", "cs", "da", "de", "el", "es", "et", "fi", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl",
+        "pt-BR", "pt-PT", "ro", "sk", "sl", "sv",
+        // Most spoken languages in the world
+        "zh-CN", "hi", "ar", "bn", "ru", "id", "ur", "ja", "mr", "vi", "te", "tr", "ta",
+    )
 
+    /** A choice: empty [tag] = system language, otherwise a tag from [TAGS]. */
+    data class Choice(val tag: String) {
         companion object {
-            /** Choice matching a language tag ("fr", "en-GB", ""…); unknown → system. */
+            val SYSTEM = Choice("")
+
+            /** "System language", then each translated language. */
+            val entries: List<Choice> = listOf(SYSTEM) + TAGS.map(::Choice)
+
+            /**
+             * Choice matching a language tag ("fr", "en-GB", "pt_PT", ""…): exact tag first, otherwise the same
+             * language (most spoken variant); unknown → system.
+             */
             fun fromTag(tag: String?): Choice {
-                val lang = tag?.trim()?.substringBefore('-')?.substringBefore('_')?.lowercase(Locale.ROOT).orEmpty()
-                return entries.firstOrNull { it.tag.isNotEmpty() && it.tag == lang } ?: SYSTEM
+                val norm = tag?.trim()?.replace('_', '-')?.lowercase(Locale.ROOT).orEmpty()
+                if (norm.isEmpty()) return SYSTEM
+                TAGS.firstOrNull { it.lowercase(Locale.ROOT) == norm }?.let { return Choice(it) }
+                // Old Indonesian code ("in") and tags with a script ("zh-Hans-CN").
+                val lang = norm.substringBefore('-').let { if (it == "in") "id" else it }
+                if (lang == "zh" && ("hant" in norm || norm.endsWith("-tw") || norm.endsWith("-hk") || norm.endsWith("-mo"))) return SYSTEM
+                return TAGS.firstOrNull { it.substringBefore('-') == lang }?.let(::Choice) ?: SYSTEM
             }
         }
+    }
+
+    /** Name of a language written in that language ("Deutsch", "日本語"…), with an initial capital. */
+    fun nativeName(tag: String): String {
+        // The translated Chinese is Simplified Chinese: same name as in Android's language picker
+        // (Java would give "中文 (简体中文)").
+        if (tag == "zh-CN") return "中文（简体）"
+        val locale = Locale.forLanguageTag(tag)
+        val name = locale.getDisplayName(locale)
+        return name.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
     }
 
     /** Currently applied choice. */

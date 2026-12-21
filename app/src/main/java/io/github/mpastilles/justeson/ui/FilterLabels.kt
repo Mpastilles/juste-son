@@ -13,11 +13,14 @@ fun FilterType.labelRes(): Int = when (this) {
     FilterType.HIGH_SHELF -> R.string.edit_type_high
 }
 
-/** Readable list of the filters, one line per filter. */
+/**
+ * Readable list of the filters, one line per filter. Values and units form a left-to-right isolated block
+ * (U+2066 … U+2069): without it, in Arabic or Urdu, the bidirectional algorithm separates "105" from "Hz".
+ */
 fun Context.describeFilters(filters: List<EqFilter>): String {
     val l = Locale.getDefault()
     if (filters.isEmpty()) return getString(R.string.none)
     return filters.mapIndexed { i, f ->
-        String.format(l, "%d. %s  %.0f Hz  %+.1f dB  Q %.2f", i + 1, getString(f.type.labelRes()), f.freqHz, f.gainDb, f.q)
+        String.format(l, "%d. %s  \u2066%.0f Hz  %+.1f dB  Q %.2f\u2069", i + 1, getString(f.type.labelRes()), f.freqHz, f.gainDb, f.q)
     }.joinToString("\n")
 }

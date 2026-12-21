@@ -60,9 +60,11 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash, PC 
   style des fichiers existants ; en-tête
   `// SPDX-License-Identifier: GPL-3.0-or-later` sur chaque nouveau fichier.
 - **Textes visibles par l'utilisateur** : toujours dans `app/src/main/res/values/strings.xml` (anglais,
-  langue de repli pour toute langue non traduite) **et** `values-fr/strings.xml` (français), jamais écrits en
-  dur dans le code (D44). Les deux
-  fichiers ont exactement les mêmes clés. Le module `dsp` ne contient pas de texte d'interface : il remonte
+  langue de repli pour toute langue non traduite), `values-fr/strings.xml` (français) **et** les autres
+  `values-*/strings.xml` (D46), jamais écrits en dur dans le code (D44). Tous ces fichiers ont exactement les
+  mêmes clés et les mêmes paramètres (`TranslationsTest`) ; traduire en suivant `docs/traduction/` (règles
+  communes et glossaire source). Un compteur passe par `<plurals>`, jamais par « (s) » ; une phrase
+  n'est jamais assemblée de morceaux. Le module `dsp` ne contient pas de texte d'interface : il remonte
   des causes structurées que l'app traduit (`UiMessages.kt`).
 - **Nombres affichés** formatés avec la langue de l'app ; nombres écrits dans des fichiers ou journaux avec
   `Locale.ROOT`.

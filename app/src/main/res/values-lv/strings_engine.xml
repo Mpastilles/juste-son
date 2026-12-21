@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Audio izeja</string>
+    <string name="eng_no_output">nav izejas</string>
+    <string name="eng_channel_switch">Automātiskā korekcija</string>
+    <string name="eng_channel_new">Jaunas ierīces</string>
+    <string name="eng_notif_on">Korekcija: %1$s · %2$s</string>
+    <string name="eng_notif_off">Bez korekcijas: %1$s</string>
+    <string name="eng_notif_bypass">Korekcija pauzēta mērījuma laikā</string>
+    <string name="eng_action_disable">Atspējot</string>
+    <string name="eng_action_change">Mainīt profilu</string>
+    <string name="eng_action_pause">Pauzēt</string>
+    <string name="eng_new_title">Jauna ierīce: %1$s</string>
+    <string name="eng_new_text">Izvēlieties tās kategoriju un profilu.</string>
+    <string name="eng_mic_calibrated">Kalibrēts mikrofons: korekcija no %1$s Hz līdz %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Mikrofona kalibrācija: %1$s</string>
+    <string name="eng_autoeq_attribution">Mērķa līknes: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT licence.</string>
+</resources>

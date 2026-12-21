@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Đầu ra âm thanh</string>
+    <string name="eng_no_output">không có đầu ra</string>
+    <string name="eng_channel_switch">Hiệu chỉnh tự động</string>
+    <string name="eng_channel_new">Thiết bị mới</string>
+    <string name="eng_notif_on">Hiệu chỉnh: %1$s · %2$s</string>
+    <string name="eng_notif_off">Không có hiệu chỉnh cho %1$s</string>
+    <string name="eng_notif_bypass">Hiệu chỉnh đang tạm dừng trong khi đo</string>
+    <string name="eng_action_disable">Tắt</string>
+    <string name="eng_action_change">Đổi hồ sơ</string>
+    <string name="eng_action_pause">Tạm dừng</string>
+    <string name="eng_new_title">Thiết bị mới: %1$s</string>
+    <string name="eng_new_text">Hãy chọn loại và hồ sơ cho thiết bị này.</string>
+    <string name="eng_mic_calibrated">Micrô đã hiệu chuẩn: hiệu chỉnh từ %1$s Hz đến %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Hiệu chuẩn micrô: %1$s</string>
+    <string name="eng_autoeq_attribution">Đường cong mục tiêu: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, giấy phép MIT.</string>
+</resources>

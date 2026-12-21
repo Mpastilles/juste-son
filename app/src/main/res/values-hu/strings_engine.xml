@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Hangkimenet</string>
+    <string name="eng_no_output">nincs kimenet</string>
+    <string name="eng_channel_switch">Automatikus korrekció</string>
+    <string name="eng_channel_new">Új eszközök</string>
+    <string name="eng_notif_on">Korrekció: %1$s · %2$s</string>
+    <string name="eng_notif_off">Nincs korrekció: %1$s</string>
+    <string name="eng_notif_bypass">Korrekció szüneteltetve a mérés idejére</string>
+    <string name="eng_action_disable">Kikapcsolás</string>
+    <string name="eng_action_change">Profilváltás</string>
+    <string name="eng_action_pause">Szüneteltetés</string>
+    <string name="eng_new_title">Új eszköz: %1$s</string>
+    <string name="eng_new_text">Válassza ki a típusát és a profilját.</string>
+    <string name="eng_mic_calibrated">Kalibrált mikrofon: a korrekció %1$s Hz és %2$s Hz között történik.</string>
+    <string name="eng_mic_calibration_name">Mikrofonkalibráció: %1$s</string>
+    <string name="eng_autoeq_attribution">Célgörbék: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT-licenc.</string>
+</resources>

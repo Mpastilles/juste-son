@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">ऑडिओ आउटपुट</string>
+    <string name="eng_no_output">आउटपुट नाही</string>
+    <string name="eng_channel_switch">स्वयंचलित करेक्शन</string>
+    <string name="eng_channel_new">नवीन डिव्हाइस</string>
+    <string name="eng_notif_on">करेक्शन: %1$s · %2$s</string>
+    <string name="eng_notif_off">%1$s साठी करेक्शन नाही</string>
+    <string name="eng_notif_bypass">मापनादरम्यान करेक्शन थांबवले आहे</string>
+    <string name="eng_action_disable">बंद करा</string>
+    <string name="eng_action_change">प्रोफाइल बदला</string>
+    <string name="eng_action_pause">थांबवा</string>
+    <string name="eng_new_title">नवीन डिव्हाइस: %1$s</string>
+    <string name="eng_new_text">या डिव्हाइसचा प्रकार आणि प्रोफाइल निवडा.</string>
+    <string name="eng_mic_calibrated">कॅलिब्रेट केलेला मायक्रोफोन: करेक्शन %1$s Hz ते %2$s Hz पर्यंत लागू होते.</string>
+    <string name="eng_mic_calibration_name">मायक्रोफोन कॅलिब्रेशन: %1$s</string>
+    <string name="eng_autoeq_attribution">लक्ष्य कर्व्ह: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT परवाना.</string>
+</resources>

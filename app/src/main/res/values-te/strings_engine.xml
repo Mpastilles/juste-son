@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">ఆడియో అవుట్‌పుట్</string>
+    <string name="eng_no_output">అవుట్‌పుట్ లేదు</string>
+    <string name="eng_channel_switch">ఆటోమేటిక్ దిద్దుబాటు</string>
+    <string name="eng_channel_new">కొత్త పరికరాలు</string>
+    <string name="eng_notif_on">దిద్దుబాటు: %1$s · %2$s</string>
+    <string name="eng_notif_off">%1$s కోసం దిద్దుబాటు లేదు</string>
+    <string name="eng_notif_bypass">కొలత జరుగుతున్నందున దిద్దుబాటు పాజ్ చేయబడింది</string>
+    <string name="eng_action_disable">ఆఫ్ చేయి</string>
+    <string name="eng_action_change">ప్రొఫైల్‌ను మార్చు</string>
+    <string name="eng_action_pause">పాజ్ చేయి</string>
+    <string name="eng_new_title">కొత్త పరికరం: %1$s</string>
+    <string name="eng_new_text">దీని రకాన్ని, ప్రొఫైల్‌ను ఎంచుకోండి.</string>
+    <string name="eng_mic_calibrated">కాలిబ్రేట్ చేసిన మైక్రోఫోన్: దిద్దుబాటు %1$s Hz నుండి %2$s Hz వరకు వర్తిస్తుంది.</string>
+    <string name="eng_mic_calibration_name">మైక్రోఫోన్ కాలిబ్రేషన్: %1$s</string>
+    <string name="eng_autoeq_attribution">లక్ష్య కర్వ్‌లు: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT లైసెన్స్.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Wyjście audio</string>
+    <string name="eng_no_output">brak wyjścia</string>
+    <string name="eng_channel_switch">Automatyczna korekcja</string>
+    <string name="eng_channel_new">Nowe urządzenia</string>
+    <string name="eng_notif_on">Korekcja: %1$s · %2$s</string>
+    <string name="eng_notif_off">Bez korekcji: %1$s</string>
+    <string name="eng_notif_bypass">Korekcja wstrzymana na czas pomiaru</string>
+    <string name="eng_action_disable">Wyłącz</string>
+    <string name="eng_action_change">Zmień profil</string>
+    <string name="eng_action_pause">Wstrzymaj</string>
+    <string name="eng_new_title">Nowe urządzenie: %1$s</string>
+    <string name="eng_new_text">Wybierz jego kategorię i profil.</string>
+    <string name="eng_mic_calibrated">Mikrofon skalibrowany: korekcja od %1$s Hz do %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Kalibracja mikrofonu: %1$s</string>
+    <string name="eng_autoeq_attribution">Krzywe docelowe: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licencja MIT.</string>
+</resources>

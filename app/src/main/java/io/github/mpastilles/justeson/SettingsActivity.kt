@@ -91,15 +91,16 @@ class SettingsActivity : LocalizedActivity() {
         super.onDestroy()
     }
 
-    private fun languageName(c: AppLanguage.Choice): String = when (c) {
-        AppLanguage.Choice.SYSTEM -> getString(R.string.set_lang_system)
-        AppLanguage.Choice.FRENCH -> "Français"   // names shown in their own language, not translated
-        AppLanguage.Choice.ENGLISH -> "English"
-    }
+    /** "System language", otherwise the name of the language in that language (not translated). */
+    private fun languageName(c: AppLanguage.Choice): String =
+        if (c == AppLanguage.Choice.SYSTEM) getString(R.string.set_lang_system) else AppLanguage.nativeName(c.tag)
 
     /** Single-choice list; applying the language recreates the screens (see [AppLanguage]). */
     private fun chooseLanguage() {
-        val choices = AppLanguage.Choice.entries
+        // "System language" first, then the languages sorted by name.
+        val collator = java.text.Collator.getInstance(java.util.Locale.ROOT)
+        val choices = listOf(AppLanguage.Choice.SYSTEM) +
+            AppLanguage.Choice.entries.drop(1).sortedWith(compareBy(collator) { languageName(it) })
         val current = AppLanguage.current(this)
         AlertDialog.Builder(this)
             .setTitle(R.string.set_lang_title)
@@ -182,7 +183,7 @@ class SettingsActivity : LocalizedActivity() {
                 val devices = io.github.mpastilles.justeson.devices.DeviceHub.registry(this).all()
                 val text = io.github.mpastilles.justeson.devices.ProfileBackup.export(devices)
                 contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-                getString(R.string.set_backup_exported, devices.size, devices.sumOf { it.profiles.size })
+                getString(R.string.set_backup_exported, UiMessages.devices(this, devices.size), UiMessages.profiles(this, devices.sumOf { it.profiles.size }))
             } catch (e: Throwable) {
                 getString(R.string.set_backup_error, e.message ?: e.javaClass.simpleName)
             }

@@ -13,7 +13,7 @@ Le but : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire 
 • Import de mesures d'écouteurs ou de casques (CSV, TXT, REW, FRD) et de profils AutoEq / Equalizer APO (ParametricEQ)
 • Calibration du micro du téléphone (fichier fréquence / dB) pour couvrir 20 Hz–20 kHz
 • Export du profil au format Equalizer APO
-• Thèmes clair et sombre, français et anglais
+• Thèmes clair et sombre, interface en 38 langues
 
 <b>Respect de la vie privée</b>
 Aucune publicité, aucun traceur, aucune télémétrie, aucune permission Internet. Rien ne quitte votre téléphone. Les enregistrements bruts des mesures ne sont pas conservés : seuls les courbes et les profils le sont. Logiciel libre, licence GPL v3 ou ultérieure.

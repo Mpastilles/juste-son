@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Output tal-awdjo</string>
+    <string name="eng_no_output">l-ebda output</string>
+    <string name="eng_channel_switch">Korrezzjoni awtomatika</string>
+    <string name="eng_channel_new">Apparati ġodda</string>
+    <string name="eng_notif_on">Korrezzjoni: %1$s · %2$s</string>
+    <string name="eng_notif_off">Mingħajr korrezzjoni: %1$s</string>
+    <string name="eng_notif_bypass">Korrezzjoni fuq pawża matul il-kejl</string>
+    <string name="eng_action_disable">Iddiżattiva</string>
+    <string name="eng_action_change">Ibdel il-profil</string>
+    <string name="eng_action_pause">Pawża</string>
+    <string name="eng_new_title">Apparat ġdid: %1$s</string>
+    <string name="eng_new_text">Agħżel il-kategorija u l-profil tiegħu.</string>
+    <string name="eng_mic_calibrated">Mikrofonu kkalibrat: korrezzjoni minn %1$s Hz sa %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Kalibrazzjoni tal-mikrofonu: %1$s</string>
+    <string name="eng_autoeq_attribution">Kurvi tal-mira: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, liċenzja MIT.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Output audio</string>
+    <string name="eng_no_output">tidak ada output</string>
+    <string name="eng_channel_switch">Koreksi otomatis</string>
+    <string name="eng_channel_new">Perangkat baru</string>
+    <string name="eng_notif_on">Koreksi: %1$s · %2$s</string>
+    <string name="eng_notif_off">Tidak ada koreksi untuk %1$s</string>
+    <string name="eng_notif_bypass">Koreksi dijeda selama pengukuran</string>
+    <string name="eng_action_disable">Nonaktifkan</string>
+    <string name="eng_action_change">Ganti profil</string>
+    <string name="eng_action_pause">Jeda</string>
+    <string name="eng_new_title">Perangkat baru: %1$s</string>
+    <string name="eng_new_text">Pilih jenis perangkat dan profilnya.</string>
+    <string name="eng_mic_calibrated">Mikrofon sudah dikalibrasi: koreksi dari %1$s Hz hingga %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Kalibrasi mikrofon: %1$s</string>
+    <string name="eng_autoeq_attribution">Kurva target: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, lisensi MIT.</string>
+</resources>

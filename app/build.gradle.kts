@@ -68,7 +68,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     androidResources {
-        localeFilters += listOf("fr", "en")
+        // One entry per res/values-* folder (see AppLanguage.TAGS and D46).
+        localeFilters += listOf(
+            "en", "fr", "bg", "cs", "da", "de", "el", "es", "et", "fi", "ga", "hr", "hu", "it", "lt", "lv", "mt", "nl", "pl",
+            "pt", "pt-rPT", "ro", "sk", "sl", "sv", "zh-rCN", "hi", "ar", "bn", "ru", "in", "ur", "ja", "mr", "vi", "te", "tr", "ta",
+        )
         generateLocaleConfig = true
     }
 }

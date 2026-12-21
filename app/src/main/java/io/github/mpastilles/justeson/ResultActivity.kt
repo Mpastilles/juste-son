@@ -202,7 +202,7 @@ class ResultActivity : LocalizedActivity() {
                 r, MeasureSession.mode, target, MeasureSession.entries.size,
                 OutputGuard.current(this).name, System.currentTimeMillis(),
             )
-            DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name, 0).substringBeforeLast(" "), System.currentTimeMillis())
+            DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name), System.currentTimeMillis())
         } catch (e: Exception) {
             Toast.makeText(this, getString(R.string.result_apply_error, e.message ?: e.javaClass.simpleName), Toast.LENGTH_LONG).show()
             return

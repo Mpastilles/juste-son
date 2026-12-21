@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">آڈیو آؤٹ پٹ</string>
+    <string name="eng_no_output">کوئی آؤٹ پٹ نہیں</string>
+    <string name="eng_channel_switch">خودکار اصلاح</string>
+    <string name="eng_channel_new">نئے آلات</string>
+    <string name="eng_notif_on">اصلاح: %1$s · %2$s</string>
+    <string name="eng_notif_off">کوئی اصلاح نہیں: %1$s</string>
+    <string name="eng_notif_bypass">پیمائش کے دوران اصلاح موقوف ہے</string>
+    <string name="eng_action_disable">غیر فعال کریں</string>
+    <string name="eng_action_change">پروفائل تبدیل کریں</string>
+    <string name="eng_action_pause">موقوف کریں</string>
+    <string name="eng_new_title">نیا آلہ: %1$s</string>
+    <string name="eng_new_text">آلے کی قسم اور پروفائل منتخب کریں۔</string>
+    <string name="eng_mic_calibrated">کیلیبریٹڈ مائیکروفون: اصلاح %1$s Hz سے %2$s Hz تک۔</string>
+    <string name="eng_mic_calibration_name">مائیکروفون کیلیبریشن: %1$s</string>
+    <string name="eng_autoeq_attribution">ہدف منحنیاں: AutoEq، Copyright (c) 2018-2022 Jaakko Pasanen، MIT لائسنس۔</string>
+</resources>

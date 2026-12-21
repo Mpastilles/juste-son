@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Heliväljund</string>
+    <string name="eng_no_output">väljundit pole</string>
+    <string name="eng_channel_switch">Automaatne korrektsioon</string>
+    <string name="eng_channel_new">Uued seadmed</string>
+    <string name="eng_notif_on">Korrektsioon: %1$s · %2$s</string>
+    <string name="eng_notif_off">Ilma korrektsioonita: %1$s</string>
+    <string name="eng_notif_bypass">Korrektsioon on mõõtmise ajaks peatatud</string>
+    <string name="eng_action_disable">Lülita välja</string>
+    <string name="eng_action_change">Muuda profiili</string>
+    <string name="eng_action_pause">Peata</string>
+    <string name="eng_new_title">Uus seade: %1$s</string>
+    <string name="eng_new_text">Valige seadme tüüp ja profiil.</string>
+    <string name="eng_mic_calibrated">Mikrofon on kalibreeritud: korrektsioon vahemikus %1$s Hz – %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Mikrofoni kalibreerimine: %1$s</string>
+    <string name="eng_autoeq_attribution">Sihtkõverad: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT-litsents.</string>
+</resources>

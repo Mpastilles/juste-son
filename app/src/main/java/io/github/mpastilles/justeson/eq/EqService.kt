@@ -303,9 +303,13 @@ class EqService : Service() {
     private fun switchingNotification(): Notification {
         ensureChannels()
         val s = status
-        val name = s.device?.name ?: s.output?.name ?: getString(R.string.eng_no_output)
-        val title = if (s.profile != null) getString(R.string.eng_notif_on, name, s.profile.name)
-        else getString(R.string.eng_notif_off, name)
+        val name = s.device?.name ?: s.output?.name
+        // Without an output, "No output" alone: inserted into eng_notif_off it read "No correction for no output".
+        val title = when {
+            name == null -> getString(R.string.eng_no_output).replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
+            s.profile != null -> getString(R.string.eng_notif_on, name, s.profile.name)
+            else -> getString(R.string.eng_notif_off, name)
+        }
         val key = s.output?.key
         val open = PendingIntent.getActivity(this, 10, deviceIntent(key), piFlags)
         val b = Notification.Builder(this, CHANNEL_CORRECTION)

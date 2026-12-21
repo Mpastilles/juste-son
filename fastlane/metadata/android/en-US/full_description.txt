@@ -13,7 +13,7 @@ The goal: the sound as faithful as possible to what the author intended, i.e. ho
 • Import of earbud or headphone measurements (CSV, TXT, REW, FRD) and AutoEq / Equalizer APO profiles (ParametricEQ)
 • Phone microphone calibration (frequency / dB file) to cover 20 Hz–20 kHz
 • Profile export in Equalizer APO format
-• Light and dark themes, French and English
+• Light and dark themes, interface in 38 languages
 
 <b>Privacy</b>
 No ads, no trackers, no telemetry, no Internet permission. Nothing leaves your phone. Raw measurement recordings are not kept: only curves and profiles are. Free software, GPL v3 or later.

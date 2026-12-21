@@ -13,7 +13,7 @@
   <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-0E9F93?style=flat-square">
   <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-0E9F93?style=flat-square">
   <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-0E9F93?style=flat-square">
-  <img alt="APK de 474 Ko" src="https://img.shields.io/badge/APK-474%20Ko-0E9F93?style=flat-square">
+  <img alt="APK de 2 Mo" src="https://img.shields.io/badge/APK-2%20Mo-0E9F93?style=flat-square">
   <a href="README.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-0E9F93?style=flat-square"></a>
 </p>
 
@@ -62,7 +62,7 @@ n'importe quelle enceinte.
   obtenu.
 - **Casques et écouteurs** : import des mesures AutoEq (cibles Harman) ou d'un profil ParametricEQ.
 - **Exports** : Equalizer APO pour un ordinateur, sauvegarde et restauration des profils.
-- **Français et anglais**, thème clair et sombre.
+- **38 langues** (français, anglais, toutes les langues de l’Union européenne et les plus parlées au monde), thème clair et sombre.
 
 ## Une correction qu'on peut vérifier
 

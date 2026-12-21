@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Äänilähtö</string>
+    <string name="eng_no_output">ei äänilähtöä</string>
+    <string name="eng_channel_switch">Automaattinen korjaus</string>
+    <string name="eng_channel_new">Uudet laitteet</string>
+    <string name="eng_notif_on">Korjaus: %1$s · %2$s</string>
+    <string name="eng_notif_off">Ei korjausta: %1$s</string>
+    <string name="eng_notif_bypass">Korjaus keskeytetty mittauksen ajaksi</string>
+    <string name="eng_action_disable">Poista käytöstä</string>
+    <string name="eng_action_change">Vaihda profiilia</string>
+    <string name="eng_action_pause">Keskeytä</string>
+    <string name="eng_new_title">Uusi laite: %1$s</string>
+    <string name="eng_new_text">Valitse laitetyyppi ja profiili.</string>
+    <string name="eng_mic_calibrated">Kalibroitu mikrofoni: korjaus alueella %1$s Hz – %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Mikrofonin kalibrointi: %1$s</string>
+    <string name="eng_autoeq_attribution">Tavoitekäyrät: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT-lisenssi.</string>
+</resources>

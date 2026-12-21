@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Audio-uitvoer</string>
+    <string name="eng_no_output">geen uitvoer</string>
+    <string name="eng_channel_switch">Automatische correctie</string>
+    <string name="eng_channel_new">Nieuwe apparaten</string>
+    <string name="eng_notif_on">Correctie: %1$s · %2$s</string>
+    <string name="eng_notif_off">Geen correctie: %1$s</string>
+    <string name="eng_notif_bypass">Correctie gepauzeerd tijdens de meting</string>
+    <string name="eng_action_disable">Uitschakelen</string>
+    <string name="eng_action_change">Profiel wisselen</string>
+    <string name="eng_action_pause">Pauzeren</string>
+    <string name="eng_new_title">Nieuw apparaat: %1$s</string>
+    <string name="eng_new_text">Kies de categorie en het profiel van dit apparaat.</string>
+    <string name="eng_mic_calibrated">Gekalibreerde microfoon: correctie van %1$s Hz tot %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Microfoonkalibratie: %1$s</string>
+    <string name="eng_autoeq_attribution">Doelcurves: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT-licentie.</string>
+</resources>

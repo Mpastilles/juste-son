@@ -81,11 +81,17 @@ object DeviceLogic {
         devices.filter { it.category == null }.sortedByDescending { it.firstSeenMs } +
             devices.filter { it.category != null }.sortedBy { it.name.lowercase() }
 
-    /** "Profile N" with N = highest number already taken + 1. [prefix] = "Profil" (or "Profile"). */
-    fun nextProfileName(existing: List<String>, prefix: String): String {
-        val re = Regex("^" + Regex.escape(prefix) + " (\\d+)$")
+    /**
+     * "Profile N" with N = highest number already taken + 1. [pattern] = translated pattern containing `%1$d`
+     * ("Profile %1$d", "%1$d. profil" in Hungarian…): the number is not necessarily at the end.
+     */
+    fun nextProfileName(existing: List<String>, pattern: String): String {
+        val parts = pattern.split("%1\$d", limit = 2)
+        require(parts.size == 2) { "pattern without %1\$d" }
+        val (before, after) = parts
+        val re = Regex("^" + Regex.escape(before) + "(\\p{Nd}+)" + Regex.escape(after) + "$")
         val max = existing.mapNotNull { re.find(it.trim())?.groupValues?.get(1)?.toIntOrNull() }.maxOrNull() ?: 0
-        return "$prefix ${max + 1}"
+        return before + (max + 1) + after
     }
 
     fun newProfileId(): String = UUID.randomUUID().toString().substring(0, 8)

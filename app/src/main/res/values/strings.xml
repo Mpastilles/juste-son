@@ -129,7 +129,10 @@
     <string name="point_to_redo">Point to redo</string>
     <string name="point_details">Signal-to-noise: %1$s dB · latency: %2$s ms</string>
     <string name="point_see_result">See the result</string>
-    <string name="point_see_result_n">See the result (%1$d valid point(s), minimum %2$d)</string>
+    <plurals name="point_see_result_n">
+        <item quantity="one">See the result (%1$d valid point, minimum %2$d)</item>
+        <item quantity="other">See the result (%1$d valid points, minimum %2$d)</item>
+    </plurals>
     <string name="step_sweep">Sweep playing…</string>
 
     <string name="result_title">Result</string>
@@ -170,7 +173,7 @@
     <string name="corr_info">Measured on %1$s</string>
     <string name="corr_info_output">Measured on %1$s · output: %2$s</string>
     <string name="corr_intensity">Intensity: %1$d %%</string>
-    <string name="corr_intensity_hint">100 % applies the whole calculated correction; 0 % leaves the sound unchanged.</string>
+    <string name="corr_intensity_hint" formatted="false">100 % applies the whole calculated correction; 0 % leaves the sound unchanged.</string>
     <string name="corr_ab_hold">Hold to listen without correction (before)</string>
     <string name="corr_ab_hint">Release to hear the corrected sound again (after).</string>
     <string name="corr_filters_title">Correction filters</string>
@@ -301,7 +304,7 @@
     <string name="imp_warnings_title">Good to know about this file</string>
     <string name="imp_target_title">Target to reach</string>
     <string name="imp_target_intro">Harman is a reference curve that reproduces the sound of neutral speakers in a good room: the most faithful sound to what the artist intended. Keep the suggestion if you’re unsure.</string>
-    <string name="imp_target_recommended">recommended</string>
+    <string name="imp_target_recommended_label">%1$s (recommended)</string>
     <string name="imp_t_in_ear">Harman in-ear 2019</string>
     <string name="imp_t_in_ear_d">For in-ear earbuds: neutral-speaker sound, with a little extra bass as people like it on headphones.</string>
     <string name="imp_t_in_ear_nb">Harman in-ear 2019, without bass boost</string>
@@ -323,7 +326,10 @@
     <string name="imp_live_on">🎧 Live listening: this device follows the chosen target. If you leave without saving, the sound goes back to how it was.</string>
     <string name="imp_live_off">Live listening is available when the chosen device is the one playing music.</string>
     <string name="imp_mic_title">Microphone calibration</string>
-    <string name="imp_mic_info">This file holds your microphone’s deviation by frequency (%1$d points).</string>
+    <plurals name="imp_mic_info">
+        <item quantity="one">This file holds your microphone’s deviation by frequency (%1$d point).</item>
+        <item quantity="other">This file holds your microphone’s deviation by frequency (%1$d points).</item>
+    </plurals>
     <string name="imp_mic_sens">Stated sensitivity: %1$s dB</string>
     <string name="imp_mic_save">Save as microphone calibration</string>
     <string name="imp_mic_saved">Microphone calibration saved.</string>
@@ -360,7 +366,10 @@
     <string name="set_about_autoeq">Target curves: AutoEq, © 2018-2022 Jaakko Pasanen, MIT license</string>
     <string name="set_about_mit_show">Show the MIT license</string>
     <string name="set_about_mit_title">MIT license (AutoEq)</string>
-    <string name="mini_curve_desc">Equalisation curve, %d filters</string>
+    <plurals name="mini_curve_desc">
+        <item quantity="one">Equalisation curve, %1$d filter</item>
+        <item quantity="other">Equalisation curve, %1$d filters</item>
+    </plurals>
     <!-- Target sound of a profile (sprint 7, D35) -->
     <string name="corr_target_title">Target sound</string>
     <string name="corr_target_intro">The profile is recalculated from the saved measurement, without measuring again. Listen, then save if you like the sound.</string>
@@ -396,12 +405,20 @@
     <string name="set_backup_intro">Save your devices and their profiles to a file (Downloads, cloud…), to change phones or reinstall the app without measuring again. Importing adds what is missing and never deletes anything.</string>
     <string name="set_backup_export">Export my profiles</string>
     <string name="set_backup_import">Import a backup</string>
-    <string name="set_backup_exported">Backup saved: %1$d devices, %2$d profiles.</string>
+    <string name="set_backup_exported">Backup saved: %1$s, %2$s.</string>
+    <plurals name="backup_devices">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <plurals name="backup_profiles">
+        <item quantity="one">%1$d profile</item>
+        <item quantity="other">%1$d profiles</item>
+    </plurals>
     <string name="set_backup_error">Backup failed: %1$s</string>
     <string name="set_backup_invalid">This file is not a Juste son backup.</string>
-    <string name="set_backup_confirm">This backup contains %1$d devices and %2$d profiles. Missing devices and profiles will be added; nothing will be deleted or replaced.</string>
+    <string name="set_backup_confirm">This backup contains %1$s and %2$s. Missing devices and profiles will be added; nothing will be deleted or replaced.</string>
     <string name="set_backup_restore_ok">Import</string>
-    <string name="set_backup_restored">Import done: %1$d devices and %2$d profiles added.</string>
+    <string name="set_backup_restored">Import done: %1$s and %2$s added.</string>
     <string name="set_report_copy">Copy info for a bug report</string>
     <string name="set_report_copied">Info copied: paste it into your message.</string>
     <string name="pos_car_front">Front</string>
@@ -409,8 +426,8 @@
     <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">No sweep was detected in the recording. Check that the speaker is on, connected to the phone and that its volume is not at zero, then redo the point.</string>
     <string name="point_msg_clipping">The captured sound is clipping (peak at %1$s dBFS). Lower the volume and start the whole measurement again.</string>
-    <string name="point_msg_low_snr">The sweep is only %1$s dB above the background noise%2$s (%3$s dB needed). Make the room quiet and redo the point without touching the volume. Still refused: turn the volume up and start the whole measurement again.</string>
-    <string name="point_msg_low_snr_near">" near %1$s"</string>
+    <string name="point_msg_low_snr">The sweep is only %1$s dB above the background noise (%2$s dB needed). Make the room quiet and redo the point without touching the volume. Still refused: turn the volume up and start the whole measurement again.</string>
+    <string name="point_msg_low_snr_near">The sweep is only %1$s dB above the background noise near %2$s (%3$s dB needed). Make the room quiet and redo the point without touching the volume. Still refused: turn the volume up and start the whole measurement again.</string>
     <string name="point_msg_mismatch">The two sweeps differ by %1$s dB (near %2$s): a noise or a movement disturbed the measurement. Keep the phone still, keep quiet and redo the point.</string>
     <string name="point_msg_noise_up">The background noise went up by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
     <string name="point_msg_noise_down">The background noise went down by %1$s dB between before and after the sweeps: the microphone gain moved or an outside noise appeared. Redo the point in a quiet room.</string>
@@ -452,9 +469,18 @@
     <string name="imp_issue_filter_slope">Filter %1$s: the imposed slope is approximated by a standard shelf.</string>
     <string name="imp_issue_preamp_added">No preamp in the file: %1$s dB added to avoid clipping.</string>
     <string name="imp_issue_preamp_raised">Preamp of %1$s dB is not enough: raised to %2$s dB to avoid clipping.</string>
-    <string name="imp_issue_skipped_lines">%1$d unreadable line(s) ignored.</string>
-    <string name="imp_issue_dup_freqs">%1$d duplicate frequency(ies) ignored.</string>
-    <string name="imp_issue_out_of_band">%1$d point(s) outside 20 Hz–20 kHz ignored.</string>
+    <plurals name="imp_issue_skipped_lines">
+        <item quantity="one">%1$d unreadable line ignored.</item>
+        <item quantity="other">%1$d unreadable lines ignored.</item>
+    </plurals>
+    <plurals name="imp_issue_dup_freqs">
+        <item quantity="one">%1$d duplicate frequency ignored.</item>
+        <item quantity="other">%1$d duplicate frequencies ignored.</item>
+    </plurals>
+    <plurals name="imp_issue_out_of_band">
+        <item quantity="one">%1$d point outside 20 Hz–20 kHz ignored.</item>
+        <item quantity="other">%1$d points outside 20 Hz–20 kHz ignored.</item>
+    </plurals>
     <string name="imp_issue_starts_measure">The measurement starts at %1$s: below that, the level at %1$s is held.</string>
     <string name="imp_issue_ends_measure">The measurement stops at %1$s: above that, the level at %1$s is held.</string>
     <string name="imp_issue_starts_cal">The calibration starts at %1$s: below that, the level at %1$s is held.</string>
