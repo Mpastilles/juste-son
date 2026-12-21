@@ -2,7 +2,7 @@
     <string name="app_name">Juste son</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
-    <string name="home_output">Current audio output: %1$s (%2$s)</string>
+    <string name="home_output">Output: %1$s · %2$s</string>
     <string name="home_version">Version %1$s</string>
     <string name="out_type_unknown">unknown</string>
     <string name="out_type_speaker">phone speaker</string>
@@ -151,8 +151,7 @@
 
     <!-- Sprint 3: apply and tune the correction -->
     <string name="home_devices">My devices</string>
-    <string name="home_profile_line">Profile: %1$s</string>
-    <string name="home_profile_none">No correction for this output</string>
+    <string name="home_profile_none">no correction</string>
     <string name="result_apply">Apply this correction</string>
     <string name="result_apply_replace">For: %1$s</string>
     <string name="result_apply_error">Could not save the correction: %1$s</string>
@@ -390,9 +389,8 @@
     <string name="imp_help_title">Finding a measurement of your headphones or earbuds</string>
     <string name="imp_help_body">The phone microphone cannot measure headphones. The free AutoEq project collects measurements of thousands of models; download yours from the phone’s browser:\n\n1. Open the list of models:\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Look for your model (browser menu → “Find in page”). If it has several measurements, prefer oratory1990, then crinacle.\n\n3. Recommended: download the raw measurement from the AutoEq repository: measurements → measurer → data → in-ear (earbuds) or over-ear (headphones) → your model’s .csv file, “Download raw file” button. You will be able to choose and change the target sound.\nSimpler: the “ParametricEQ.txt” file in your model’s folder (link from the list); its target sound cannot be changed.\n\n4. Tap “Choose a file” above and pick the file in Downloads.\n\nBefore listening: turn off the equaliser in the headphone maker’s app, keep your usual noise-cancelling mode and fit the ear tips well.</string>
     <string name="home_switch">Automatic correction</string>
-    <string name="home_switch_on">On: each device gets its profile when it connects.</string>
-    <string name="home_switch_off">Paused: no correction, nothing restarts, even after a phone restart.</string>
-    <string name="home_paused_line">Correction paused</string>
+    <string name="home_switch_off">Nothing is corrected, even after a restart.</string>
+    <string name="home_paused_line">paused</string>
     <string name="set_backup_title">Profile backup</string>
     <string name="set_backup_intro">Save your devices and their profiles to a file (Downloads, cloud…), to change phones or reinstall the app without measuring again. Importing adds what is missing and never deletes anything.</string>
     <string name="set_backup_export">Export my profiles</string>

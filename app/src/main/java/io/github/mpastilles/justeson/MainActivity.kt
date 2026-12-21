@@ -42,12 +42,8 @@ class MainActivity : LocalizedActivity() {
         }
         val expert = AppMode.expert(this)
         col.add(modeSelector(expert), 12)
-        // State card: audio output and active profile
-        val status = card()
-        output = label() as TextView
-        status.addView(output)
-        col.add(status, 16)
-        // Main switch (sprint 7): pauses the whole correction, without restart.
+        // One state card: the main switch (sprint 7: pauses the whole correction, without restart),
+        // then one line with the current output and its profile.
         val sw = card()
         mainSwitch = android.widget.Switch(this).apply {
             setText(R.string.home_switch)
@@ -62,9 +58,11 @@ class MainActivity : LocalizedActivity() {
             }
         }
         sw.addView(mainSwitch)
+        output = label(size = 15f) as TextView
+        sw.addView(output)
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
-        col.add(sw, 8)
+        col.add(sw, 16)
         // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
         col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
         col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }.withIcon(R.drawable.ic_speaker), 8)
@@ -105,15 +103,18 @@ class MainActivity : LocalizedActivity() {
         val o = OutputGuard.current(this)
         val dev = DeviceActions.currentDevice(this)
         val profile = if (paused) getString(R.string.home_paused_line)
-        else dev?.takeIf { it.enabled }?.activeProfile?.let { getString(R.string.home_profile_line, it.name) }
-            ?: getString(R.string.home_profile_none)
-        output.text = getString(R.string.home_output, o.name, getString(o.typeLabelRes)) + "\n" + profile
+        else dev?.takeIf { it.enabled }?.activeProfile?.name ?: getString(R.string.home_profile_none)
+        // The saved device name (renamed by the person, "Phone speaker" for the built-in one) reads better than
+        // the product name Android gives the built-in speaker (the phone model).
+        val name = dev?.name ?: o.name
+        // Non-breaking spaces: the profile name wraps as one block, never "Profile" / "1".
+        output.text = getString(R.string.home_output, name, profile.replace(' ', '\u00A0'))
         syncing = true
         mainSwitch.isChecked = !paused
         syncing = false
-        switchHint.setText(if (paused) R.string.home_switch_off else R.string.home_switch_on)
-        // Normal mode (D55): the hint only when the correction is paused, the state the person must notice.
-        switchHint.visibility = if (paused || AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
+        // Only when paused, and only in Normal mode: Expert shows no text under the switch (pause is in the line).
+        switchHint.setText(R.string.home_switch_off)
+        switchHint.visibility = if (paused && !AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
     }
 
     /** Normal | Expert (D55): two buttons side by side, the chosen one filled; changing rebuilds the screen. */

@@ -539,6 +539,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   - moins de texte : icône « ? » à droite du titre au lieu du bouton « Revoir l'explication », légende des
     courbes sur deux colonnes, sous-titre de l'accueil retiré, en-tête du profil sur une ligne, « Pour : appareil »
     au-dessus du bouton Appliquer, identifiant technique d'un appareil en Expert seulement ;
+  - accueil : l'interrupteur et la sortie actuelle dans une seule carte (« Sortie : appareil · profil »), sans texte
+    sous l'interrupteur en Expert, une courte note en Normal seulement quand la correction est en pause ;
   - **petites icônes** devant les boutons principaux (enceinte, casque, liste, réglages, outils, micro, écoute,
     filtres, vérification, export, suppression, actualisation), tirées de **Material Symbols** (Google, licence
     Apache 2.0, compatible GPL v3) : simples fichiers de dessin copiés dans l'app, sans bibliothèque. Mention et
