@@ -387,4 +387,27 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   réelle (D42, D46) : la courbe n'est aplatie que dans la bande fiable. Les animations s'arrêtent (image fixe)
   quand « Supprimer les animations » est activé dans le système.
 - Options écartées : 3 pages ou une seule ; schémas fixes ; intro réservée aux nouveaux utilisateurs.
-- Code : `IntroActivity.kt`, `ui/IntroIllustrationView.kt`, `ui/IntroMotion.kt` ; test `IntroMotionTest`.
+- Code : `GuideActivity.kt` (guide `APP`), `ui/GuideIllustrationView.kt`, `ui/GuideMotion.kt` ; test `GuideMotionTest`
+  (noms d'origine `Intro…`, renommés par D50).
+
+### D50. Une page animée par écran de l'accueil et par étape de la mesure — Décidé par Mathias (21/12/2026)
+- Demande de Mathias : signaler clairement que « Importer un profil » sert aux casques et écouteurs ; une
+  page animée comme l'intro au premier passage dans chaque écran de l'accueil ; une page didactique pour
+  chaque étape de la mesure (téléphone posé, micro vers le plafond…).
+- **Choix de Mathias** :
+  - mesure : 3 étapes (placement, contrôle du niveau, points), en version pièce et voiture pour le
+    placement et les points ; chaque page est montrée la première fois, puis revisible par un bouton
+    « Revoir l'explication » sur l'écran ;
+  - import : tout à la fois. Le bouton de l'accueil devient « Importer un profil (casque, écouteurs) », un
+    encadré « 🎧 Pour vos écouteurs et casques » est placé en tête de l'écran, et une page animée s'ouvre au
+    premier passage.
+- Pages au premier passage : Mes appareils, Importer, Réglages (la sauvegarde des profils y est mise en
+  avant, car une désinstallation les efface : `allowBackup=false`). « Nouvelle mesure » ouvre la page de
+  placement. Le choix « Voiture » ouvre, la première fois, la page de placement en voiture.
+- Les textes reprennent les consignes déjà données par l'app (`setup_placement`, `pos_driver_center_hint`,
+  compte à rebours `MeasurePlan.COUNTDOWN_S` = 10 s, ordre des points voiture de `MeasurePlan`).
+- **À confirmer par Mathias** : le dessin montre le téléphone tête en bas, le micro (bord bas) en haut,
+  pour suivre « le micro vers le plafond ».
+- Code : `GuideActivity.kt` (énumération `Guide`, `showOnce`, `reviewButton`), `ui/GuideIllustrationView.kt`,
+  `ui/GuideMotion.kt` (`segment`, `tour`) ; écrans `MeasureSetupActivity`, `LevelCheckActivity`,
+  `PointsActivity`, `DevicesActivity`, `ImportActivity`, `SettingsActivity` ; test `GuideMotionTest`.

@@ -10,6 +10,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.Button
@@ -18,7 +19,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
-import io.github.mpastilles.justeson.ui.IntroIllustrationView
+import io.github.mpastilles.justeson.ui.GuideIllustrationView
+import io.github.mpastilles.justeson.ui.GuideIllustrationView.Scene
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asTextButton
@@ -28,27 +30,56 @@ import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import kotlin.math.abs
 
+/** One page of a guide: title, text and animated diagram. */
+class GuidePage(val title: Int, val text: Int, val scene: Scene)
+
 /**
- * Intro (D49): a few pages with animated diagrams that explain how the app works. Shown once, on the
- * first launch (also to users updating from a version without it), and again from Settings.
- * Navigation: Next / Skip, horizontal swipe, Back goes to the previous page.
+ * The guides (D49, D50): the intro of the app (5 pages) and one page for each screen of the home and each
+ * step of a measurement, shown the first time the screen opens and again from its "Show the explanation
+ * again" button. Each guide remembers on its own that it has been seen.
  */
-class IntroActivity : LocalizedActivity() {
+enum class Guide(vararg val pages: GuidePage) {
+    APP(
+        GuidePage(R.string.intro_title_0, R.string.intro_text_0, Scene.APP),
+        GuidePage(R.string.intro_title_1, R.string.intro_text_1, Scene.MEASURE),
+        GuidePage(R.string.intro_title_2, R.string.intro_text_2, Scene.CORRECT),
+        GuidePage(R.string.intro_title_3, R.string.intro_text_3, Scene.DEVICES),
+        GuidePage(R.string.intro_title_4, R.string.intro_text_4, Scene.PRIVACY),
+    ),
+    PLACEMENT_ROOM(GuidePage(R.string.guide_placement_room_title, R.string.guide_placement_room_text, Scene.PLACEMENT_ROOM)),
+    PLACEMENT_CAR(GuidePage(R.string.guide_placement_car_title, R.string.guide_placement_car_text, Scene.PLACEMENT_CAR)),
+    LEVEL(GuidePage(R.string.guide_level_title, R.string.guide_level_text, Scene.LEVEL)),
+    POINTS_ROOM(GuidePage(R.string.guide_points_room_title, R.string.guide_points_room_text, Scene.POINTS_ROOM)),
+    POINTS_CAR(GuidePage(R.string.guide_points_car_title, R.string.guide_points_car_text, Scene.POINTS_CAR)),
+    DEVICES(GuidePage(R.string.guide_devices_title, R.string.guide_devices_text, Scene.DEVICES)),
+    IMPORT(GuidePage(R.string.guide_import_title, R.string.guide_import_text, Scene.IMPORT)),
+    SETTINGS(GuidePage(R.string.guide_settings_title, R.string.guide_settings_text, Scene.BACKUP)),
+}
+
+/**
+ * Shows a [Guide]: Next / Skip with page dots for several pages, a single "Got it" for one page; horizontal
+ * swipe; Back goes to the previous page.
+ */
+class GuideActivity : LocalizedActivity() {
+    private lateinit var guide: Guide
     private var page = 0
     private lateinit var title: TextView
     private lateinit var body: TextView
-    private lateinit var illus: IntroIllustrationView
+    private lateinit var illus: GuideIllustrationView
     private lateinit var dots: TextView
     private lateinit var next: Button
     private lateinit var scroll: ScrollView
     private var backCallback: Any? = null
     private lateinit var swipe: GestureDetector
 
+    private val pages get() = guide.pages
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        guide = runCatching { Guide.valueOf(intent.getStringExtra(EXTRA_GUIDE) ?: "") }.getOrDefault(Guide.APP)
         // Marked as seen right away: closing it in any way never brings it back by itself.
-        markSeen(this)
-        page = savedInstanceState?.getInt(KEY_PAGE) ?: 0
+        markSeen(this, guide)
+        page = (savedInstanceState?.getInt(KEY_PAGE) ?: 0).coerceIn(0, pages.lastIndex)
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -56,7 +87,7 @@ class IntroActivity : LocalizedActivity() {
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
         title = label(size = 24f, bold = true)
-        illus = IntroIllustrationView(this)
+        illus = GuideIllustrationView(this)
         body = label()
         content.add(title)
         content.add(illus, 16)
@@ -71,6 +102,7 @@ class IntroActivity : LocalizedActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8), dp(8), dp(16), dp(16))
         }
+        val single = pages.size == 1
         val skip = button(R.string.intro_skip) { finish() }.also { it.asTextButton() }
         dots = TextView(this).apply {
             gravity = Gravity.CENTER
@@ -78,6 +110,7 @@ class IntroActivity : LocalizedActivity() {
             setTextColor(col(R.color.js_accent))
         }
         next = button(R.string.intro_next) { go(page + 1) }.also { it.asPrimary() }
+        if (single) skip.visibility = View.INVISIBLE
         bar.addView(skip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         bar.addView(dots, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(next, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -104,7 +137,7 @@ class IntroActivity : LocalizedActivity() {
                 val dx = e2.x - (e1?.x ?: return false)
                 val dy = e2.y - e1.y
                 if (abs(dx) < dp(64) || abs(dx) < abs(dy) * 1.5f) return false
-                if (dx < 0) { if (page < PAGES.lastIndex) go(page + 1) } else if (page > 0) go(page - 1)
+                if (dx < 0) { if (page < pages.lastIndex) go(page + 1) } else if (page > 0) go(page - 1)
                 return true
             }
         })
@@ -132,19 +165,28 @@ class IntroActivity : LocalizedActivity() {
     }
 
     private fun go(target: Int) {
-        if (target > PAGES.lastIndex) { finish(); return }
-        page = target.coerceIn(0, PAGES.lastIndex)
+        if (target > pages.lastIndex) { finish(); return }
+        page = target.coerceIn(0, pages.lastIndex)
         show(animate = true)
     }
 
     private fun show(animate: Boolean) {
-        val (t, b) = PAGES[page]
-        title.setText(t)
-        body.setText(b)
-        illus.page = page
-        next.setText(if (page == PAGES.lastIndex) R.string.intro_start else R.string.intro_next)
-        dots.text = PAGES.indices.joinToString(" ") { if (it == page) "●" else "○" }
-        dots.contentDescription = getString(R.string.intro_page, page + 1, PAGES.size)
+        val p = pages[page]
+        title.setText(p.title)
+        body.setText(p.text)
+        illus.scene = p.scene
+        val last = page == pages.lastIndex
+        next.setText(
+            when {
+                pages.size == 1 -> R.string.guide_ok
+                last -> if (guide == Guide.APP) R.string.intro_start else R.string.guide_ok
+                else -> R.string.intro_next
+            },
+        )
+        if (pages.size > 1) {
+            dots.text = pages.indices.joinToString(" ") { if (it == page) "●" else "○" }
+            dots.contentDescription = getString(R.string.intro_page, page + 1, pages.size)
+        }
         scroll.scrollTo(0, 0)
         if (animate && ValueAnimator.areAnimatorsEnabled()) {
             scroll.alpha = 0f
@@ -153,7 +195,7 @@ class IntroActivity : LocalizedActivity() {
         updateBack()
     }
 
-    /** Android 13+: Back goes to the previous page while there is one, otherwise closes the intro. */
+    /** Android 13+: Back goes to the previous page while there is one, otherwise closes the guide. */
     private fun updateBack() {
         if (Build.VERSION.SDK_INT < 33) return
         val wanted = page > 0
@@ -169,25 +211,26 @@ class IntroActivity : LocalizedActivity() {
     }
 
     companion object {
-        private const val PREFS = "intro"
-        private const val KEY_SEEN = "seen"
+        private const val PREFS = "guides"
         private const val KEY_PAGE = "page"
+        private const val EXTRA_GUIDE = "guide"
 
-        /** (title, text) of each page; the illustration follows the index. */
-        private val PAGES = listOf(
-            R.string.intro_title_0 to R.string.intro_text_0,
-            R.string.intro_title_1 to R.string.intro_text_1,
-            R.string.intro_title_2 to R.string.intro_text_2,
-            R.string.intro_title_3 to R.string.intro_text_3,
-            R.string.intro_title_4 to R.string.intro_text_4,
-        )
+        fun seen(context: Context, guide: Guide = Guide.APP): Boolean =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(guide.name, false)
 
-        fun seen(context: Context): Boolean =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SEEN, false)
+        private fun markSeen(context: Context, guide: Guide) =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(guide.name, true).apply()
 
-        private fun markSeen(context: Context) =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()
+        fun show(context: Context, guide: Guide = Guide.APP) =
+            context.startActivity(Intent(context, GuideActivity::class.java).putExtra(EXTRA_GUIDE, guide.name))
 
-        fun show(context: Context) = context.startActivity(Intent(context, IntroActivity::class.java))
+        /** Shows [guide] if it has never been seen. */
+        fun showOnce(context: Context, guide: Guide) {
+            if (!seen(context, guide)) show(context, guide)
+        }
+
+        /** "Show the explanation again" text button, for the screen that [guide] explains. */
+        fun reviewButton(context: Context, guide: () -> Guide): Button =
+            context.button(R.string.guide_review) { show(context, guide()) }.also { it.asTextButton() }
     }
 }

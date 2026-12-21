@@ -289,7 +289,7 @@
     <string name="device_forget_body">The device “%1$s” and all its profiles will be deleted.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
-    <string name="home_import">Import a profile</string>
+    <string name="home_import">Import a profile (headphones, earphones)</string>
     <string name="home_settings">Settings</string>
     <string name="device_import">Import a profile for this device</string>
     <string name="imp_title">Import a profile</string>
@@ -504,4 +504,36 @@
     <string name="intro_illus_3">Diagram: a speaker, a car and headphones, each with its own profile on the phone.</string>
     <string name="intro_illus_4">Diagram: the phone protected, with no connection to the Internet.</string>
     <string name="set_intro_show">Show the introduction again</string>
+    <!-- Guides of the screens (D50) -->
+    <string name="guide_ok">Got it</string>
+    <string name="guide_review">Show the explanation again</string>
+    <string name="guide_label_mic">microphone</string>
+    <string name="guide_label_ear">ear height</string>
+    <string name="guide_label_head">driver’s head</string>
+    <string name="guide_label_good_level">good level</string>
+    <string name="guide_label_autoeq">AutoEq</string>
+    <string name="guide_placement_room_title">Placing the phone</string>
+    <string name="guide_placement_room_text">Stand the phone on a steady support (a stack of books, a stand) at your listening position, at ear height, with its microphone towards the ceiling. Do not hold it in your hand. During the measurement, step away from it and keep quiet.</string>
+    <string name="guide_placement_car_title">Placing the phone in the car</string>
+    <string name="guide_placement_car_text">Put the phone where the driver’s head is when driving, at ear height, in the middle of the seat, with its microphone towards the ceiling. Car stopped, doors and windows closed. Stay still and quiet during the measurement.</string>
+    <string name="guide_level_title">Checking the level</string>
+    <string name="guide_level_text">The phone is at the first position. Set the speaker to your usual listening volume: the app plays a 1 kHz tone and checks that the microphone picks it up loud enough, without saturating. If the level is not right, it tells you whether to turn the volume up or down.</string>
+    <string name="guide_points_room_title">Measuring point by point</string>
+    <string name="guide_points_room_text">Move the phone on its support to the point shown on the plan, then start the sound. A 10 s countdown gives you time to step away: stay still and quiet until the end chime. Do the same for each point.</string>
+    <string name="guide_points_car_title">Measuring point by point in the car</string>
+    <string name="guide_points_car_text">Move the phone to the position shown on the plan: the driver’s seat first, then the passenger’s. Start the sound; a 10 s countdown gives you time to get settled: stay still and quiet until the end chime.</string>
+    <string name="guide_devices_title">My devices</string>
+    <string name="guide_devices_text">Every device that has played sound from the phone appears here. Tap one to see its profiles, choose the active one or turn its correction off. The active profile is applied by itself when the device connects; a device without a profile is left untouched.</string>
+    <string name="guide_import_title">A profile for your earphones and headphones</string>
+    <string name="guide_import_text">The phone’s microphone cannot measure headphones. Download the measurement of your model (AutoEq, free), then import the file here: the app computes the correction towards the Harman target and attaches it to your headphones. You can also import an Equalizer APO profile, a microphone calibration or a backup.</string>
+    <string name="guide_settings_title">Settings</string>
+    <string name="guide_settings_text">Choose the language, import the calibration of a measurement microphone and, above all, save your profiles to a file: they are not copied anywhere else, so uninstalling the app erases them.</string>
+    <string name="guide_illus_placement_room">Diagram: the phone placed on books on a table, at ear height, microphone towards the ceiling; the person steps away.</string>
+    <string name="guide_illus_placement_car">Diagram: a car seat; the phone takes the place of the driver’s head, microphone towards the ceiling.</string>
+    <string name="guide_illus_level">Diagram: the speaker plays a tone towards the phone; a gauge fills up to the good level zone.</string>
+    <string name="guide_illus_points_room">Diagram: the phone moves from point to point in the room, with a countdown at each point.</string>
+    <string name="guide_illus_points_car">Diagram: a car seen from above; the phone moves between the positions of the driver’s seat, then the passenger’s.</string>
+    <string name="guide_illus_import">Diagram: a measurement file from AutoEq arrives in the phone, which computes the correction and applies it to the headphones.</string>
+    <string name="guide_illus_backup">Diagram: the profiles leave the phone into a file in a folder, then come back from it.</string>
+    <string name="imp_headphones_notice">🎧 For your earphones and headphones: import the measurement of your model here (AutoEq). The phone’s microphone cannot measure them.</string>
 </resources>

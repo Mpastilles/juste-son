@@ -55,6 +55,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         val (sv, col) = screen()
         col.add(label(R.string.level_title, 26f, bold = true))
         col.add(label(R.string.level_intro))
+        col.add(GuideActivity.reviewButton(this) { Guide.LEVEL })
         startBtn = col.add(button(R.string.level_start) { begin() }.also { it.asPrimary() }, 16) as Button
         nowBtn = col.add(button(R.string.countdown_now) { countdown.finishNow() }.also { it.visibility = View.GONE }, 16) as Button
         stopBtn = col.add(button(R.string.mic_stop) { stopTest(true) }.also { it.asStop(); it.visibility = View.GONE }, 8) as Button
@@ -69,6 +70,8 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         continueBtn = col.add(button(R.string.level_continue) { goToPoints() }.also { it.asPrimary(); it.visibility = View.GONE }, 16) as Button
         col.add(button(R.string.level_skip) { goToPoints() }.also { it.asTextButton() }, 8)
         setContentView(sv)
+        // D50: what the level check does, the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.LEVEL)
     }
 
     /** Earphones or headphones on the output: no test sound (US-03, D45); message in the advice line. */

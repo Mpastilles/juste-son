@@ -38,6 +38,7 @@ class SettingsActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
         col.add(label(R.string.set_title, 26f, bold = true))
+        col.add(GuideActivity.reviewButton(this) { Guide.SETTINGS })
 
         // Language (system, French, English)
         col.add(label(R.string.set_lang_title, 18f, bold = true), 16)
@@ -76,10 +77,12 @@ class SettingsActivity : LocalizedActivity() {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
         aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
         col.add(aboutCard, 8)
-        col.add(button(R.string.set_intro_show) { IntroActivity.show(this) }, 8)
+        col.add(button(R.string.set_intro_show) { GuideActivity.show(this) }, 8)
         col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
         col.add(button(R.string.set_report_copy) { copyReport() }, 8)
         setContentView(sv)
+        // D50: what this screen is for (backing up the profiles above all), the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.SETTINGS)
     }
 
     override fun onResume() {

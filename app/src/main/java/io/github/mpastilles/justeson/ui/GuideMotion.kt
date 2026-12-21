@@ -12,7 +12,7 @@ import kotlin.math.min
  * The curves are ILLUSTRATIVE (shape of a typical room, not a measurement): x in [0, 1] stands for
  * 20 Hz → 20 kHz on a log scale.
  */
-object IntroMotion {
+object GuideMotion {
     /** Reliable band of the illustration (x): the correction only acts inside it (D42, D46). */
     const val BAND_LO = 0.12
     const val BAND_HI = 0.82
@@ -38,6 +38,30 @@ object IntroMotion {
     fun ripples(phase: Float, count: Int): List<Pair<Float, Float>> = (0 until count).map { i ->
         val r = (phase + i.toFloat() / count) % 1f
         r to (1f - r)
+    }
+
+    /** Smooth progress (0 → 1) of a step that runs from [start] to [end] within the loop. */
+    fun segment(phase: Float, start: Float, end: Float): Float {
+        require(end > start)
+        return smooth((phase - start) / (end - start))
+    }
+
+    /**
+     * Phone moved from point to point: at point [index], [dwell] (0 → 1) while it waits there (countdown and
+     * sweeps), then [move] (0 → 1) on its way to the next point (back to the first after the last one).
+     */
+    data class TourStep(val index: Int, val dwell: Float, val move: Float)
+
+    /** Share of each point's time spent waiting there (the rest is the move). */
+    private const val DWELL = 0.7f
+
+    fun tour(phase: Float, n: Int): TourStep {
+        require(n > 0)
+        val pos = phase.coerceIn(0f, 0.999_999f) * n
+        val index = pos.toInt().coerceAtMost(n - 1)
+        val local = pos - index
+        return if (local < DWELL) TourStep(index, local / DWELL, 0f)
+        else TourStep(index, 1f, (local - DWELL) / (1f - DWELL))
     }
 
     /** Measurement points shown at [phase]: one more per step, all of them during the last step. */

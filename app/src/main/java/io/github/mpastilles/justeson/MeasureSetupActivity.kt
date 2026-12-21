@@ -40,6 +40,8 @@ class MeasureSetupActivity : LocalizedActivity() {
     private var target = TargetKind.ROOM
     private var points = MeasurePlan.ROOM_DEFAULT_POINTS
     private var verifying: Correction? = null
+    /** onCreate is over: a mode change now comes from the user. */
+    private var ready = false
 
     private lateinit var targetGroup: RadioGroup
     private lateinit var pointsRow: LinearLayout
@@ -94,6 +96,7 @@ class MeasureSetupActivity : LocalizedActivity() {
 
         col.add(label(R.string.setup_placement_title, 18f, bold = true), 24)
         col.add(label(R.string.setup_placement, 14f))
+        col.add(GuideActivity.reviewButton(this) { placementGuide() })
 
         carBox = card()
         carBox.visibility = View.GONE
@@ -109,6 +112,8 @@ class MeasureSetupActivity : LocalizedActivity() {
             targetGroup.check(ids.getValue(t))
             carBox.visibility = if (mode == MeasureMode.CAR) View.VISIBLE else View.GONE
             pointsRow.visibility = if (mode == MeasureMode.CAR) View.GONE else View.VISIBLE
+            // D50: the car is placed differently; its guide the first time the user chooses it.
+            if (ready) GuideActivity.showOnce(this, placementGuide())
         }
 
         warnView = col.add(notice(ChipKind.WARN), 16) as TextView
@@ -129,7 +134,12 @@ class MeasureSetupActivity : LocalizedActivity() {
             if (t == TargetKind.CAR) carRb.isChecked = true else if (t != null) targetGroup.check(ids.getValue(t))
         }
         setContentView(sv)
+        // D50: how to place the phone (room or car), the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, placementGuide())
+        ready = true
     }
+
+    private fun placementGuide() = if (mode == MeasureMode.CAR) Guide.PLACEMENT_CAR else Guide.PLACEMENT_ROOM
 
     private fun setPoints(n: Int) {
         points = n.coerceIn(MeasurePlan.ROOM_MIN_POINTS, MeasurePlan.ROOM_MAX_POINTS)

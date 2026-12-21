@@ -6,7 +6,8 @@ du téléphone, en déduit la réponse de l'enceinte dans votre pièce, puis cal
 d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 
 Au premier lancement, une courte introduction illustrée (5 pages) présente ce principe ; on peut la passer, et
-la revoir dans **Réglages › Revoir l'introduction**.
+la revoir dans **Réglages › Revoir l'introduction**. Chaque écran de l'accueil et chaque étape de la mesure ont
+aussi leur page animée, montrée au premier passage et revisible par le bouton **Revoir l'explication**.
 
 ## 2. Mesurer une enceinte
 1. Connectez l'enceinte au téléphone (Bluetooth) et envoyez-lui le son. Réglez son volume à un niveau moyen.

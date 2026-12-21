@@ -35,7 +35,9 @@ import io.github.mpastilles.justeson.imports.ImportFiles
 import io.github.mpastilles.justeson.imports.ImportHub
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.imports.decodeImportedText
+import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.Curve
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
@@ -109,7 +111,10 @@ class ImportActivity : LocalizedActivity() {
 
         val (sv, col) = screen()
         col.add(label(R.string.imp_title, 26f, bold = true))
-        col.add(label(R.string.imp_intro, 14f))
+        // D50: this screen is first of all for earphones and headphones (they cannot be measured with the phone).
+        col.add(notice(ChipKind.ACCENT).also { it.setText(R.string.imp_headphones_notice) }, 8)
+        col.add(label(R.string.imp_intro, 14f), 8)
+        col.add(GuideActivity.reviewButton(this) { Guide.IMPORT })
         chooseBtn = col.add(button(R.string.imp_choose) { pickFile() }.also { it.asPrimary() }, 12) as android.widget.Button
         // Help: where to find the measurement of one's headphones (sprint 7, Mathias's request). Collapsed by default.
         val helpCard = card().apply {
@@ -193,6 +198,8 @@ class ImportActivity : LocalizedActivity() {
         resultBox.addView(saveBox, matchWrap(16))
 
         setContentView(sv)
+        // D50: what this screen is for (earphones and headphones first), the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.IMPORT)
     }
 
     override fun onDestroy() {

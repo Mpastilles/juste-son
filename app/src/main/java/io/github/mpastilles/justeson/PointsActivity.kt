@@ -104,6 +104,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         col.add(wRow, 8)
 
         col.add(label(R.string.point_reminder, size = 14f), 8)
+        col.add(GuideActivity.reviewButton(this) { pointsGuide() })
         stepView = col.add(label(size = 16f, bold = true), 8) as TextView
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; visibility = View.GONE }
         col.add(progress)
@@ -133,6 +134,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         col.add(row, 8)
         resultBtn = col.add(button(R.string.point_see_result) { stopMeasure(false); openResult() }, 16) as Button
         setContentView(sv)
+        // D50: how to measure point by point, the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, pointsGuide())
 
         current = entries.indexOfFirst { !it.valid }.takeIf { it >= 0 } ?: 0
         refresh()
@@ -161,6 +164,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         errorView.text = ""
         refresh()
     }
+
+    private fun pointsGuide() = if (MeasureSession.mode == MeasureMode.CAR) Guide.POINTS_CAR else Guide.POINTS_ROOM
 
     private fun next() {
         val n = entries.size

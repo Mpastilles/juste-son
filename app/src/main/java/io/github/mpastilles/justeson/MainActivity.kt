@@ -76,7 +76,7 @@ class MainActivity : LocalizedActivity() {
         col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 16)
         setContentView(sv)
         // D49: the intro, once (also after an update from a version without it); again from Settings.
-        if (savedInstanceState == null && !IntroActivity.seen(this)) IntroActivity.show(this)
+        if (savedInstanceState == null && !GuideActivity.seen(this)) GuideActivity.show(this)
     }
 
     override fun onResume() {

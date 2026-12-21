@@ -289,7 +289,7 @@
     <string name="device_forget_body">L’appareil « %1$s » et tous ses profils seront supprimés.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
-    <string name="home_import">Importer un profil</string>
+    <string name="home_import">Importer un profil (casque, écouteurs)</string>
     <string name="home_settings">Réglages</string>
     <string name="device_import">Importer un profil pour cet appareil</string>
     <string name="imp_title">Importer un profil</string>
@@ -504,4 +504,36 @@
     <string name="intro_illus_3">Schéma : une enceinte, une voiture et un casque, chacun avec son profil sur le téléphone.</string>
     <string name="intro_illus_4">Schéma : le téléphone protégé, sans connexion vers Internet.</string>
     <string name="set_intro_show">Revoir l’introduction</string>
+    <!-- Guides des écrans (D50) -->
+    <string name="guide_ok">Compris</string>
+    <string name="guide_review">Revoir l’explication</string>
+    <string name="guide_label_mic">micro</string>
+    <string name="guide_label_ear">hauteur d’oreille</string>
+    <string name="guide_label_head">tête du conducteur</string>
+    <string name="guide_label_good_level">bon niveau</string>
+    <string name="guide_label_autoeq">AutoEq</string>
+    <string name="guide_placement_room_title">Placer le téléphone</string>
+    <string name="guide_placement_room_text">Posez le téléphone debout sur un support stable (pile de livres, pied) à votre place d’écoute, à hauteur d’oreille, le micro vers le plafond. Ne le tenez pas en main. Pendant la mesure, éloignez-vous et faites le silence.</string>
+    <string name="guide_placement_car_title">Placer le téléphone en voiture</string>
+    <string name="guide_placement_car_text">Posez le téléphone là où se trouve la tête du conducteur quand il conduit, à hauteur d’oreilles, au milieu du siège, le micro vers le plafond. Véhicule à l’arrêt, portes et vitres fermées. Restez immobile et silencieux pendant la mesure.</string>
+    <string name="guide_level_title">Contrôler le niveau</string>
+    <string name="guide_level_text">Le téléphone est à la première position. Réglez l’enceinte à votre volume d’écoute habituel : l’application joue un son de 1 kHz et vérifie que le micro le capte assez fort, sans saturer. Si le niveau ne va pas, elle vous dit s’il faut monter ou baisser le volume.</string>
+    <string name="guide_points_room_title">Mesurer point par point</string>
+    <string name="guide_points_room_text">Déplacez le téléphone sur son support jusqu’au point indiqué sur le plan, puis lancez le son. Un compte à rebours de 10 s vous laisse le temps de vous éloigner : restez immobile et silencieux jusqu’à la mélodie de fin. Recommencez pour chaque point.</string>
+    <string name="guide_points_car_title">Mesurer point par point en voiture</string>
+    <string name="guide_points_car_text">Déplacez le téléphone à la position indiquée sur le plan : d’abord le siège conducteur, puis le siège passager. Lancez le son ; un compte à rebours de 10 s vous laisse le temps de vous installer : restez immobile et silencieux jusqu’à la mélodie de fin.</string>
+    <string name="guide_devices_title">Mes appareils</string>
+    <string name="guide_devices_text">Chaque appareil qui a joué le son du téléphone apparaît ici. Touchez-en un pour voir ses profils, choisir celui qui est actif ou couper sa correction. Le profil actif s’applique tout seul quand l’appareil se connecte ; un appareil sans profil n’est pas modifié.</string>
+    <string name="guide_import_title">Un profil pour vos écouteurs et casques</string>
+    <string name="guide_import_text">Le micro du téléphone ne peut pas mesurer un casque. Téléchargez la mesure de votre modèle (AutoEq, gratuit), puis importez le fichier ici : l’application calcule la correction vers la cible Harman et l’associe à votre casque. Vous pouvez aussi importer un profil Equalizer APO, une calibration de micro ou une sauvegarde.</string>
+    <string name="guide_settings_title">Réglages</string>
+    <string name="guide_settings_text">Choisissez la langue, importez la calibration d’un micro de mesure et surtout sauvegardez vos profils dans un fichier : ils ne sont copiés nulle part ailleurs, une désinstallation les efface.</string>
+    <string name="guide_illus_placement_room">Schéma : le téléphone posé sur des livres sur une table, à hauteur d’oreille, micro vers le plafond ; la personne s’éloigne.</string>
+    <string name="guide_illus_placement_car">Schéma : un siège de voiture ; le téléphone prend la place de la tête du conducteur, micro vers le plafond.</string>
+    <string name="guide_illus_level">Schéma : l’enceinte joue un son vers le téléphone ; une jauge se remplit jusqu’à la zone de bon niveau.</string>
+    <string name="guide_illus_points_room">Schéma : le téléphone passe de point en point dans la pièce, avec un compte à rebours à chaque point.</string>
+    <string name="guide_illus_points_car">Schéma : une voiture vue de dessus ; le téléphone passe par les positions du siège conducteur, puis du siège passager.</string>
+    <string name="guide_illus_import">Schéma : un fichier de mesure venu d’AutoEq arrive dans le téléphone, qui calcule la correction et l’applique au casque.</string>
+    <string name="guide_illus_backup">Schéma : les profils sortent du téléphone dans un fichier rangé dans un dossier, puis y reviennent.</string>
+    <string name="imp_headphones_notice">🎧 Pour vos écouteurs et casques : importez ici la mesure de votre modèle (AutoEq). Le micro du téléphone ne peut pas les mesurer.</string>
 </resources>

@@ -54,6 +54,7 @@ class DevicesActivity : LocalizedActivity() {
         val (sv, col) = screen()
         col.add(label(R.string.dev_title, 26f, bold = true))
         col.add(label(R.string.dev_intro, 14f))
+        col.add(GuideActivity.reviewButton(this) { Guide.DEVICES })
 
         btBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
@@ -69,6 +70,8 @@ class DevicesActivity : LocalizedActivity() {
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.add(list, 8)
         setContentView(sv)
+        // D50: what this screen is for, the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.DEVICES)
     }
 
     override fun onResume() {
