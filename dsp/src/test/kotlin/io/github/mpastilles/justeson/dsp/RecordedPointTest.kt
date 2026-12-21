@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
  * Recordings replayed from src/test/resources/points/ (WAV files written by the app or by
  * [ecritLaFixtureSynthetique]). The WAV comment carries the measurement plan and the playback
  * start index. To add a recording from the phone:
- * adb pull /sdcard/Android/data/io.github.mpastilles.justeson/files/points/point-….wav dsp/src/test/resources/points/reel/
+ * adb pull /sdcard/Android/data/io.github.mpastilles.justeson.debug/files/points/point-….wav dsp/src/test/resources/points/reel/
  * The reel/ folder stays outside the repository (recordings made at Mathias's home, .gitignore): without it,
  * only the synthetic recordings are replayed.
  */

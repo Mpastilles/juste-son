@@ -375,7 +375,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     @Synchronized fun onSessionOpened(session: Int, pkg: String?) {
         if (!enabled || !testMode || session <= 0) return
-        if (pkg == "io.github.mpastilles.justeson") return
+        if (pkg == io.github.mpastilles.justeson.BuildConfig.APPLICATION_ID) return
         if (sessions.containsKey(session)) return
         try {
             val dp = DynamicsProcessing(0, session, buildConfig(testSettings))

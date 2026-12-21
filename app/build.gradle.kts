@@ -52,6 +52,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installed beside the published version, with its own profiles: test measurements that keep the raw
+            // recordings (D29) without uninstalling the signed version.
+            applicationIdSuffix = ".debug"
+        }
         release {
             optimization {
                 enable = true
