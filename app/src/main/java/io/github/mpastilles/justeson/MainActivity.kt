@@ -12,6 +12,7 @@ import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.haptic
+import io.github.mpastilles.justeson.ui.mixColor
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.caption
@@ -79,21 +80,21 @@ class MainActivity : LocalizedActivity() {
         col.add(sw, 16)
         // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
         col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
-        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }.withIcon(R.drawable.ic_speaker), 8)
+        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary(); glidePrimary += it }.withIcon(R.drawable.ic_speaker), 8)
         col.add(caption(R.string.home_fix_speaker_hint))
-        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }.withIcon(R.drawable.ic_headphones), 8)
+        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_headphones), 8)
         col.add(caption(R.string.home_fix_headphones_hint))
         col.add(label(R.string.home_devices, 18f, bold = true), 24)
-        col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.withIcon(R.drawable.ic_format_list_bulleted), 8)
+        col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_format_list_bulleted), 8)
         if (expert) {
             // D55 (replaces D32): the technical tools, also in the published version, in Expert mode only.
             col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
-            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }, 8)
-            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }, 8)
-            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
-            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 8)
+            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { glideSecondary += it }, 8)
         }
-        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }.withIcon(R.drawable.ic_settings), 24)
+        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_settings), 24)
         if (expert) {
             val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
             col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 8)
@@ -156,25 +157,62 @@ class MainActivity : LocalizedActivity() {
         }
     }
 
+    /** Home buttons whose colour glides with the meter on a mode change (D57). */
+    private val glidePrimary = mutableListOf<android.widget.Button>()
+    private val glideSecondary = mutableListOf<android.widget.Button>()
+
+    /** Colours of a mode, raw palette (whatever the mode shown): fill and text on it, readable accent. */
+    private class ModeColors(val fill: Int, val onFill: Int, val accent: Int)
+
+    private fun modeColors(expert: Boolean) = ModeColors(
+        getColor(if (expert) R.color.js_accent_fill_expert else R.color.js_accent_fill),
+        getColor(if (expert) R.color.js_on_accent_fill_expert else R.color.js_on_accent_fill),
+        getColor(if (expert) R.color.js_accent_expert else R.color.js_accent),
+    )
+
+    /** D57: each mode button keeps its own colour (fluorescent mint / violet), as on the meter. */
+    private fun styleModeButton(b: android.widget.Button, expertButton: Boolean, chosen: Boolean) {
+        val c = modeColors(expertButton)
+        // Outline text: the readable accent of that mode (a fluorescent fill is too light for text).
+        if (chosen) b.asPrimary(c.fill, c.onFill) else b.asSecondary(c.accent)
+    }
+
+    /** Colours of the home buttons and switch at [t] of the way from one mode to the other (D57). */
+    private fun glide(from: ModeColors, to: ModeColors, t: Float) {
+        val fill = mixColor(from.fill, to.fill, t)
+        val onFill = mixColor(from.onFill, to.onFill, t)
+        val accent = mixColor(from.accent, to.accent, t)
+        glidePrimary.forEach { it.asPrimary(fill, onFill) }
+        glideSecondary.forEach { it.asSecondary(accent) }  // their icons are drawn in the text colour: they follow
+        if (mainSwitch.isChecked) {
+            mainSwitch.thumbTintList = android.content.res.ColorStateList.valueOf(accent)
+            mainSwitch.trackTintList = android.content.res.ColorStateList.valueOf(mixColor(accent and 0x00FFFFFF, accent, 0.35f))
+        }
+    }
+
     /** Normal | Expert (D55): two buttons side by side, the chosen one filled; changing rebuilds the screen. */
     private fun modeSelector(expert: Boolean): android.view.View {
         val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
         val meter = io.github.mpastilles.justeson.ui.LevelMeterView(this, if (expert) 1f else 0.5f)
         var switching = false
+        val modeButtons = HashMap<Boolean, android.widget.Button>()
         for ((on, res) in listOf(false to R.string.mode_normal, true to R.string.mode_expert)) {
             val b = button(res) {
                 if (on != AppMode.expert(this) && !switching) {
-                    // D57: the meter glides on this screen first, then the screen is rebuilt in the new mode.
+                    // D57: the meter glides on this screen first, then the screen is rebuilt in the new mode. The
+                    // chosen button fills at once; the other buttons and the switch glide with the meter.
                     switching = true
-                    meter.animateTo(if (on) 1f else 0.5f) { AppMode.setExpert(this, on); recreate() }
+                    styleModeButton(modeButtons.getValue(on), on, chosen = true)
+                    styleModeButton(modeButtons.getValue(!on), !on, chosen = false)
+                    val from = modeColors(!on)
+                    val to = modeColors(on)
+                    meter.animateTo(if (on) 1f else 0.5f, onProgress = { t -> glide(from, to, t) }) {
+                        AppMode.setExpert(this, on); recreate()
+                    }
                 }
             }
-            // D57: each mode button keeps its own colour (fluorescent mint / violet), as on the meter.
-            val fill = getColor(if (on) R.color.js_accent_fill_expert else R.color.js_accent_fill)
-            val onFill = getColor(if (on) R.color.js_on_accent_fill_expert else R.color.js_on_accent_fill)
-            // Outline text: the readable accent of that mode (a fluorescent fill is too light for text).
-            val text = getColor(if (on) R.color.js_accent_expert else R.color.js_accent)
-            if (on == expert) b.asPrimary(fill, onFill) else b.asSecondary(text)
+            modeButtons[on] = b
+            styleModeButton(b, on, chosen = on == expert)
             b.contentDescription = getString(if (on == expert) R.string.mode_chosen else R.string.mode_choose, getString(res))
             row.addView(b, android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { if (on) marginStart = dp(8) })
         }

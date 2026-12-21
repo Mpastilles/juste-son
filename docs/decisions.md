@@ -584,6 +584,10 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   qu'elles restent visibles) au lieu du gris foncé : les couleurs fluo ressortent, et un écran OLED consomme moins ;
   violet de l'Expert plus bleuté (#A855F7 au lieu du magenta #E040FB, qui tirait vers le rose de la courbe de
   correction), texte foncé dessus.
+- **Complément du 21/12/2026 (demande de Mathias)** : au changement de mode, **les couleurs de l'accueil glissent avec
+  l'afficheur** : le bouton du mode choisi se remplit tout de suite ; le bouton principal, les boutons à contour (texte
+  et icône) et l'interrupteur passent de la menthe au violet (ou l'inverse) au même rythme que les segments, puis
+  l'écran est reconstruit dans le nouveau mode (`MainActivity.glide`, `mixColor` dans `ui/Ui.kt`).
 
 ## D58 — Standards actuels : tuile, raccourcis, retour prédictif, « Annuler », vibrations (21/12/2026)
 

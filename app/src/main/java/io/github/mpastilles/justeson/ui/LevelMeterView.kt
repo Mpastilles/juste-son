@@ -51,10 +51,10 @@ class LevelMeterView(context: Context, private val level: Float) : View(context)
         super.onDetachedFromWindow()
     }
 
-    /** Glides to [target], then calls [onEnd] (e.g. rebuild the screen in the new mode). */
-    fun animateTo(target: Float, onEnd: () -> Unit) = run(target, delayMs = 0, onEnd = onEnd)
+    /** Glides to [target], reporting the progress 0..1 to [onProgress] (other colours glide with it), then calls [onEnd]. */
+    fun animateTo(target: Float, onProgress: (Float) -> Unit, onEnd: () -> Unit) = run(target, delayMs = 0, onEnd = onEnd, onProgress = onProgress)
 
-    private fun run(target: Float, delayMs: Long, onEnd: (() -> Unit)?) {
+    private fun run(target: Float, delayMs: Long, onEnd: (() -> Unit)?, onProgress: ((Float) -> Unit)? = null) {
         animator?.cancel()
         animator = ValueAnimator.ofFloat(shown, target).apply {
             // Duration proportional to the distance: same speed going up or down.
@@ -68,6 +68,7 @@ class LevelMeterView(context: Context, private val level: Float) : View(context)
                 lastShown = shown
                 val now = (shown * segments).toInt()
                 if (onEnd != null && now != lit) haptic(Haptic.TICK)
+                onProgress?.invoke(it.animatedFraction)
                 lit = now
                 invalidate()
             }

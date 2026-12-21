@@ -330,3 +330,9 @@ fun View.haptic(h: Haptic) {
     }
     performHapticFeedback(c)
 }
+
+/** Colour between [a] (t = 0) and [b] (t = 1), channel by channel, alpha included (D57: colours that glide). */
+fun mixColor(a: Int, b: Int, t: Float): Int {
+    fun ch(s: Int) = ((((a ushr s) and 0xFF) * (1 - t) + ((b ushr s) and 0xFF) * t) + 0.5f).toInt() shl s
+    return ch(24) or ch(16) or ch(8) or ch(0)
+}
