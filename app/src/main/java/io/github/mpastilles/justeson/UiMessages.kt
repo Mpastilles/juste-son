@@ -19,10 +19,15 @@ import kotlin.math.roundToInt
  */
 object UiMessages {
 
+    /** Why no test sound is played on [out]: headphones, or the phone's own loudspeaker (D56). */
+    fun outputBlocked(ctx: Context, out: io.github.mpastilles.justeson.safety.OutputGuard.OutputInfo): String =
+        if (out.decision == io.github.mpastilles.justeson.safety.OutputGuard.Decision.BLOCKED_PHONE_SPEAKER)
+            ctx.getString(R.string.mic_err_phone_speaker)
+        else ctx.getString(R.string.mic_err_headphones, out.name)
+
     /** Test sound stopped because the output changed while it played: earphones/headphones or another output. */
     fun outputChanged(ctx: Context, now: io.github.mpastilles.justeson.safety.OutputGuard.OutputInfo): String =
-        if (now.decision == io.github.mpastilles.justeson.safety.OutputGuard.Decision.BLOCKED_HEADPHONES)
-            ctx.getString(R.string.mic_err_headphones, now.name)
+        if (now.blocked) outputBlocked(ctx, now)
         else ctx.getString(R.string.measure_output_changed, now.name)
 
     /** Text of an error shown to the user: [AppError] in the app's language, otherwise the exception's message. */

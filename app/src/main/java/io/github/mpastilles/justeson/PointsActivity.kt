@@ -253,8 +253,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
             return
         }
         val out = OutputGuard.current(this)
-        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
-            errorView.text = getString(R.string.mic_err_headphones, out.name)
+        if (out.blocked) {
+            errorView.text = UiMessages.outputBlocked(this, out)
             return
         }
         measuring = true
@@ -270,9 +270,9 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private fun startSound() {
         // The output may have changed during the countdown (earphones connected): no sweep in them.
         val out = OutputGuard.current(this)
-        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
+        if (out.blocked) {
             stopMeasure(false)
-            errorView.text = getString(R.string.mic_err_headphones, out.name)
+            errorView.text = UiMessages.outputBlocked(this, out)
             return
         }
         entries[current].outputKey = io.github.mpastilles.justeson.devices.DeviceActions.currentKey(this)

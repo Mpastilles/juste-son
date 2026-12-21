@@ -636,4 +636,6 @@
     <string name="set_about_icons">Icons: Material Symbols, © Google, Apache License 2.0</string>
     <string name="set_about_apache_show">Show the Apache license</string>
     <string name="set_about_apache_title">Apache License 2.0 (Material Symbols)</string>
+    <string name="mic_err_phone_speaker">The sound would come out of the phone’s loudspeaker, which its own microphone cannot measure. Connect the speaker to correct (Bluetooth or cable) and send the sound to it.</string>
+    <string name="device_measure_phone_speaker">No microphone measurement for the phone’s loudspeaker: the microphone, a few centimetres away in the same body, does not hear what reaches your ears.</string>
 </resources>

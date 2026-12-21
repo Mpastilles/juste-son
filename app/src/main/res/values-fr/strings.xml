@@ -636,4 +636,6 @@
     <string name="set_about_icons">Icônes : Material Symbols, © Google, licence Apache 2.0</string>
     <string name="set_about_apache_show">Afficher la licence Apache</string>
     <string name="set_about_apache_title">Licence Apache 2.0 (Material Symbols)</string>
+    <string name="mic_err_phone_speaker">Le son sortirait par le haut-parleur du téléphone, que son propre micro ne peut pas mesurer. Connectez l’enceinte à corriger (Bluetooth ou câble) et envoyez-lui le son.</string>
+    <string name="device_measure_phone_speaker">Pas de mesure au micro pour le haut-parleur du téléphone : le micro, à quelques centimètres dans le même boîtier, n’entend pas ce qui arrive à vos oreilles.</string>
 </resources>

@@ -84,8 +84,8 @@ class MicTestActivity : LocalizedActivity(), MicLinearityRunner.Listener {
 
     private fun afterPermissions() {
         val out = OutputGuard.current(this)
-        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
-            showError(getString(R.string.mic_err_headphones, out.name))
+        if (out.blocked) {
+            showError(UiMessages.outputBlocked(this, out))
             return
         }
         warnView.text = when {

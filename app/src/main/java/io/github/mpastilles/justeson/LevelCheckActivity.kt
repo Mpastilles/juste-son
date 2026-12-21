@@ -73,11 +73,11 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.LEVEL)
     }
 
-    /** Earphones or headphones on the output: no test sound (US-03, D45); message in the advice line. */
-    private fun headphonesBlocked(): Boolean {
+    /** Earphones, headphones or the phone's loudspeaker on the output: no test sound (US-03, D45, D56); message in the advice line. */
+    private fun outputBlocked(): Boolean {
         val out = OutputGuard.current(this)
-        if (out.decision != OutputGuard.Decision.BLOCKED_HEADPHONES) return false
-        adviceView.text = getString(R.string.mic_err_headphones, out.name)
+        if (!out.blocked) return false
+        adviceView.text = UiMessages.outputBlocked(this, out)
         return true
     }
 
@@ -85,7 +85,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
 
     private fun begin() {
         if (running) return
-        if (headphonesBlocked()) return
+        if (outputBlocked()) return
         // Each test starts from the default sweep level: a previous « light limiter » result must not stay.
         // (Today both are −18 dBFS; this keeps it true if the default changes.)
         MeasureSession.config = PointConfig()
@@ -105,7 +105,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
     /** End of the countdown: the test sound starts. */
     private fun startSound() {
         // The output may have changed during the countdown.
-        if (headphonesBlocked()) { stopTest(false); return }
+        if (outputBlocked()) { stopTest(false); return }
         nowBtn.visibility = View.GONE
         stepView.setText(R.string.step_preparing)
         // The level test is always done without correction: it sets the speaker volume.

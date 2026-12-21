@@ -764,7 +764,11 @@ The phone's microphone cannot measure a headphone (a coupler or an artificial ea
 refuses to play the sweep if the output is headphones or earphones recognized as such (wired, USB, BLE
 headset and hearing-aid types; Bluetooth headset or headphones class), or if the device has been set as
 headphones or earbuds in the app. The "hands-free" class, also declared by many car radios, is let
-through with a warning (D45; `safety/OutputGuard.kt`). A Bluetooth A2DP
+through with a warning (D45; `safety/OutputGuard.kt`). Likewise, the app refuses to play the sweep on the
+**phone's own loudspeaker** (D56): the microphone sits in the same body a few centimetres away and hears the
+sound close to the phone rather than what reaches the ear; moving the phone between points moves both, and the
+measured response mixes the loudspeaker's and the uncalibrated microphone's. The refusal also prevents
+measuring the phone by mistake when a Bluetooth speaker has disconnected. A Bluetooth A2DP
 output whose class cannot be read (permission denied) is let through with a warning. For these devices,
 a measurement made elsewhere is imported (AutoEq, REW, FRD, CSV), normalized to 0 dB at 1 kHz, and the
 inverse EQ aims at a Harman or diffuse-field target (at most 8 peaking filters, boost ≤ 6 dB, cut ≥

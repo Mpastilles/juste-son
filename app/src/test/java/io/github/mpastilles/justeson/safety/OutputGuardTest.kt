@@ -28,8 +28,20 @@ class OutputGuardTest {
         assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLE_HEADSET, null))
     }
 
-    @Test fun `haut-parleur autorise`() =
-        assertEquals(Decision.ALLOWED, OutputGuard.decide(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, null))
+    // D56 (expectation changed): the phone's own loudspeaker used to be allowed; its microphone, a few centimetres
+    // away in the same body, cannot measure what reaches the ear, so no test sound is played on it any more.
+    @Test fun `phone loudspeaker and earpiece refused`() {
+        for (t in listOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE))
+            assertEquals(Decision.BLOCKED_PHONE_SPEAKER, OutputGuard.decide(t, null))
+    }
+
+    @Test fun `wired line out or USB speaker allowed`() {
+        assertEquals(Decision.ALLOWED, OutputGuard.decide(AudioDeviceInfo.TYPE_LINE_ANALOG, null))
+        assertEquals(Decision.ALLOWED, OutputGuard.decide(AudioDeviceInfo.TYPE_USB_DEVICE, null))
+    }
+
+    @Test fun `Bluetooth LE speaker allowed`() =
+        assertEquals(Decision.ALLOWED, OutputGuard.decide(AudioDeviceInfo.TYPE_BLE_SPEAKER, null))
 
     @Test fun `permission manquante A2DP autorise avec avertissement`() =
         assertEquals(Decision.ALLOWED_UNVERIFIED, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, null))

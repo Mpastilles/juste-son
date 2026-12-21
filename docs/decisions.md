@@ -544,3 +544,18 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
     Apache 2.0, compatible GPL v3) : simples fichiers de dessin copiés dans l'app, sans bibliothèque. Mention et
     texte de la licence dans « À propos » (`res/raw/apache_license.txt`). Code : `withIcon()` (`ui/Ui.kt`),
     `GuideActivity.withHelp`.
+
+## D56 — Pas de mesure au micro sur le haut-parleur du téléphone (21/12/2026)
+
+- **Constat** (test de Mathias) : la Bose s'était déconnectée, le point central est parti sur le haut-parleur du
+  téléphone sans que rien ne le signale, et a échoué faute de grave (marge de 1 à 2 dB sous 107 Hz, limiteur
+  détecté au contrôle de niveau).
+- **Choix de Mathias** : refuser la mesure, comme pour les casques. Le micro, dans le même boîtier à quelques
+  centimètres, n'entend pas ce qui arrive à l'oreille ; déplacer le téléphone déplace les deux, la moyenne
+  spatiale ne sert plus ; la réponse mesurée mêle haut-parleur et micro non calibré (principe de fidélité, D30).
+- **Effet** : aucun son de test (contrôle du micro, contrôle de niveau, point de mesure) sur le haut-parleur ou
+  l'écouteur du téléphone ; message « connectez l'enceinte à corriger ». Sur l'écran de l'appareil « Haut-parleur
+  du téléphone », le bouton de mesure laisse place à une note et l'import devient le bouton principal. Les profils
+  déjà enregistrés pour le haut-parleur restent utilisables.
+- **Code** : `OutputGuard.Decision.BLOCKED_PHONE_SPEAKER`, `OutputInfo.blocked`, `UiMessages.outputBlocked` ;
+  test `OutputGuardTest` (attente du cas « haut-parleur autorisé » changée, raison en commentaire).

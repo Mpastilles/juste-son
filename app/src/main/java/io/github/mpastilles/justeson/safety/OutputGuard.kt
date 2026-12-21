@@ -16,11 +16,16 @@ import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 
-/** Refusal to play a test sound on headphones or earbuds (US-03). */
+/** Refusal to play a test sound on headphones or earbuds (US-03), or on the phone's own loudspeaker (D56). */
 object OutputGuard {
     enum class Decision {
         /** Compatible output (speaker, loudspeaker…). */
         ALLOWED,
+        /**
+         * The phone's own loudspeaker (D56): its microphone, a few centimetres away in the same body, cannot measure
+         * what reaches the ear, and moving the phone moves both. Nothing is played.
+         */
+        BLOCKED_PHONE_SPEAKER,
         /** Headphones / earbuds: nothing is played. */
         BLOCKED_HEADPHONES,
         /** Bluetooth A2DP whose class cannot be checked (permission refused, unknown device): allowed with a warning. */
@@ -48,6 +53,10 @@ object OutputGuard {
 
     fun isHeadsetType(type: Int): Boolean = type in HEADSET_TYPES
 
+    /** Loudspeaker or earpiece of the phone itself (D56). */
+    fun isPhoneSpeakerType(type: Int): Boolean = type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER ||
+        type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE || type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+
     fun isHeadsetClass(deviceClass: Int): Boolean = deviceClass in HEADSET_CLASSES
 
     /** Device type chosen by the user that forbids any test sound. */
@@ -62,6 +71,7 @@ object OutputGuard {
     fun decide(type: Int, btDeviceClass: Int?, category: DeviceCategory? = null): Decision = when {
         isHeadsetType(type) -> Decision.BLOCKED_HEADPHONES
         isHeadsetCategory(category) -> Decision.BLOCKED_HEADPHONES
+        isPhoneSpeakerType(type) -> Decision.BLOCKED_PHONE_SPEAKER
         type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ->
             when {
                 btDeviceClass == null -> Decision.ALLOWED_UNVERIFIED
@@ -83,6 +93,9 @@ object OutputGuard {
         val address: String = "",
     ) {
         val label: String get() = name
+
+        /** No test sound may be played on this output (headphones, or the phone's own loudspeaker). */
+        val blocked: Boolean get() = decision == Decision.BLOCKED_HEADPHONES || decision == Decision.BLOCKED_PHONE_SPEAKER
     }
 
     private class Raw(val type: Int, val address: String, val name: String)

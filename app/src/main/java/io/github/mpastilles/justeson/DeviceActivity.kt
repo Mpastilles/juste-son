@@ -177,9 +177,13 @@ class DeviceActivity : LocalizedActivity() {
 
         // Same rule as the measurement (OutputGuard, D45): the chosen type or the declared class forbids the measurement.
         val headset = OutputGuard.isHeadsetCategory(d.category ?: declared) || (btClass != null && OutputGuard.isHeadsetClass(btClass))
-        measureBtn.visibility = if (headset) View.GONE else View.VISIBLE
-        measureNote.visibility = if (headset) View.VISIBLE else View.GONE
-        if (headset) importBtn.asPrimary() else importBtn.asSecondary()
+        // D56: neither can the phone measure its own loudspeaker.
+        val phone = key.kind == io.github.mpastilles.justeson.devices.OutputKind.BUILTIN_SPEAKER
+        val noMeasure = headset || phone
+        measureNote.setText(if (phone) R.string.device_measure_phone_speaker else R.string.device_measure_headphones)
+        measureBtn.visibility = if (noMeasure) View.GONE else View.VISIBLE
+        measureNote.visibility = if (noMeasure) View.VISIBLE else View.GONE
+        if (noMeasure) importBtn.asPrimary() else importBtn.asSecondary()
 
         updating = true
         enabledSwitch.isChecked = d.enabled

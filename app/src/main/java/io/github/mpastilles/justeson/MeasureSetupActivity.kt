@@ -200,8 +200,8 @@ class MeasureSetupActivity : LocalizedActivity() {
 
     private fun afterPermissions() {
         val out = OutputGuard.current(this)
-        if (out.decision == OutputGuard.Decision.BLOCKED_HEADPHONES) {
-            errorView.text = getString(R.string.mic_err_headphones, out.name)
+        if (out.blocked) {
+            errorView.text = UiMessages.outputBlocked(this, out)
             return
         }
         warnView.text = when {

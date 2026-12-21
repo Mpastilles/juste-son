@@ -20,7 +20,8 @@ ne s'affichent qu'en mode Expert.
 2. Touchez **Enceinte, chaîne ou voiture** (section « Corriger un appareil »). Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
    *Plate*, *Voiture*) et le nombre de points (5 à 9).
 3. **Un avertissement** annonce un son fort : prévenez votre entourage, éloignez les animaux. Entre 22 h et 7 h,
-   l'app le rappelle. Le test ne joue jamais sur un casque ou des écouteurs.
+   l'app le rappelle. Le test ne joue jamais sur un casque, des écouteurs ou le haut-parleur du téléphone (son
+   propre micro ne peut pas le mesurer, D56) : connectez d'abord l'enceinte à corriger.
 4. **Support du téléphone** : posez-le sur un support stable (pile de livres, pied), à hauteur d'oreille, à la
    place d'écoute, micro vers le plafond. Ne le tenez pas en main. Restez immobile et silencieux, à l'écart.
 5. **Contrôle du niveau** : un son de 1 kHz vérifie que le micro capte assez fort sans saturer. Suivez le
