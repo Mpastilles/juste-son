@@ -53,6 +53,7 @@ object FilterConversion {
             reliableHighHz = r.reliableHighHz.takeIf { it.isFinite() && r.reliableLowHz.isFinite() },
             micCalibrated = r.micCalibrated,
             referenceLevelDb = r.referenceLevelDb.takeIf { it.isFinite() },
+            marginDb = r.marginDb?.takeIf { m -> m.size == r.freqsHz.size && m.all { it.isFinite() } },
         )
     }
 }

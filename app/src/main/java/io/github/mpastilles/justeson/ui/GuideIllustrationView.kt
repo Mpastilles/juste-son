@@ -29,6 +29,9 @@ class GuideIllustrationView(context: Context) : View(context) {
         PLACEMENT_ROOM(R.string.guide_illus_placement_room), PLACEMENT_CAR(R.string.guide_illus_placement_car),
         LEVEL(R.string.guide_illus_level), POINTS_ROOM(R.string.guide_illus_points_room),
         POINTS_CAR(R.string.guide_illus_points_car), IMPORT(R.string.guide_illus_import), BACKUP(R.string.guide_illus_backup),
+        PROFILES(R.string.guide_illus_profiles), CURVES(R.string.guide_illus_curves), TUNE(R.string.guide_illus_tune),
+        BAND(R.string.guide_illus_band), TARGET(R.string.guide_illus_target), FILTERS(R.string.guide_illus_filters),
+        VERIFY(R.string.guide_illus_verify), EXPORT(R.string.guide_illus_export),
     }
 
     var scene = Scene.APP
@@ -74,6 +77,14 @@ class GuideIllustrationView(context: Context) : View(context) {
             Scene.POINTS_CAR -> drawPointsCar(canvas, ph(9000, 0.3f))
             Scene.IMPORT -> drawImport(canvas, ph(6000, 0.9f))
             Scene.BACKUP -> drawBackup(canvas, ph(6000, 0.35f))
+            Scene.PROFILES -> drawProfiles(canvas, ph(7000, 0.5f))
+            Scene.CURVES -> drawCurves(canvas, ph(8000, 0.95f))
+            Scene.TUNE -> drawTune(canvas, ph(7000, 0.45f))
+            Scene.BAND -> drawBand(canvas, ph(7000, 0.95f))
+            Scene.TARGET -> drawTarget(canvas, ph(9000, 0.1f))
+            Scene.FILTERS -> drawFilters(canvas, ph(9000, 0.5f))
+            Scene.VERIFY -> drawVerify(canvas, ph(7000, 0.95f))
+            Scene.EXPORT -> drawExport(canvas, ph(5000, 0.6f))
         }
         if (animated) postInvalidateOnAnimation()
     }
@@ -681,5 +692,363 @@ class GuideIllustrationView(context: Context) : View(context) {
         cv.drawLine(a, cy, b, cy, p)
         val active = (phase in 0.05f..0.4f) || (phase in 0.55f..0.9f)
         if (active) file(cv, x, cy, height * 0.2f, c(R.color.js_accent))
+    }
+
+    // ---------------------------------------------------------------- device and profile screens
+
+    /** Device screen: the radio button chooses the active profile, "Open" shows its curves and settings. */
+    private fun drawProfiles(cv: Canvas, phase: Float) {
+        val select = GuideMotion.segment(phase, 0.08f, 0.22f)
+        val tap = GuideMotion.segment(phase, 0.38f, 0.5f)
+        val slide = GuideMotion.smooth(GuideMotion.segment(phase, 0.52f, 0.68f))
+        val left = width * 0.08f
+        val right = width * 0.92f
+        val cardH = height * 0.4f
+        val tops = listOf(height * 0.05f, height * 0.53f)
+        var openX = 0f
+        var openY = 0f
+        tops.forEachIndexed { k, top ->
+            rect.set(left, top, right, top + cardH)
+            fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(10f), px(10f), p)
+            stroke(c(R.color.js_divider), 1f); cv.drawRoundRect(rect, px(10f), px(10f), p)
+            // Radio button: the first profile is active, then the second one is chosen.
+            val on = if (k == 0) 1f - select else select
+            val rx = left + px(18f)
+            val ry = top + px(18f)
+            stroke(c(R.color.js_text2), 2f); cv.drawCircle(rx, ry, px(8f), p)
+            if (on > 0f) { fill(alpha(c(R.color.js_accent), on)); cv.drawCircle(rx, ry, px(5f), p) }
+            // Name and date: grey bars.
+            fill(c(R.color.js_text2)); cv.drawRoundRect(rx + px(16f), ry - px(4f), rx + width * 0.32f, ry + px(4f), px(4f), px(4f), p)
+            fill(alpha(c(R.color.js_text2), 0.5f)); cv.drawRoundRect(rx + px(16f), ry + px(10f), rx + width * 0.22f, ry + px(15f), px(3f), px(3f), p)
+            // Mini curve of the profile.
+            val glyph = RectF(left + px(24f), top + cardH * 0.42f, right - px(24f), top + cardH * 0.7f)
+            curveGlyph(cv, glyph, 0f, alpha(c(R.color.js_curve_before), 0.8f))
+            curveGlyph(cv, glyph, 1f, c(R.color.js_curve_after))
+            // Open / Rename / Delete.
+            val labels = listOf(R.string.device_profile_open, R.string.device_profile_rename, R.string.device_profile_delete)
+            labels.forEachIndexed { i, res ->
+                val x = left + (right - left) * (1 + 2 * i) / 6f
+                val y = top + cardH - px(10f)
+                caption(cv, res, x, y, c(if (i == 2) R.color.js_error else R.color.js_accent))
+                if (k == 1 && i == 0) { openX = x; openY = y - px(4f) }
+            }
+        }
+        // The finger taps "Open" on the chosen profile.
+        if (tap > 0f && slide < 1f) {
+            fill(alpha(c(R.color.js_accent), 0.25f * (1f - tap)))
+            cv.drawCircle(openX, openY, px(10f) + px(16f) * tap, p)
+            fill(alpha(c(R.color.js_text), 0.5f)); cv.drawCircle(openX, openY, px(9f), p)
+        }
+        // The profile screen slides in: its curves.
+        if (slide > 0f) {
+            val x0 = width - (width * 0.92f) * slide
+            rect.set(x0, height * 0.03f, x0 + width * 0.88f, height * 0.97f)
+            fill(c(R.color.js_bg)); cv.drawRoundRect(rect, px(10f), px(10f), p)
+            stroke(c(R.color.js_divider), 1f); cv.drawRoundRect(rect, px(10f), px(10f), p)
+            val box = RectF(rect.left + px(14f), rect.top + px(30f), rect.right - px(14f), rect.bottom - px(14f))
+            fill(c(R.color.js_surface)); cv.drawRoundRect(box, px(8f), px(8f), p)
+            caption(cv, R.string.corr_title, rect.left + px(14f), rect.top + px(20f), c(R.color.js_text), Paint.Align.LEFT)
+            curveGlyph(cv, box, 0f, c(R.color.js_curve_before))
+            curveGlyph(cv, box, 1f, c(R.color.js_curve_after))
+        }
+    }
+
+    /** Plot area of the chart diagrams, under a title row of [topDp] and above a legend of [legendDp]. */
+    private fun plotBox(cv: Canvas, topDp: Float, legendDp: Float): RectF {
+        val box = RectF(px(12f), px(topDp), width - px(12f), height - px(legendDp))
+        fill(c(R.color.js_surface)); cv.drawRoundRect(box, px(8f), px(8f), p)
+        return RectF(box.left + px(8f), box.top + px(8f), box.right - px(8f), box.bottom - px(8f))
+    }
+
+    /** Curve over the plot, x in 0..1 up to [upTo], y in dB on ±[spanDb]. */
+    private fun plotCurve(cv: Canvas, plot: RectF, upTo: Float, spanDb: Double, color: Int, w: Float, effect: android.graphics.PathEffect?, db: (Double) -> Double) {
+        if (upTo <= 0f) return
+        path.reset()
+        val n = 100
+        val last = (n * upTo).toInt().coerceAtLeast(1)
+        for (i in 0..last) {
+            val x = i.toDouble() / n
+            val gx = plot.left + (x * plot.width()).toFloat()
+            val gy = plot.centerY() - (db(x) / spanDb).toFloat() * plot.height() / 2
+            if (i == 0) path.moveTo(gx, gy) else path.lineTo(gx, gy)
+        }
+        stroke(color, w); p.pathEffect = effect; cv.drawPath(path, p)
+        p.pathEffect = null
+    }
+
+    /** Legend on two columns, the [highlight] entry in the text colour; line samples in the style of each curve. */
+    private fun legend2(cv: Canvas, items: List<Triple<Int, Int, android.graphics.PathEffect?>>, highlight: Int, top: Float) {
+        p.textSize = px(12f)
+        items.forEachIndexed { i, (color, res, effect) ->
+            val x = if (i % 2 == 0) px(16f) else width / 2f + px(4f)
+            val y = top + (i / 2) * px(20f) + px(10f)
+            stroke(c(color), 2.5f); p.pathEffect = effect
+            cv.drawLine(x, y, x + px(20f), y, p)
+            p.pathEffect = null
+            fill(if (i == highlight) c(R.color.js_text) else c(R.color.js_text2))
+            p.textSize = px(12f); p.textAlign = Paint.Align.LEFT
+            cv.drawText(context.getString(res), x + px(26f), y + px(4f), p)
+        }
+    }
+
+    private val dotted = DashPathEffect(floatArrayOf(px(0.5f), px(5f)), 0f)
+    private val dashDot = DashPathEffect(floatArrayOf(px(10f), px(4f), px(2f), px(4f)), 0f)
+
+    /** Profile curves: measured, target, correction, expected result, drawn one after the other. */
+    private fun drawCurves(cv: Canvas, phase: Float) {
+        val plot = plotBox(cv, 8f, 52f)
+        fill(c(R.color.js_chart_outband))
+        cv.drawRect(plot.left, plot.top, plot.left + plot.width() * GuideMotion.BAND_LO.toFloat(), plot.bottom, p)
+        cv.drawRect(plot.left + plot.width() * GuideMotion.BAND_HI.toFloat(), plot.top, plot.right, plot.bottom, p)
+        val steps = (0 until 4).map { k -> GuideMotion.segment(phase, 0.04f + k * 0.2f, 0.2f + k * 0.2f) }
+        plotCurve(cv, plot, steps[1], 12.0, c(R.color.js_curve_target), 2f, dotted) { 0.0 }
+        plotCurve(cv, plot, steps[2], 12.0, c(R.color.js_curve_corr), 2f, dashDot) { x -> GuideMotion.correctedDb(x, 1f) - GuideMotion.roomDb(x) }
+        plotCurve(cv, plot, steps[0], 12.0, c(R.color.js_curve_before), 2f, dash) { GuideMotion.roomDb(it) }
+        plotCurve(cv, plot, steps[3], 12.0, c(R.color.js_curve_after), 3f, null) { GuideMotion.correctedDb(it, 1f) }
+        val current = steps.indexOfLast { it > 0f }
+        legend2(cv, listOf(
+            Triple(R.color.js_curve_before, R.string.curve_average, dash),
+            Triple(R.color.js_curve_target, R.string.curve_target, dotted),
+            Triple(R.color.js_curve_corr, R.string.curve_correction, dashDot),
+            Triple(R.color.js_curve_after, R.string.curve_predicted, null),
+        ), current, height - px(46f))
+    }
+
+    /** Intensity slider, then the "before" button held: the curve follows. */
+    private fun drawTune(cv: Canvas, phase: Float) {
+        val intensity = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.45f))
+        val held = phase in 0.58f..0.82f
+        // Slider.
+        val sy = px(22f)
+        val sx0 = px(24f)
+        val sx1 = width - px(24f)
+        stroke(c(R.color.js_divider), 4f); cv.drawLine(sx0, sy, sx1, sy, p)
+        stroke(c(R.color.js_accent), 4f); cv.drawLine(sx0, sy, sx0 + (sx1 - sx0) * intensity, sy, p)
+        fill(c(R.color.js_accent)); cv.drawCircle(sx0 + (sx1 - sx0) * intensity, sy, px(9f), p)
+        fill(c(R.color.js_text)); p.textSize = px(13f); p.textAlign = Paint.Align.LEFT
+        cv.drawText(context.getString(R.string.corr_intensity, Math.round(intensity * 100)), sx0, sy + px(26f), p)
+        // Chart: what is heard.
+        val plot = plotBox(cv, 56f, 62f)
+        val shown = if (held) 0f else intensity
+        plotCurve(cv, plot, 1f, 12.0, c(R.color.js_curve_target), 2f, dotted) { 0.0 }
+        plotCurve(cv, plot, 1f, 12.0, c(if (held) R.color.js_curve_before else R.color.js_curve_after), 3f, if (held) dash else null) {
+            GuideMotion.correctedDb(it, shown)
+        }
+        // The "hold to hear without correction" button.
+        val by = height - px(30f)
+        rect.set(width * 0.2f, by - px(20f), width * 0.8f, by + px(20f))
+        fill(c(if (held) R.color.js_accent else R.color.js_accent_soft)); cv.drawRoundRect(rect, px(20f), px(20f), p)
+        caption(cv, if (held) R.string.guide_label_before else R.string.guide_label_after, rect.centerX(), by + px(4f),
+            c(if (held) R.color.js_on_accent else R.color.js_text))
+        if (held) { fill(alpha(c(R.color.js_text), 0.4f)); cv.drawCircle(rect.right - px(22f), by, px(10f), p) }
+    }
+
+    /** Corrected band: the noise rises under the sound; where the gap falls under 20 dB, nothing is corrected. */
+    private fun drawBand(cv: Canvas, phase: Float) {
+        val plot = plotBox(cv, 8f, 52f)
+        val rise = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.4f))
+        val reveal = GuideMotion.segment(phase, 0.45f, 0.7f)
+        val span = 40.0
+        val centre = -12.0
+        fun sound(x: Double) = GuideMotion.roomDb(x) * 0.6 - centre
+        fun noise(x: Double) = -34.0 + 40.0 * kotlin.math.exp(-x / 0.15) + 40.0 * ((x - 0.8) / 0.2).coerceAtLeast(0.0) -
+            centre - 25.0 * (1f - rise)
+        fun yOf(db: Double) = plot.centerY() - (db / span).toFloat() * plot.height() / 2
+        // Gap filled: green where it reaches the threshold, orange where it does not.
+        if (reveal > 0f) {
+            val n = 100
+            // Columns edge to edge without anti-aliasing: no seams between them.
+            p.isAntiAlias = false
+            for (i in 0 until n) {
+                val x = i.toDouble() / n
+                val ok = sound(x) - noise(x) >= 20.0
+                fill(alpha(c(if (ok) R.color.js_ok else R.color.js_warn), 0.3f * reveal))
+                val x0 = plot.left + plot.width() * i / n
+                val x1 = plot.left + plot.width() * (i + 1) / n
+                cv.drawRect(x0, yOf(sound(x)), x1, yOf(noise(x)), p)
+            }
+            p.isAntiAlias = true
+            // Limits: first and last frequencies around the middle where the gap reaches 20 dB.
+            var lo = 0.5
+            while (lo > 0.0 && sound(lo - 0.01) - noise(lo - 0.01) >= 20.0) lo -= 0.01
+            var hi = 0.5
+            while (hi < 1.0 && sound(hi + 0.01) - noise(hi + 0.01) >= 20.0) hi += 0.01
+            val out = c(R.color.js_chart_outband)
+            fill(alpha(out, (out ushr 24) / 255f * reveal))
+            val xl = plot.left + plot.width() * lo.toFloat()
+            val xh = plot.left + plot.width() * hi.toFloat()
+            cv.drawRect(plot.left, plot.top, xl, plot.bottom, p)
+            cv.drawRect(xh, plot.top, plot.right, plot.bottom, p)
+            stroke(alpha(c(R.color.js_text), reveal), 1.5f)
+            cv.drawLine(xl, plot.top, xl, plot.bottom, p); cv.drawLine(xh, plot.top, xh, plot.bottom, p)
+            // Written upwards inside the narrow bass zone.
+            cv.save()
+            cv.rotate(-90f, (plot.left + xl) / 2f + px(4f), plot.centerY())
+            caption(cv, R.string.guide_label_not_corrected, (plot.left + xl) / 2f + px(4f), plot.centerY(), alpha(c(R.color.js_text), reveal))
+            cv.restore()
+        }
+        val clip = cv.save()
+        cv.clipRect(plot)
+        plotCurve(cv, plot, 1f, span, c(R.color.js_text2), 2f, null) { noise(it) }
+        plotCurve(cv, plot, 1f, span, c(R.color.js_curve_before), 2.5f, null) { sound(it) }
+        cv.restoreToCount(clip)
+        legend2(cv, listOf(
+            Triple(R.color.js_curve_before, R.string.band_legend_sound, null),
+            Triple(R.color.js_text2, R.string.band_legend_noise, null),
+        ), if (rise < 1f) 1 else -1, height - px(40f))
+    }
+
+    /** Shape of each target sound in the diagrams (x 0..1 from bass to treble, dB). */
+    private fun targetDb(kind: Int, x: Double): Double = when (kind) {
+        0 -> 3.0 - 6.0 * x
+        1 -> 0.0
+        else -> 6.0 * kotlin.math.exp(-((x - 0.1) / 0.13).let { it * it }) - 5.0 * ((x - 0.6) / 0.4).coerceAtLeast(0.0)
+    }
+
+    /** Target sound: Room, Flat, Car chosen in turn; the target and the corrected result follow. */
+    private fun drawTarget(cv: Canvas, phase: Float) {
+        val k = GuideMotion.activeIndex(phase, 3)
+        val local = phase * 3 - k
+        val blend = GuideMotion.smooth(GuideMotion.segment(local, 0f, 0.25f))
+        val prev = (k + 2) % 3
+        fun target(x: Double) = targetDb(prev, x) * (1 - blend) + targetDb(k, x) * blend
+        // The three choices, as radio buttons.
+        val labels = listOf(R.string.target_room, R.string.target_flat, R.string.target_car)
+        labels.forEachIndexed { i, res ->
+            val x = width * (0.12f + 0.3f * i)
+            val y = px(20f)
+            stroke(c(R.color.js_text2), 2f); cv.drawCircle(x, y, px(8f), p)
+            if (i == k) { fill(alpha(c(R.color.js_accent), blend)); cv.drawCircle(x, y, px(5f), p) }
+            caption(cv, res, x + px(14f), y + px(4f), c(if (i == k) R.color.js_text else R.color.js_text2), Paint.Align.LEFT)
+        }
+        val plot = plotBox(cv, 44f, 36f)
+        fill(c(R.color.js_chart_outband))
+        cv.drawRect(plot.left, plot.top, plot.left + plot.width() * GuideMotion.BAND_LO.toFloat(), plot.bottom, p)
+        cv.drawRect(plot.left + plot.width() * GuideMotion.BAND_HI.toFloat(), plot.top, plot.right, plot.bottom, p)
+        plotCurve(cv, plot, 1f, 12.0, alpha(c(R.color.js_curve_before), 0.5f), 2f, dash) { GuideMotion.roomDb(it) }
+        plotCurve(cv, plot, 1f, 12.0, c(R.color.js_curve_target), 2.5f, dotted) { target(it) }
+        // Corrected result: follows the target inside the band.
+        plotCurve(cv, plot, 1f, 12.0, c(R.color.js_curve_after), 3f, null) { x ->
+            val w = GuideMotion.bandWeight(x)
+            GuideMotion.roomDb(x) * (1 - w) + target(x) * w
+        }
+        legend2(cv, listOf(
+            Triple(R.color.js_curve_target, R.string.curve_target, dotted),
+            Triple(R.color.js_curve_after, R.string.curve_predicted, null),
+        ), 0, height - px(30f))
+    }
+
+    /** Editing a filter: its frequency moves, then its gain, then its width (Q). */
+    private fun drawFilters(cv: Canvas, phase: Float) {
+        val f = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.3f))
+        val g = GuideMotion.smooth(GuideMotion.segment(phase, 0.38f, 0.62f))
+        val q = GuideMotion.smooth(GuideMotion.segment(phase, 0.7f, 0.94f))
+        val centre = 0.3 + 0.35 * f
+        val gain = 8.0 - 13.0 * g
+        val spread = 0.12 - 0.07 * q
+        val plot = plotBox(cv, 8f, 44f)
+        stroke(c(R.color.js_chart_zero), 1f)
+        cv.drawLine(plot.left, plot.centerY(), plot.right, plot.centerY(), p)
+        fun bell(x: Double) = gain * kotlin.math.exp(-((x - centre) / spread).let { it * it } / 2)
+        // Area of the filter, then its curve and its handle.
+        path.reset()
+        val n = 120
+        for (i in 0..n) {
+            val x = i.toDouble() / n
+            val gx = plot.left + (x * plot.width()).toFloat()
+            val gy = plot.centerY() - (bell(x) / 12.0).toFloat() * plot.height() / 2
+            if (i == 0) path.moveTo(gx, gy) else path.lineTo(gx, gy)
+        }
+        stroke(c(R.color.js_curve_corr), 3f); cv.drawPath(path, p)
+        val hx = plot.left + (centre * plot.width()).toFloat()
+        val hy = plot.centerY() - (gain / 12.0).toFloat() * plot.height() / 2
+        fill(c(R.color.js_accent)); cv.drawCircle(hx, hy, px(8f), p)
+        // Width marks when Q changes.
+        if (phase > 0.66f) {
+            stroke(alpha(c(R.color.js_accent), 0.7f), 1.5f); p.pathEffect = dash
+            val half = (spread * 1.18 * plot.width()).toFloat()
+            cv.drawLine(hx - half, plot.top, hx - half, plot.bottom, p)
+            cv.drawLine(hx + half, plot.top, hx + half, plot.bottom, p)
+            p.pathEffect = null
+        }
+        // The three settings, the one moving highlighted.
+        val active = when { phase < 0.34f -> 0; phase < 0.66f -> 1; else -> 2 }
+        listOf(R.string.guide_label_freq, R.string.guide_label_gain, R.string.guide_label_q).forEachIndexed { i, res ->
+            val x = width * (1 + 2 * i) / 6f
+            val y = height - px(16f)
+            if (i == active) {
+                rect.set(x - px(48f), y - px(16f), x + px(48f), y + px(8f))
+                fill(c(R.color.js_accent_soft)); cv.drawRoundRect(rect, px(12f), px(12f), p)
+            }
+            caption(cv, res, x, y, c(if (i == active) R.color.js_text else R.color.js_text2))
+        }
+    }
+
+    /** Verification: measured again with the correction on, the gap to the target shrinks. */
+    private fun drawVerify(cv: Canvas, phase: Float) {
+        val listen = GuideMotion.segment(phase, 0f, 0.45f)
+        val bars = GuideMotion.smooth(GuideMotion.segment(phase, 0.5f, 0.75f))
+        val tick = GuideMotion.segment(phase, 0.8f, 0.9f)
+        val cy = height * 0.4f
+        val sx = width * 0.16f
+        speaker(cv, sx, cy, height * 0.42f)
+        val phx = width * 0.42f
+        phone(cv, phx, cy, height * 0.36f, micTop = true)
+        if (listen > 0f && listen < 1f) {
+            for ((r, a) in GuideMotion.ripples(listen, 3)) {
+                stroke(alpha(c(R.color.js_accent), a), 2f)
+                rect.set(sx - r * width * 0.25f, cy - r * width * 0.25f, sx + r * width * 0.25f, cy + r * width * 0.25f)
+                cv.drawArc(rect, -30f, 60f, false, p)
+            }
+        }
+        caption(cv, R.string.guide_label_eq_on, (sx + phx) / 2f, cy + height * 0.3f, c(R.color.js_accent))
+        // Gap to the target: before and after.
+        val base = height * 0.82f
+        val maxH = height * 0.6f
+        val bw = width * 0.1f
+        for ((i, pair) in listOf(1f to R.string.guide_label_gap_before, 0.3f to R.string.guide_label_gap_after).withIndex()) {
+            val x = width * (0.66f + 0.2f * i)
+            val h = maxH * pair.first * bars
+            rect.set(x - bw / 2, base - h, x + bw / 2, base)
+            fill(c(if (i == 0) R.color.js_curve_before else R.color.js_curve_after)); cv.drawRoundRect(rect, px(4f), px(4f), p)
+            caption(cv, pair.second, x, base + px(16f))
+        }
+        if (tick > 0f) {
+            stroke(alpha(c(R.color.js_ok), tick), 4f)
+            val x = width * 0.86f
+            val y = base - maxH * 0.3f - px(26f)
+            cv.drawLine(x - px(10f), y, x - px(3f), y + px(8f), p)
+            cv.drawLine(x - px(3f), y + px(8f), x + px(12f), y - px(10f), p)
+        }
+    }
+
+    /** Export: the filters leave the phone as a text file for a computer equalizer. */
+    private fun drawExport(cv: Canvas, phase: Float) {
+        val cy = height * 0.45f
+        val a = width * 0.2f
+        val b = width * 0.78f
+        phone(cv, a, cy, height * 0.5f)
+        // Computer screen and stand.
+        val sw = width * 0.3f
+        val sh = height * 0.36f
+        rect.set(b - sw / 2, cy - sh / 2, b + sw / 2, cy + sh / 2)
+        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(6f), px(6f), p)
+        stroke(c(R.color.js_text2)); cv.drawRoundRect(rect, px(6f), px(6f), p)
+        cv.drawLine(b, cy + sh / 2, b, cy + sh / 2 + px(14f), p)
+        cv.drawLine(b - px(24f), cy + sh / 2 + px(14f), b + px(24f), cy + sh / 2 + px(14f), p)
+        val arrived = GuideMotion.segment(phase, 0.55f, 0.65f)
+        curveGlyph(cv, RectF(rect.left + px(10f), rect.top + px(10f), rect.right - px(10f), rect.bottom - px(10f)), 1f,
+            alpha(c(R.color.js_curve_after), arrived))
+        caption(cv, R.string.guide_label_pc, b, cy + sh / 2 + px(34f))
+        stroke(alpha(c(R.color.js_text2), 0.6f), 1.5f); p.pathEffect = dash
+        cv.drawLine(a + height * 0.13f + px(6f), cy, b - sw / 2 - px(6f), cy, p)
+        p.pathEffect = null
+        val t = GuideMotion.smooth(GuideMotion.segment(phase, 0.05f, 0.55f))
+        if (t > 0f && t < 1f) {
+            val x = a + (b - a) * t
+            file(cv, x, cy, height * 0.2f, c(R.color.js_accent))
+            fill(c(R.color.js_text2)); p.textSize = px(11f); p.textAlign = Paint.Align.CENTER
+            cv.drawText("ParametricEQ.txt", x, cy - height * 0.14f, p)
+        }
     }
 }

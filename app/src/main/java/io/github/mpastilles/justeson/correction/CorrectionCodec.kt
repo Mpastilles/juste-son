@@ -43,6 +43,8 @@ object CorrectionCodec {
         }
         c.micCalibrated?.let { line("micCalibrated", it) }
         c.referenceLevelDb?.takeIf { it.isFinite() }?.let { line("referenceLevel", it) }
+        // 0.1 dB is plenty for a chart and keeps the file small; rounded down so that a margin under 20 dB stays under.
+        c.marginDb?.let { m -> line("noiseMargin", m.joinToString(",") { String.format(java.util.Locale.ROOT, "%.1f", Math.floor(it * 10) / 10) }) }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
@@ -131,6 +133,8 @@ object CorrectionCodec {
             micCalibrated = single["micCalibrated"]?.let { parseBool(it) },
             // Reference level (sprint 7): optional; absent or unreadable → no volume check.
             referenceLevelDb = single["referenceLevel"]?.toDoubleOrNull()?.takeIf { it.isFinite() },
+            // Margin over the noise (D51): optional; absent or inconsistent → no chart.
+            marginDb = optArr("noiseMargin"),
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

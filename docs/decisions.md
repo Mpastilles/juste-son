@@ -411,3 +411,26 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Code : `GuideActivity.kt` (énumération `Guide`, `showOnce`, `reviewButton`), `ui/GuideIllustrationView.kt`,
   `ui/GuideMotion.kt` (`segment`, `tour`) ; écrans `MeasureSetupActivity`, `LevelCheckActivity`,
   `PointsActivity`, `DevicesActivity`, `ImportActivity`, `SettingsActivity` ; test `GuideMotionTest`.
+
+### D51. Expliquer l'écran Appareil, le profil et la bande corrigée — Décidé par Mathias (21/12/2026)
+- Demande de Mathias : expliquer la page d'un appareil (notamment « Ouvrir ») et la page du profil avec ses
+  courbes, son choix du son visé (pièce, plate, voiture), « Éditer les filtres », la mesure de vérification et
+  l'export ; et un graphique qui fasse comprendre, avec le bruit de fond enregistré, pourquoi la correction
+  commence à 99 Hz (ou ailleurs).
+- Guides (mécanisme de D50) : `DEVICE` (1 page) et `PROFILE` (7 pages : courbes, intensité et écoute avant/après,
+  son visé, bande corrigée, filtres, vérification, export), au premier passage puis par « Revoir l'explication ».
+- **Choix de Mathias** pour le graphique : les deux formes. Sur l'écran, le son mesuré et le bruit de fond placé
+  sous lui, l'écart coloré (vert s'il atteint 20 dB, orange sinon), la zone non corrigée grisée, les deux limites
+  écrites et leur cause en clair ; un bouton « Détails : marge sur le bruit » ouvre une fenêtre avec la courbe
+  de marge et le seuil de 20 dB. Affiché sur l'écran Résultat **et** sur l'écran Profil (option recommandée).
+- Ce qui est montré est la règle même du calcul : le minimum, sur les points utilisés, du RSB par fréquence
+  (1/6 d'octave) ; la bande fiable est la bande continue autour de 1 kHz où il atteint 20 dB (méthode §3.2).
+  Causes possibles d'une limite : coupure de l'enceinte, bruit, micro (bande de base sans calibration, ou plage
+  du fichier de calibration).
+- Données : champ facultatif `noiseMargin` dans le profil (`Correction.marginDb`), arrondi vers le bas à 0,1 dB.
+  Un profil plus ancien se relit sans lui : la carte n'affiche que les causes, avec une invitation à refaire une
+  mesure pour voir le graphique. Rien pour un profil importé (aucune mesure).
+- Le mode démo (version de développement) reçoit une marge fictive et une bande 99 Hz–5 kHz pour montrer la carte.
+- Code : `correction/BandExplanation.kt`, `ui/BandChartView.kt` (`BandChartView`, `BandCard`), `PointResult.snrByFreqDb`,
+  `RoomResult.marginDb`, `CorrectionCodec` ; scènes `PROFILES`, `CURVES`, `TUNE`, `TARGET`, `BAND`, `FILTERS`,
+  `VERIFY`, `EXPORT` de `ui/GuideIllustrationView.kt` ; test `BandExplanationTest`.

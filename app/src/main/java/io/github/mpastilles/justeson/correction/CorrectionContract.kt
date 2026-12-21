@@ -65,6 +65,11 @@ data class Correction(
      * no check.
      */
     val referenceLevelDb: Double? = null,
+    /**
+     * Added in sprint 7 (D51): smallest margin of the points over the background noise, on [freqsHz], dB
+     * ([BandExplanation.worstMargin]): "corrected band" chart only. null = old file, import, demo: no chart.
+     */
+    val marginDb: DoubleArray? = null,
 )
 
 /** Saving of the correction (private file of the app). Implementation: interface. */

@@ -264,6 +264,9 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         // Level of the capture, before normalization and before calibration: volume check between points only.
         rawLevelDb = a.rawLevelDb,
         sweepSnrDb = if (a.problems.contains(io.github.mpastilles.justeson.dsp.PointProblem.NO_SIGNAL)) Double.NaN else a.sweepSnrDb,
+        // Margin over the noise per frequency (D51), for the chart only; independent of the calibration (sound and noise
+        // would be corrected alike).
+        snrByFreqDb = a.snrByFreqDb.takeIf { it.size == a.freqs.size && it.isNotEmpty() },
     )
 
     /** Cuts the sound right away; call under run.lock. */

@@ -42,6 +42,7 @@ import kotlin.concurrent.thread
 class ResultActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var chart: CurveChartView
+    private lateinit var band: io.github.mpastilles.justeson.ui.BandCard
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
     /** Non-blocking warning: level too variable between the points (volume changed?). */
@@ -84,6 +85,9 @@ class ResultActivity : LocalizedActivity() {
             onToggle = { c, on -> chart.setVisible(c, on) },
         ), 8)
         col.add(label(R.string.curve_band_note, 13f))
+        // Why the correction stops where it stops (D51).
+        band = io.github.mpastilles.justeson.ui.BandCard(this)
+        col.add(band.view, 16)
 
         col.add(label(R.string.setup_target, 18f, bold = true), 16)
         val group = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
@@ -135,6 +139,7 @@ class ResultActivity : LocalizedActivity() {
     private fun fail(e: Throwable) {
         result = null
         chart.setData(null)
+        band.set(null as RoomResult?)
         copyBtn.visibility = View.GONE
         applyBtn.visibility = View.GONE
         applyNote.visibility = View.GONE
@@ -155,6 +160,7 @@ class ResultActivity : LocalizedActivity() {
             UiMessages.resultLevel(this, LevelConsistency.MAX_DEVIATION_DB, r.maxLevelDeviationDb) else ""
         levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
         chart.setData(r)
+        band.set(r)
         copyBtn.visibility = View.VISIBLE
         applyBtn.visibility = View.VISIBLE
         applyNote.text = getString(R.string.result_apply_replace, MeasureSession.measuredName() ?: OutputGuard.current(this).name)

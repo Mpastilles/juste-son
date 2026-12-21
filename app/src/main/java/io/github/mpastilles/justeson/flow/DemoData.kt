@@ -39,7 +39,8 @@ object DemoData {
 
     fun roomResult(kind: TargetKind): RoomResult {
         val f = grid()
-        val lo = 40.0
+        // Band limited by the noise in the bass (fictitious margin below), as a real measurement often is.
+        val lo = 99.0
         val hi = 5000.0
         val avg = DoubleArray(f.size) { measured(f[it]) }
         val std = DoubleArray(f.size) { 1.0 + 3.0 * exp(-ln(f[it] / 60.0).let { x -> x * x } / 2.0) + 0.5 * abs(sin(f[it] / 300.0)) }
@@ -64,8 +65,14 @@ object DemoData {
             preampDb = pre, filters = filters, correctionLowHz = lo, correctionHighHz = hi,
             speakerLowCutoffHz = 62.0, rmsErrorBeforeDb = rms(avg), rmsErrorAfterDb = rms(pred),
             equalizerApoText = apo(pre, filters),
+            reliableLowHz = lo, reliableHighHz = hi, reliableBandRestricted = true,
+            marginDb = DoubleArray(f.size) { margin(f[it]) },
         )
     }
+
+    /** Fictitious margin over the noise: under 20 dB below 99 Hz (room noise), 45 dB in the midrange. */
+    private fun margin(f: Double): Double =
+        minOf(45.0, 20.0 + 25.0 * ln(f / 99.0) / ln(2.0), 45.0 - 8.0 * (ln(f / 6000.0) / ln(2.0)).coerceAtLeast(0.0))
 
     private fun apo(pre: Double, filters: List<FilterInfo>): String = buildString {
         append(String.format(Locale.US, "Preamp: %.1f dB\n", pre))

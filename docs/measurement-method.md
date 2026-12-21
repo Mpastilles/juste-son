@@ -227,6 +227,14 @@ Bias corrected by this rule: where the noise is not at least 20 dB below the res
 power and the measured level is **overestimated** (+0.04 dB at 20 dB SNR, +0.4 dB at 10 dB, +3 dB at
 0 dB). Without the restriction, the EQ would mistake this excess for a peak and cut wrongly.
 
+**Display (D51).** The per-frequency SNR of each point (`PointResult.snrByFreqDb`) is kept; its minimum over
+the points used (`BandExplanation.worstMargin`) is saved with the profile, rounded down to 0.1 dB so that a
+margin under 20 dB stays under. Since the kept band is the intersection of the reliable bands (5.3), it is
+exactly the continuous band around 1 kHz where this minimum reaches 20 dB: the Result and Profile screens draw
+the measured sound, the noise placed under it by this margin (`BandChartView`), and name the cause of each limit
+(`BandExplanation.lowCause`, `highCause`): speaker cutoff, noise, or microphone (base band without a
+calibration, or range of the calibration file). This chart never takes part in the calculation.
+
 ### 3.3 Difference between sweeps
 
 The sweeps of a given point should differ only by noise. Their difference is checked **pair by

@@ -117,6 +117,12 @@ data class PointResult(
      * chooses the number of sweeps of the next point. NaN = unknown (no signal, demo, tests).
      */
     val sweepSnrDb: Double = Double.NaN,
+    /**
+     * Added in sprint 7 (D51): margin over the background noise per frequency, on [freqsHz] (SNR smoothed 1/6 octave,
+     * [io.github.mpastilles.justeson.dsp.PointAnalysis.snrByFreqDb]): the reliable band is where it reaches 20 dB.
+     * Shown on the "corrected band" chart, never used by the calculation. null = unknown (no signal, demo, tests).
+     */
+    val snrByFreqDb: DoubleArray? = null,
 )
 
 /** A measured point and its weight (2 for the main seat, for example). */
@@ -185,6 +191,12 @@ data class RoomResult(
      * saved with the correction to check the volume of the verification. NaN = unknown (demo, tests).
      */
     val referenceLevelDb: Double = Double.NaN,
+    /**
+     * Added in sprint 7 (D51): smallest margin over the background noise of the points used, per frequency
+     * ([io.github.mpastilles.justeson.correction.BandExplanation.worstMargin]), for the "corrected band" chart.
+     * null = unknown (demo, tests).
+     */
+    val marginDb: DoubleArray? = null,
 )
 
 /** Multi-point analysis and EQ calculation. Implementation: acoustic engine. */

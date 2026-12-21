@@ -88,6 +88,7 @@ class DeviceActivity : LocalizedActivity() {
 
         col.add(label(R.string.device_profiles, 18f, bold = true), 24)
         col.add(label(R.string.device_profiles_hint, 13f))
+        col.add(GuideActivity.reviewButton(this) { Guide.DEVICE })
         profilesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.add(profilesBox, 8)
 
@@ -106,6 +107,7 @@ class DeviceActivity : LocalizedActivity() {
 
         col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.DEVICE)
     }
 
     override fun onResume() {

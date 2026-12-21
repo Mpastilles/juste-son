@@ -54,6 +54,16 @@ enum class Guide(vararg val pages: GuidePage) {
     DEVICES(GuidePage(R.string.guide_devices_title, R.string.guide_devices_text, Scene.DEVICES)),
     IMPORT(GuidePage(R.string.guide_import_title, R.string.guide_import_text, Scene.IMPORT)),
     SETTINGS(GuidePage(R.string.guide_settings_title, R.string.guide_settings_text, Scene.BACKUP)),
+    DEVICE(GuidePage(R.string.guide_device_title, R.string.guide_device_text, Scene.PROFILES)),
+    PROFILE(
+        GuidePage(R.string.guide_curves_title, R.string.guide_curves_text, Scene.CURVES),
+        GuidePage(R.string.guide_tune_title, R.string.guide_tune_text, Scene.TUNE),
+        GuidePage(R.string.guide_target_title, R.string.guide_target_text, Scene.TARGET),
+        GuidePage(R.string.guide_band_title, R.string.guide_band_text, Scene.BAND),
+        GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS),
+        GuidePage(R.string.guide_verify_title, R.string.guide_verify_text, Scene.VERIFY),
+        GuidePage(R.string.guide_export_title, R.string.guide_export_text, Scene.EXPORT),
+    ),
 }
 
 /**

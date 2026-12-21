@@ -79,6 +79,7 @@ class CorrectionActivity : LocalizedActivity() {
     private lateinit var seek: SeekBar
     private lateinit var holdBtn: Button
     private lateinit var chart: CurveChartView
+    private lateinit var band: io.github.mpastilles.justeson.ui.BandCard
     private lateinit var filtersView: TextView
     private lateinit var editedView: TextView
     private lateinit var verifyBtn: Button
@@ -102,6 +103,7 @@ class CorrectionActivity : LocalizedActivity() {
         val (sv, col) = screen()
         col.add(label(R.string.corr_title, 26f, bold = true))
         infoView = col.add(label(size = 14f)) as TextView
+        col.add(GuideActivity.reviewButton(this) { Guide.PROFILE })
 
         statusView = col.add(label(size = 14f), 8) as TextView
 
@@ -152,6 +154,9 @@ class CorrectionActivity : LocalizedActivity() {
             onBox = { c, box -> legendBoxes[c] = box },
         ), 8)
         col.add(label(R.string.curve_band_note, 13f))
+        // Why the correction stops where it stops (D51).
+        band = io.github.mpastilles.justeson.ui.BandCard(this)
+        col.add(band.view, 16)
 
         col.add(label(R.string.corr_filters_title, 18f, bold = true), 16)
         val filtersCard = card()
@@ -166,6 +171,7 @@ class CorrectionActivity : LocalizedActivity() {
         col.add(button(R.string.corr_export) { if (!busy()) onExport() }, 8)
         col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
         setContentView(sv)
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.PROFILE)
     }
 
     private fun buildTargetCard(col: LinearLayout) {
@@ -258,6 +264,7 @@ class CorrectionActivity : LocalizedActivity() {
 
     private fun drawChart() {
         val c = corr ?: return
+        band.set(c)
         val shown = c.profile.withIntensity(c.intensity).filtersResponseDb(c.freqsHz)
         val predicted = DoubleArray(shown.size) { c.measuredDb[it] + shown[it] }
         chart.setCurves(

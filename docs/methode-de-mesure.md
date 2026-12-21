@@ -230,6 +230,14 @@ Biais corrigé par cette règle : là où le bruit n'est pas au moins 20 dB sous
 à elle en puissance et le niveau mesuré est **surestimé** (+0,04 dB à 20 dB de RSB, +0,4 dB à 10 dB,
 +3 dB à 0 dB). Sans restriction, l'EQ prendrait ce surplus pour une bosse et couperait à tort.
 
+**Affichage (D51).** Le RSB par fréquence de chaque point (`PointResult.snrByFreqDb`) est conservé ; son minimum
+sur les points utilisés (`BandExplanation.worstMargin`) est enregistré avec le profil, arrondi vers le bas à
+0,1 dB pour qu'une marge sous 20 dB le reste. Comme la bande retenue est l'intersection des bandes fiables
+(5.3), elle est exactement la bande continue autour de 1 kHz où ce minimum atteint 20 dB : les écrans Résultat
+et Profil tracent le son mesuré, le bruit placé sous lui par cette marge (`BandChartView`), et nomment la cause
+de chaque limite (`BandExplanation.lowCause`, `highCause`) : coupure de l'enceinte, bruit, ou micro (bande de
+base sans calibration, ou plage du fichier de calibration). Ce tracé n'intervient jamais dans le calcul.
+
 ### 3.3 Écart entre sweeps
 
 Les sweeps d'un même point ne doivent différer que par le bruit. Leur écart est contrôlé **paire par

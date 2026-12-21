@@ -35,6 +35,11 @@ aussi leur page animée, montrée au premier passage et revisible par le bouton 
   résultat attendu. La zone grisée est hors de la bande corrigée.
 - Sans calibration de micro, la correction est limitée à la bande où le micro du téléphone est fiable
   (environ 40 Hz–5 kHz).
+- La carte **Pourquoi corriger de … à … ?** (écrans Résultat et Profil) montre le son mesuré et, sous lui, le
+  bruit de fond enregistré : là où l'écart passe sous 20 dB, souvent dans le grave, la mesure n'est pas assez
+  sûre et l'app n'y corrige rien. Elle dit aussi ce qui fixe chaque limite (bruit, coupure de l'enceinte, micro).
+  **Détails : marge sur le bruit** ouvre la courbe de cet écart avec le seuil de 20 dB. Pour élargir la bande :
+  mesurer au calme, ou un peu plus fort.
 - **Appliquer cette correction** enregistre un nouveau profil pour l'appareil actuel et l'active.
 - Dans l'écran du profil : **Intensité** (100 % = correction entière, 0 % = aucun changement) ; **Maintenir
   pour écouter sans correction** pour comparer avant / après ; **Éditer les filtres** pour modifier fréquence,
