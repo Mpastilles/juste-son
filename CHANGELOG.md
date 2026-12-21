@@ -12,6 +12,12 @@ Première version publique.
 - Mes appareils : un ou plusieurs profils par appareil, bascule automatique à la connexion Bluetooth.
 - Import de mesures d'écouteurs et de casques (cibles Harman d'AutoEq), de profils AutoEq / Equalizer APO,
   de calibrations de micro. Export au format Equalizer APO.
+- Modes Normal (l'essentiel, textes courts) et Expert (filtres, chiffres de chaque point, export, outils) ;
+  introduction illustrée au premier lancement et page animée par écran, revisible par l'icône « ? ».
+- Tuile des réglages rapides (pause de la correction), raccourcis depuis l'icône, « Annuler » après la
+  suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
+- Mesure au micro refusée sur le haut-parleur du téléphone (D56) et sur les casques et écouteurs.
+- Nouvelle charte : afficheur de niveau menthe → violet selon le mode, fond noir en thème sombre, nouveau logo.
 - Thèmes clair et sombre, français et anglais.
 - Version publiée allégée : aucun enregistrement brut conservé, pas d'écrans de test technique.
 - Aucune permission Internet, aucun traceur.
@@ -22,4 +28,5 @@ Première version publique.
 
 First public release: measure a speaker, hi-fi or car with the phone mic, compute a corrective EQ applied
 system-wide, per-device profiles with automatic Bluetooth switching, headphone import (AutoEq/Harman),
-Equalizer APO export, no Internet permission, no trackers.
+Equalizer APO export, Normal and Expert modes, animated help pages, Quick Settings tile and shortcuts,
+"Undo" after deleting, no Internet permission, no trackers.

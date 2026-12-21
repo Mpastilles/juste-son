@@ -3,3 +3,4 @@ First public release.
 • Per-device profiles with automatic Bluetooth switching
 • Import of earbuds and headphones (Harman targets), AutoEq profiles, microphone calibration
 • Verification measurement, Equalizer APO export
+• Normal and Expert modes, animated help pages, Quick Settings tile

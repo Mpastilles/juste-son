@@ -14,7 +14,8 @@ corriger, textes courts) ou **Expert** (toutes les fonctions et les explications
 corriger de … à … ? », liste des filtres, export Equalizer APO, chiffres de chaque point, outils). Le mode ne change
 que l'affichage : la mesure, le calcul et les profils sont les mêmes. Les fonctions marquées *(Expert)* ci-dessous
 ne s'affichent qu'en mode Expert. Une barre de niveau, comme un afficheur de volume, montre le mode : à moitié (vert menthe) en
-Normal, au maximum (violet) en Expert ; les boutons de l'app prennent la couleur du mode. Les couleurs des
+Normal, au maximum (violet) en Expert ; les boutons de l'app prennent la couleur du mode, et glissent avec la
+barre quand on change de mode. Les couleurs des
 courbes ne changent pas : mesure en orange, correction (EQ) en rose framboise, résultat attendu en vert.
 
 ## 2. Mesurer une enceinte

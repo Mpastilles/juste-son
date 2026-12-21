@@ -13,6 +13,8 @@ Le but : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire 
 • Import de mesures d'écouteurs ou de casques (CSV, TXT, REW, FRD) et de profils AutoEq / Equalizer APO (ParametricEQ)
 • Calibration du micro du téléphone (fichier fréquence / dB) pour couvrir 20 Hz–20 kHz
 • Export du profil au format Equalizer APO
+• Modes Normal (l'essentiel) et Expert (filtres, chiffres, outils) ; une page animée explique chaque écran
+• Tuile des réglages rapides pour mettre la correction en pause, raccourcis, « Annuler » après une suppression
 • Thèmes clair et sombre, français et anglais
 
 <b>Respect de la vie privée</b>
@@ -21,6 +23,7 @@ Aucune publicité, aucun traceur, aucune télémétrie, aucune permission Intern
 <b>Limites à connaître</b>
 • La correction est un effet global d'Android (DynamicsProcessing) : certaines applications ou certains téléphones peuvent le contourner ou le refuser.
 • Sans calibration, le micro d'un téléphone n'est fiable que de 40 Hz à 5 kHz environ : la correction est limitée à cette bande.
+• Le haut-parleur du téléphone ne se mesure pas : son micro, dans le même boîtier, n'entend pas ce qui arrive à vos oreilles.
 • Un léger clic peut se produire au changement d'appareil Bluetooth.
 • Android 9 ou plus récent.
 

@@ -75,3 +75,10 @@ Une version signée, testée et prête pour F-Droid (US-18).
 - Défaut connu : clic dans le haut-parleur du téléphone quand un appareil Bluetooth se connecte ou
   se déconnecte.
 - Reporter le sprint 7 dans la V1.1 (fusion dans `sprint-8/studio`).
+
+### Captures refaites (21/12/2026)
+- Six captures par langue (fr-FR, en-US), thème sombre, nouvelle charte : accueil Normal, accueil Expert, carte
+  des points, Mes appareils, profil, courbes (Expert). Prises sur l'émulateur (720 × 1612, densité 320) avec les
+  appareils et profils réels de Mathias copiés depuis l'app de dev, nom « Juste son » (sans « (dev) ») le temps
+  de la capture. L'écran des points a été atteint en levant le blocage du haut-parleur (D56) dans cette APK de
+  capture seulement, jamais commitée ; la sortie y est le haut-parleur de l'émulateur, d'où « aucune correction ».

@@ -26,22 +26,15 @@ A verification measurement shows, with numbers, what the correction actually cha
 [Measurement method (technical document)](docs/measurement-method.md) · [License GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home: current audio output, loaded profile, automatic correction">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_setup.png" width="30%" alt="Measurement setup: room or car, target curve, number of points, placement tips">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_room_points.png" width="30%" alt="Measurement: map of the spots around the listening position, point weight">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home in Normal mode: automatic correction, current output and its profile, correct a speaker or headphones">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_expert.png" width="30%" alt="Home in Expert mode: the level meter goes up to violet, technical tools">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_room_points.png" width="30%" alt="Measurement: map of the spots around the listening position">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_car_points.png" width="30%" alt="Car measurement: spots at the driver and passenger seats">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_devices.png" width="30%" alt="My devices: each device with its profile and correction curve">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_profile.png" width="30%" alt="Correction profile: intensity, before / after listening, target sound">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_devices.png" width="30%" alt="My devices: each device with its profile and correction curve">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_profile.png" width="30%" alt="Correction profile: intensity, before / after listening, target sound">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_curves.png" width="30%" alt="Measured, target, correction and expected result curves, corrected band">
 </p>
-<p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_curves.png" width="30%" alt="Measured, target, correction and expected result curves, corrected band, filters">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_import.png" width="30%" alt="Import: headphone or earbud measurement, Equalizer APO or AutoEq profile, microphone calibration">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9_settings.png" width="30%" alt="Settings: language, microphone calibration, profile backup">
-</p>
-
-<p align="center"><sub>Screenshots of the French interface; the app is fully available in English.</sub></p>
 
 ## Why
 
@@ -63,6 +56,10 @@ everything on the phone, for any speaker.
   before, expected and obtained.
 - **Headphones and earbuds**: import of AutoEq measurements (Harman targets) or of a ParametricEQ profile.
 - **Exports**: Equalizer APO for a computer, profile backup and restore.
+- **Two modes**: *Normal* (the essentials, short texts) and *Expert* (filters, figures for each point, export,
+  tools). An animated page explains each screen the first time.
+- **Day to day**: a Quick Settings tile to pause the correction, shortcuts from the app icon, "Undo" after a
+  deletion.
 - **French and English**, light and dark theme.
 
 ## A correction you can check
@@ -125,7 +122,7 @@ SHA-256 fingerprint of the signing certificate, to check that the APK comes from
 
 ## Quick start
 
-1. Connect the speaker, open the app, tap **New measurement**.
+1. Connect the speaker, open the app, tap **Speaker, hi-fi or car**.
 2. Put the phone on a stable stand at the listening position, follow the suggested spots, stay quiet and
    keep the same volume.
 3. Look at the result, then **Apply this correction**.
@@ -141,6 +138,8 @@ SHA-256 fingerprint of the signing certificate, to check that the APK comes from
 - A slight click may occur when switching Bluetooth devices.
 - Headphones and earbuds cannot be measured with the phone's microphone: import a measurement made on a
   coupler instead.
+- The phone's own loudspeaker cannot be measured: the microphone sits right next to it, so the measurement
+  would not be reliable.
 
 ## Build
 

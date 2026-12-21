@@ -40,6 +40,8 @@ L'empreinte du fichier lui-même change à chaque version : elle est donnée ave
    visé ».
 7. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : « Casque ou écouteurs ».
 8. Fermez l'app, relancez de la musique : la correction doit rester active.
+9. **Raccourcis** : appui long sur l'icône de l'app ; tuile « Juste son » dans les
+   réglages rapides (pause et reprise). Supprimez un profil puis touchez « Annuler » : revient-il ?
 
 ## Questions fréquentes
 

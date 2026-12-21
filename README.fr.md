@@ -26,19 +26,14 @@ connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la co
 [Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Accueil : sortie audio actuelle, profil chargé, correction automatique">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_mesure.png" width="30%" alt="Préparer la mesure : pièce ou voiture, courbe cible, nombre de points, conseils de placement">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="30%" alt="Mesure : plan des emplacements autour de la place d’écoute, poids du point">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Accueil en mode Normal : correction automatique, sortie actuelle et son profil, corriger une enceinte ou un casque">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_expert.png" width="30%" alt="Accueil en mode Expert : l’afficheur de niveau monte jusqu’au violet, outils techniques">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="30%" alt="Mesure : plan des emplacements autour de la place d’écoute">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_voiture.png" width="30%" alt="Mesure en voiture : emplacements au conducteur et au passager">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_appareils.png" width="30%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_profil.png" width="30%" alt="Profil de correction : intensité, écoute avant / après, son visé">
-</p>
-<p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/7_courbes.png" width="30%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée, filtres">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/8_import.png" width="30%" alt="Import : mesure de casque ou d’écouteurs, profil Equalizer APO ou AutoEq, calibration du micro">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/9_reglages.png" width="30%" alt="Réglages : langue, calibration du micro, sauvegarde des profils">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/4_appareils.png" width="30%" alt="Mes appareils : chaque appareil avec son profil et sa courbe de correction">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/5_profil.png" width="30%" alt="Profil de correction : intensité, écoute avant / après, son visé">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/6_courbes.png" width="30%" alt="Courbes mesurée, cible, correction et résultat attendu, bande corrigée">
 </p>
 
 ## Pourquoi
@@ -62,6 +57,10 @@ n'importe quelle enceinte.
   obtenu.
 - **Casques et écouteurs** : import des mesures AutoEq (cibles Harman) ou d'un profil ParametricEQ.
 - **Exports** : Equalizer APO pour un ordinateur, sauvegarde et restauration des profils.
+- **Deux modes** : *Normal* (l'essentiel, textes courts) et *Expert* (filtres, chiffres de chaque point, export,
+  outils). Une page animée explique chaque écran au premier passage.
+- **Au quotidien** : tuile des réglages rapides pour mettre la correction en pause, raccourcis depuis l'icône,
+  « Annuler » après une suppression.
 - **Français et anglais**, thème clair et sombre.
 
 ## Une correction qu'on peut vérifier
@@ -124,7 +123,7 @@ Empreinte SHA-256 du certificat de signature, pour vérifier que l'APK vient bie
 
 ## Utilisation rapide
 
-1. Connectez l'enceinte, ouvrez l'app, touchez **Nouvelle mesure**.
+1. Connectez l'enceinte, ouvrez l'app, touchez **Enceinte, chaîne ou voiture**.
 2. Posez le téléphone sur un support stable à la place d'écoute, suivez les emplacements proposés, restez
    silencieux et gardez le même volume.
 3. Consultez le résultat, puis **Appliquer cette correction**.
@@ -142,6 +141,7 @@ Guide complet : [notice](docs/notice.md). Testeurs : [docs/testeurs.md](docs/tes
 - Un léger clic est possible au changement d'appareil Bluetooth.
 - La mesure de casques et d'écouteurs au micro du téléphone n'est pas possible : on importe une mesure faite
   sur coupleur.
+- Le haut-parleur du téléphone ne se mesure pas : le micro est collé à lui, la mesure ne serait pas fiable.
 
 ## Construire
 

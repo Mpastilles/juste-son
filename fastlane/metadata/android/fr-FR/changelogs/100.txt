@@ -3,3 +3,4 @@ Première version publique.
 • Profils par appareil avec bascule automatique Bluetooth
 • Import d'écouteurs et casques (cibles Harman), profils AutoEq, calibration de micro
 • Mesure de vérification, export Equalizer APO
+• Modes Normal et Expert, pages animées d'aide, tuile des réglages rapides
