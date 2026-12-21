@@ -46,6 +46,8 @@ object CorrectionCodec {
         // 0.1 dB is plenty for a chart and keeps the file small; rounded down so that a margin under 20 dB stays under.
         c.pointWeights?.takeIf { it.isNotEmpty() }?.let { line("pointWeights", io.github.mpastilles.justeson.flow.PointWeights.encode(it)) }
         c.marginDb?.let { m -> line("noiseMargin", m.joinToString(",") { String.format(java.util.Locale.ROOT, "%.1f", Math.floor(it * 10) / 10) }) }
+        // One line per point (D53): "NAME;v,v,…", same rounding.
+        c.pointMarginsDb?.forEach { (k, m) -> line("pointMargin", k + ";" + m.joinToString(",") { String.format(java.util.Locale.ROOT, "%.1f", Math.floor(it * 10) / 10) }) }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
@@ -68,6 +70,7 @@ object CorrectionCodec {
         val single = HashMap<String, String>()
         val filters = ArrayList<String>()
         val origFilters = ArrayList<String>()
+        val pointMargins = ArrayList<String>()
         for (l in lines.drop(1)) {
             val i = l.indexOf('=')
             if (i <= 0) return null
@@ -76,6 +79,7 @@ object CorrectionCodec {
             when (k) {
                 "filter" -> filters.add(v)
                 "origFilter" -> origFilters.add(v)
+                "pointMargin" -> pointMargins.add(v)
                 else -> single[k] = v
             }
         }
@@ -138,6 +142,13 @@ object CorrectionCodec {
             marginDb = optArr("noiseMargin"),
             // Weights of the points (D52): optional; absent or unreadable → default weights.
             pointWeights = single["pointWeights"]?.let { io.github.mpastilles.justeson.flow.PointWeights.decode(it) },
+            // Margins of the points (D53): optional; an unreadable line is left out.
+            pointMarginsDb = pointMargins.mapNotNull { s ->
+                val i = s.indexOf(';')
+                if (i <= 0) return@mapNotNull null
+                val v = runCatching { s.substring(i + 1).split(',').map { it.toDouble() }.toDoubleArray() }.getOrNull()
+                v?.takeIf { a -> a.size == freqs.size && a.all { it.isFinite() } }?.let { s.substring(0, i) to it }
+            }.toMap().takeIf { it.isNotEmpty() },
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

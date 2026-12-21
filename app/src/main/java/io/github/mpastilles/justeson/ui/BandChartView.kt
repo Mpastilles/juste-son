@@ -42,6 +42,9 @@ class BandChartView(context: Context) : View(context) {
     private var freqs = DoubleArray(0)
     private var sound = DoubleArray(0)
     private var margin = DoubleArray(0)
+
+    /** Margin of each point (D53), drawn thin under the smallest margin in [Mode.MARGIN]. */
+    var pointMargins: List<DoubleArray> = emptyList()
     private var low = 20.0
     private var high = 20_000.0
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -104,6 +107,8 @@ class BandChartView(context: Context) : View(context) {
             p.pathEffect = DashPathEffect(floatArrayOf(6 * d, 4 * d), 0f)
             c.drawLine(s.left, s.yOf(threshold), s.right, s.yOf(threshold), p)
             p.pathEffect = null
+            val thin = context.col(R.color.js_text2).let { (it and 0x00FFFFFF) or 0x66000000 }
+            for (m in pointMargins) if (m.size == freqs.size) line(c, s, m, thin, 1.2f)
             line(c, s, margin, context.col(R.color.js_accent), 2.5f)
         }
         c.restore()
@@ -196,6 +201,7 @@ class BandCard(private val activity: Activity) {
     private val details: Button = activity.button(R.string.band_details) { openDetails() }.also { it.asTextButton() }
     private var freqs = DoubleArray(0)
     private var margin: DoubleArray? = null
+    private var points: Map<String, DoubleArray>? = null
     private var low = 0.0
     private var high = 0.0
 
@@ -219,18 +225,21 @@ class BandCard(private val activity: Activity) {
     fun set(r: RoomResult?) {
         if (r == null) { view.visibility = View.GONE; return }
         show(r.freqsHz, r.averageDb, r.marginDb, r.correctionLowHz, r.correctionHighHz,
-            r.reliableLowHz.takeIf { it.isFinite() }, r.reliableHighHz.takeIf { it.isFinite() }, r.micCalibrated, oldProfile = false)
+            r.reliableLowHz.takeIf { it.isFinite() }, r.reliableHighHz.takeIf { it.isFinite() }, r.micCalibrated, oldProfile = false,
+            pointMargins = r.pointMarginsDb)
     }
 
     fun set(c: Correction?) {
         if (c == null || c.mode == MeasureMode.IMPORT) { view.visibility = View.GONE; return }
         show(c.freqsHz, c.measuredDb, c.marginDb, c.correctionLowHz, c.correctionHighHz,
-            c.reliableLowHz, c.reliableHighHz, BandExplanation.calibrated(c), oldProfile = c.marginDb == null)
+            c.reliableLowHz, c.reliableHighHz, BandExplanation.calibrated(c), oldProfile = c.marginDb == null,
+            pointMargins = c.pointMarginsDb)
     }
 
     private fun show(
         freqsHz: DoubleArray, soundDb: DoubleArray, marginDb: DoubleArray?, lowHz: Double, highHz: Double,
         reliableLowHz: Double?, reliableHighHz: Double?, calibrated: Boolean, oldProfile: Boolean,
+        pointMargins: Map<String, DoubleArray>?,
     ) {
         view.visibility = View.VISIBLE
         freqs = freqsHz; low = lowHz; high = highHz
@@ -255,9 +264,33 @@ class BandCard(private val activity: Activity) {
             HighCause.NOISE -> R.string.band_high_noise
             HighCause.MICROPHONE -> if (calibrated) R.string.band_high_mic_cal else R.string.band_high_mic
         }, hi))
+        // Which point sets a noise limit, and where the limit would be without it (D53).
+        points = pointMargins?.takeIf { m != null }
+        val base = BandExplanation.baseBand(calibrated)
+        if (lowCause == LowCause.NOISE) BandExplanation.lowLimiter(freqsHz, points, lowHz, base.first)?.let {
+            sb.append("\n\n").append(limiterText(it, low = true))
+        }
+        if (highCause == HighCause.NOISE) BandExplanation.highLimiter(freqsHz, points, highHz, base.second)?.let {
+            sb.append("\n\n").append(limiterText(it, low = false))
+        }
         if (lowCause == LowCause.NOISE || highCause == HighCause.NOISE) sb.append("\n\n").append(a.getString(R.string.band_noise_tip))
         if (oldProfile) sb.append("\n\n").append(a.getString(R.string.band_no_chart))
         text.text = sb.toString()
+    }
+
+    private fun pointName(key: String): String = runCatching {
+        activity.getString(io.github.mpastilles.justeson.flow.PositionId.valueOf(key).labelRes())
+    }.getOrDefault(key)
+
+    private fun limiterText(l: BandExplanation.Limiter, low: Boolean): String {
+        val a = activity
+        val name = pointName(l.name)
+        val without = l.withoutHz
+        return when {
+            !l.alone -> a.getString(R.string.band_limiter_many, name)
+            without == null -> a.getString(if (low) R.string.band_limiter_free_low else R.string.band_limiter_free_high, name)
+            else -> a.getString(if (low) R.string.band_limiter_gain_low else R.string.band_limiter_gain_high, name, BandChartView.hz(a, without))
+        }
     }
 
     private fun openDetails() {
@@ -267,7 +300,12 @@ class BandCard(private val activity: Activity) {
             orientation = LinearLayout.VERTICAL
             setPadding(a.dp(20), a.dp(8), a.dp(20), a.dp(8))
         }
-        col.addView(BandChartView(a).also { it.mode = BandChartView.Mode.MARGIN; it.set(freqs, DoubleArray(freqs.size), m, low, high) })
+        col.addView(BandChartView(a).also {
+            it.mode = BandChartView.Mode.MARGIN
+            it.pointMargins = points?.values?.toList().orEmpty()
+            it.set(freqs, DoubleArray(freqs.size), m, low, high)
+        })
+        if (points != null) col.addView(a.label(R.string.band_details_points, 13f).apply { setPadding(0, a.dp(6), 0, 0) })
         col.addView(a.label(R.string.band_details_text, 14f).apply { setPadding(0, a.dp(12), 0, 0) })
         AlertDialog.Builder(a)
             .setTitle(R.string.band_details_title)

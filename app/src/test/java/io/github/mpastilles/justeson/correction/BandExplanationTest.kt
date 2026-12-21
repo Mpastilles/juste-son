@@ -96,4 +96,48 @@ class BandExplanationTest {
         val old = nn(CorrectionCodec.decode(CorrectionCodec.encode(c.copy(marginDb = null))))
         assertNull(old.marginDb)
     }
+
+    @Test fun `le point qui limite le grave, et la limite sans lui`() {
+        val lo = at(99.0)
+        val points = mapOf("BACK" to margin(lowHz = lo), "CENTER" to margin(lowHz = 70.0), "LEFT" to margin(lowHz = 60.0))
+        val l = nn(BandExplanation.lowLimiter(grid, points, lo, 40.0))
+        assertEquals("BACK", l.name)
+        assertTrue(l.alone)
+        assertEquals(at(70.0), l.withoutHz!!, 0.0)
+    }
+
+    @Test fun `sans le point bruite, le bruit ne limiterait plus le grave`() {
+        val lo = at(99.0)
+        val l = nn(BandExplanation.lowLimiter(grid, mapOf("BACK" to margin(lowHz = lo), "CENTER" to margin()), lo, 40.0))
+        assertNull(l.withoutHz)
+    }
+
+    @Test fun `plusieurs points aussi bruites, ou un seul point, ou pas de bruit`() {
+        val lo = at(99.0)
+        val l = nn(BandExplanation.lowLimiter(grid, mapOf("BACK" to margin(lowHz = lo), "LEFT" to margin(lowHz = lo)), lo, 40.0))
+        assertTrue(!l.alone)
+        assertNull(BandExplanation.lowLimiter(grid, mapOf("BACK" to margin(lowHz = lo)), lo, 40.0))
+        assertNull(BandExplanation.lowLimiter(grid, mapOf("BACK" to margin(), "LEFT" to margin()), lo, 40.0))
+    }
+
+    @Test fun `le point qui limite l'aigu`() {
+        val hi = grid.last { it <= 8_000.0 }
+        val l = nn(BandExplanation.highLimiter(grid, mapOf("BACK" to margin(highHz = hi), "CENTER" to margin(highHz = 12_000.0)), hi, 20_000.0))
+        assertEquals("BACK", l.name)
+        assertEquals(grid.last { it <= 12_000.0 }, l.withoutHz!!, 0.0)
+    }
+
+    @Test fun `les marges des points font l'aller-retour du profil`() {
+        val freqs = doubleArrayOf(20.0, 100.0, 1000.0, 20_000.0)
+        val c = Correction(
+            profile = EqProfile(0.0, emptyList()), target = TargetKind.ROOM, mode = MeasureMode.ROOM,
+            freqsHz = freqs, measuredDb = DoubleArray(4), targetDb = DoubleArray(4),
+            correctionLowHz = 100.0, correctionHighHz = 5_000.0, rmsErrorBeforeDb = 1.0, outputName = null, createdAtMs = 0L,
+            pointMarginsDb = mapOf("CENTER" to doubleArrayOf(5.0, 19.96, 42.0, 1.0), "BACK" to doubleArrayOf(1.0, 2.0, 3.0, 4.0)),
+        )
+        val back = nn(nn(CorrectionCodec.decode(CorrectionCodec.encode(c))).pointMarginsDb)
+        assertArrayEquals(doubleArrayOf(5.0, 19.9, 42.0, 1.0), back.getValue("CENTER"), 1e-9)
+        assertArrayEquals(doubleArrayOf(1.0, 2.0, 3.0, 4.0), back.getValue("BACK"), 1e-9)
+        assertNull(nn(CorrectionCodec.decode(CorrectionCodec.encode(c.copy(pointMarginsDb = null)))).pointMarginsDb)
+    }
 }

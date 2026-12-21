@@ -450,3 +450,18 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   des poids modifiés.
 - Code : `flow/PointWeights.kt`, `ExpertSettings.kt`, `MeasureSession.restoreWeights`, `PointsActivity`,
   `SettingsActivity`, `CorrectionCodec` ; test `PointWeightsTest`.
+
+### D53. Nommer le point qui limite la bande — Décidé par Mathias (21/12/2026)
+- Question de Mathias : la courbe de bruit est-elle une moyenne du bruit ou celle des points retenus, et
+  quelle méthode est la meilleure ?
+- Réponse : c'est, à chaque fréquence, la marge la plus faible des points retenus (valides, poids > 0), la règle
+  même de la bande fiable (intersection des bandes des points). Une marge de la moyenne serait un peu plus large
+  mais moins sûre : le bruit ajoute de l'énergie à chaque point (biais que la moyenne ne retire pas), gonfle
+  l'écart-type entre points (règle des 6 dB) et un bruit passager peut ne toucher qu'un point. **On garde la
+  marge la plus faible** (D30, D42).
+- **Ajout accepté par Mathias** : la marge de chaque point est enregistrée (champ facultatif `pointMargin`, une
+  ligne par point, arrondie vers le bas à 0,1 dB) ; « Détails » la trace en traits fins ; la carte nomme le point
+  qui fixe la limite par son bruit et dit où le bruit des autres points la mettrait sans lui, ou qu'il ne la
+  limiterait plus, ou que plusieurs points sont aussi bruités. La règle de calcul ne change pas.
+- Code : `BandExplanation.lowLimiter`, `highLimiter`, `pointMargins` ; `RoomResult.pointMarginsDb`,
+  `Correction.pointMarginsDb`, `CorrectionCodec`, `BandCard` ; `ui/PositionLabels.kt` ; test `BandExplanationTest`.

@@ -88,4 +88,41 @@ object BandExplanation {
     /** Microphone calibrated or not; old files without the information: deduced from the band (20 Hz–20 kHz base). */
     fun calibrated(c: Correction): Boolean =
         c.micCalibrated ?: (c.correctionLowHz < 39.0 || c.correctionHighHz > 5_100.0)
+
+    /**
+     * Point that sets a limit of the band through its noise ([name]), and where the noise alone would put that limit
+     * without it ([withoutHz]): null if it would no longer limit the band within the base band; equal to the current
+     * limit if other points are just as noisy there ([alone] false).
+     */
+    class Limiter(val name: String, val withoutHz: Double?, val alone: Boolean)
+
+    /** Point limiting the low end of the band at [lowHz] (the margin just below it is under the threshold). */
+    fun lowLimiter(freqsHz: DoubleArray, points: Map<String, DoubleArray>?, lowHz: Double, baseLowHz: Double): Limiter? =
+        limiter(freqsHz, points, freqsHz.indexOfLast { it < lowHz / 1.001 }, -1) { f -> f <= baseLowHz * 1.01 }
+
+    /** Point limiting the high end of the band at [highHz]. */
+    fun highLimiter(freqsHz: DoubleArray, points: Map<String, DoubleArray>?, highHz: Double, baseHighHz: Double): Limiter? =
+        limiter(freqsHz, points, freqsHz.indexOfFirst { it > highHz * 1.001 }, 1) { f -> f >= baseHighHz / 1.01 }
+
+    private fun limiter(
+        freqs: DoubleArray, points: Map<String, DoubleArray>?, outside: Int, step: Int, pastBase: (Double) -> Boolean,
+    ): Limiter? {
+        val known = points?.filterValues { it.size == freqs.size } ?: return null
+        if (outside < 0 || known.size < 2) return null
+        val noisy = known.filterValues { it[outside] < MIN_MARGIN_DB }
+        val worst = noisy.minByOrNull { it.value[outside] } ?: return null
+        val others = known.filterKeys { it != worst.key }.values.toList()
+        // Band of the other points: continuous from 1 kHz outwards where all of them reach the threshold.
+        val centre = freqs.indices.minByOrNull { kotlin.math.abs(kotlin.math.ln(freqs[it] / 1_000.0)) } ?: return null
+        fun ok(i: Int) = others.all { it[i] >= MIN_MARGIN_DB }
+        if (!ok(centre)) return null
+        var i = centre
+        while (i + step in freqs.indices && ok(i + step)) i += step
+        val edge = freqs[i]
+        return Limiter(worst.key, if (pastBase(edge) || i + step !in freqs.indices) null else edge, alone = noisy.size == 1)
+    }
+
+    /** Margins of the points, bounded like [worstMargin]; points without a margin of [size] values are left out. */
+    fun pointMargins(curves: Map<String, DoubleArray?>, size: Int): Map<String, DoubleArray>? =
+        curves.mapNotNull { (k, v) -> worstMargin(listOf(v), size)?.let { k to it } }.toMap().takeIf { it.isNotEmpty() }
 }

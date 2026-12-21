@@ -76,6 +76,11 @@ data class Correction(
      * import, demo: default weights.
      */
     val pointWeights: Map<String, Double>? = null,
+    /**
+     * Added in sprint 7 (D53): margin of each point over the noise, by position name, on [freqsHz]: shows which point
+     * limits the band. null = old file, import, demo.
+     */
+    val pointMarginsDb: Map<String, DoubleArray>? = null,
 )
 
 /** Saving of the correction (private file of the app). Implementation: interface. */

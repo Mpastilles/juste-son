@@ -39,6 +39,7 @@ import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.nightBits
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
@@ -143,23 +144,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         refresh()
     }
 
-    private fun labelRes(id: PositionId): Int = when (id) {
-        PositionId.CENTER -> R.string.pos_center
-        PositionId.LEFT -> R.string.pos_left
-        PositionId.RIGHT -> R.string.pos_right
-        PositionId.FRONT -> R.string.pos_front
-        PositionId.BACK -> R.string.pos_back
-        PositionId.HIGH -> R.string.pos_high
-        PositionId.LOW -> R.string.pos_low
-        PositionId.HIGH_LEFT -> R.string.pos_high_left
-        PositionId.LOW_RIGHT -> R.string.pos_low_right
-        PositionId.DRIVER_CENTER -> R.string.pos_driver_center
-        PositionId.DRIVER_LEFT -> R.string.pos_driver_left
-        PositionId.DRIVER_RIGHT -> R.string.pos_driver_right
-        PositionId.PASSENGER_CENTER -> R.string.pos_passenger_center
-        PositionId.PASSENGER_LEFT -> R.string.pos_passenger_left
-        PositionId.PASSENGER_RIGHT -> R.string.pos_passenger_right
-    }
+    private fun labelRes(id: PositionId): Int = id.labelRes()
 
     private fun select(i: Int) {
         current = i

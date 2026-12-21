@@ -197,6 +197,8 @@ data class RoomResult(
      * null = unknown (demo, tests).
      */
     val marginDb: DoubleArray? = null,
+    /** Added in sprint 7 (D53): margin of each point used, by position name, bounded like [marginDb]; null = unknown. */
+    val pointMarginsDb: Map<String, DoubleArray>? = null,
 )
 
 /** Multi-point analysis and EQ calculation. Implementation: acoustic engine. */

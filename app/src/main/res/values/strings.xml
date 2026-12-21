@@ -594,4 +594,10 @@
     <string name="set_expert_weights">Change the weight of the points</string>
     <string name="set_expert_weights_hint">By default, the main seat counts double and the other points single: two measurements of the same place are computed the same way. When on, this option shows a weight choice (0.5, 1 or 2) for each point. The chosen weights are saved with the profile and taken back by its verification measurement.</string>
     <string name="corr_weights_custom">Measured with changed point weights (expert option); the verification measurement takes them back.</string>
+    <string name="band_limiter_gain_low">The point “%1$s” limits the bass: without it, the noise would only cut at %2$s. Next time, measure this point in a quiet moment.</string>
+    <string name="band_limiter_gain_high">The point “%1$s” limits the treble: without it, the noise would only cut at %2$s. Next time, measure this point in a quiet moment.</string>
+    <string name="band_limiter_free_low">The point “%1$s” limits the bass: without it, the noise would no longer limit the band. Next time, measure this point in a quiet moment.</string>
+    <string name="band_limiter_free_high">The point “%1$s” limits the treble: without it, the noise would no longer limit the band. Next time, measure this point in a quiet moment.</string>
+    <string name="band_limiter_many">Several points are too noisy at this limit, including “%1$s”: next time, measure them in a quiet moment.</string>
+    <string name="band_details_points">Thin lines: the margin of each measuring point. The thick curve follows, at each frequency, the noisiest point.</string>
 </resources>

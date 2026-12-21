@@ -234,6 +234,11 @@ exactly the continuous band around 1 kHz where this minimum reaches 20 dB: the R
 the measured sound, the noise placed under it by this margin (`BandChartView`), and name the cause of each limit
 (`BandExplanation.lowCause`, `highCause`): speaker cutoff, noise, or microphone (base band without a
 calibration, or range of the calibration file). This chart never takes part in the calculation.
+The margin of each point is saved too (D53, `Correction.pointMarginsDb`): the "Details" window draws it as thin
+lines, and the card names the point that sets a limit through its noise, with the limit the noise of the other
+points would give without it (`BandExplanation.lowLimiter`, `highLimiter`). The rule stays the smallest margin:
+noise adds energy at each point (a bias the average does not remove), inflates the spread between points and
+may affect only one point (passing noise).
 
 ### 3.3 Difference between sweeps
 

@@ -43,6 +43,12 @@ object DemoData {
         val lo = 99.0
         val hi = 5000.0
         val avg = DoubleArray(f.size) { measured(f[it]) }
+        // Fictitious margins of three points: the back one is the noisiest in the bass.
+        val points = mapOf(
+            "CENTER" to DoubleArray(f.size) { margin(f[it] * 1.6) + 3.0 },
+            "LEFT" to DoubleArray(f.size) { margin(f[it] * 1.4) + 2.0 },
+            "BACK" to DoubleArray(f.size) { margin(f[it]) },
+        )
         val std = DoubleArray(f.size) { 1.0 + 3.0 * exp(-ln(f[it] / 60.0).let { x -> x * x } / 2.0) + 0.5 * abs(sin(f[it] / 300.0)) }
         val tgt = DoubleArray(f.size) { target(kind, f[it]) }
         // Target aligned on the average around 1 kHz
@@ -66,7 +72,8 @@ object DemoData {
             speakerLowCutoffHz = 62.0, rmsErrorBeforeDb = rms(avg), rmsErrorAfterDb = rms(pred),
             equalizerApoText = apo(pre, filters),
             reliableLowHz = lo, reliableHighHz = hi, reliableBandRestricted = true,
-            marginDb = DoubleArray(f.size) { margin(f[it]) },
+            marginDb = io.github.mpastilles.justeson.correction.BandExplanation.worstMargin(points.values.toList(), f.size),
+            pointMarginsDb = points,
         )
     }
 

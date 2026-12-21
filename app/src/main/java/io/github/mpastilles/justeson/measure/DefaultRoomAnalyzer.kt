@@ -73,6 +73,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             maxLevelDeviationDb = levels.maxDeviationDb,
             referenceLevelDb = levels.referenceDb,
             marginDb = io.github.mpastilles.justeson.correction.BandExplanation.worstMargin(usable.map { it.result.snrByFreqDb }, r.freqs.size),
+            pointMarginsDb = io.github.mpastilles.justeson.correction.BandExplanation.pointMargins(usable.associate { it.label to it.result.snrByFreqDb }, r.freqs.size),
         )
     }
 
