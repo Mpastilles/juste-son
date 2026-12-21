@@ -5,6 +5,9 @@ Juste son joue un son de test (un « sweep » de 20 Hz à 20 kHz) sur votre ence
 du téléphone, en déduit la réponse de l'enceinte dans votre pièce, puis calcule un égaliseur qui la rapproche
 d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 
+Au premier lancement, une courte introduction illustrée (5 pages) présente ce principe ; on peut la passer, et
+la revoir dans **Réglages › Revoir l'introduction**.
+
 ## 2. Mesurer une enceinte
 1. Connectez l'enceinte au téléphone (Bluetooth) et envoyez-lui le son. Réglez son volume à un niveau moyen.
 2. Touchez **Nouvelle mesure**. Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,

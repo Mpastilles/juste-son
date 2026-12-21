@@ -374,3 +374,17 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   casque ; questions posées au testeur.
 - À vérifier sur un Pixel par le testeur. Code : `eq/EqEngine.kt` (`GlobalEffectPolicy`, `removeGlobal`) ;
   test `GlobalEffectPolicyTest` ; méthode §6.5.
+
+### D49. Introduction illustrée au premier lancement — Décidé par Mathias (21/12/2026)
+- Demande de Mathias : une petite introduction au démarrage qui présente l'app, avec des illustrations pour
+  comprendre comment elle marche.
+- **Choix de Mathias** : schémas **animés**. Proposés par l'agent et retenus par défaut, faute de réponse,
+  à confirmer : 5 pages (l'app ; mesurer ; corriger seulement dans la bande fiable ; un profil par appareil,
+  casques par import ; privé et honnête) ; montrée une fois au premier lancement, y compris aux utilisateurs
+  qui mettent à jour, avec « Passer », et revisible dans Réglages (« Revoir l'introduction »).
+- Illustrations dessinées en code (aucune image, aucune bibliothèque), aux couleurs du thème clair ou sombre
+  (D31). Les courbes sont illustratives, pas une mesure ; la page « Corriger » montre quand même la règle
+  réelle (D42, D46) : la courbe n'est aplatie que dans la bande fiable. Les animations s'arrêtent (image fixe)
+  quand « Supprimer les animations » est activé dans le système.
+- Options écartées : 3 pages ou une seule ; schémas fixes ; intro réservée aux nouveaux utilisateurs.
+- Code : `IntroActivity.kt`, `ui/IntroIllustrationView.kt`, `ui/IntroMotion.kt` ; test `IntroMotionTest`.

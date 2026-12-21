@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.mpastilles.justeson.ui
+
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Motion of the intro illustrations (pure, testable). Everything is a function of a phase in [0, 1)
+ * over a loop, so that a frozen frame (animations disabled in the system) is just a chosen phase.
+ *
+ * The curves are ILLUSTRATIVE (shape of a typical room, not a measurement): x in [0, 1] stands for
+ * 20 Hz → 20 kHz on a log scale.
+ */
+object IntroMotion {
+    /** Reliable band of the illustration (x): the correction only acts inside it (D42, D46). */
+    const val BAND_LO = 0.12
+    const val BAND_HI = 0.82
+    /** Width (x) of the taper at the band edges, so that the corrected curve has no step. */
+    private const val EDGE = 0.04
+
+    /** Position in a loop of [periodMs], in [0, 1). */
+    fun phase(tMs: Long, periodMs: Long): Float {
+        require(periodMs > 0)
+        return (((tMs % periodMs) + periodMs) % periodMs).toFloat() / periodMs
+    }
+
+    /** Smooth 0 → 1 (smoothstep), [x] clamped to [0, 1]. */
+    fun smooth(x: Float): Float {
+        val t = x.coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
+
+    /**
+     * Expanding waves: for wave i of [count], its radius as a fraction of the travel ([0, 1)) and its
+     * opacity (1 at the source, 0 at the end of the travel).
+     */
+    fun ripples(phase: Float, count: Int): List<Pair<Float, Float>> = (0 until count).map { i ->
+        val r = (phase + i.toFloat() / count) % 1f
+        r to (1f - r)
+    }
+
+    /** Measurement points shown at [phase]: one more per step, all of them during the last step. */
+    fun visiblePoints(phase: Float, n: Int): Int = min(n, 1 + (phase * (n + 1)).toInt())
+
+    /** Device highlighted at [phase] among [n], in turn. */
+    fun activeIndex(phase: Float, n: Int): Int = min(n - 1, (phase * n).toInt())
+
+    /**
+     * Progress of the correction over a loop: measured curve alone (0) for the first 20 %, smooth rise
+     * to the corrected curve (1) by 50 %, held until 85 %, back to 0 at the end of the loop.
+     */
+    fun correctionProgress(phase: Float): Float = when {
+        phase < 0.2f -> 0f
+        phase < 0.5f -> smooth((phase - 0.2f) / 0.3f)
+        phase < 0.85f -> 1f
+        else -> 1f - smooth((phase - 0.85f) / 0.15f)
+    }
+
+    private fun bump(x: Double, centre: Double, width: Double): Double {
+        val u = (x - centre) / width
+        return exp(-u * u)
+    }
+
+    /** Illustrative room response (dB): low cutoff, a room-mode peak, a dip, gentle top roll-off. */
+    fun roomDb(x: Double): Double =
+        7.0 * bump(x, 0.17, 0.05) - 6.0 * bump(x, 0.30, 0.04) + 3.0 * bump(x, 0.55, 0.06) -
+            2.5 * bump(x, 0.70, 0.05) - 10.0 * max(0.0, x - 0.85) / 0.15 - 9.0 * max(0.0, 0.08 - x) / 0.08
+
+    /** Weight of the correction at [x]: 1 inside the reliable band, 0 outside, smooth at the edges. */
+    fun bandWeight(x: Double): Double = when {
+        x <= BAND_LO - EDGE || x >= BAND_HI + EDGE -> 0.0
+        x < BAND_LO + EDGE -> smooth(((x - (BAND_LO - EDGE)) / (2 * EDGE)).toFloat()).toDouble()
+        x > BAND_HI - EDGE -> smooth((((BAND_HI + EDGE) - x) / (2 * EDGE)).toFloat()).toDouble()
+        else -> 1.0
+    }
+
+    /** Corrected curve at [progress] (0 = measured, 1 = corrected): flat in the band, untouched outside. */
+    fun correctedDb(x: Double, progress: Float): Double = roomDb(x) * (1.0 - progress * bandWeight(x))
+}

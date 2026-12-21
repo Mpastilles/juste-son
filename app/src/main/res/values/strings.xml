@@ -480,4 +480,28 @@
     <string name="out_phone_speaker">Phone speaker</string>
     <string name="out_type">Output of type %1$d</string>
     <string name="out_unknown">Unknown output</string>
+    <!-- Intro (D49) -->
+    <string name="intro_title_0">Welcome to Juste son</string>
+    <string name="intro_text_0">Juste son measures your speaker, hi-fi or car with the phone’s microphone, then computes an equaliser that makes the sound more faithful. The correction applies to all the phone’s sound.</string>
+    <string name="intro_title_1">1. Measure</string>
+    <string name="intro_text_1">Put the phone on a steady stand at your listening position. The app plays frequency sweeps and guides you from point to point (5 to 9 in a room, 6 in a car): averaging the points gives a reliable measurement. A countdown gives you time to step away.</string>
+    <string name="intro_title_2">2. Correct</string>
+    <string name="intro_text_2">The app compares the measurement with a target curve and computes the equaliser. It only corrects where the measurement is reliable and leaves the rest as it is. You set the intensity and compare before and after.</string>
+    <string name="intro_title_3">3. One profile per device</string>
+    <string name="intro_text_3">Each speaker or car keeps its own setting, applied automatically when it connects. A device you have not set up is never changed. Earphones and headphones cannot be measured with the phone’s microphone: import an existing measurement instead (AutoEq).</string>
+    <string name="intro_title_4">Private and honest</string>
+    <string name="intro_text_4">No Internet connection, no trackers: everything stays on your phone. A phone’s microphone is not a measurement microphone: the app tells you when a measurement is not reliable rather than correcting wrongly.</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_start">Get started</string>
+    <string name="intro_page">Page %1$d of %2$d</string>
+    <string name="intro_legend_measured">Measured</string>
+    <string name="intro_legend_corrected">Corrected</string>
+    <string name="intro_legend_outband">Not reliable</string>
+    <string name="intro_illus_0">Diagram: the speaker plays, the phone listens, the curve flattens.</string>
+    <string name="intro_illus_1">Diagram: a room with two speakers and the measurement points around the listening position.</string>
+    <string name="intro_illus_2">Diagram: the measured curve becomes flat inside the reliable band and stays unchanged outside it.</string>
+    <string name="intro_illus_3">Diagram: a speaker, a car and headphones, each with its own profile on the phone.</string>
+    <string name="intro_illus_4">Diagram: the phone protected, with no connection to the Internet.</string>
+    <string name="set_intro_show">Show the introduction again</string>
 </resources>

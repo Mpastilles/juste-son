@@ -60,7 +60,7 @@
     <string name="eq_method_b">Méthode B : sessions annoncées par les lecteurs</string>
     <string name="eq_state_off">Désactivé.</string>
     <string name="eq_state_pending">En cours…</string>
-    <string name="eq_state_none">Aucun effet sur le son : la sortie actuelle n\'a pas de correction.</string>
+    <string name="eq_state_none">Aucun effet sur le son : la sortie actuelle n’a pas de correction.</string>
     <string name="eq_state_ok">Créé : %1$s</string>
     <string name="eq_state_fail">Échec : %1$s</string>
     <string name="eq_no_sessions">Aucune session pour l’instant. Relancez la lecture dans votre lecteur après avoir activé l’EQ.</string>
@@ -480,4 +480,28 @@
     <string name="out_phone_speaker">Haut-parleur du téléphone</string>
     <string name="out_type">Sortie de type %1$d</string>
     <string name="out_unknown">Sortie inconnue</string>
+    <!-- Intro (D49) -->
+    <string name="intro_title_0">Bienvenue dans Juste son</string>
+    <string name="intro_text_0">Juste son mesure votre enceinte, votre chaîne ou votre voiture avec le micro du téléphone, puis calcule un égaliseur qui rend le son plus fidèle. La correction s’applique à tout le son du téléphone.</string>
+    <string name="intro_title_1">1. Mesurer</string>
+    <string name="intro_text_1">Posez le téléphone sur un support stable à votre place d’écoute. L’application joue des balayages de fréquences et vous guide de point en point (5 à 9 dans une pièce, 6 en voiture) : la moyenne des points donne une mesure fiable. Un compte à rebours vous laisse le temps de vous éloigner.</string>
+    <string name="intro_title_2">2. Corriger</string>
+    <string name="intro_text_2">L’application compare la mesure à une courbe cible et calcule l’égaliseur. Elle ne corrige que là où la mesure est fiable et laisse le reste tel quel. Vous réglez l’intensité et comparez avant et après.</string>
+    <string name="intro_title_3">3. Un profil par appareil</string>
+    <string name="intro_text_3">Chaque enceinte ou voiture garde son réglage, appliqué automatiquement quand elle se connecte. Un appareil que vous n’avez pas configuré n’est jamais modifié. Écouteurs et casques ne se mesurent pas au micro du téléphone : importez plutôt une mesure existante (AutoEq).</string>
+    <string name="intro_title_4">Privé et honnête</string>
+    <string name="intro_text_4">Aucune connexion Internet, aucun traceur : tout reste sur votre téléphone. Le micro d’un téléphone n’est pas un micro de mesure : l’application vous prévient quand une mesure n’est pas fiable plutôt que de corriger à tort.</string>
+    <string name="intro_skip">Passer</string>
+    <string name="intro_next">Suivant</string>
+    <string name="intro_start">Commencer</string>
+    <string name="intro_page">Page %1$d sur %2$d</string>
+    <string name="intro_legend_measured">Mesure</string>
+    <string name="intro_legend_corrected">Corrigé</string>
+    <string name="intro_legend_outband">Pas fiable</string>
+    <string name="intro_illus_0">Schéma : l’enceinte joue, le téléphone écoute, la courbe s’aplatit.</string>
+    <string name="intro_illus_1">Schéma : une pièce avec deux enceintes et les points de mesure autour de la place d’écoute.</string>
+    <string name="intro_illus_2">Schéma : la courbe mesurée devient plate dans la bande fiable et reste inchangée en dehors.</string>
+    <string name="intro_illus_3">Schéma : une enceinte, une voiture et un casque, chacun avec son profil sur le téléphone.</string>
+    <string name="intro_illus_4">Schéma : le téléphone protégé, sans connexion vers Internet.</string>
+    <string name="set_intro_show">Revoir l’introduction</string>
 </resources>

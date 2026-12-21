@@ -76,6 +76,7 @@ class SettingsActivity : LocalizedActivity() {
         val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
         aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
         col.add(aboutCard, 8)
+        col.add(button(R.string.set_intro_show) { IntroActivity.show(this) }, 8)
         col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
         col.add(button(R.string.set_report_copy) { copyReport() }, 8)
         setContentView(sv)
