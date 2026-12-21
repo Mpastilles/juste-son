@@ -249,6 +249,18 @@ class MethodPrototypeTest {
         }
         p("(autres enregistrements : inchangés)")
         p("")
+        p("=== 4. Par séance (points à moins de 10 min d'écart) : bande = intersection des points (D42) ===")
+        val sessions = mutableListOf<MutableList<Rec>>()
+        fun minutes(r: Rec) = r.name.substring(15, 17).toInt() * 60 + r.name.substring(17, 19).toInt() + r.name.substring(6, 14).toInt() * 10_000
+        for (r in recs) if (sessions.isNotEmpty() && minutes(r) - minutes(sessions.last().last()) <= 10) sessions.last().add(r) else sessions.add(mutableListOf(r))
+        for (s in sessions) {
+            val an = s.map { PointAnalyzer(it.plan).analyse(it.samples, it.playStart) }
+            val now = an.maxOf { band(it.freqs, it.snrByFreqDb).first }
+            val bridged = an.maxOf { bridgedLow(it.freqs, it.snrByFreqDb, it.levelDb) }
+            p(String.format(Locale.ROOT, "%s → %s (%d points) : actuel %.0f Hz, creux enjambé %.0f Hz",
+                s.first().name.substring(6, 19), s.last().name.substring(15, 19), s.size, now, bridged))
+        }
+        p("")
         p("=== 2. Moyenne cohérente des 2 sweeps et bruit tiré de leur différence (1/6 oct) ===")
         val bands = doubleArrayOf(40.0, 50.0, 63.0, 80.0, 100.0, 125.0, 200.0, 500.0, 1_000.0, 2_000.0, 5_000.0, 10_000.0, 16_000.0)
         p("fréquences : " + bands.joinToString(" ") { if (it >= 1_000) "${(it / 1_000).toInt()}k" else "${it.toInt()}" })
