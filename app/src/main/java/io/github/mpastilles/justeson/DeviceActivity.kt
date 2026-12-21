@@ -84,7 +84,7 @@ class DeviceActivity : LocalizedActivity() {
         val enabledCard = card()
         enabledCard.addView(enabledSwitch)
         col.add(enabledCard, 24)
-        col.add(label(R.string.device_enabled_hint, 13f), 4)
+        col.add(label(R.string.device_enabled_hint, 13f).expertOnly(), 4)
 
         col.add(label(R.string.device_profiles, 18f, bold = true), 24)
         col.add(label(R.string.device_profiles_hint, 13f))
@@ -103,7 +103,7 @@ class DeviceActivity : LocalizedActivity() {
         col.add(label(R.string.device_category, 18f, bold = true), 24)
         categoryBox = card()
         col.add(categoryBox, 8)
-        categoryHint = col.add(label(R.string.device_category_hint, 13f), 4) as TextView
+        categoryHint = col.add(label(R.string.device_category_hint, 13f).expertOnly(), 4) as TextView
 
         col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
@@ -161,6 +161,8 @@ class DeviceActivity : LocalizedActivity() {
             })
         }
         categoryHint.setText(if (locked != null) R.string.device_category_locked else R.string.device_category_hint)
+        // Normal mode (D55): only the reason why the type can no longer be changed.
+        categoryHint.visibility = if (locked != null || AppMode.expert(this)) View.VISIBLE else View.GONE
         val btClass = declaredClass()
         val declared = DeviceLogic.declaredCategory(btClass)
         if (d.category == null && declared != null) {

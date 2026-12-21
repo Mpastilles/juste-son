@@ -495,3 +495,35 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   `SweepRejectionTest` (scénario adapté), `BandExplanationTest` ; méthode §3.2 et §5.3.
 - Annexe : la version de développement s'installe à côté de la version publiée (`.debug`, « Juste son (dev) »)
   pour les mesures qui gardent le son brut.
+
+### D55. Modes Normal et Expert — Décidé par Mathias (21/12/2026)
+- Constat de Mathias : l'app se complexifie et porte beaucoup de texte. Il demande deux modes, au choix depuis
+  l'accueil : un mode Normal qui va à l'essentiel, avec moins de texte, et un mode Expert qui garde toutes les
+  fonctions et le maximum d'explications techniques.
+- **Choix** : sélecteur Normal | Expert en haut de l'accueil, **Normal par défaut** (testeurs actuels compris),
+  gardé d'une ouverture à l'autre (`AppMode`). Le mode ne change que l'affichage : mesure, calcul et profils sont
+  identiques.
+- **Accueil, organisé par appareil** (choix de Mathias parmi trois propositions) : « Corriger un appareil »
+  (*Enceinte, chaîne ou voiture* : mesure au micro ; *Casque ou écouteurs* : import de la mesure du modèle),
+  « Mes appareils », puis Réglages. L'interrupteur « Correction automatique » reste dans les deux modes ; en Normal,
+  sa phrase d'aide n'apparaît que quand la correction est en pause.
+- **Normal** : Réglages réduits à la langue, la sauvegarde et « À propos » ; Mes appareils sans texte
+  d'introduction ; profil avec intensité, écoute avant/après, son visé sans description ni chiffres, courbes,
+  éditer les filtres, vérification, supprimer ; « Où trouver la mesure de mon casque ? » en version courte ;
+  écran Résultat avec une seule ligne « Correction de … à … » ; consignes de mesure et guides animés en une ou
+  deux phrases (mêmes animations).
+- **Expert** : tout ce qui existait, textes complets, plus :
+  - une section **Outils** de l'accueil : calibration du micro, méthode de mesure, test du micro, test EQ global.
+    Remplace D32 : ces tests deviennent accessibles dans la version publiée, en mode Expert ;
+  - la **calibration du micro** à un seul endroit, son écran dans les Outils (`MicCalibrationActivity`) ; elle
+    quitte les Réglages, et l'écran d'import, s'il reconnaît un fichier de calibration, renvoie vers les Outils ;
+  - l'écran **Méthode de mesure** (`MethodActivity`) : résumé technique lisible sans Internet, chiffres repris de
+    docs/methode-de-mesure.md ;
+  - sur l'écran d'un point, le **graphique de sa marge au-dessus du bruit**, fréquence par fréquence, avec la bande
+    fiable et les creux enjambés (D54).
+- Passent en Expert : carte « Pourquoi corriger de … à … ? » (D51), liste des filtres, écarts RMS, export et copie
+  Equalizer APO, chiffres d'un point (RSB, latence), option des poids (D52, active seulement en mode Expert),
+  copie des infos de signalement, pages « Pourquoi la correction s'arrête » et « Exporter » du guide du profil.
+- Code : `AppMode`, `expertOnly()`, `GuidePage.short`/`expertOnly`, `MainActivity`, `SettingsActivity`,
+  `MicCalibrationActivity`, `MethodActivity`, `PointsActivity.showMargin`, `BandCard` ; textes `*_short` et `method_*`
+  (anglais et français).

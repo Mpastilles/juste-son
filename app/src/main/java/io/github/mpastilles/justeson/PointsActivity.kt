@@ -60,6 +60,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var countdown: Countdown
     private lateinit var statusView: TextView
     private lateinit var detailsView: TextView
+    private lateinit var marginTitle: TextView
+    private lateinit var marginChart: io.github.mpastilles.justeson.ui.BandChartView
     /** Non-blocking warning: level of the point away from the others (volume changed?). */
     private lateinit var levelView: TextView
     private lateinit var levelOkBtn: Button
@@ -104,7 +106,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         wRow.addView(weightGroup)
         col.add(wRow, 8)
         // Fixed weights unless the expert option is on (D52); a verification keeps the weights of the original anyway.
-        if (!ExpertSettings.weightsEditable(this)) wRow.visibility = View.GONE
+        if (!AppMode.expert(this) || !ExpertSettings.weightsEditable(this)) wRow.visibility = View.GONE
 
         col.add(label(R.string.point_reminder, size = 14f), 8)
         col.add(GuideActivity.reviewButton(this) { pointsGuide() })
@@ -121,6 +123,10 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         )
         statusView = col.add(label(size = 18f, bold = true), 8) as TextView
         detailsView = col.add(label(size = 14f)) as TextView
+        // Expert mode (D55): the margin over the noise of this point, frequency by frequency.
+        marginTitle = col.add(label(R.string.point_margin_title, 14f, bold = true).also { it.visibility = View.GONE }, 8) as TextView
+        marginChart = io.github.mpastilles.justeson.ui.BandChartView(this).apply { mode = io.github.mpastilles.justeson.ui.BandChartView.Mode.MARGIN; visibility = View.GONE }
+        col.add(marginChart, 4)
         levelView = col.add(notice(ChipKind.WARN), 8) as TextView
         // Level deviation due to the position only (further from the speaker…): the user says so, the warning goes.
         levelOkBtn = col.add(button(R.string.point_level_confirm) {
@@ -190,7 +196,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         redoBtn.visibility = if (showResult) View.VISIBLE else View.GONE
         nextBtn.visibility = if (showResult) View.VISIBLE else View.GONE
         if (!measuring) {
-            if (r == null) { statusView.text = ""; detailsView.text = "" } else showPointResult(r)
+            if (r == null) { statusView.text = ""; detailsView.text = ""; showMargin(null) } else showPointResult(r)
         }
         // Volume check (LevelConsistency): informs only, changes neither the point's state nor the calculation.
         val deviation = if (!measuring && r != null) MeasureSession.levelDeviationDb(current) else Double.NaN
@@ -206,17 +212,36 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         if (r.ok) {
             statusView.setTextColor(getColor(R.color.js_ok))
             statusView.setText(R.string.point_valid)
-            detailsView.text = getString(R.string.point_details, String.format(l, "%.0f", r.snrDb), String.format(l, "%.0f", r.latencyMs))
+            // Figures of the point in Expert mode only (D55).
+            detailsView.text = if (AppMode.expert(this)) getString(R.string.point_details, String.format(l, "%.0f", r.snrDb), String.format(l, "%.0f", r.latencyMs)) else ""
             // A dip of the sound crossed (D54): said here so that the point is not redone in vain.
             val dips = r.reliableGapsHz.joinToString(", ") {
                 io.github.mpastilles.justeson.ui.BandChartView.hz(this, kotlin.math.sqrt(it.first * it.second))
             }
-            if (dips.isNotEmpty()) detailsView.append("\n" + getString(R.string.point_room_dip, dips))
+            if (dips.isNotEmpty()) {
+                if (detailsView.text.isNotEmpty()) detailsView.append("\n")
+                detailsView.append(getString(AppMode.text(this, R.string.point_room_dip_short, R.string.point_room_dip), dips))
+            }
+            showMargin(r)
         } else {
             statusView.setTextColor(getColor(R.color.js_error))
             statusView.setText(R.string.point_to_redo)
             detailsView.text = UiMessages.point(this, r)
+            showMargin(r)
         }
+    }
+
+    /** Margin chart of the point (Expert mode, D55): hidden without data (demo, older result) or in Normal mode. */
+    private fun showMargin(r: PointResult?) {
+        val m = r?.snrByFreqDb
+        val shown = r != null && m != null && m.size == r.freqsHz.size && AppMode.expert(this)
+        marginTitle.visibility = if (shown) View.VISIBLE else View.GONE
+        marginChart.visibility = if (shown) View.VISIBLE else View.GONE
+        if (!shown) return
+        val lo = r!!.reliableLowHz.takeIf { !it.isNaN() } ?: r.freqsHz.first()
+        val hi = r.reliableHighHz.takeIf { !it.isNaN() } ?: r.freqsHz.last()
+        marginChart.gaps = r.reliableGapsHz
+        marginChart.set(r.freqsHz, r.levelDb, m!!, lo, hi)
     }
 
     private fun onMeasureClicked() {

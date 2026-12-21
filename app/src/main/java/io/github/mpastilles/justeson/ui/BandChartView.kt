@@ -247,7 +247,8 @@ class BandCard(private val activity: Activity) {
         pointMargins: Map<String, DoubleArray>?,
         gaps: List<Pair<Double, Double>>, pointGaps: Map<String, List<Pair<Double, Double>>>,
     ) {
-        view.visibility = View.VISIBLE
+        // The card is part of the technical explanations: Expert mode only (D55).
+        view.visibility = if (io.github.mpastilles.justeson.AppMode.expert(activity)) View.VISIBLE else View.GONE
         freqs = freqsHz; low = lowHz; high = highHz; this.gaps = gaps
         chart.gaps = gaps
         margin = marginDb?.takeIf { it.size == freqsHz.size }

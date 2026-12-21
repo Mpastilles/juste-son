@@ -350,7 +350,7 @@ volume and, slightly, the distance.
 | Car | 6: 3 at the driver's seat, 3 at the passenger's | center of each seat, weight 2 | 2 valid points |
 
 - **Fixed weights** (D52): 2 for the main seat, 1 for the other points, so that two measurements of the same
-  place are computed the same way. The expert option of the Settings (`ExpertSettings`) allows 0.5, 1 or 2 per
+  place are computed the same way. The expert option of the Settings, in Expert mode (`ExpertSettings`, `AppMode`, D55), allows 0.5, 1 or 2 per
   point. The weights used are saved with the profile (`Correction.pointWeights`) and the verification
   measurement takes them back (`MeasureSession.restoreWeights`): "before" and "after" are averaged alike.
 - Each point is first normalized (500 Hz–2 kHz), then the points are averaged in **energy**, weighted:

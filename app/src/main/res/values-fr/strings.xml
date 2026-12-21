@@ -69,7 +69,6 @@
     <string name="eq_notif_disable">Désactiver</string>
 
     <string name="home_measure">Nouvelle mesure</string>
-    <string name="home_tests">Tests techniques</string>
 
     <string name="setup_title">Préparer la mesure</string>
     <string name="setup_mode">Que mesurer ?</string>
@@ -289,11 +288,10 @@
     <string name="device_forget_body">L’appareil « %1$s » et tous ses profils seront supprimés.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
-    <string name="home_import">Importer un profil (casque, écouteurs)</string>
     <string name="home_settings">Réglages</string>
     <string name="device_import">Importer un profil pour cet appareil</string>
     <string name="imp_title">Importer un profil</string>
-    <string name="imp_intro">Importez un fichier téléchargé ou exporté : la mesure d’un casque ou d’écouteurs (CSV, TXT, export REW, FRD), un profil déjà calculé (ParametricEQ.txt d’Equalizer APO ou AutoEq), la calibration d’un micro ou une sauvegarde de vos profils.</string>
+    <string name="imp_intro">Importez un fichier téléchargé ou exporté : la mesure d’un casque ou d’écouteurs (CSV, TXT, export REW, FRD), un profil déjà calculé (ParametricEQ.txt d’Equalizer APO ou AutoEq) ou une sauvegarde de vos profils.</string>
     <string name="imp_choose">Choisir un fichier</string>
     <string name="imp_choose_other">Choisir un autre fichier</string>
     <string name="imp_reading">Lecture du fichier…</string>
@@ -335,7 +333,6 @@
     <string name="imp_mic_title">Calibration de micro</string>
     <string name="imp_mic_info">Ce fichier contient l’écart de votre micro par fréquence (%1$d points).</string>
     <string name="imp_mic_sens">Sensibilité indiquée : %1$s dB</string>
-    <string name="imp_mic_save">Enregistrer comme calibration du micro</string>
     <string name="imp_mic_saved">Calibration du micro enregistrée.</string>
     <string name="imp_save_title">Enregistrer comme profil de…</string>
     <string name="imp_save_devices_headphones">Écouteurs et casques</string>
@@ -525,9 +522,9 @@
     <string name="guide_devices_title">Mes appareils</string>
     <string name="guide_devices_text">Chaque appareil qui a joué le son du téléphone apparaît ici. Touchez-en un pour voir ses profils, choisir celui qui est actif ou couper sa correction. Le profil actif s’applique tout seul quand l’appareil se connecte ; un appareil sans profil n’est pas modifié.</string>
     <string name="guide_import_title">Un profil pour vos écouteurs et casques</string>
-    <string name="guide_import_text">Le micro du téléphone ne peut pas mesurer un casque. Téléchargez la mesure de votre modèle (AutoEq, gratuit), puis importez le fichier ici : l’application calcule la correction vers la cible Harman et l’associe à votre casque. Vous pouvez aussi importer un profil Equalizer APO, une calibration de micro ou une sauvegarde.</string>
+    <string name="guide_import_text">Le micro du téléphone ne peut pas mesurer un casque. Téléchargez la mesure de votre modèle (AutoEq, gratuit), puis importez le fichier ici : l’application calcule la correction vers la cible Harman et l’associe à votre casque. Vous pouvez aussi importer un profil Equalizer APO ou une sauvegarde.</string>
     <string name="guide_settings_title">Réglages</string>
-    <string name="guide_settings_text">Choisissez la langue, importez la calibration d’un micro de mesure et surtout sauvegardez vos profils dans un fichier : ils ne sont copiés nulle part ailleurs, une désinstallation les efface.</string>
+    <string name="guide_settings_text">Choisissez la langue et surtout sauvegardez vos profils dans un fichier : ils ne sont copiés nulle part ailleurs, une désinstallation les efface.</string>
     <string name="guide_illus_placement_room">Schéma : le téléphone posé sur des livres sur une table, à hauteur d’oreille, micro vers le plafond ; la personne s’éloigne.</string>
     <string name="guide_illus_placement_car">Schéma : un siège de voiture ; le téléphone prend la place de la tête du conducteur, micro vers le plafond.</string>
     <string name="guide_illus_level">Schéma : l’enceinte joue un son vers le téléphone ; une jauge se remplit jusqu’à la zone de bon niveau.</string>
@@ -605,4 +602,66 @@
     <string name="band_gap">De %1$s, le son creuse à une place de mesure (annulation due à la pièce) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
     <string name="band_gap_seats">De %1$s, le son creuse au point %2$s (annulation due à la pièce à cette place) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
     <string name="point_room_dip">Creux de la pièce à cette place vers %1$s : c’est normal, refaire le point n’y changerait rien. Ce creux ne sera pas corrigé.</string>
+    <!-- D55 : modes Normal et Expert -->
+    <string name="mode_normal">Normal</string>
+    <string name="mode_expert">Expert</string>
+    <string name="mode_chosen">Mode %1$s, choisi</string>
+    <string name="mode_choose">Passer en mode %1$s</string>
+    <string name="mode_normal_hint">L’essentiel pour mesurer et corriger.</string>
+    <string name="mode_expert_hint">Toutes les fonctions et les explications techniques.</string>
+    <string name="home_fix_title">Corriger un appareil</string>
+    <string name="home_fix_speaker">Enceinte, chaîne ou voiture</string>
+    <string name="home_fix_speaker_hint">Mesure au micro du téléphone.</string>
+    <string name="home_fix_headphones">Casque ou écouteurs</string>
+    <string name="home_fix_headphones_hint">Import de la mesure de votre modèle.</string>
+    <string name="home_devices_open">Appareils et profils enregistrés</string>
+    <string name="home_tools">Outils</string>
+    <string name="home_mic_calibration">Calibration du micro</string>
+    <string name="home_method">Méthode de mesure</string>
+    <string name="set_backup_intro_short">Sauvegardez vos profils dans un fichier : une désinstallation les efface.</string>
+    <string name="point_margin_title">Marge au-dessus du bruit de fond (ce point)</string>
+    <string name="point_room_dip_short">Creux de la pièce vers %1$s : normal, inutile de refaire le point.</string>
+    <string name="curve_band_note_short">Zone grisée : non corrigée.</string>
+    <string name="result_band_short">Correction de %1$s à %2$s.</string>
+    <string name="setup_placement_short">• Téléphone sur un support stable, à hauteur d’oreille, micro vers le plafond, pas en main.\n• Enceinte à votre volume d’écoute habituel.\n• Silence et immobilité pendant la mesure.</string>
+    <string name="verif_setup_intro_short">Correction active : mêmes endroits et même volume que la mesure d’origine.</string>
+    <string name="level_intro_short">Téléphone à votre place d’écoute principale. Un son vérifie que le micro capte bien l’enceinte.</string>
+    <string name="edit_intro_short">Chaque filtre : où il agit (fréquence), de combien (gain) et sur quelle largeur (Q).</string>
+    <string name="imp_mic_elsewhere">C’est une calibration de micro : chargez-la depuis Accueil → Outils → Calibration du micro (mode Expert).</string>
+    <string name="imp_help_body_short">Le projet libre AutoEq propose gratuitement les mesures de milliers de modèles :\n\n1. Ouvrez github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Cherchez votre modèle et ouvrez son dossier.\n\n3. Ouvrez le fichier « ParametricEQ.txt », puis le bouton « Download raw file ».\n\n4. Touchez « Choisir un fichier » ci-dessus et prenez-le dans Téléchargements.\n\nDésactivez l’égaliseur de l’application du fabricant du casque.</string>
+    <string name="intro_text_0_short">Juste son mesure votre enceinte ou votre voiture au micro du téléphone et corrige le son de tout le téléphone.</string>
+    <string name="intro_text_1_short">Téléphone posé à votre place d’écoute, l’application joue des sons et vous guide de point en point.</string>
+    <string name="intro_text_2_short">L’application calcule un égaliseur. Vous réglez son intensité et comparez avant et après.</string>
+    <string name="intro_text_3_short">Chaque appareil garde son réglage, appliqué à la connexion. Pour un casque, importez sa mesure.</string>
+    <string name="intro_text_4_short">Aucune connexion Internet, aucun traceur : tout reste sur votre téléphone.</string>
+    <string name="guide_placement_room_text_short">Téléphone debout sur un support, à hauteur d’oreille, micro vers le plafond. Pas en main.</string>
+    <string name="guide_placement_car_text_short">Téléphone à la place de la tête du conducteur, micro vers le plafond. Véhicule à l’arrêt, portes fermées.</string>
+    <string name="guide_level_text_short">Mettez votre volume habituel. L’application vérifie que le micro capte bien le son.</string>
+    <string name="guide_points_room_text_short">Placez le téléphone au point indiqué, lancez le son, éloignez-vous et restez silencieux jusqu’à la mélodie de fin.</string>
+    <string name="guide_points_car_text_short">Placez le téléphone à la position indiquée, lancez le son et restez immobile et silencieux jusqu’à la mélodie de fin.</string>
+    <string name="guide_devices_text_short">Vos appareils audio. Touchez-en un pour choisir son profil.</string>
+    <string name="guide_import_text_short">Un casque ne se mesure pas au micro : importez la mesure de votre modèle (AutoEq, gratuit).</string>
+    <string name="guide_settings_text_short">Sauvegardez vos profils dans un fichier : une désinstallation les efface.</string>
+    <string name="guide_device_text_short">Le profil coché s’applique quand l’appareil se connecte. « Ouvrir » affiche ses réglages.</string>
+    <string name="guide_curves_text_short">Tirets : la mesure. Pointillés : la cible. Trait plein : le résultat attendu. Zone grise : non corrigée.</string>
+    <string name="guide_tune_text_short">Le curseur dose la correction. Maintenez le bouton pour entendre le son d’avant.</string>
+    <string name="guide_target_text_short">Pièce : le plus fidèle. Voiture : plus de grave. Plate : la mesure aplatie. Écoutez, puis enregistrez.</string>
+    <string name="guide_filters_text_short">Réglez chaque filtre : fréquence, gain et largeur (Q). « Rétablir le calcul d’origine » annule vos retouches.</string>
+    <string name="guide_verify_text_short">Refaites une mesure correction active, aux mêmes endroits et au même volume : l’application vous dit si le son se rapproche de la cible.</string>
+    <string name="method_title">Méthode de mesure</string>
+    <string name="method_intro">Comment Juste son mesure et corrige, en résumé. La description complète, avec la source de chaque règle dans le code, est docs/methode-de-mesure.md dans le dépôt du projet.</string>
+    <string name="method_sweep_title">Signal de test</string>
+    <string name="method_sweep">Sweep sinusoïdal exponentiel de 20 Hz à 20 kHz, 6 s, à −18 dBFS crête, en 48 kHz. 3 sweeps par point, 4 quand le point précédent avait un rapport signal/bruit juste. Le son capté est déconvolué par le sweep joué : on obtient la réponse impulsionnelle, fenêtrée sur 500 ms autour de son pic, puis la réponse en amplitude sur une grille de 1/48 d’octave. Les sweeps d’un point sont moyennés en énergie. Le bruit de fond est mesuré dans les silences avant et après les sweeps.</string>
+    <string name="method_checks_title">Contrôles d’un point</string>
+    <string name="method_checks">Un point est refusé si : le pic de la réponse ne ressort pas (aucun son capté) ; le son sature (crête au-dessus de −3 dBFS) ; le rapport signal/bruit, calculé fréquence par fréquence après déconvolution et lissé au 1/6 d’octave, passe sous 20 dB entre 100 Hz et 5 kHz (creux du son enjambés exceptés) ; deux sweeps diffèrent plus que ce que le bruit explique (environ 1 dB au-dessus de 300 Hz) ; le bruit de fond change de plus de 1 dB entre avant et après les sweeps. À partir de 3 sweeps, un sweep perturbé peut être écarté si les autres concordent.</string>
+    <string name="method_band_title">Bande corrigée</string>
+    <string name="method_band">La bande fiable d’un point part de 1 kHz et s’étend tant que le rapport signal/bruit atteint 20 dB. Elle enjambe un creux du son d’au plus 1/3 d’octave si le bruit n’y monte pas de plus de 3 dB (annulation de la pièce à cette place), au plus deux de chaque côté ; ce creux n’est jamais corrigé. La bande corrigée est l’intersection des bandes fiables des points, dans la limite de 40 Hz–5 kHz sans calibration du micro (20 Hz–20 kHz avec), et ne commence pas plus bas que la coupure basse de l’enceinte. Hors de cette bande, l’égaliseur reste à plat.</string>
+    <string name="method_average_title">Moyenne des points</string>
+    <string name="method_average">Chaque point est normalisé sur 500 Hz–2 kHz, puis les points sont moyennés en énergie, pondérés : 2 pour la place principale, 1 pour les autres. L’écart-type entre points est dessiné autour de la moyenne ; là où il dépasse 6 dB, le phénomène dépend de la position et cette fréquence n’est pas corrigée. Le calcul utilise la moyenne lissée au 1/12 d’octave sous 300 Hz et au 1/3 au-dessus ; l’affichage, au 1/6.</string>
+    <string name="method_eq_title">Égaliseur</string>
+    <string name="method_eq">L’égaliseur vise l’écart entre la cible et la moyenne : il coupe les bosses (jusqu’à −12 dB) mais ne remonte un creux que dans la limite de la tendance sur une octave et de +6 dB, jamais sous la coupure de l’enceinte. Il se compose d’un plateau grave, d’un plateau aigu et de 10 cloches au plus, posées sur les plus grands écarts puis optimisées ensemble ; au-dessus de 500 Hz, les cloches restent larges (Q ≤ 2). Le préampli retire le maximum des filtres : aucune fréquence n’est montée au-dessus de son niveau d’origine. Android l’applique à tout le son du téléphone par l’effet DynamicsProcessing.</string>
+    <string name="method_verify_title">Vérification</string>
+    <string name="method_verify">Une mesure refaite correction active, aux mêmes endroits et au même volume, avec les mêmes contrôles et les mêmes poids. L’application compare à la cible l’écart efficace avant, prévu et après correction, sur la bande corrigée, creux enjambés exclus. Elle prouve que la correction est appliquée et rapproche de la cible le son vu par ce micro ; une erreur du micro, la même dans les deux mesures, n’y apparaît pas.</string>
+    <string name="method_limits_title">Limites</string>
+    <string name="method_limits">Le micro du téléphone n’est pas un micro de mesure : sans calibration, il est supposé plat entre 40 Hz et 5 kHz. Seule l’amplitude est corrigée, ni la phase ni le temps. Une annulation de la pièce ne se comble pas. La correction vaut pour la zone mesurée autour de la place d’écoute. L’application ne connaît pas le niveau absolu en dB SPL. Casques et écouteurs ne se mesurent pas au micro : on importe une mesure faite sur coupleur (AutoEq).</string>
 </resources>

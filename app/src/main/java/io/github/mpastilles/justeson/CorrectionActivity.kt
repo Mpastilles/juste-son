@@ -128,7 +128,7 @@ class CorrectionActivity : LocalizedActivity() {
             })
         }
         intensityCard.addView(seek)
-        intensityCard.addView(label(R.string.corr_intensity_hint, 13f))
+        intensityCard.addView(label(R.string.corr_intensity_hint, 13f).expertOnly())
         col.add(intensityCard, 16)
 
         holdBtn = Button(this).apply {
@@ -143,7 +143,7 @@ class CorrectionActivity : LocalizedActivity() {
             }
         }
         col.add(holdBtn, 16)
-        col.add(label(R.string.corr_ab_hint, 13f))
+        col.add(label(R.string.corr_ab_hint, 13f).expertOnly())
 
         buildTargetCard(col)
 
@@ -155,23 +155,24 @@ class CorrectionActivity : LocalizedActivity() {
             onToggle = { c, on -> chart.setVisible(c, on) },
             onBox = { c, box -> legendBoxes[c] = box },
         ), 8)
-        col.add(label(R.string.curve_band_note, 13f))
+        col.add(label(AppMode.text(this, R.string.curve_band_note_short, R.string.curve_band_note), 13f))
         // Why the correction stops where it stops (D51).
         band = io.github.mpastilles.justeson.ui.BandCard(this)
-        col.add(band.view, 16)
+        col.add(band.view.expertOnly(), 16)
 
-        col.add(label(R.string.corr_filters_title, 18f, bold = true), 16)
+        // Filters, export and technical notes in Expert mode only (D55); the filters stay editable in both.
+        col.add(label(R.string.corr_filters_title, 18f, bold = true).expertOnly(), 16)
         val filtersCard = card()
         filtersView = label(size = 15f)
         filtersCard.addView(filtersView)
-        col.add(filtersCard, 8)
+        col.add(filtersCard.expertOnly(), 8)
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
         weightsView = col.add(label(size = 13f)) as TextView
 
         col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
         verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }, 8) as Button
         verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
-        col.add(button(R.string.corr_export) { if (!busy()) onExport() }, 8)
+        col.add(button(R.string.corr_export) { if (!busy()) onExport() }.expertOnly(), 8)
         col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }, 16)
         setContentView(sv)
         if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.PROFILE)
@@ -262,7 +263,7 @@ class CorrectionActivity : LocalizedActivity() {
         filtersView.text = describeFilters(c.profile.filters)
         editedView.visibility = if (c.edited) View.VISIBLE else View.GONE
         val w = c.pointWeights
-        weightsView.visibility = if (w != null && !io.github.mpastilles.justeson.flow.PointWeights.allDefault(w)) View.VISIBLE else View.GONE
+        weightsView.visibility = if (w != null && !io.github.mpastilles.justeson.flow.PointWeights.allDefault(w) && AppMode.expert(this)) View.VISIBLE else View.GONE
         weightsView.setText(R.string.corr_weights_custom)
         refreshTargetState()
         drawChart()
@@ -299,7 +300,7 @@ class CorrectionActivity : LocalizedActivity() {
         val c = saved ?: return
         val possible = CorrectionRetarget.canRetarget(c)
         targetCard.alpha = if (possible) 1f else 0.6f
-        targetIntro.visibility = if (possible) View.VISIBLE else View.GONE
+        targetIntro.visibility = if (possible && AppMode.expert(this)) View.VISIBLE else View.GONE
         targetNone.visibility = if (possible) View.GONE else View.VISIBLE
         val list = CorrectionRetarget.targetsFor(c, category)
         if (list == builtTargets) return
@@ -315,7 +316,8 @@ class CorrectionActivity : LocalizedActivity() {
             }
             targetRadios[t] = rb
             targetList.addView(rb, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
-            targetList.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
+            // Description of each target sound in Expert mode only (D55).
+            if (AppMode.expert(this)) targetList.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
         }
     }
 
@@ -333,7 +335,7 @@ class CorrectionActivity : LocalizedActivity() {
         val computing = pendingTarget != null
         val rms = if (possible && !computing) CorrectionRetarget.rmsErrors(c) else null
         val l = Locale.getDefault()
-        targetRms.visibility = if (possible) View.VISIBLE else View.GONE
+        targetRms.visibility = if (possible && AppMode.expert(this)) View.VISIBLE else View.GONE
         targetRms.text = when {
             computing -> getString(R.string.corr_target_computing)
             rms != null -> getString(R.string.corr_target_rms, String.format(l, "%.1f", rms.first), String.format(l, "%.1f", rms.second))
@@ -341,7 +343,7 @@ class CorrectionActivity : LocalizedActivity() {
         }
         targetState.visibility = if (previewing) View.VISIBLE else View.GONE
         targetState.setText(if (live) R.string.corr_target_preview_live else R.string.corr_target_preview_idle)
-        targetLegacy.visibility = if (possible && (saved?.designInputDb == null || (previewing && !previewExact))) View.VISIBLE else View.GONE
+        targetLegacy.visibility = if (possible && AppMode.expert(this) && (saved?.designInputDb == null || (previewing && !previewExact))) View.VISIBLE else View.GONE
         targetButtons.visibility = if (previewing || computing) View.VISIBLE else View.GONE
         targetButtons.getChildAt(0).isEnabled = previewing && !computing
     }

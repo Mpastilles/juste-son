@@ -9,9 +9,15 @@ Au premier lancement, une courte introduction illustrée (5 pages) présente ce 
 la revoir dans **Réglages › Revoir l'introduction**. Chaque écran de l'accueil et chaque étape de la mesure ont
 aussi leur page animée, montrée au premier passage et revisible par le bouton **Revoir l'explication**.
 
+**Modes Normal et Expert.** En haut de l'accueil, choisissez **Normal** (par défaut : l'essentiel pour mesurer et
+corriger, textes courts) ou **Expert** (toutes les fonctions et les explications techniques : graphique « Pourquoi
+corriger de … à … ? », liste des filtres, export Equalizer APO, chiffres de chaque point, outils). Le mode ne change
+que l'affichage : la mesure, le calcul et les profils sont les mêmes. Les fonctions marquées *(Expert)* ci-dessous
+ne s'affichent qu'en mode Expert.
+
 ## 2. Mesurer une enceinte
 1. Connectez l'enceinte au téléphone (Bluetooth) et envoyez-lui le son. Réglez son volume à un niveau moyen.
-2. Touchez **Nouvelle mesure**. Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
+2. Touchez **Enceinte, chaîne ou voiture** (section « Corriger un appareil »). Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
    *Plate*, *Voiture*) et le nombre de points (5 à 9).
 3. **Un avertissement** annonce un son fort : prévenez votre entourage, éloignez les animaux. Entre 22 h et 7 h,
    l'app le rappelle. Le test ne joue jamais sur un casque ou des écouteurs.
@@ -26,7 +32,7 @@ aussi leur page animée, montrée au premier passage et revisible par le bouton 
    puis attendez la fin du sweep. Une petite mélodie annonce la fin : montante si le point est bon, descendante
    s’il est à refaire. Le contrôle de niveau commence et finit de la même façon.
    Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. La place principale compte
-   double ; l'option experte des Réglages (**Modifier le poids des points**) permet de régler le poids de
+   double ; l'option experte des Réglages *(Expert)* (**Modifier le poids des points**) permet de régler le poids de
    chaque point. Il faut au moins 3 points valides. Un point bon peut signaler un « creux de la pièce » à
    une fréquence : c'est une annulation propre à cette place, normale ; inutile de refaire le point, ce
    creux ne sera simplement pas corrigé.
@@ -66,12 +72,12 @@ points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doi
   appareils soient reconnus.
 
 ## 6. Importer des écouteurs ou un casque
-**Importer un profil** accepte :
+**Casque ou écouteurs** (écran « Importer un profil ») accepte :
 - une **mesure** de casque ou d'écouteurs (CSV, TXT, export REW, FRD) téléchargée par vos soins : l'app calcule
   l'EQ vers une cible Harman (intra 2019 pour écouteurs, casque 2018 pour casques ; variantes sans renfort de
   grave, champ diffus ou plate pour les connaisseurs) ;
 - un **profil déjà calculé** (ParametricEQ.txt d'AutoEq, Equalizer APO) enregistré tel quel ;
-- une **calibration de micro** (voir plus bas).
+- une **calibration de micro** est reconnue, mais elle se charge dans Accueil → Outils (section 7).
 Choisissez l'appareil, le nom du profil, puis **Enregistrer le profil**. L'écoute en direct est possible quand
 l'appareil choisi est celui qui joue la musique. Une mesure d'écouteurs n'a pas de mesure de vérification.
 
@@ -101,11 +107,14 @@ vous téléchargez vous-même celle de votre modèle, en deux minutes, depuis le
 Exemple de mesure brute (oratory1990, écouteurs Sony WF-1000XM5) :
 `https://github.com/jaakkopasanen/AutoEq/blob/master/measurements/oratory1990/data/in-ear/Sony%20WF-1000XM5.csv`
 
+En mode Normal, l'aide de l'app (« Où trouver la mesure de mon casque ? ») indique le profil tout fait, plus
+simple ; en mode Expert, elle détaille aussi la mesure brute.
+
 Sur la page du fichier, touchez le bouton **« Download raw file »** (icône de téléchargement, ou menu « ⋯ »).
 Le fichier arrive dans le dossier **Téléchargements** du téléphone.
 
 **3. L'importer dans Juste son**
-1. Accueil → **Importer un profil** (ou, depuis la fiche de l'appareil, **Importer un profil pour cet
+1. Accueil → **Casque ou écouteurs** (ou, depuis la fiche de l'appareil, **Importer un profil pour cet
    appareil**) → choisissez le fichier dans Téléchargements.
 2. Gardez le son visé proposé (Harman intra 2019 pour des écouteurs, Harman casque 2018 pour un casque)
    ou essayez les autres avec de la musique dans le casque : l'écoute en direct fait entendre la
@@ -126,12 +135,12 @@ Le fichier arrive dans le dossier **Téléchargements** du téléphone.
   (export REW, FRD, CSV d'autres sites de mesure). À défaut, prenez la mesure d'un modèle très proche de la
   même marque, avec une intensité réduite.
 
-## 7. Calibration du micro
-Dans **Réglages**, importez un fichier de calibration décrivant **le micro de ce téléphone** : la correction peut
+## 7. Calibration du micro *(Expert)*
+Accueil → **Outils** → **Calibration du micro** (le seul endroit où elle se charge) : importez un fichier de calibration décrivant **le micro de ce téléphone** : la correction peut
 alors couvrir 20 Hz–20 kHz. Un fichier de micro de mesure USB (UMIK…) ne s'applique pas : la mesure utilise
 le micro du téléphone. *Retirer la calibration* ramène la correction à la bande limitée (40 Hz–5 kHz).
 
-## 8. Exporter vers Equalizer APO
+## 8. Exporter vers Equalizer APO *(Expert)*
 Dans l'écran du profil (ou du résultat), **Exporter (Equalizer APO)** / **Copier le profil Equalizer APO** donne
 un texte utilisable sur un ordinateur avec Equalizer APO.
 

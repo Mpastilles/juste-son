@@ -60,7 +60,7 @@ class MeasureSetupActivity : LocalizedActivity() {
         verifying = verified
         val choices = ArrayList<View>()
         col.add(label(if (verify) R.string.verif_setup_title else R.string.setup_title, 26f, bold = true))
-        if (verify) col.add(label(R.string.verif_setup_intro))
+        if (verify) col.add(label(AppMode.text(this, R.string.verif_setup_intro_short, R.string.verif_setup_intro)))
 
         choices.add(col.add(label(R.string.setup_mode, 18f, bold = true), 16))
         val modeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
@@ -95,7 +95,7 @@ class MeasureSetupActivity : LocalizedActivity() {
         setPoints(points)
 
         col.add(label(R.string.setup_placement_title, 18f, bold = true), 24)
-        col.add(label(R.string.setup_placement, 14f))
+        col.add(label(AppMode.text(this, R.string.setup_placement_short, R.string.setup_placement), 14f))
         col.add(GuideActivity.reviewButton(this) { placementGuide() })
 
         carBox = card()

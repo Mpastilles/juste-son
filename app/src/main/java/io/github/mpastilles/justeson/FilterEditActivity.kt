@@ -55,7 +55,7 @@ class FilterEditActivity : LocalizedActivity() {
 
         val (sv, col) = screen()
         col.add(label(R.string.edit_title, 26f, bold = true))
-        col.add(label(R.string.edit_intro, 14f))
+        col.add(label(AppMode.text(this, R.string.edit_intro_short, R.string.edit_intro), 14f))
         chart = CurveChartView(this)
         col.add(chart, 8)
         col.add(curveLegend(listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,

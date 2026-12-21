@@ -113,14 +113,14 @@ class ImportActivity : LocalizedActivity() {
         col.add(label(R.string.imp_title, 26f, bold = true))
         // D50: this screen is first of all for earphones and headphones (they cannot be measured with the phone).
         col.add(notice(ChipKind.ACCENT).also { it.setText(R.string.imp_headphones_notice) }, 8)
-        col.add(label(R.string.imp_intro, 14f), 8)
+        col.add(label(R.string.imp_intro, 14f).expertOnly(), 8)
         col.add(GuideActivity.reviewButton(this) { Guide.IMPORT })
         chooseBtn = col.add(button(R.string.imp_choose) { pickFile() }.also { it.asPrimary() }, 12) as android.widget.Button
         // Help: where to find the measurement of one's headphones (sprint 7, Mathias's request). Collapsed by default.
         val helpCard = card().apply {
             visibility = View.GONE
             addView(label(R.string.imp_help_title, 16f, bold = true))
-            addView(label(R.string.imp_help_body, 14f).apply { setTextIsSelectable(true); setPadding(0, dp(8), 0, 0) })
+            addView(label(AppMode.text(this@ImportActivity, R.string.imp_help_body_short, R.string.imp_help_body), 14f).apply { setTextIsSelectable(true); setPadding(0, dp(8), 0, 0) })
         }
         val helpBtn = button(R.string.imp_help_show) {}.also { it.asTextButton() }
         helpBtn.setOnClickListener {
@@ -139,7 +139,7 @@ class ImportActivity : LocalizedActivity() {
         // Target (responses only)
         targetBox = card()
         targetBox.addView(label(R.string.imp_target_title, 18f, bold = true))
-        targetBox.addView(label(R.string.imp_target_intro, 13f))
+        targetBox.addView(label(R.string.imp_target_intro, 13f).expertOnly())
         resultBox.addView(targetBox, matchWrap(8))
 
         // Curves and filters
@@ -166,7 +166,8 @@ class ImportActivity : LocalizedActivity() {
         micBox.addView(label(R.string.imp_mic_title, 18f, bold = true))
         micInfo = label(size = 15f)
         micBox.addView(micInfo)
-        micBox.addView(button(R.string.imp_mic_save) { saveMicCalibration() }.also { it.asPrimary() })
+        // A calibration is loaded in a single place: the tools of the home screen, Expert mode (D55).
+        micBox.addView(label(R.string.imp_mic_elsewhere, 14f).apply { setPadding(0, dp(8), 0, 0) })
         resultBox.addView(micBox, matchWrap(12))
 
         // Saving as a profile
@@ -369,7 +370,8 @@ class ImportActivity : LocalizedActivity() {
             }
             targetRadios[t] = rb
             targetBox.addView(rb, matchWrap(6))
-            targetBox.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
+            // Description of each target in Expert mode only (D55).
+            if (AppMode.expert(this)) targetBox.addView(label(size = 13f).apply { setText(d); setPadding(dp(32), 0, 0, dp(4)) })
         }
         syncTargets()
     }
@@ -424,18 +426,6 @@ class ImportActivity : LocalizedActivity() {
 
     private fun showFilters(p: EqProfile) {
         filtersView.text = getString(R.string.imp_preamp, String.format(Locale.getDefault(), "%+.1f", p.preampDb)) + "\n" + describeFilters(p.filters)
-    }
-
-    // --- Microphone calibration ----------------------------------------------------------------------
-
-    private fun saveMicCalibration() {
-        try {
-            ImportHub.micCalibration(this).save(fileName, fileText)
-            Toast.makeText(this, R.string.imp_mic_saved, Toast.LENGTH_LONG).show()
-            finish()
-        } catch (e: Exception) {
-            Toast.makeText(this, getString(R.string.imp_save_error, UiMessages.error(this, e)), Toast.LENGTH_LONG).show()
-        }
     }
 
     // --- Device choice and saving --------------------------------------------------------------------

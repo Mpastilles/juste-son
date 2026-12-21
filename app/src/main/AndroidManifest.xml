@@ -49,6 +49,8 @@
         <activity android:name=".VerificationActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/verif_title" />
         <activity android:name=".MicTestActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" android:exported="false" android:label="@string/home_mic" />
         <activity android:name=".EqTestActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_eq" />
+        <activity android:name=".MicCalibrationActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_mic_calibration" />
+        <activity android:name=".MethodActivity" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" android:exported="false" android:label="@string/home_method" />
 
         <service
             android:name=".eq.EqService"

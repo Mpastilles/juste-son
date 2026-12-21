@@ -69,7 +69,6 @@
     <string name="eq_notif_disable">Disable</string>
 
     <string name="home_measure">New measurement</string>
-    <string name="home_tests">Technical tests</string>
 
     <string name="setup_title">Prepare the measurement</string>
     <string name="setup_mode">What to measure?</string>
@@ -289,11 +288,10 @@
     <string name="device_forget_body">The device “%1$s” and all its profiles will be deleted.</string>
 
     <!-- Sprint 5: profile import, settings (interface) -->
-    <string name="home_import">Import a profile (headphones, earphones)</string>
     <string name="home_settings">Settings</string>
     <string name="device_import">Import a profile for this device</string>
     <string name="imp_title">Import a profile</string>
-    <string name="imp_intro">Import a downloaded or exported file: a headphone or earbud measurement (CSV, TXT, REW export, FRD), an already computed profile (ParametricEQ.txt from Equalizer APO or AutoEq), a microphone calibration or a backup of your profiles.</string>
+    <string name="imp_intro">Import a downloaded or exported file: a headphone or earbud measurement (CSV, TXT, REW export, FRD), an already computed profile (ParametricEQ.txt from Equalizer APO or AutoEq) or a backup of your profiles.</string>
     <string name="imp_choose">Choose a file</string>
     <string name="imp_choose_other">Choose another file</string>
     <string name="imp_reading">Reading the file…</string>
@@ -335,7 +333,6 @@
     <string name="imp_mic_title">Microphone calibration</string>
     <string name="imp_mic_info">This file holds your microphone’s deviation by frequency (%1$d points).</string>
     <string name="imp_mic_sens">Stated sensitivity: %1$s dB</string>
-    <string name="imp_mic_save">Save as microphone calibration</string>
     <string name="imp_mic_saved">Microphone calibration saved.</string>
     <string name="imp_save_title">Save as a profile of…</string>
     <string name="imp_save_devices_headphones">Earbuds and headphones</string>
@@ -525,9 +522,9 @@
     <string name="guide_devices_title">My devices</string>
     <string name="guide_devices_text">Every device that has played sound from the phone appears here. Tap one to see its profiles, choose the active one or turn its correction off. The active profile is applied by itself when the device connects; a device without a profile is left untouched.</string>
     <string name="guide_import_title">A profile for your earphones and headphones</string>
-    <string name="guide_import_text">The phone’s microphone cannot measure headphones. Download the measurement of your model (AutoEq, free), then import the file here: the app computes the correction towards the Harman target and attaches it to your headphones. You can also import an Equalizer APO profile, a microphone calibration or a backup.</string>
+    <string name="guide_import_text">The phone’s microphone cannot measure headphones. Download the measurement of your model (AutoEq, free), then import the file here: the app computes the correction towards the Harman target and attaches it to your headphones. You can also import an Equalizer APO profile or a backup.</string>
     <string name="guide_settings_title">Settings</string>
-    <string name="guide_settings_text">Choose the language, import the calibration of a measurement microphone and, above all, save your profiles to a file: they are not copied anywhere else, so uninstalling the app erases them.</string>
+    <string name="guide_settings_text">Choose the language and, above all, save your profiles to a file: they are not copied anywhere else, so uninstalling the app erases them.</string>
     <string name="guide_illus_placement_room">Diagram: the phone placed on books on a table, at ear height, microphone towards the ceiling; the person steps away.</string>
     <string name="guide_illus_placement_car">Diagram: a car seat; the phone takes the place of the driver’s head, microphone towards the ceiling.</string>
     <string name="guide_illus_level">Diagram: the speaker plays a tone towards the phone; a gauge fills up to the good level zone.</string>
@@ -605,4 +602,66 @@
     <string name="band_gap">From %1$s, the sound dips at one measuring seat (cancellation caused by the room) while the noise does not rise: the band carries on beyond it, but this dip is not corrected. An equalizer should never fill a cancellation.</string>
     <string name="band_gap_seats">From %1$s, the sound dips at the point %2$s (cancellation caused by the room at that seat) while the noise does not rise: the band carries on beyond it, but this dip is not corrected. An equalizer should never fill a cancellation.</string>
     <string name="point_room_dip">Room dip at this seat around %1$s: this is normal, measuring the point again would not change it. This dip will not be corrected.</string>
+    <!-- D55: Normal and Expert modes -->
+    <string name="mode_normal">Normal</string>
+    <string name="mode_expert">Expert</string>
+    <string name="mode_chosen">%1$s mode, selected</string>
+    <string name="mode_choose">Switch to %1$s mode</string>
+    <string name="mode_normal_hint">The essentials to measure and correct.</string>
+    <string name="mode_expert_hint">All functions and the technical explanations.</string>
+    <string name="home_fix_title">Correct a device</string>
+    <string name="home_fix_speaker">Speaker, hi-fi or car</string>
+    <string name="home_fix_speaker_hint">Measured with the phone’s microphone.</string>
+    <string name="home_fix_headphones">Headphones or earphones</string>
+    <string name="home_fix_headphones_hint">Import the measurement of your model.</string>
+    <string name="home_devices_open">Devices and saved profiles</string>
+    <string name="home_tools">Tools</string>
+    <string name="home_mic_calibration">Microphone calibration</string>
+    <string name="home_method">Measurement method</string>
+    <string name="set_backup_intro_short">Save your profiles to a file: uninstalling the app erases them.</string>
+    <string name="point_margin_title">Margin over the background noise (this point)</string>
+    <string name="point_room_dip_short">Room dip around %1$s: normal, no need to measure the point again.</string>
+    <string name="curve_band_note_short">Greyed area: not corrected.</string>
+    <string name="result_band_short">Correction from %1$s to %2$s.</string>
+    <string name="setup_placement_short">• Phone on a stable stand at ear height, microphone towards the ceiling, not in your hand.\n• Speaker at your usual listening volume.\n• Keep quiet and still during the measurement.</string>
+    <string name="verif_setup_intro_short">Correction on: same places and same volume as the original measurement.</string>
+    <string name="level_intro_short">Phone at your main listening seat. A tone checks that the microphone hears the speaker well.</string>
+    <string name="edit_intro_short">Each filter: where it acts (frequency), how much (gain) and how wide (Q).</string>
+    <string name="imp_mic_elsewhere">This is a microphone calibration: load it from Home → Tools → Microphone calibration (Expert mode).</string>
+    <string name="imp_help_body_short">The free AutoEq project offers the measurements of thousands of models:\n\n1. Open github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Find your model and open its folder.\n\n3. Open the file “ParametricEQ.txt”, then the “Download raw file” button.\n\n4. Touch “Choose a file” above and pick it in Downloads.\n\nTurn off the equalizer of the headphone maker’s app.</string>
+    <string name="intro_text_0_short">Juste son measures your speaker or your car with the phone’s microphone and corrects the sound of the whole phone.</string>
+    <string name="intro_text_1_short">With the phone at your listening seat, the app plays sounds and guides you from point to point.</string>
+    <string name="intro_text_2_short">The app computes an equalizer. You set its intensity and compare before and after.</string>
+    <string name="intro_text_3_short">Each device keeps its setting, applied when it connects. For headphones, import their measurement.</string>
+    <string name="intro_text_4_short">No Internet connection, no tracker: everything stays on your phone.</string>
+    <string name="guide_placement_room_text_short">Phone standing on a support at ear height, microphone towards the ceiling. Not in your hand.</string>
+    <string name="guide_placement_car_text_short">Phone where the driver’s head is, microphone towards the ceiling. Car stopped, doors closed.</string>
+    <string name="guide_level_text_short">Set your usual volume. The app checks that the microphone hears the sound well.</string>
+    <string name="guide_points_room_text_short">Put the phone at the point shown, start the sound, move away and stay quiet until the closing tune.</string>
+    <string name="guide_points_car_text_short">Put the phone at the position shown, start the sound and stay still and quiet until the closing tune.</string>
+    <string name="guide_devices_text_short">Your audio devices. Touch one to choose its profile.</string>
+    <string name="guide_import_text_short">Headphones cannot be measured with the microphone: import the measurement of your model (AutoEq, free).</string>
+    <string name="guide_settings_text_short">Save your profiles to a file: uninstalling the app erases them.</string>
+    <string name="guide_device_text_short">The ticked profile applies when the device connects. “Open” shows its settings.</string>
+    <string name="guide_curves_text_short">Dashes: the measurement. Dots: the target. Solid line: the expected result. Grey area: not corrected.</string>
+    <string name="guide_tune_text_short">The slider sets how much is corrected. Hold the button to hear the sound before correction.</string>
+    <string name="guide_target_text_short">Room: the most faithful. Car: more bass. Flat: the measurement flattened. Listen, then save.</string>
+    <string name="guide_filters_text_short">Set each filter: frequency, gain and width (Q). “Restore the original calculation” undoes your changes.</string>
+    <string name="guide_verify_text_short">Measure again with the correction on, at the same places and volume: the app tells you whether the sound got closer to the target.</string>
+    <string name="method_title">Measurement method</string>
+    <string name="method_intro">How Juste son measures and corrects, in short. The full description, with the source of each rule in the code, is docs/measurement-method.md in the project’s repository.</string>
+    <string name="method_sweep_title">Test signal</string>
+    <string name="method_sweep">Exponential sine sweep from 20 Hz to 20 kHz, 6 s, at −18 dBFS peak, 48 kHz. 3 sweeps per point, 4 when the previous point had a tight signal-to-noise ratio. The recorded sound is deconvolved by the played sweep: this gives the impulse response, windowed over 500 ms around its peak, then the magnitude response on a 1/48-octave grid. The sweeps of a point are averaged in energy. The background noise is measured in the silences before and after the sweeps.</string>
+    <string name="method_checks_title">Checks of a point</string>
+    <string name="method_checks">A point is rejected if: the peak of the response does not stand out (no sound picked up); the sound clips (peak above −3 dBFS); the signal-to-noise ratio, computed frequency by frequency after deconvolution and smoothed to 1/6 octave, falls below 20 dB between 100 Hz and 5 kHz (crossed dips of the sound excepted); two sweeps differ more than the noise explains (about 1 dB above 300 Hz); the background noise changes by more than 1 dB between before and after the sweeps. From 3 sweeps, one disturbed sweep can be set aside if the others agree.</string>
+    <string name="method_band_title">Corrected band</string>
+    <string name="method_band">The reliable band of a point starts at 1 kHz and extends as long as the signal-to-noise ratio reaches 20 dB. It crosses a dip of the sound of at most 1/3 octave if the noise does not rise there by more than 3 dB (room cancellation at that seat), at most two on each side; such a dip is never corrected. The corrected band is the intersection of the reliable bands of the points, within 40 Hz–5 kHz without a microphone calibration (20 Hz–20 kHz with one), and starts no lower than the speaker’s low cutoff. Outside this band, the equalizer stays flat.</string>
+    <string name="method_average_title">Average of the points</string>
+    <string name="method_average">Each point is normalized over 500 Hz–2 kHz, then the points are averaged in energy, weighted: 2 for the main seat, 1 for the others. The standard deviation between points is drawn around the average; where it exceeds 6 dB, the effect depends on the position and that frequency is not corrected. The calculation uses the average smoothed to 1/12 octave below 300 Hz and 1/3 above; the display, to 1/6.</string>
+    <string name="method_eq_title">Equalizer</string>
+    <string name="method_eq">The equalizer aims at the difference between the target and the average: it cuts the peaks (down to −12 dB) but raises a dip only within the trend over one octave and +6 dB, never below the speaker’s cutoff. It is made of a low shelf, a high shelf and at most 10 bells, placed on the largest differences then optimized together; above 500 Hz the bells stay wide (Q ≤ 2). The preamp removes the maximum of the filters: no frequency is raised above its original level. Android applies it to the whole sound of the phone with the DynamicsProcessing effect.</string>
+    <string name="method_verify_title">Verification</string>
+    <string name="method_verify">A measurement made again with the correction on, at the same places and volume, with the same checks and weights. The app compares with the target the rms difference before, expected and after correction, over the corrected band, crossed dips left out. It proves that the correction is applied and brings the sound seen by this microphone closer to the target; an error of the microphone, the same in both measurements, does not show.</string>
+    <string name="method_limits_title">Limits</string>
+    <string name="method_limits">The phone’s microphone is not a measurement microphone: without a calibration it is assumed flat between 40 Hz and 5 kHz. Only the magnitude is corrected, neither phase nor time. A room cancellation cannot be filled. The correction holds for the measured area around the listening seat. The app does not know the absolute level in dB SPL. Headphones and earphones are not measured with the microphone: a measurement made on a coupler (AutoEq) is imported.</string>
 </resources>

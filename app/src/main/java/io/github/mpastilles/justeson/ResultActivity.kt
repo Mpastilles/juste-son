@@ -84,7 +84,7 @@ class ResultActivity : LocalizedActivity() {
                 Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted),
             onToggle = { c, on -> chart.setVisible(c, on) },
         ), 8)
-        col.add(label(R.string.curve_band_note, 13f))
+        col.add(label(AppMode.text(this, R.string.curve_band_note_short, R.string.curve_band_note), 13f))
         // Why the correction stops where it stops (D51).
         band = io.github.mpastilles.justeson.ui.BandCard(this)
         col.add(band.view, 16)
@@ -161,10 +161,18 @@ class ResultActivity : LocalizedActivity() {
         levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
         chart.setData(r)
         band.set(r)
-        copyBtn.visibility = View.VISIBLE
+        // Export in Expert mode only (D55).
+        copyBtn.visibility = if (AppMode.expert(this)) View.VISIBLE else View.GONE
         applyBtn.visibility = View.VISIBLE
         applyNote.text = getString(R.string.result_apply_replace, MeasureSession.measuredName() ?: OutputGuard.current(this).name)
         applyNote.visibility = View.VISIBLE
+        // Normal mode (D55): only where the correction acts; the figures and the band card in Expert mode.
+        if (!AppMode.expert(this)) {
+            infoView.text = getString(R.string.result_band_short,
+                io.github.mpastilles.justeson.ui.BandChartView.hz(this, r.correctionLowHz),
+                io.github.mpastilles.justeson.ui.BandChartView.hz(this, r.correctionHighHz))
+            return
+        }
         val l = Locale.getDefault()
         fun f(v: Double) = String.format(l, "%.1f", v)
         val sb = StringBuilder()

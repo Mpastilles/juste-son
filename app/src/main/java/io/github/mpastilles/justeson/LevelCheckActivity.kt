@@ -54,7 +54,7 @@ class LevelCheckActivity : LocalizedActivity(), MicLinearityRunner.Listener {
         tester = MicLinearityTester(this)
         val (sv, col) = screen()
         col.add(label(R.string.level_title, 26f, bold = true))
-        col.add(label(R.string.level_intro))
+        col.add(label(AppMode.text(this, R.string.level_intro_short, R.string.level_intro)))
         col.add(GuideActivity.reviewButton(this) { Guide.LEVEL })
         startBtn = col.add(button(R.string.level_start) { begin() }.also { it.asPrimary() }, 16) as Button
         nowBtn = col.add(button(R.string.countdown_now) { countdown.finishNow() }.also { it.visibility = View.GONE }, 16) as Button

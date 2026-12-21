@@ -24,7 +24,7 @@ L'empreinte du fichier lui-même change à chaque version : elle est donnée ave
 
 ## À tester en 15 minutes
 
-1. **Mesure** : connectez l'enceinte, touchez « Nouvelle mesure » et suivez les consignes. Le téléphone
+1. **Mesure** : connectez l'enceinte, touchez « Enceinte, chaîne ou voiture » et suivez les consignes. Le téléphone
    est posé sur un support stable (pile de livres…), pas tenu en main. Restez silencieux pendant les
    sweeps et ne touchez pas au volume entre les points. 5 points suffisent.
 2. **Résultat** : la mesure aboutit-elle ? Les courbes vous semblent-elles cohérentes ? Puis « Appliquer
@@ -38,7 +38,7 @@ L'empreinte du fichier lui-même change à chaque version : elle est donnée ave
    revient-il tout seul ?
 6. **Mes appareils** : renommez un appareil, choisissez son type ; ouvrez un profil et changez son « Son
    visé ».
-7. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : « Importer un profil ».
+7. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : « Casque ou écouteurs ».
 8. Fermez l'app, relancez de la musique : la correction doit rester active.
 
 ## Questions fréquentes
@@ -77,7 +77,7 @@ un profil » depuis l'accueil, qui reconnaît aussi ce fichier).
 
 ## Envoyer vos retours
 
-En cas de problème : Réglages → « Copier les infos pour un signalement », puis collez le texte dans votre
+En cas de problème : passez en mode Expert (en haut de l’accueil), puis Réglages → « Copier les infos pour un signalement », puis collez le texte dans votre
 message. Il contient le modèle du téléphone et l'état de l'app, sans nom ni adresse d'appareil. Une
 capture d'écran aide beaucoup.
 

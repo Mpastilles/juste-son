@@ -11,7 +11,9 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.asPrimary
-import io.github.mpastilles.justeson.ui.asTextButton
+import io.github.mpastilles.justeson.ui.asSecondary
+import io.github.mpastilles.justeson.ui.caption
+import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.card
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.button
@@ -38,6 +40,8 @@ class MainActivity : LocalizedActivity() {
             }
         }
         col.add(label(if (BuildConfig.DEBUG) R.string.home_subtitle_dev else R.string.home_subtitle, 14f))
+        val expert = AppMode.expert(this)
+        col.add(modeSelector(expert), 12)
         // State card: audio output and active profile
         val status = card()
         output = label() as TextView
@@ -61,19 +65,27 @@ class MainActivity : LocalizedActivity() {
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
         col.add(sw, 8)
-        // A single main action
-        col.add(button(R.string.home_measure) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 16)
-        col.add(button(R.string.home_devices) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
-        col.add(button(R.string.home_import) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
-        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 8)
-        // D32: "Technical tests" only in the development version.
-        if (BuildConfig.DEBUG) {
-            col.add(label(R.string.home_tests, 18f, bold = true), 24)
-            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { it.asTextButton() }, 0)
-            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { it.asTextButton() }, 0)
+        // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
+        col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
+        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary() }, 8)
+        col.add(caption(R.string.home_fix_speaker_hint))
+        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }, 8)
+        col.add(caption(R.string.home_fix_headphones_hint))
+        col.add(label(R.string.home_devices, 18f, bold = true), 24)
+        col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }, 8)
+        if (expert) {
+            // D55 (replaces D32): the technical tools, also in the published version, in Expert mode only.
+            col.add(label(R.string.home_tools, 18f, bold = true), 24)
+            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }, 8)
+            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }, 8)
+            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
+            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 8)
         }
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
-        col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 16)
+        col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }, 24)
+        if (expert) {
+            val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
+            col.add(label(size = 13f).apply { text = getString(R.string.home_version, version) }, 8)
+        }
         setContentView(sv)
         // D49: the intro, once (also after an update from a version without it); again from Settings.
         if (savedInstanceState == null && !GuideActivity.seen(this)) GuideActivity.show(this)
@@ -100,5 +112,25 @@ class MainActivity : LocalizedActivity() {
         mainSwitch.isChecked = !paused
         syncing = false
         switchHint.setText(if (paused) R.string.home_switch_off else R.string.home_switch_on)
+        // Normal mode (D55): the hint only when the correction is paused, the state the person must notice.
+        switchHint.visibility = if (paused || AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    /** Normal | Expert (D55): two buttons side by side, the chosen one filled; changing rebuilds the screen. */
+    private fun modeSelector(expert: Boolean): android.view.View {
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        for ((on, res) in listOf(false to R.string.mode_normal, true to R.string.mode_expert)) {
+            val b = button(res) {
+                if (on != AppMode.expert(this)) { AppMode.setExpert(this, on); recreate() }
+            }
+            if (on == expert) b.asPrimary() else b.asSecondary()
+            b.contentDescription = getString(if (on == expert) R.string.mode_chosen else R.string.mode_choose, getString(res))
+            row.addView(b, android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { if (on) marginStart = dp(8) })
+        }
+        return android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(row)
+            addView(caption(if (expert) R.string.mode_expert_hint else R.string.mode_normal_hint))
+        }
     }
 }

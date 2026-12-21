@@ -53,7 +53,7 @@ class DevicesActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         val (sv, col) = screen()
         col.add(label(R.string.dev_title, 26f, bold = true))
-        col.add(label(R.string.dev_intro, 14f))
+        col.add(label(R.string.dev_intro, 14f).expertOnly())
         col.add(GuideActivity.reviewButton(this) { Guide.DEVICES })
 
         btBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }

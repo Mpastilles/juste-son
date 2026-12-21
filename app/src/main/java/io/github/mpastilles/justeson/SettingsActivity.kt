@@ -26,12 +26,10 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 import kotlin.concurrent.thread
 
-/** Settings: microphone calibration (US-16) and "About" (licences, version). */
+/** Settings: language, backup of the profiles, expert option (Expert mode, D55) and "About" (licences, version). */
 class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
-    private lateinit var micView: TextView
     private lateinit var langView: TextView
-    private lateinit var removeBtn: android.widget.Button
     private var destroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,35 +40,42 @@ class SettingsActivity : LocalizedActivity() {
 
         // Language (system, French, English)
         col.add(label(R.string.set_lang_title, 18f, bold = true), 16)
+        val expert = AppMode.expert(this)
         val langCard = card()
-        langCard.addView(label(R.string.set_lang_intro, 13f))
+        if (expert) langCard.addView(label(R.string.set_lang_intro, 13f))
         langView = label(size = 16f)
-        langCard.addView(langView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        langCard.addView(langView, LinearLayout.LayoutParams(-1, -2).apply { if (expert) topMargin = dp(8) })
         col.add(langCard, 8)
         col.add(button(R.string.set_lang_change) { chooseLanguage() }, 8)
-
-        col.add(label(R.string.set_mic_title, 18f, bold = true), 24)
-        val micCard = card()
-        micCard.addView(label(R.string.set_mic_intro, 13f))
-        micView = label(size = 16f)
-        micCard.addView(micView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        col.add(micCard, 8)
-        col.add(button(R.string.set_mic_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_PICK) }.also { it.asPrimary() }, 8)
-        removeBtn = col.add(button(R.string.set_mic_remove) {
-            ImportHub.micCalibration(this).clear()
-            Toast.makeText(this, R.string.set_mic_removed, Toast.LENGTH_SHORT).show()
-            refresh()
-        }.also { it.asTextButton() }, 0) as android.widget.Button
+        // The microphone calibration has its own screen, from the tools of the home screen (D55).
 
         // Backup of devices and profiles (sprint 7): export to a file, import by merging.
         col.add(label(R.string.set_backup_title, 18f, bold = true), 24)
         val backupCard = card()
-        backupCard.addView(label(R.string.set_backup_intro, 13f))
+        backupCard.addView(label(AppMode.text(this, R.string.set_backup_intro_short, R.string.set_backup_intro), 13f))
         col.add(backupCard, 8)
         col.add(button(R.string.set_backup_export) { startActivityForResult(BackupFiles.createIntent(), REQ_EXPORT) }, 8)
         col.add(button(R.string.set_backup_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_RESTORE) }, 8)
 
-        // Expert option (D52): weights of the points.
+        // Expert option (D52): weights of the points, in Expert mode only (D55).
+        if (expert) addExpertOption(col)
+
+        col.add(label(R.string.set_about_title, 18f, bold = true), 24)
+        val aboutCard = card()
+        aboutCard.addView(label(R.string.set_about_license, 14f))
+        aboutCard.addView(label(R.string.set_about_autoeq, 14f))
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
+        aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
+        col.add(aboutCard, 8)
+        col.add(button(R.string.set_intro_show) { GuideActivity.show(this) }, 8)
+        col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
+        if (expert) col.add(button(R.string.set_report_copy) { copyReport() }, 8)
+        setContentView(sv)
+        // D50: what this screen is for (backing up the profiles above all), the first time.
+        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.SETTINGS)
+    }
+
+    private fun addExpertOption(col: LinearLayout) {
         col.add(label(R.string.set_expert_title, 18f, bold = true), 24)
         val expertCard = card()
         expertCard.addView(android.widget.Switch(this).apply {
@@ -83,20 +88,6 @@ class SettingsActivity : LocalizedActivity() {
         })
         expertCard.addView(label(R.string.set_expert_weights_hint, 13f))
         col.add(expertCard, 8)
-
-        col.add(label(R.string.set_about_title, 18f, bold = true), 24)
-        val aboutCard = card()
-        aboutCard.addView(label(R.string.set_about_license, 14f))
-        aboutCard.addView(label(R.string.set_about_autoeq, 14f))
-        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
-        aboutCard.addView(label(size = 13f).apply { text = getString(R.string.home_version, version) })
-        col.add(aboutCard, 8)
-        col.add(button(R.string.set_intro_show) { GuideActivity.show(this) }, 8)
-        col.add(button(R.string.set_about_mit_show) { showMit() }, 8)
-        col.add(button(R.string.set_report_copy) { copyReport() }, 8)
-        setContentView(sv)
-        // D50: what this screen is for (backing up the profiles above all), the first time.
-        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.SETTINGS)
     }
 
     override fun onResume() {
@@ -134,9 +125,6 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun refresh() {
         langView.text = getString(R.string.set_lang_current, languageName(AppLanguage.current(this)))
-        val name = ImportHub.micCalibration(this).fileName()
-        micView.text = if (name == null) getString(R.string.set_mic_none) else getString(R.string.set_mic_current, name)
-        removeBtn.isEnabled = name != null
     }
 
     /** Copies the technical info (without personal data) for a bug report. */
@@ -164,33 +152,6 @@ class SettingsActivity : LocalizedActivity() {
         if (resultCode != RESULT_OK) return
         if (requestCode == REQ_EXPORT) { exportTo(uri); return }
         if (requestCode == REQ_RESTORE) { restoreFrom(uri); return }
-        if (requestCode != REQ_PICK) return
-        thread(name = "calibration-read") {
-            // Return: message to show, name of the saved file (null = failure)
-            val out: Pair<String, Boolean> = try {
-                val name = ImportFiles.displayName(this, uri)
-                val bytes = ImportFiles.readLimited(this, uri)
-                if (bytes == null) getString(R.string.imp_err_big, ImportLogic.MAX_FILE_BYTES / (1024 * 1024)) to false
-                else {
-                    val text = decodeImportedText(bytes)
-                    when (val r = ImportHub.importer.import(name, text, ImportFormat.MIC_CALIBRATION)) {
-                        is ImportResult.Calibration -> {
-                            ImportHub.micCalibration(this).save(name, text)
-                            getString(R.string.imp_mic_saved) + UiMessages.importWarnings(this, r).let { if (it.isEmpty()) "" else "\n" + it.joinToString("\n") } to true
-                        }
-                        is ImportResult.Failure -> getString(R.string.imp_err_import, UiMessages.importFailure(this, r)) to false
-                        else -> getString(R.string.imp_err_import, getString(R.string.imp_format_mic)) to false
-                    }
-                }
-            } catch (e: Throwable) {
-                getString(R.string.imp_err_read, UiMessages.error(this, e)) to false
-            }
-            main.post {
-                if (destroyed) return@post
-                Toast.makeText(this, out.first, Toast.LENGTH_LONG).show()
-                refresh()
-            }
-        }
     }
 
     /** Writes all devices and profiles to the chosen file. */
@@ -231,7 +192,6 @@ class SettingsActivity : LocalizedActivity() {
     }
 
     private companion object {
-        const val REQ_PICK = 22
         const val REQ_EXPORT = 23
         const val REQ_RESTORE = 24
     }
