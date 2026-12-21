@@ -91,6 +91,19 @@ class MeasureSetupActivity : LocalizedActivity() {
         pointsLine.addView(pointsValue)
         pointsLine.addView(Button(this).apply { text = "+"; asSecondary(); minWidth = dp(48); contentDescription = "+"; setOnClickListener { setPoints(points + 1) } })
         pointsRow.addView(pointsLine)
+        // Expert option (D52): weights of the points, set where the points are chosen (D55); hidden in a verification,
+        // which keeps the weights of the original measurement.
+        if (AppMode.expert(this)) {
+            pointsRow.addView(android.widget.Switch(this).apply {
+                setText(R.string.set_expert_weights)
+                textSize = 16f
+                setTextColor(getColor(R.color.js_text))
+                minHeight = dp(48)
+                isChecked = ExpertSettings.weightsEditable(this@MeasureSetupActivity)
+                setOnCheckedChangeListener { _, on -> ExpertSettings.setWeightsEditable(this@MeasureSetupActivity, on) }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            pointsRow.addView(label(R.string.set_expert_weights_hint, 13f))
+        }
         choices.add(col.add(pointsRow, 8))
         setPoints(points)
 

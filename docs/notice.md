@@ -32,7 +32,7 @@ ne s'affichent qu'en mode Expert.
    puis attendez la fin du sweep. Une petite mélodie annonce la fin : montante si le point est bon, descendante
    s’il est à refaire. Le contrôle de niveau commence et finit de la même façon.
    Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. La place principale compte
-   double ; l'option experte des Réglages *(Expert)* (**Modifier le poids des points**) permet de régler le poids de
+   double ; l'option **Modifier le poids des points** de l'écran de préparation *(Expert)* permet de régler le poids de
    chaque point. Il faut au moins 3 points valides. Un point bon peut signaler un « creux de la pièce » à
    une fréquence : c'est une annulation propre à cette place, normale ; inutile de refaire le point, ce
    creux ne sera simplement pas corrigé.

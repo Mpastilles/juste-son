@@ -587,7 +587,6 @@
     <string name="guide_label_gap_before">before</string>
     <string name="guide_label_gap_after">after</string>
     <string name="guide_label_pc">Computer</string>
-    <string name="set_expert_title">Expert option</string>
     <string name="set_expert_weights">Change the weight of the points</string>
     <string name="set_expert_weights_hint">By default, the main seat counts double and the other points single: two measurements of the same place are computed the same way. When on, this option shows a weight choice (0.5, 1 or 2) for each point. The chosen weights are saved with the profile and taken back by its verification measurement.</string>
     <string name="corr_weights_custom">Measured with changed point weights (expert option); the verification measurement takes them back.</string>

@@ -354,7 +354,7 @@ un peu, la distance.
 | Voiture | 6 : 3 au conducteur, 3 au passager | centre de chaque place, poids 2 | 2 points valides |
 
 - **Poids fixes** (D52) : 2 pour la place principale, 1 pour les autres points, pour que deux mesures du même
-  endroit se calculent de la même façon. L'option experte des Réglages, en mode Expert (`ExpertSettings`, `AppMode`, D55), permet de choisir 0,5,
+  endroit se calculent de la même façon. En mode Expert, une option de l'écran de préparation de la mesure (`ExpertSettings`, `AppMode`, D55) permet de choisir 0,5,
   1 ou 2 par point. Les poids utilisés sont enregistrés dans le profil (`Correction.pointWeights`) et la mesure
   de vérification les reprend (`MeasureSession.restoreWeights`) : « avant » et « après » sont moyennés pareil.
 - Chaque point est d'abord normalisé (500 Hz–2 kHz), puis les points sont moyennés **en énergie**,

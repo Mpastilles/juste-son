@@ -587,7 +587,6 @@
     <string name="guide_label_gap_before">avant</string>
     <string name="guide_label_gap_after">après</string>
     <string name="guide_label_pc">Ordinateur</string>
-    <string name="set_expert_title">Option experte</string>
     <string name="set_expert_weights">Modifier le poids des points</string>
     <string name="set_expert_weights_hint">Par défaut, la place principale compte double et les autres points simple : deux mesures du même endroit se calculent de la même façon. Activée, cette option affiche un choix de poids (0,5, 1 ou 2) pour chaque point. Les poids choisis sont enregistrés dans le profil et repris par sa mesure de vérification.</string>
     <string name="corr_weights_custom">Mesure faite avec des poids de points modifiés (option experte) ; la mesure de vérification les reprend.</string>

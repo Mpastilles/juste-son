@@ -522,7 +522,7 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   - sur l'écran d'un point, le **graphique de sa marge au-dessus du bruit**, fréquence par fréquence, avec la bande
     fiable et les creux enjambés (D54).
 - Passent en Expert : carte « Pourquoi corriger de … à … ? » (D51), liste des filtres, écarts RMS, export et copie
-  Equalizer APO, chiffres d'un point (RSB, latence), option des poids (D52, active seulement en mode Expert),
+  Equalizer APO, chiffres d'un point (RSB, latence), option des poids (D52, active seulement en mode Expert, placée sur l'écran de préparation de la mesure à côté du nombre de points),
   copie des infos de signalement, pages « Pourquoi la correction s'arrête » et « Exporter » du guide du profil.
 - Code : `AppMode`, `expertOnly()`, `GuidePage.short`/`expertOnly`, `MainActivity`, `SettingsActivity`,
   `MicCalibrationActivity`, `MethodActivity`, `PointsActivity.showMargin`, `BandCard` ; textes `*_short` et `method_*`
