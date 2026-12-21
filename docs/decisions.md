@@ -348,3 +348,29 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Code : `dsp/PointAnalyzer.kt` (`keptSweeps`, `averagingGainDb`, `PairDeviation`), `dsp/SweepCount.kt`,
   `flow/MeasureSession.kt` (`pointConfig`, `noteResult`) ; tests `SweepRejectionTest`, `SweepsPerPointTest` ;
   méthode §2.1, 3.1, 3.3.
+
+### D48. Aucun effet sur le son d'une sortie sans correction — Décidé par Mathias (21/12/2026)
+- Constat (retour de testeurs, deux Google Pixel sous GrapheneOS) : à la connexion d'un casque **jamais
+  configuré** dans l'app (des Shokz), le son s'arrêtait puis reprenait, ce qui n'arrivait pas avant
+  l'installation. Depuis le sprint 4, tant que l'interrupteur général est actif, l'app garde un
+  `DynamicsProcessing` sur la session 0 pour **toutes** les sorties, réglé à plat quand l'appareil n'a pas de
+  profil ; à chaque changement de sortie, Android déplace cet effet vers la nouvelle sortie. C'est la seule
+  action de l'app à ce moment-là : cause probable, non confirmée faute de Pixel ici.
+- Exigence du testeur, reprise par Mathias : quelqu'un qui change de casque sans le configurer dans l'app
+  ne doit pas subir ce cas.
+- **Choix (option A)** : l'effet n'existe que si la sortie actuelle a une correction à appliquer (ou pour
+  l'EQ de test). Vers une sortie sans correction, il est retiré aussitôt ; sur la même sortie (correction
+  retirée), après un fondu vers le neutre. En revenant sur une sortie corrigée, il est recréé à plat puis
+  amené au réglage par le fondu. Un contournement (mesure, comparaison A/B) garde l'effet à plat sans le
+  retirer.
+- Coût : le clic que le sprint 4 avait supprimé en gardant l'effet peut revenir, mais seulement entre une
+  sortie corrigée et une autre sortie, donc seulement chez qui a configuré un appareil.
+- Options écartées : B, garder l'effet permanent mais attendre que la connexion soit stable avant de le
+  toucher (Android le déplace quand même : probablement insuffisant) ; C, A plus cette attente (à reprendre
+  si des coupures restent sur un appareil corrigé).
+- Autre retour du même testeur, sans changement de code : plus de son sur les Shokz même après la
+  désinstallation de l'app, réglé en refaisant l'appairage. L'app ne touche à aucun réglage Bluetooth ni
+  audio persistant (vérifié dans le code) : cet état était dans la pile Bluetooth du téléphone ou dans le
+  casque ; questions posées au testeur.
+- À vérifier sur un Pixel par le testeur. Code : `eq/EqEngine.kt` (`GlobalEffectPolicy`, `removeGlobal`) ;
+  test `GlobalEffectPolicyTest` ; méthode §6.5.

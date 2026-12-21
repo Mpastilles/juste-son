@@ -60,6 +60,7 @@
     <string name="eq_method_b">Méthode B : sessions annoncées par les lecteurs</string>
     <string name="eq_state_off">Désactivé.</string>
     <string name="eq_state_pending">En cours…</string>
+    <string name="eq_state_none">Aucun effet sur le son : la sortie actuelle n\'a pas de correction.</string>
     <string name="eq_state_ok">Créé : %1$s</string>
     <string name="eq_state_fail">Échec : %1$s</string>
     <string name="eq_no_sessions">Aucune session pour l’instant. Relancez la lecture dans votre lecteur après avoir activé l’EQ.</string>

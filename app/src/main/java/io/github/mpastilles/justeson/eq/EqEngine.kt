@@ -18,7 +18,7 @@ import kotlin.math.max
  * Application of the correction to all sound: a DynamicsProcessing on session 0 (output
  * mix), driven by the foreground service.
  *
- * - [enable] creates the effect with the correction requested by [apply] (or neutral if there is none).
+ * - [enable] creates the effect with the correction requested by [apply]; none if there is no correction (D48).
  * - [apply] and [setBypass] update the effect IN PLACE (band gains and input gain) as long as
  *   the number of bands does not change: no interruption. The mapper always produces the same number of
  *   bands, so the effect is only recreated when going from the test EQ to the correction.
@@ -28,7 +28,7 @@ import kotlin.math.max
  *   gains in dB ([CrossfadePlan]). The bypass keeps priority: during a calibration
  *   measurement, the new correction is only retained, the effect stays neutral.
  * - [switchOutput] (sprint 4): audio output change. The existing effect is KEPT and a
- *   fade is done in place (towards neutral if the device has no correction). Reason (AOSP,
+ *   fade is done in place (if the new device has no correction, the effect is released instead: D48). Reason (AOSP,
  *   AudioPolicyManager): the effects of session 0 (AUDIO_SESSION_OUTPUT_MIX) are registered
  *   as "music effects"; at each change of the music's output, the policy calls
  *   `selectOutputForMusicEffects()`, which moves them (`moveEffects`) to the new output.
@@ -41,6 +41,13 @@ import kotlin.math.max
  *   The requested block duration
  *   (153.6 ms) gives an 8192-point FFT at 44.1/48 kHz and 16384 at 88.2/96 kHz: the translation
  *   must come from `DynamicsProcessingMapper.forOutput(rate)` (via `CorrectionHub.mapperFor`).
+ * - D48 (tester feedback, two Pixels on GrapheneOS: the sound stopped then resumed when headphones without
+ *   any profile connected): the effect only exists while the current output has a correction to apply
+ *   (or in test mode), see [GlobalEffectPolicy]. An output without a correction gets NO effect at all,
+ *   not a neutral one: the app leaves its sound untouched. Towards such an output the effect is released
+ *   at once; on the same output (correction removed), after a fade to neutral. Coming back to a corrected
+ *   output, it is created neutral then faded in. The click of sprint 4 can therefore come back, but only
+ *   when going between a corrected output and another one.
  * - [enableTest]: test EQ of sprint 1 (EqTestActivity screen), the only mode where the sessions announced
  *   by players also get their own effect (otherwise the correction would apply twice).
  *
@@ -93,6 +100,11 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     override val bypassed: Boolean get() = bypass
 
+    /** Does the session 0 effect exist right now? (D48: false while the output has no correction.) */
+    val hasGlobalEffect: Boolean get() = global != null
+
+    private fun needed() = GlobalEffectPolicy.needed(testMode, requested)
+
     /** Sessions currently corrected (test mode): (session, application). */
     @Synchronized fun correctedSessions(): List<Pair<Int, String>> = sessions.keys.map { it to (sessionApps[it] ?: "?") }
 
@@ -118,7 +130,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     /** Fade towards [settings] (null = neutral). During a bypass, the target is only retained. */
     @Synchronized override fun crossfadeTo(settings: DpEqSettings?, durationMs: Int) {
-        switchInternal(settings, durationMs, recreate = false)
+        switchInternal(settings, durationMs, recreate = false, outputChanged = false)
     }
 
     /**
@@ -128,22 +140,36 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
      * The current bypass is kept.
      */
     @Synchronized fun switchOutput(settings: DpEqSettings?, durationMs: Int = 200, recreateIfSilent: Boolean = false) {
-        switchInternal(settings, durationMs, recreate = recreateIfSilent && settings != null)
-        global?.let { dp -> Log.i(TAG, "effet id=${runCatching { dp.id }.getOrNull()} conservé après le changement de sortie") }
+        val had = global
+        switchInternal(settings, durationMs, recreate = recreateIfSilent && settings != null, outputChanged = true)
+        if (had != null && global === had) {
+            Log.i(TAG, "effet id=${runCatching { had.id }.getOrNull()} conservé après le changement de sortie")
+        }
     }
 
-    private fun switchInternal(settings: DpEqSettings?, durationMs: Int, recreate: Boolean) {
+    private fun switchInternal(settings: DpEqSettings?, durationMs: Int, recreate: Boolean, outputChanged: Boolean) {
         cancelFade()
         requested = settings
         leaveTestMode()
         Log.i(TAG, "fondu $durationMs ms vers : ${describe(settings)}${if (recreate) " (recréation, sortie silencieuse)" else ""}" +
             if (bypass) " [contourné]" else "")
         if (!enabled) return
-        val target = effective()
         val dp = global
         val alive = dp != null && healthy(dp)
+        if (!needed()) {
+            // D48: no correction here, so no effect on the sound. After an output change the previous device
+            // is gone: released at once. Same output: fade to neutral, released by the last step.
+            if (outputChanged || !alive || bypass) removeGlobal("aucune correction pour cette sortie")
+            else startFade(lastWritten ?: CrossfadePlan.neutralOf(effective()), effective(), durationMs)
+            return
+        }
+        val target = effective()
         if (recreate || !alive) {
-            if (!recreate) Log.w(TAG, "effet ${if (dp == null) "absent" else "mort ou sans contrôle"} : recréation")
+            when {
+                recreate -> {}
+                dp == null -> Log.i(TAG, "effet créé pour cette sortie (correction à appliquer)")
+                else -> Log.w(TAG, "effet mort ou sans contrôle : recréation")
+            }
             releaseGlobal()
             if (bypass) { create(target); return }
             // New neutral effect (with the target's split), then fade towards the target.
@@ -230,6 +256,8 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     /** Sends [effective] to the global effect: in place if possible, otherwise (re)creation. */
     private fun push() {
+        // D48: nothing to apply (no correction, not the test EQ): no effect at all, not a neutral one.
+        if (!needed()) { removeGlobal("aucune correction pour cette sortie"); return }
         val s = effective()
         if (writeInPlace(s)) { notifyChange(); return }
         releaseGlobal()
@@ -254,6 +282,15 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     /** Is the effect still alive and in control of the setting? (a dead effect throws an exception) */
     private fun healthy(dp: DynamicsProcessing): Boolean =
         runCatching { dp.hasControl() && dp.enabled }.getOrDefault(false)
+
+    /** D48: releases the global effect because there is nothing to apply; logged, observers told. */
+    private fun removeGlobal(why: String) {
+        val dp = global ?: return
+        Log.i(TAG, "effet id=${runCatching { dp.id }.getOrNull()} retiré : $why")
+        releaseGlobal()
+        globalState = null
+        notifyChange()
+    }
 
     private fun releaseGlobal() {
         runCatching { global?.release() }
@@ -321,7 +358,9 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             push()
             return
         }
-        if (last) notifyChange()
+        if (!last) return
+        // D48: a fade towards "no correction" ends with the release of the effect.
+        if (!needed()) removeGlobal("aucune correction pour cette sortie (après le fondu)") else notifyChange()
     }
 
     private fun describe(s: DpEqSettings?) = s?.let { "${it.bands.size} bandes, entrée ${it.inputGainDb} dB" } ?: "aucune"
@@ -359,6 +398,16 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         Log.i(TAG, "session fermée $session ($pkg)${if (dp == null) " (inconnue)" else ""}")
         notifyChange()
     }
+}
+
+/**
+ * D48 (pure, testable): when the session 0 effect must exist. Only in test mode or when the current
+ * output has a correction to apply, bypassed or not (a bypass during a measurement or an A/B comparison
+ * keeps the effect neutral, so as not to create and release it at each toggle). Without a correction, no
+ * effect at all: an output the user has not set up must never be disturbed by the app.
+ */
+object GlobalEffectPolicy {
+    fun needed(testMode: Boolean, requested: DpEqSettings?): Boolean = testMode || requested != null
 }
 
 /**

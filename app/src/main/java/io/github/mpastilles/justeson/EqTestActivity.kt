@@ -66,6 +66,8 @@ class EqTestActivity : LocalizedActivity() {
         val g = EqEngine.globalState
         globalView.text = when {
             !EqEngine.enabled -> getString(R.string.eq_state_off)
+            // D48: automatic switching on an output without a correction: no effect at all.
+            !EqEngine.testMode && !EqEngine.hasGlobalEffect -> getString(R.string.eq_state_none)
             g == null -> getString(R.string.eq_state_pending)
             g.ok -> getString(R.string.eq_state_ok, g.message)
             else -> getString(R.string.eq_state_fail, g.message)

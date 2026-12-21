@@ -529,8 +529,11 @@ constructeur n'a pas remplacé l'implémentation AOSP de l'effet.
 - Chaque sortie (appareil Bluetooth, haut-parleur, filaire) a son propre profil, ou aucun. À chaque
   changement de sortie, la sortie et sa fréquence sont relues plusieurs fois dans les 3 s ; les bandes
   sont recalculées pour la fréquence trouvée, et l'effet passe au nouveau réglage par un fondu d'environ
-  200 ms (paliers de 25 ms, interpolation linéaire en dB). Un appareil sans profil reçoit un réglage
-  neutre, jamais le profil d'un autre.
+  200 ms (paliers de 25 ms, interpolation linéaire en dB). Un appareil sans profil ne reçoit jamais le
+  profil d'un autre, ni aucun effet (D48) : l'effet n'existe que tant que la sortie actuelle a une
+  correction à appliquer. Il est retiré dès qu'on passe sur une sortie sans correction, et recréé à plat
+  puis amené au réglage par le fondu quand on revient sur une sortie corrigée (`eq/EqEngine.kt`,
+  `GlobalEffectPolicy`).
 - Juste après une connexion, la fréquence lue peut encore être celle de l'ancienne sortie ; les
   relectures différées corrigent ce cas. Un changement de codec sans reconnexion n'est vu qu'au
   prochain événement (incertitude documentée dans `OutputWatcher`).

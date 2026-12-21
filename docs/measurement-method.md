@@ -526,8 +526,11 @@ not replaced the AOSP implementation of the effect.
 - Each output (Bluetooth device, speaker, wired) has its own profile, or none. At each output change,
   the output and its rate are re-read several times within 3 s; the bands are recomputed for the rate
   found, and the effect moves to the new setting through a fade of about 200 ms (25 ms steps, linear
-  interpolation in dB). A device without a profile receives a neutral setting, never another device's
-  profile.
+  interpolation in dB). A device without a profile never receives another device's profile, nor any
+  effect at all (D48): the effect only exists while the current output has a correction to apply. It is
+  released as soon as the sound moves to an output without a correction, and created flat then brought to
+  the setting by the fade when it comes back to a corrected output (`eq/EqEngine.kt`,
+  `GlobalEffectPolicy`).
 - Just after a connection, the rate read may still be that of the previous output; the delayed re-reads
   correct this case. A codec change without reconnection is seen only at the next event (uncertainty
   documented in `OutputWatcher`).

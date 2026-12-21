@@ -60,6 +60,7 @@
     <string name="eq_method_b">Method B: sessions announced by players</string>
     <string name="eq_state_off">Disabled.</string>
     <string name="eq_state_pending">In progress…</string>
+    <string name="eq_state_none">No effect on the sound: the current output has no correction.</string>
     <string name="eq_state_ok">Created: %1$s</string>
     <string name="eq_state_fail">Failed: %1$s</string>
     <string name="eq_no_sessions">No session yet. Restart playback in your player after enabling the EQ.</string>
