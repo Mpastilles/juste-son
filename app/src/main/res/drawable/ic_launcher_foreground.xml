@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Studio monitor speaker seen from the front (no brand): black cabinet, tweeter, woofer with a white cone;
      frequency curve that flattens out, outlined in black to stay readable on any background.
-     The speaker fills the 66 dp safe zone (radius 33 around the centre). -->
+     The speaker fills the 66 dp safe zone (radius 33 around the centre).
+     D59: on black; the curve takes the gradient of the app (mint, blue, violet: the level meter). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -9,7 +10,7 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <!-- Cabinet -->
-    <path android:fillColor="#FF111416" android:strokeColor="#FF3E474D" android:strokeWidth="1.4"
+    <path android:fillColor="#FF16191C" android:strokeColor="#FF3E474D" android:strokeWidth="1.4"
         android:pathData="M40,25L68,25A6,6 0,0 1,74 31L74,77A6,6 0,0 1,68 83L40,83A6,6 0,0 1,34 77L34,31A6,6 0,0 1,40 25Z" />
     <!-- Tweeter: horn, dome -->
     <path android:fillColor="#FF3A4147" android:pathData="M54,35.5m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
@@ -30,8 +31,17 @@
     <path android:fillColor="#FF9AA4AA" android:pathData="M54,63m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
     <path android:fillColor="#FFE9EDEF" android:pathData="M54,63m-4.1,0a4.1,4.1 0,1 1,8.2 0a4.1,4.1 0,1 1,-8.2 0" />
     <!-- Curve: black outline then coloured line -->
-    <path android:fillColor="#00000000" android:strokeColor="#FF0B0D0F" android:strokeWidth="7"
+    <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="7.5"
         android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,49C27,37 31,37 34,49S41,59 44,49S50,45 54,49L84,49" />
-    <path android:fillColor="#00000000" android:strokeColor="#FF1EE0CE" android:strokeWidth="4.2"
-        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,49C27,37 31,37 34,49S41,59 44,49S50,45 54,49L84,49" />
+    <path android:fillColor="#00000000" android:strokeWidth="4.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,49C27,37 31,37 34,49S41,59 44,49S50,45 54,49L84,49">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="24" android:startY="49" android:endX="84" android:endY="49">
+                <item android:color="#FF3DFFD0" android:offset="0.0" />
+                <item android:color="#FF1DE9B6" android:offset="0.45" />
+                <item android:color="#FF2E9BFF" android:offset="0.72" />
+                <item android:color="#FFA855F7" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

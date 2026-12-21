@@ -33,7 +33,18 @@ class MainActivity : LocalizedActivity() {
         publishShortcuts()
         val (sv, col) = screen()
         val title = label(R.string.app_name, 32f, bold = true)
-        col.add(title)
+        // D59: the app's logo beside its name. The launcher icon itself (adaptive icon): it draws in the device's
+        // icon shape, as on the home screen. Decorative: the name next to it is read out.
+        val logo = android.widget.ImageView(this).apply {
+            setImageDrawable(getDrawable(R.mipmap.ic_launcher))
+            importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        col.add(android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(logo, android.widget.LinearLayout.LayoutParams(dp(52), dp(52)).apply { marginEnd = dp(14) })
+            addView(title, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        })
         // Hidden access (debug build only): Result screen with demo data.
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             title.setOnLongClickListener {

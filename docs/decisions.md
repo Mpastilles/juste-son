@@ -603,3 +603,14 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Vibrations légères** du système (aucune permission, coupées si la personne les a désactivées) : un cran par
   segment du niveau au changement de mode, interrupteur de l'accueil, appui et relâchement de « Maintenir pour
   écouter », point accepté ou refusé (après l'enregistrement, jamais pendant). `ui/Ui.kt` (`haptic`).
+
+## D59 — Logo dans la nouvelle charte, sur l'accueil (21/12/2026)
+
+- **Choix de Mathias** : piste B parmi trois (afficheur de niveau ; enceinte actuelle modernisée ; courbe qui
+  s'aplatit sur un afficheur) : l'enceinte de face et sa courbe qui s'aplatit sont gardées, pour que l'app reste
+  reconnaissable ; **fond noir** (comme le thème sombre) et **courbe en dégradé** menthe → bleu → violet (l'afficheur
+  de niveau des modes, D57). La version monochrome (icônes à thème, Android 13+) garde la même géométrie.
+- Le logo est aussi **sur l'accueil**, à gauche du nom de l'app : c'est l'icône adaptative elle-même, dessinée dans
+  la forme d'icône du téléphone ; décorative pour les lecteurs d'écran (le nom est lu à côté).
+- Fichiers : `res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml` ; icône F-Droid 512 px
+  (`fastlane/metadata/android/*/images/icon.png`), rendue depuis le même dessin.
