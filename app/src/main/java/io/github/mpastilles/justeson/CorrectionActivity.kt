@@ -82,6 +82,8 @@ class CorrectionActivity : LocalizedActivity() {
     private lateinit var band: io.github.mpastilles.justeson.ui.BandCard
     private lateinit var filtersView: TextView
     private lateinit var editedView: TextView
+    /** Weights of the points when they were changed (expert option, D52). */
+    private lateinit var weightsView: TextView
     private lateinit var verifyBtn: Button
     private lateinit var verifyNote: TextView
     private val legendBoxes = HashMap<Curve, CheckBox>()
@@ -164,6 +166,7 @@ class CorrectionActivity : LocalizedActivity() {
         filtersCard.addView(filtersView)
         col.add(filtersCard, 8)
         editedView = col.add(label(R.string.corr_edited_note, 13f)) as TextView
+        weightsView = col.add(label(size = 13f)) as TextView
 
         col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }, 16)
         verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }, 8) as Button
@@ -258,6 +261,9 @@ class CorrectionActivity : LocalizedActivity() {
         intensityView.text = getString(R.string.corr_intensity, seek.progress)
         filtersView.text = describeFilters(c.profile.filters)
         editedView.visibility = if (c.edited) View.VISIBLE else View.GONE
+        val w = c.pointWeights
+        weightsView.visibility = if (w != null && !io.github.mpastilles.justeson.flow.PointWeights.allDefault(w)) View.VISIBLE else View.GONE
+        weightsView.setText(R.string.corr_weights_custom)
         refreshTargetState()
         drawChart()
     }

@@ -201,6 +201,7 @@ class MeasureSetupActivity : LocalizedActivity() {
         NoiseWarning.confirm(this) {
             MeasureSession.start(mode, target, points)
             MeasureSession.verification = verifying
+            MeasureSession.restoreWeights(verifying?.pointWeights)
             startActivity(Intent(this, LevelCheckActivity::class.java))
         }
     }

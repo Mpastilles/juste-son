@@ -102,6 +102,8 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         }
         wRow.addView(weightGroup)
         col.add(wRow, 8)
+        // Fixed weights unless the expert option is on (D52); a verification keeps the weights of the original anyway.
+        if (!ExpertSettings.weightsEditable(this)) wRow.visibility = View.GONE
 
         col.add(label(R.string.point_reminder, size = 14f), 8)
         col.add(GuideActivity.reviewButton(this) { pointsGuide() })

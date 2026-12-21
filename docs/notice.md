@@ -25,7 +25,8 @@ aussi leur page animée, montrée au premier passage et revisible par le bouton 
    10 s laisse le temps de s’éloigner ou de sortir de la pièce (**Lancer maintenant** pour ne pas attendre),
    puis attendez la fin du sweep. Une petite mélodie annonce la fin : montante si le point est bon, descendante
    s’il est à refaire. Le contrôle de niveau commence et finit de la même façon.
-   Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. Vous pouvez régler le poids de
+   Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. La place principale compte
+   double ; l'option experte des Réglages (**Modifier le poids des points**) permet de régler le poids de
    chaque point. Il faut au moins 3 points valides.
 7. En voiture : véhicule à l'arrêt, moteur coupé, contact mis, portes et vitres fermées, ventilation coupée,
    EQ de l'autoradio à plat, loudness et effets coupés.

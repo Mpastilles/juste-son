@@ -39,7 +39,7 @@ object FilterConversion {
     /** Correction to save from an analysis result (the computed profile also serves as the original profile). */
     fun correctionOf(
         r: RoomResult, mode: MeasureMode, target: io.github.mpastilles.justeson.measure.TargetKind,
-        pointCount: Int, outputName: String?, nowMs: Long,
+        pointCount: Int, outputName: String?, nowMs: Long, pointWeights: Map<String, Double>? = null,
     ): Correction {
         val p = profileOf(r)
         return Correction(
@@ -54,6 +54,7 @@ object FilterConversion {
             micCalibrated = r.micCalibrated,
             referenceLevelDb = r.referenceLevelDb.takeIf { it.isFinite() },
             marginDb = r.marginDb?.takeIf { m -> m.size == r.freqsHz.size && m.all { it.isFinite() } },
+            pointWeights = pointWeights?.takeIf { it.isNotEmpty() },
         )
     }
 }

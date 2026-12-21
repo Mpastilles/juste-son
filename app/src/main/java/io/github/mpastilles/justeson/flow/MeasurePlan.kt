@@ -62,6 +62,9 @@ object MeasurePlan {
         MeasureMode.IMPORT -> emptyList()
     }
 
+    /** Every position of every mode (weights saved by position, D52). */
+    fun allSlots(): List<PointSlot> = ROOM_ALL + CAR_ALL
+
     /** Minimum number of valid points to see the result. */
     fun minValidPoints(mode: MeasureMode): Int = if (mode == MeasureMode.ROOM) 3 else 2
 

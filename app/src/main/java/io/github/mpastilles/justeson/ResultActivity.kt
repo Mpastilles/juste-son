@@ -221,6 +221,7 @@ class ResultActivity : LocalizedActivity() {
             val c = FilterConversion.correctionOf(
                 r, MeasureSession.mode, target, MeasureSession.entries.size,
                 MeasureSession.measuredName() ?: OutputGuard.current(this).name, System.currentTimeMillis(),
+                io.github.mpastilles.justeson.flow.PointWeights.of(MeasureSession.entries),
             )
             DeviceActions.addProfileToCurrentOutput(this, c, getString(R.string.profile_default_name, 0).substringBeforeLast(" "), System.currentTimeMillis())
         } catch (e: Exception) {

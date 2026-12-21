@@ -58,6 +58,15 @@ object MeasureSession {
     }
 
     /**
+     * Verification (D52): the weights of the original measurement, so that "before" and "after" are averaged alike;
+     * positions without a saved weight keep their default one.
+     */
+    fun restoreWeights(saved: Map<String, Double>?) {
+        val w = PointWeights.restore(entries.map { it.slot }, saved)
+        entries.forEachIndexed { i, e -> e.weight = w[i] }
+    }
+
+    /**
      * Settings of the point to measure. In verification, the correction lowers the level (negative input
      * gain, about −6 dB): the sweep is played louder by as much so that the speaker receives the
      * same level as in calibration (otherwise the SNR drops and points are refused). The correction

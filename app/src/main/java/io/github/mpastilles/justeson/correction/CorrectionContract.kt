@@ -70,6 +70,12 @@ data class Correction(
      * ([BandExplanation.worstMargin]): "corrected band" chart only. null = old file, import, demo: no chart.
      */
     val marginDb: DoubleArray? = null,
+    /**
+     * Added in sprint 7 (D52): weight of each point of the original measurement, by position name
+     * ([io.github.mpastilles.justeson.flow.PointWeights]); taken back by the verification measurement. null = old file,
+     * import, demo: default weights.
+     */
+    val pointWeights: Map<String, Double>? = null,
 )
 
 /** Saving of the correction (private file of the app). Implementation: interface. */

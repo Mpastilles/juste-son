@@ -70,6 +70,20 @@ class SettingsActivity : LocalizedActivity() {
         col.add(button(R.string.set_backup_export) { startActivityForResult(BackupFiles.createIntent(), REQ_EXPORT) }, 8)
         col.add(button(R.string.set_backup_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_RESTORE) }, 8)
 
+        // Expert option (D52): weights of the points.
+        col.add(label(R.string.set_expert_title, 18f, bold = true), 24)
+        val expertCard = card()
+        expertCard.addView(android.widget.Switch(this).apply {
+            setText(R.string.set_expert_weights)
+            textSize = 16f
+            setTextColor(getColor(R.color.js_text))
+            minHeight = dp(48)
+            isChecked = ExpertSettings.weightsEditable(this@SettingsActivity)
+            setOnCheckedChangeListener { _, on -> ExpertSettings.setWeightsEditable(this@SettingsActivity, on) }
+        })
+        expertCard.addView(label(R.string.set_expert_weights_hint, 13f))
+        col.add(expertCard, 8)
+
         col.add(label(R.string.set_about_title, 18f, bold = true), 24)
         val aboutCard = card()
         aboutCard.addView(label(R.string.set_about_license, 14f))

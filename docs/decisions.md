@@ -434,3 +434,19 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Code : `correction/BandExplanation.kt`, `ui/BandChartView.kt` (`BandChartView`, `BandCard`), `PointResult.snrByFreqDb`,
   `RoomResult.marginDb`, `CorrectionCodec` ; scènes `PROFILES`, `CURVES`, `TUNE`, `TARGET`, `BAND`, `FILTERS`,
   `VERIFY`, `EXPORT` de `ui/GuideIllustrationView.kt` ; test `BandExplanationTest`.
+
+### D52. Poids des points fixes, avec une option experte — Décidé par Mathias (21/12/2026)
+- Question de Mathias : laisser libre le poids de chaque point nuit-il à la répétabilité et à la fiabilité de la
+  méthode ?
+- Constat : le poids (0,5, 1 ou 2) entrait dans la moyenne, donc dans l'EQ, sans être enregistré dans le
+  profil ; et la mesure de vérification repartait des poids par défaut, si bien qu'« avant » et « après »
+  pouvaient être moyennés différemment.
+- Options : poids fixes ; libre mais enregistré ; **fixes avec option experte**.
+- **Choix de Mathias** : poids fixes par défaut (2 pour la place principale, 1 pour les autres), choix de poids
+  seulement si l'option experte « Modifier le poids des points » est activée dans les Réglages. Remplace le
+  point 5 de US-05 de la spécification (« l'utilisateur peut donner un poids à chaque point »).
+- Dans tous les cas, les poids utilisés sont enregistrés dans le profil (champ facultatif `pointWeights`) et la
+  vérification les reprend ; un profil plus ancien se relit sans eux (poids par défaut). L'écran Profil signale
+  des poids modifiés.
+- Code : `flow/PointWeights.kt`, `ExpertSettings.kt`, `MeasureSession.restoreWeights`, `PointsActivity`,
+  `SettingsActivity`, `CorrectionCodec` ; test `PointWeightsTest`.

@@ -336,7 +336,10 @@ un peu, la distance.
 | Pièce | 5 à 9 (7 par défaut) : centre, gauche, droite, avant, arrière, plus haut, plus bas, puis deux diagonales | centre, poids 2 | 3 points valides |
 | Voiture | 6 : 3 au conducteur, 3 au passager | centre de chaque place, poids 2 | 2 points valides |
 
-- Poids proposés : 0,5, 1 ou 2, modifiables par point.
+- **Poids fixes** (D52) : 2 pour la place principale, 1 pour les autres points, pour que deux mesures du même
+  endroit se calculent de la même façon. L'option experte des Réglages (`ExpertSettings`) permet de choisir 0,5,
+  1 ou 2 par point. Les poids utilisés sont enregistrés dans le profil (`Correction.pointWeights`) et la mesure
+  de vérification les reprend (`MeasureSession.restoreWeights`) : « avant » et « après » sont moyennés pareil.
 - Chaque point est d'abord normalisé (500 Hz–2 kHz), puis les points sont moyennés **en énergie**,
   pondérés : 10·log10(Σwₖ·10^(Lₖ/10) / Σwₖ).
 - **Écart-type entre points** : calculé sur les dB des courbes lissées au 1/6 d'octave, pondéré. Il est
