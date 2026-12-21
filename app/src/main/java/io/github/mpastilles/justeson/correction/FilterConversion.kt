@@ -56,6 +56,8 @@ object FilterConversion {
             marginDb = r.marginDb?.takeIf { m -> m.size == r.freqsHz.size && m.all { it.isFinite() } },
             pointWeights = pointWeights?.takeIf { it.isNotEmpty() },
             pointMarginsDb = r.pointMarginsDb?.filterValues { m -> m.size == r.freqsHz.size && m.all { it.isFinite() } }?.takeIf { it.isNotEmpty() },
+            gapsHz = r.gapsHz.takeIf { it.isNotEmpty() },
+            pointGapsHz = r.pointGapsHz.takeIf { it.isNotEmpty() },
         )
     }
 }

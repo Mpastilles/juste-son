@@ -541,7 +541,7 @@
     <string name="band_threshold">seuil 20 dB</string>
     <string name="band_details">Détails : marge sur le bruit</string>
     <string name="band_details_title">Marge sur le bruit de fond</string>
-    <string name="band_details_text">Pour chaque fréquence, l’écart entre le son mesuré et le bruit de fond, au point de mesure le plus défavorable. L’app ne corrige que la bande continue autour de 1 kHz où cet écart atteint 20 dB. À 20 dB d’écart, le bruit peut encore fausser le niveau mesuré d’environ 1 dB ; en dessous, l’erreur grandit vite (jusqu’à 3 dB à 10 dB d’écart).</string>
+    <string name="band_details_text">Pour chaque fréquence, l’écart entre le son mesuré et le bruit de fond, au point de mesure le plus défavorable. L’app ne corrige que la bande autour de 1 kHz où cet écart atteint 20 dB ; un creux étroit du son (au plus 1/3 d’octave) où le bruit ne monte pas est enjambé, grisé et laissé sans correction. À 20 dB d’écart, le bruit peut encore fausser le niveau mesuré d’environ 1 dB ; en dessous, l’erreur grandit vite (jusqu’à 3 dB à 10 dB d’écart).</string>
     <string name="band_chart_note">La zone grise n’est pas corrigée. Le bruit est placé sous le son à l’écart le plus faible relevé parmi les points de mesure.</string>
     <string name="band_legend_sound">Son mesuré</string>
     <string name="band_legend_noise">Bruit de fond</string>
@@ -600,4 +600,9 @@
     <string name="band_limiter_free_high">Le point « %1$s » limite l’aigu : sans lui, le bruit ne limiterait plus la bande. À la prochaine mesure, faites ce point au calme.</string>
     <string name="band_limiter_many">Plusieurs points sont trop bruités à cette limite, dont « %1$s » : à la prochaine mesure, faites-les au calme.</string>
     <string name="band_details_points">Traits fins : la marge de chaque point de mesure. La courbe épaisse suit, à chaque fréquence, le point le plus bruité.</string>
+    <string name="band_quoted">« %1$s »</string>
+    <string name="band_gap_range">%1$s à %2$s</string>
+    <string name="band_gap">De %1$s, le son creuse à une place de mesure (annulation due à la pièce) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
+    <string name="band_gap_seats">De %1$s, le son creuse au point %2$s (annulation due à la pièce à cette place) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
+    <string name="point_room_dip">Creux de la pièce à cette place vers %1$s : c’est normal, refaire le point n’y changerait rien. Ce creux ne sera pas corrigé.</string>
 </resources>

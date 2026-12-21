@@ -74,6 +74,9 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
             referenceLevelDb = levels.referenceDb,
             marginDb = io.github.mpastilles.justeson.correction.BandExplanation.worstMargin(usable.map { it.result.snrByFreqDb }, r.freqs.size),
             pointMarginsDb = io.github.mpastilles.justeson.correction.BandExplanation.pointMargins(usable.associate { it.label to it.result.snrByFreqDb }, r.freqs.size),
+            // Dips actually inside the corrected band (above the speaker's cutoff), D54.
+            gapsHz = band.gaps.filter { it.second >= r.design.evalLowHz && it.first <= r.design.evalHighHz },
+            pointGapsHz = usable.filter { it.result.reliableGapsHz.isNotEmpty() }.associate { it.label to it.result.reliableGapsHz },
         )
     }
 
@@ -128,6 +131,7 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
                 base.correctionLowHz, base.correctionHighHz,
                 usable.filter { !(it.result.reliableLowHz.isNaN() && it.result.reliableHighHz.isNaN()) }
                     .map { it.result.reliableLowHz to it.result.reliableHighHz },
+                gaps = usable.flatMap { it.result.reliableGapsHz },
             )
 
         /**
@@ -167,7 +171,8 @@ class DefaultRoomAnalyzer : RoomAnalyzer {
                 "bandesFiables[$points] bandeRetenue=${hz(band.lowHz)}–${hz(band.highHz)} Hz" +
                 (if (noiseLimits(base, band, cutoffHz)) " (limitée par le bruit)" else if (band.restricted) " (bruit sous la coupure : sans effet)" else "") +
                 (if (band.fallback) " REPLI 100 Hz–5 kHz (bandes fiables incompatibles)" else "") +
-                " coupureBasse=${cutoffHz?.let { hz(it) } ?: "aucune"} bandeCorrigée=${hz(evalLowHz)}–${hz(evalHighHz)} Hz"
+                " coupureBasse=${cutoffHz?.let { hz(it) } ?: "aucune"} bandeCorrigée=${hz(evalLowHz)}–${hz(evalHighHz)} Hz" +
+                " creuxEnjambés=${band.gaps.joinToString(",", "[", "]") { "${hz(it.first)}–${hz(it.second)}" }}"
         }
     }
 

@@ -207,6 +207,11 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
             statusView.setTextColor(getColor(R.color.js_ok))
             statusView.setText(R.string.point_valid)
             detailsView.text = getString(R.string.point_details, String.format(l, "%.0f", r.snrDb), String.format(l, "%.0f", r.latencyMs))
+            // A dip of the sound crossed (D54): said here so that the point is not redone in vain.
+            val dips = r.reliableGapsHz.joinToString(", ") {
+                io.github.mpastilles.justeson.ui.BandChartView.hz(this, kotlin.math.sqrt(it.first * it.second))
+            }
+            if (dips.isNotEmpty()) detailsView.append("\n" + getString(R.string.point_room_dip, dips))
         } else {
             statusView.setTextColor(getColor(R.color.js_error))
             statusView.setText(R.string.point_to_redo)

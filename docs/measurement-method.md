@@ -211,13 +211,24 @@ in the background-noise estimate; if it is loud enough, it is detected by the di
 
 ### 3.2 Reliable band
 
-The "reliable band" of a point is the continuous band around 1 kHz where the SNR (1/6 oct) reaches 20 dB,
-on the 1/48-octave grid. It is logged (`bandeFiable=`, i.e. reliable band) and passed on with the result
-of the point. Between 40 and 100 Hz, and above 5 kHz, an SNR below 20 dB does not reject the point: it
-**reduces the correction band** (section 5.3). The `LOW_SNR` check guarantees 20 dB over 100 Hz–5 kHz for
-any accepted point; the reliable band of an accepted point therefore always contains 100 Hz–5 kHz, and
-the restriction in practice concerns only the bass below 100 Hz and, with a calibration, the treble above
-5 kHz.
+The "reliable band" of a point is the band around 1 kHz where the SNR (1/6 oct) reaches 20 dB, on the
+1/48-octave grid, crossing the narrow dips of the sound described below. It is logged (`bandeFiable=`, i.e.
+reliable band, `creux=`, i.e. dips) and passed on with the result of the point. Between 40 and 100 Hz, and
+above 5 kHz, an SNR below 20 dB does not reject the point: it **reduces the correction band** (section 5.3).
+The `LOW_SNR` check guarantees 20 dB over 100 Hz–5 kHz, crossed dips excepted, for any accepted point; the
+restriction in practice therefore concerns only the bass below 100 Hz and, with a calibration, the treble
+above 5 kHz.
+
+**Crossed dips of the sound (D54).** Walking out from 1 kHz, when the SNR falls below 20 dB, the band carries
+on beyond if all three conditions hold (`ReliableBand.pointBand`): the gap is at most 1/3 octave between the
+reliable frequencies on each side; the noise, smoothed to 1/3 octave (wider than the dip, so that the smoothing
+does not invent a rise), does not exceed its level at both edges by more than 3 dB; at most two dips on each side
+of 1 kHz. The SNR then falls because **the sound** dips (room cancellation at that seat), not because the noise
+rises: measuring the point again would not change it. The dip is stored (`PointAnalysis.reliableGapsHz`), does
+not count for `LOW_SNR`, and is never corrected (5.3). Before D54 the band stopped at the first dip: on the
+measurements of the Bose of 19 and 21/12, a cancellation near 90 Hz at a single seat cut the whole bass below
+100 Hz for the entire measurement, although the points were reliable from 45 to 80 Hz, and had that point
+refused several times as "too noisy". Prototype and figures: `MethodPrototypeTest`; tests `SoundDipTest`.
 
 If the SNR does not reach 20 dB even at 1 kHz, the band is undefined in the analysis; the result passed
 on is then 100 Hz–5 kHz (the only band the `LOW_SNR` check targets). Such a point is in any case rejected
@@ -230,7 +241,7 @@ power and the measured level is **overestimated** (+0.04 dB at 20 dB SNR, +0.4 d
 **Display (D51).** The per-frequency SNR of each point (`PointResult.snrByFreqDb`) is kept; its minimum over
 the points used (`BandExplanation.worstMargin`) is saved with the profile, rounded down to 0.1 dB so that a
 margin under 20 dB stays under. Since the kept band is the intersection of the reliable bands (5.3), it is
-exactly the continuous band around 1 kHz where this minimum reaches 20 dB: the Result and Profile screens draw
+exactly the band around 1 kHz where this minimum reaches 20 dB, crossed dips excepted (D54): the Result and Profile screens draw
 the measured sound, the noise placed under it by this margin (`BandChartView`), and name the cause of each limit
 (`BandExplanation.lowCause`, `highCause`): speaker cutoff, noise, or microphone (base band without a
 calibration, or range of the calibration file). This chart never takes part in the calculation.
@@ -396,6 +407,15 @@ target, taken from AutoEq, apply only to imported earphone and headphone profile
   the energy average inherits its overestimation. If the intersection is less than one octave (high ≤
   2 × low), the app falls back to 100 Hz–5 kHz limited to the nominal band and displays it; this case
   cannot occur with accepted points (3.2). When the band is reduced, the result screen says so.
+- **Crossed dips (D54)**: the dips of all points (3.2) are merged, bounded to the retained band
+  (`ReliableBand.intersect`, `Result.gaps`), then passed to the EQ (`EqDesignConfig.excludedHz`). In a dip the EQ
+  is held flat as outside the data of an imported file: target deviation 0 at full weight, no bell placed, and
+  the dip is left out of the broad trend and of the before/after deviations, in the calculation as in the
+  verification measurement (`DefaultVerificationAnalyzer.rmsToTarget`). A dip of a single point is partly
+  filled in the average by the other points; leaving it uncorrected avoids correcting a frequency where one
+  point is unreliable, and an EQ should not fill a cancellation anyway. The dips are stored with the profile
+  (`gap=`, `pointGap=` per point) and reused when the target changes; the Result and Profile screens grey them
+  and name the seat concerned.
 - Useful band = [max(low edge of the retained band, cutoff), high edge of the retained band]. This is
   where the correction is targeted, where the before/after difference is evaluated, and it is the
   non-greyed zone of the graphs (result, profile, verification).
@@ -810,7 +830,7 @@ these figures alone.
 | latence (latency) | 468.5 ms | from the start of playback to the peak of sweep 1 (upper bound of the real latency) |
 | cadence (rate) | 3,159 ppm, uncompensated | difference between the peaks of the two sweeps relative to the nominal spacing of 7.5 s |
 | rsbMin (min SNR) | 28.1 dB at 2,248 Hz | minimum of the SNR per frequency (1/6 oct) over 100 Hz–5 kHz; threshold 20 dB |
-| bandeFiable (reliable band) | 42–18,780 Hz | continuous band around 1 kHz where the SNR reaches 20 dB |
+| bandeFiable (reliable band) | 42–18,780 Hz | band around 1 kHz where the SNR reaches 20 dB, dips of the sound crossed (`creux=`, D54) |
 | écartSweeps (sweep difference) | 0.24 dB at 2,153 Hz | largest difference in the core, at the computation's resolution (1/3 oct at this frequency) |
 | horloges du téléphone (phone clocks) | playback −53 ppm, capture −1 ppm | rates measured on the phone side |
 

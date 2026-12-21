@@ -203,9 +203,14 @@ class PointAnalysis(
     val snrAtHz: Double,
     /** SNR per frequency on [freqs] (dB, smoothed 1/6 octave; empty if NO_SIGNAL). */
     val snrByFreqDb: DoubleArray,
-    /** Continuous band around 1 kHz where the SNR reaches the threshold (NaN if 1 kHz itself is not in it). */
+    /**
+     * Band around 1 kHz where the SNR reaches the threshold, crossing the narrow dips of the sound (D54,
+     * [ReliableBand.pointBand]); NaN if 1 kHz itself is not in it.
+     */
     val reliableLowHz: Double,
     val reliableHighHz: Double,
+    /** Dips of the sound crossed by the reliable band (D54), Hz; not corrected, and not counted by LOW_SNR. */
+    val reliableGapsHz: List<Pair<Double, Double>> = emptyList(),
     val peakDbfs: Double,
     /**
      * Largest deviation between sweeps over 100 Hz–5 kHz in the corrected band (where the SNR is sufficient),
@@ -281,6 +286,7 @@ class PointAnalysis(
             "(compensée=$driftCompensated) sweepsGardés=${keptSweeps.joinToString(",") { (it + 1).toString() }}/${sweepResponses.size} " +
             "gainMoyenne=${f(averagingGainDb)} dB déformation=${warpMs.joinToString(",") { f(it) }} ms " +
             "rsbMin=${f(snrDb)} dB à ${hz(snrAtHz)} Hz bandeFiable=${hz(reliableLowHz)}–${hz(reliableHighHz)} Hz " +
+            "creux=${reliableGapsHz.joinToString(",", "[", "]") { "${hz(it.first)}–${hz(it.second)}" }} " +
             "rsbLargeBande=${f(broadbandSnrDb)} dB sweep=${f(sweepLevelDbfs)} dBFS bruit=${f(noiseDbfs)} dBFS " +
             "niveauBrut=${f(rawLevelDb)} dB (500 Hz–2 kHz, avant normalisation) " +
             "pic=${f(peakDbfs)} dBFS écartSweeps=${f(sweepMismatchDb)} dB à ${hz(mismatchAtHz)} Hz " +
@@ -474,13 +480,20 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val rawLevel = mean.meanDb(LevelConsistency.LEVEL_LO_HZ, LevelConsistency.LEVEL_HI_HZ)
         val averagingGain = averagingGainDb(kept.size)
         val snr = snrOf(mean, Smoothing::forDisplay).let { one -> DoubleArray(grid.size) { one[it] + averagingGain } }
+        // Reliable band, crossing the narrow dips of the sound (D54): the noise, smoothed 1/3 octave (coarser than a
+        // dip), must not rise there. A crossed dip is a cancellation at this seat, which redoing the point cannot
+        // remove: it does not count against LOW_SNR, and it is not corrected.
+        val noiseThird = noiseResponse?.let { Smoothing.fractionalOctave(it, 3.0).db }
+        val band = ReliableBand.pointBand(grid, snr, noiseThird, config.minSnrDb)
+        fun inGap(f: Double) = band.gaps.any { f >= it.first && f <= it.second }
         var snrMin = Double.POSITIVE_INFINITY
         var snrAt = Double.NaN
         for (i in grid.indices) {
-            if (grid[i] < config.snrCoreLoHz || grid[i] > config.snrCoreHiHz) continue
+            if (grid[i] < config.snrCoreLoHz || grid[i] > config.snrCoreHiHz || inGap(grid[i])) continue
             if (snr[i] < snrMin) { snrMin = snr[i]; snrAt = grid[i] }
         }
-        val (reliableLo, reliableHi) = reliableBand(snr)
+        val reliableLo = band.lowHz
+        val reliableHi = band.highHz
 
         val coreFails = coreMargin > 0.0
         val outsideFails = outsideMargin > 0.0
@@ -523,6 +536,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             snrByFreqDb = snr,
             reliableLowHz = reliableLo,
             reliableHighHz = reliableHi,
+            reliableGapsHz = band.gaps,
             peakDbfs = peakDbfs,
             sweepMismatchDb = dev.coreDb,
             mismatchAtHz = dev.coreAtHz,
@@ -617,17 +631,6 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
             }
         }
         return out.map { it!! }
-    }
-
-    /** Continuous band around 1 kHz where the SNR reaches [PointAnalysisConfig.minSnrDb]. */
-    private fun reliableBand(snr: DoubleArray): Pair<Double, Double> {
-        val i = grid.indices.minByOrNull { abs(log10(grid[it] / 1_000.0)) } ?: return Double.NaN to Double.NaN
-        if (snr[i] < config.minSnrDb) return Double.NaN to Double.NaN
-        var lo = i
-        while (lo > 0 && snr[lo - 1] >= config.minSnrDb) lo--
-        var hi = i
-        while (hi < grid.size - 1 && snr[hi + 1] >= config.minSnrDb) hi++
-        return grid[lo] to grid[hi]
     }
 
     /**

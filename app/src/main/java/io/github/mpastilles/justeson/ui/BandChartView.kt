@@ -45,6 +45,9 @@ class BandChartView(context: Context) : View(context) {
 
     /** Margin of each point (D53), drawn thin under the smallest margin in [Mode.MARGIN]. */
     var pointMargins: List<DoubleArray> = emptyList()
+
+    /** Dips of the sound crossed by the band (D54): greyed like the outside, they are not corrected. */
+    var gaps: List<Pair<Double, Double>> = emptyList()
     private var low = 20.0
     private var high = 20_000.0
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -79,6 +82,7 @@ class BandChartView(context: Context) : View(context) {
         p.style = Paint.Style.FILL; p.color = context.col(R.color.js_chart_outband)
         if (low > s.fMin) c.drawRect(s.left, s.top, s.xOf(low), s.bottom, p)
         if (high < s.fMax) c.drawRect(s.xOf(high), s.top, s.right, s.bottom, p)
+        for ((a, b) in gaps) c.drawRect(s.xOf(a), s.top, s.xOf(b) + d, s.bottom, p)
         grid(c, s)
 
         c.save()
@@ -202,6 +206,7 @@ class BandCard(private val activity: Activity) {
     private var freqs = DoubleArray(0)
     private var margin: DoubleArray? = null
     private var points: Map<String, DoubleArray>? = null
+    private var gaps: List<Pair<Double, Double>> = emptyList()
     private var low = 0.0
     private var high = 0.0
 
@@ -226,23 +231,25 @@ class BandCard(private val activity: Activity) {
         if (r == null) { view.visibility = View.GONE; return }
         show(r.freqsHz, r.averageDb, r.marginDb, r.correctionLowHz, r.correctionHighHz,
             r.reliableLowHz.takeIf { it.isFinite() }, r.reliableHighHz.takeIf { it.isFinite() }, r.micCalibrated, oldProfile = false,
-            pointMargins = r.pointMarginsDb)
+            pointMargins = r.pointMarginsDb, gaps = r.gapsHz, pointGaps = r.pointGapsHz)
     }
 
     fun set(c: Correction?) {
         if (c == null || c.mode == MeasureMode.IMPORT) { view.visibility = View.GONE; return }
         show(c.freqsHz, c.measuredDb, c.marginDb, c.correctionLowHz, c.correctionHighHz,
             c.reliableLowHz, c.reliableHighHz, BandExplanation.calibrated(c), oldProfile = c.marginDb == null,
-            pointMargins = c.pointMarginsDb)
+            pointMargins = c.pointMarginsDb, gaps = c.gapsHz.orEmpty(), pointGaps = c.pointGapsHz.orEmpty())
     }
 
     private fun show(
         freqsHz: DoubleArray, soundDb: DoubleArray, marginDb: DoubleArray?, lowHz: Double, highHz: Double,
         reliableLowHz: Double?, reliableHighHz: Double?, calibrated: Boolean, oldProfile: Boolean,
         pointMargins: Map<String, DoubleArray>?,
+        gaps: List<Pair<Double, Double>>, pointGaps: Map<String, List<Pair<Double, Double>>>,
     ) {
         view.visibility = View.VISIBLE
-        freqs = freqsHz; low = lowHz; high = highHz
+        freqs = freqsHz; low = lowHz; high = highHz; this.gaps = gaps
+        chart.gaps = gaps
         margin = marginDb?.takeIf { it.size == freqsHz.size }
         val a = activity
         title.text = a.getString(R.string.band_title, BandChartView.hz(a, lowHz), BandChartView.hz(a, highHz))
@@ -267,11 +274,20 @@ class BandCard(private val activity: Activity) {
         // Which point sets a noise limit, and where the limit would be without it (D53).
         points = pointMargins?.takeIf { m != null }
         val base = BandExplanation.baseBand(calibrated)
-        if (lowCause == LowCause.NOISE) BandExplanation.lowLimiter(freqsHz, points, lowHz, base.first)?.let {
+        if (lowCause == LowCause.NOISE) BandExplanation.lowLimiter(freqsHz, points, lowHz, base.first, pointGaps)?.let {
             sb.append("\n\n").append(limiterText(it, low = true))
         }
-        if (highCause == HighCause.NOISE) BandExplanation.highLimiter(freqsHz, points, highHz, base.second)?.let {
+        if (highCause == HighCause.NOISE) BandExplanation.highLimiter(freqsHz, points, highHz, base.second, pointGaps)?.let {
             sb.append("\n\n").append(limiterText(it, low = false))
+        }
+        // Dips of the sound crossed (D54): where, at which seats, and why they are left alone.
+        for ((gl, gh) in gaps) {
+            val seats = pointGaps.filterValues { l -> l.any { it.second >= gl && it.first <= gh } }.keys.map { pointName(it) }
+            val range = a.getString(R.string.band_gap_range, BandChartView.hz(a, gl), BandChartView.hz(a, gh))
+            sb.append("\n\n").append(
+                if (seats.isEmpty()) a.getString(R.string.band_gap, range)
+                else a.getString(R.string.band_gap_seats, range, seats.joinToString(", ") { a.getString(R.string.band_quoted, it) }),
+            )
         }
         if (lowCause == LowCause.NOISE || highCause == HighCause.NOISE) sb.append("\n\n").append(a.getString(R.string.band_noise_tip))
         if (oldProfile) sb.append("\n\n").append(a.getString(R.string.band_no_chart))
@@ -303,6 +319,7 @@ class BandCard(private val activity: Activity) {
         col.addView(BandChartView(a).also {
             it.mode = BandChartView.Mode.MARGIN
             it.pointMargins = points?.values?.toList().orEmpty()
+            it.gaps = gaps
             it.set(freqs, DoubleArray(freqs.size), m, low, high)
         })
         if (points != null) col.addView(a.label(R.string.band_details_points, 13f).apply { setPadding(0, a.dp(6), 0, 0) })

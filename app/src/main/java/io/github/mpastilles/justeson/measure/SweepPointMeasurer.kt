@@ -267,6 +267,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         // Margin over the noise per frequency (D51), for the chart only; independent of the calibration (sound and noise
         // would be corrected alike).
         snrByFreqDb = a.snrByFreqDb.takeIf { it.size == a.freqs.size && it.isNotEmpty() },
+        // Dips crossed (D54), within the band allowed by a partial calibration.
+        reliableGapsHz = a.reliableGapsHz.filter { g -> calBand == null || (g.second >= calBand.first && g.first <= calBand.second) },
     )
 
     /** Cuts the sound right away; call under run.lock. */

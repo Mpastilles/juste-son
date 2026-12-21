@@ -123,6 +123,12 @@ data class PointResult(
      * Shown on the "corrected band" chart, never used by the calculation. null = unknown (no signal, demo, tests).
      */
     val snrByFreqDb: DoubleArray? = null,
+    /**
+     * Added in sprint 7 (D54): dips of the sound crossed by the reliable band
+     * ([io.github.mpastilles.justeson.dsp.PointAnalysis.reliableGapsHz]), Hz: room cancellation at this seat, not
+     * corrected. Empty = none or unknown.
+     */
+    val reliableGapsHz: List<Pair<Double, Double>> = emptyList(),
 )
 
 /** A measured point and its weight (2 for the main seat, for example). */
@@ -199,6 +205,10 @@ data class RoomResult(
     val marginDb: DoubleArray? = null,
     /** Added in sprint 7 (D53): margin of each point used, by position name, bounded like [marginDb]; null = unknown. */
     val pointMarginsDb: Map<String, DoubleArray>? = null,
+    /** Added in sprint 7 (D54): dips of the sound crossed by the corrected band, all points together, Hz; not corrected. */
+    val gapsHz: List<Pair<Double, Double>> = emptyList(),
+    /** Added in sprint 7 (D54): dips crossed by each point, by position name (which seat has the cancellation). */
+    val pointGapsHz: Map<String, List<Pair<Double, Double>>> = emptyMap(),
 )
 
 /** Multi-point analysis and EQ calculation. Implementation: acoustic engine. */

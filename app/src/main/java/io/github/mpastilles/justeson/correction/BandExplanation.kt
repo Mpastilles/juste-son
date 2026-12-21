@@ -97,24 +97,34 @@ object BandExplanation {
     class Limiter(val name: String, val withoutHz: Double?, val alone: Boolean)
 
     /** Point limiting the low end of the band at [lowHz] (the margin just below it is under the threshold). */
-    fun lowLimiter(freqsHz: DoubleArray, points: Map<String, DoubleArray>?, lowHz: Double, baseLowHz: Double): Limiter? =
-        limiter(freqsHz, points, freqsHz.indexOfLast { it < lowHz / 1.001 }, -1) { f -> f <= baseLowHz * 1.01 }
+    fun lowLimiter(
+        freqsHz: DoubleArray, points: Map<String, DoubleArray>?, lowHz: Double, baseLowHz: Double,
+        gaps: Map<String, List<Pair<Double, Double>>> = emptyMap(),
+    ): Limiter? =
+        limiter(freqsHz, points, gaps, freqsHz.indexOfLast { it < lowHz / 1.001 }, -1) { f -> f <= baseLowHz * 1.01 }
 
     /** Point limiting the high end of the band at [highHz]. */
-    fun highLimiter(freqsHz: DoubleArray, points: Map<String, DoubleArray>?, highHz: Double, baseHighHz: Double): Limiter? =
-        limiter(freqsHz, points, freqsHz.indexOfFirst { it > highHz * 1.001 }, 1) { f -> f >= baseHighHz / 1.01 }
+    fun highLimiter(
+        freqsHz: DoubleArray, points: Map<String, DoubleArray>?, highHz: Double, baseHighHz: Double,
+        gaps: Map<String, List<Pair<Double, Double>>> = emptyMap(),
+    ): Limiter? =
+        limiter(freqsHz, points, gaps, freqsHz.indexOfFirst { it > highHz * 1.001 }, 1) { f -> f >= baseHighHz / 1.01 }
 
     private fun limiter(
-        freqs: DoubleArray, points: Map<String, DoubleArray>?, outside: Int, step: Int, pastBase: (Double) -> Boolean,
+        freqs: DoubleArray, points: Map<String, DoubleArray>?, gaps: Map<String, List<Pair<Double, Double>>>,
+        outside: Int, step: Int, pastBase: (Double) -> Boolean,
     ): Limiter? {
         val known = points?.filterValues { it.size == freqs.size } ?: return null
         if (outside < 0 || known.size < 2) return null
-        val noisy = known.filterValues { it[outside] < MIN_MARGIN_DB }
+        // A dip of the sound crossed by a point (D54) does not limit the band: there the point counts as reliable.
+        fun reliable(name: String, m: DoubleArray, i: Int) =
+            m[i] >= MIN_MARGIN_DB || gaps[name].orEmpty().any { freqs[i] >= it.first && freqs[i] <= it.second }
+        val noisy = known.filter { (k, m) -> !reliable(k, m, outside) }
         val worst = noisy.minByOrNull { it.value[outside] } ?: return null
-        val others = known.filterKeys { it != worst.key }.values.toList()
+        val others = known.filterKeys { it != worst.key }
         // Band of the other points: continuous from 1 kHz outwards where all of them reach the threshold.
         val centre = freqs.indices.minByOrNull { kotlin.math.abs(kotlin.math.ln(freqs[it] / 1_000.0)) } ?: return null
-        fun ok(i: Int) = others.all { it[i] >= MIN_MARGIN_DB }
+        fun ok(i: Int) = others.all { (k, m) -> reliable(k, m, i) }
         if (!ok(centre)) return null
         var i = centre
         while (i + step in freqs.indices && ok(i + step)) i += step

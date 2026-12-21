@@ -44,9 +44,10 @@ class DefaultVerificationAnalyzer(
 
         val lo = correction.correctionLowHz
         val hi = correction.correctionHighHz
-        val before = rmsToTarget(freqs, correction.measuredDb, correction.targetDb, lo, hi)
-        val expected = rmsToTarget(freqs, predicted.db, correction.targetDb, lo, hi)
-        val after = rmsToTarget(freqs, corrected, correction.targetDb, lo, hi)
+        val gaps = correction.gapsHz.orEmpty()
+        val before = rmsToTarget(freqs, correction.measuredDb, correction.targetDb, lo, hi, gaps)
+        val expected = rmsToTarget(freqs, predicted.db, correction.targetDb, lo, hi, gaps)
+        val after = rmsToTarget(freqs, corrected, correction.targetDb, lo, hi, gaps)
         val improved = after < before
         // Volume check against the original measurement, applied correction removed (warning only).
         val offset = VolumeCheck.correctionOffsetDb(mapper, settings, freqs)
@@ -97,8 +98,12 @@ class DefaultVerificationAnalyzer(
 
     companion object {
         /** Rms deviation (dB) between [curve] and [target] over [lo]..[hi], after removing the mean deviation. */
-        fun rmsToTarget(freqs: DoubleArray, curve: DoubleArray, target: DoubleArray, lo: Double, hi: Double): Double {
-            val idx = freqs.indices.filter { freqs[it] in lo..hi }
+        fun rmsToTarget(
+            freqs: DoubleArray, curve: DoubleArray, target: DoubleArray, lo: Double, hi: Double,
+            gaps: List<Pair<Double, Double>> = emptyList(),
+        ): Double {
+            // Crossed dips (D54) are not corrected: left out, as in the calculation of the EQ.
+            val idx = freqs.indices.filter { i -> freqs[i] in lo..hi && gaps.none { freqs[i] >= it.first && freqs[i] <= it.second } }
             if (idx.isEmpty()) return 0.0
             val offset = idx.sumOf { curve[it] - target[it] } / idx.size
             return sqrt(idx.sumOf { val e = curve[it] - target[it] - offset; e * e } / idx.size)

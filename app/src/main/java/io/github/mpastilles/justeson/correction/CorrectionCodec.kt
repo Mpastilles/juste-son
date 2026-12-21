@@ -48,9 +48,24 @@ object CorrectionCodec {
         c.marginDb?.let { m -> line("noiseMargin", m.joinToString(",") { String.format(java.util.Locale.ROOT, "%.1f", Math.floor(it * 10) / 10) }) }
         // One line per point (D53): "NAME;v,v,…", same rounding.
         c.pointMarginsDb?.forEach { (k, m) -> line("pointMargin", k + ";" + m.joinToString(",") { String.format(java.util.Locale.ROOT, "%.1f", Math.floor(it * 10) / 10) }) }
+        // Dips of the sound crossed (D54): one line per dip "low,high", and per point "NAME;low,high". Kept to the Hz
+        // (rounded outwards) so that a saved dip still covers the measured one.
+        c.gapsHz?.forEach { line("gap", gapText(it)) }
+        c.pointGapsHz?.forEach { (k, l) -> l.forEach { line("pointGap", k + ";" + gapText(it)) } }
     }
 
     private fun StringBuilder.line(k: String, v: Any) { append(k).append('=').append(v).append('\n') }
+
+    private fun gapText(g: Pair<Double, Double>) = "${Math.floor(g.first).toLong()},${Math.ceil(g.second).toLong()}"
+
+    /** "low,high" → dip, or null if unreadable or inconsistent. */
+    private fun gapOf(s: String): Pair<Double, Double>? {
+        val p = s.split(',')
+        if (p.size != 2) return null
+        val lo = p[0].toDoubleOrNull() ?: return null
+        val hi = p[1].toDoubleOrNull() ?: return null
+        return if (lo.isFinite() && hi.isFinite() && lo > 0 && hi >= lo) lo to hi else null
+    }
 
     private fun StringBuilder.profile(prefix: String, p: EqProfile) {
         line(if (prefix.isEmpty()) "preamp" else "${prefix}Preamp", p.preampDb)
@@ -71,6 +86,8 @@ object CorrectionCodec {
         val filters = ArrayList<String>()
         val origFilters = ArrayList<String>()
         val pointMargins = ArrayList<String>()
+        val gaps = ArrayList<String>()
+        val pointGaps = ArrayList<String>()
         for (l in lines.drop(1)) {
             val i = l.indexOf('=')
             if (i <= 0) return null
@@ -80,6 +97,8 @@ object CorrectionCodec {
                 "filter" -> filters.add(v)
                 "origFilter" -> origFilters.add(v)
                 "pointMargin" -> pointMargins.add(v)
+                "gap" -> gaps.add(v)
+                "pointGap" -> pointGaps.add(v)
                 else -> single[k] = v
             }
         }
@@ -149,6 +168,12 @@ object CorrectionCodec {
                 val v = runCatching { s.substring(i + 1).split(',').map { it.toDouble() }.toDoubleArray() }.getOrNull()
                 v?.takeIf { a -> a.size == freqs.size && a.all { it.isFinite() } }?.let { s.substring(0, i) to it }
             }.toMap().takeIf { it.isNotEmpty() },
+            // Dips crossed (D54): optional; an unreadable line is left out.
+            gapsHz = gaps.mapNotNull { gapOf(it) }.takeIf { it.isNotEmpty() },
+            pointGapsHz = pointGaps.mapNotNull { s ->
+                val i = s.indexOf(';')
+                if (i <= 0) null else gapOf(s.substring(i + 1))?.let { s.substring(0, i) to it }
+            }.groupBy({ it.first }, { it.second }).takeIf { it.isNotEmpty() },
         )
         if (!c.profile.preampDb.isFinite() || c.profile.filters.any { !it.gainDb.isFinite() }) return null
         return c

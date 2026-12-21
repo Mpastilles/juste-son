@@ -465,3 +465,33 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   limiterait plus, ou que plusieurs points sont aussi bruités. La règle de calcul ne change pas.
 - Code : `BandExplanation.lowLimiter`, `highLimiter`, `pointMargins` ; `RoomResult.pointMarginsDb`,
   `Correction.pointMarginsDb`, `CorrectionCodec`, `BandCard` ; `ui/PositionLabels.kt` ; test `BandExplanationTest`.
+
+### D54. Enjamber les creux étroits du son, sans les corriger — Décidé par Mathias (21/12/2026)
+- Question de Mathias : quelle méthode rendrait les enregistrements plus fiables, pour le son comme pour le bruit ?
+- Prototype (`MethodPrototypeTest`, test seul), sur 22 enregistrements réels des 18–19/12 rejoués avec le code
+  actuel, puis sur une séance faite exprès le 21/12 avec 3–4 sweeps par point :
+  - sweep adapté au bruit (Müller et Massarani) : +2 à +6 dB vers 100 Hz pour −2,5 dB ailleurs ; la bande ne
+    bouge que de quelques Hz, sauf un cas. Laissé de côté ;
+  - moyenne cohérente des sweeps : écartée. La lecture Bluetooth décale les sweeps d'un même point jusqu'à 6 ms
+    entre le grave et 8 kHz ; la moyenner en phase fausserait la courbe. La moyenne en énergie reste la bonne ;
+  - bruit tiré de l'écart entre sweeps : mesure surtout ce décalage ; l'estimation par les silences est
+    confirmée là où le bruit domine.
+- Constat : la bande s'arrêtait vers 100 Hz dans 3 séances sur 5, non à cause du bruit mais d'un **creux du son**
+  (annulation de la pièce vers 90 Hz, −15 à −25 dB sur 1/4 d'octave) à une seule place, alors que les points
+  étaient fiables de 45 à 80 Hz. Le 21/12, ce creux a fait refuser 3 fois le point Derrière et 2 fois le point
+  Bas pour « bruit trop fort », en vain.
+- **Choix de Mathias** :
+  1. la bande d'un point enjambe un creux d'au plus 1/3 d'octave où le bruit (lissé au 1/3 d'octave) ne monte
+     pas de plus de 3 dB, au plus deux de chaque côté de 1 kHz ; le creux n'est **jamais corrigé** (EQ tenu à
+     plat, exclu des écarts avant/après et de la vérification) ;
+  2. le contrôle « bruit trop fort » (`LOW_SNR`) ne compte plus ces creux ; l'écran du point signale un
+     « creux de la pièce » au lieu de faire refaire le point.
+- Effet : séance du 21/12, bande 101 Hz → 49 Hz (coupure de l'enceinte à 50 Hz) ; aucune séance ne perd de
+  bande. Les creux sont enregistrés dans le profil (champs facultatifs `gap`, `pointGap`) ; un ancien profil se
+  relit sans eux.
+- Code : `dsp/ReliableBand.kt` (`pointBand`, `intersect`, `apply`), `PointAnalyzer` (`reliableGapsHz`, `LOW_SNR`),
+  `EqDesignConfig.excludedHz`, `DefaultRoomAnalyzer`, `CorrectionCodec`, `CorrectionRetarget`,
+  `DefaultVerificationAnalyzer.rmsToTarget`, `BandCard`, `PointsActivity` ; tests `SoundDipTest`,
+  `SweepRejectionTest` (scénario adapté), `BandExplanationTest` ; méthode §3.2 et §5.3.
+- Annexe : la version de développement s'installe à côté de la version publiée (`.debug`, « Juste son (dev) »)
+  pour les mesures qui gardent le son brut.

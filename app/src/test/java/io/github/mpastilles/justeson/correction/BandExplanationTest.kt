@@ -140,4 +140,50 @@ class BandExplanationTest {
         assertArrayEquals(doubleArrayOf(1.0, 2.0, 3.0, 4.0), back.getValue("BACK"), 1e-9)
         assertNull(nn(CorrectionCodec.decode(CorrectionCodec.encode(c.copy(pointMarginsDb = null)))).pointMarginsDb)
     }
+
+    @Test fun `un creux enjambe par un point ne le designe pas comme limitant`() {
+        // BACK has a crossed dip at 88–100 Hz and noise below 60 Hz; CENTER is noisy below 99 Hz: CENTER limits at 99 Hz,
+        // and without it the noise would cut at 60 Hz (the dip of BACK does not stop the others' band).
+        val lo = at(99.0)
+        val back = DoubleArray(grid.size) { if (grid[it] < 60.0 || grid[it] in 88.0..100.0) 10.0 else 40.0 }
+        val points = mapOf("BACK" to back, "CENTER" to margin(lowHz = lo))
+        val gaps = mapOf("BACK" to listOf(88.0 to 100.0))
+        val l = nn(BandExplanation.lowLimiter(grid, points, lo, 40.0, gaps))
+        assertEquals("CENTER", l.name)
+        assertTrue(l.alone)
+        assertEquals(at(60.0), l.withoutHz!!, 0.0)
+    }
+
+    @Test fun `les creux font l'aller-retour du profil et reglent le recalcul`() {
+        val freqs = doubleArrayOf(20.0, 100.0, 1000.0, 20_000.0)
+        val c = Correction(
+            profile = EqProfile(0.0, emptyList()), target = TargetKind.ROOM, mode = MeasureMode.ROOM,
+            freqsHz = freqs, measuredDb = DoubleArray(4), targetDb = DoubleArray(4),
+            correctionLowHz = 47.0, correctionHighHz = 5_000.0, rmsErrorBeforeDb = 1.0, outputName = null, createdAtMs = 0L,
+            reliableLowHz = 47.0, reliableHighHz = 5_000.0, micCalibrated = false,
+            gapsHz = listOf(91.4 to 94.2),
+            pointGapsHz = mapOf("BACK" to listOf(91.4 to 94.2), "LOW" to listOf(90.0 to 99.0, 300.0 to 320.0)),
+        )
+        val back = nn(CorrectionCodec.decode(CorrectionCodec.encode(c)))
+        // Rounded outwards to the Hz: the saved dip still covers the measured one.
+        assertEquals(listOf(91.0 to 95.0), back.gapsHz)
+        assertEquals(mapOf("BACK" to listOf(91.0 to 95.0), "LOW" to listOf(90.0 to 99.0, 300.0 to 320.0)), back.pointGapsHz)
+        assertEquals(listOf(91.0 to 95.0), CorrectionRetarget.roomConfig(back).excludedHz)
+        // Old file, or unreadable line: no dip.
+        val old = nn(CorrectionCodec.decode(CorrectionCodec.encode(c.copy(gapsHz = null, pointGapsHz = null))))
+        assertNull(old.gapsHz)
+        assertNull(old.pointGapsHz)
+        assertTrue(CorrectionRetarget.roomConfig(old).excludedHz.isEmpty())
+        val broken = CorrectionCodec.encode(c).replace("gap=91,95", "gap=95,x")
+        assertNull(nn(CorrectionCodec.decode(broken)).gapsHz)
+    }
+
+    @Test fun `la verification laisse les creux hors de ses ecarts`() {
+        val freqs = doubleArrayOf(50.0, 90.0, 95.0, 200.0, 1000.0)
+        val curve = doubleArrayOf(0.0, -15.0, -15.0, 0.0, 0.0)
+        val target = DoubleArray(5)
+        val with = DefaultVerificationAnalyzer.rmsToTarget(freqs, curve, target, 40.0, 5_000.0, listOf(85.0 to 100.0))
+        assertEquals(0.0, with, 1e-9)
+        assertTrue(DefaultVerificationAnalyzer.rmsToTarget(freqs, curve, target, 40.0, 5_000.0) > 5.0)
+    }
 }

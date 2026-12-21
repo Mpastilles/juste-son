@@ -107,7 +107,8 @@ object CorrectionRetarget {
         val lo = c.reliableLowHz ?: return base
         val hi = c.reliableHighHz ?: return base
         if (!(lo > 0 && hi > lo && hi < base.sampleRate / 2.0)) return base
-        return base.copy(correctionLowHz = lo, correctionHighHz = hi)
+        // Dips crossed (D54) stay held flat whatever the target.
+        return base.copy(correctionLowHz = lo, correctionHighHz = hi, excludedHz = c.gapsHz.orEmpty())
     }
 
     private fun room(c: Correction, target: TargetKind): Outcome {

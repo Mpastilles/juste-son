@@ -46,7 +46,8 @@ object DemoData {
         // Fictitious margins of three points: the back one is the noisiest in the bass.
         val points = mapOf(
             "CENTER" to DoubleArray(f.size) { margin(f[it] * 1.6) + 3.0 },
-            "LEFT" to DoubleArray(f.size) { margin(f[it] * 1.4) + 2.0 },
+            // The left one has a room dip at 180–200 Hz, crossed by the band (D54).
+            "LEFT" to DoubleArray(f.size) { if (f[it] in 180.0..200.0) 12.0 else margin(f[it] * 1.4) + 2.0 },
             "BACK" to DoubleArray(f.size) { margin(f[it]) },
         )
         val std = DoubleArray(f.size) { 1.0 + 3.0 * exp(-ln(f[it] / 60.0).let { x -> x * x } / 2.0) + 0.5 * abs(sin(f[it] / 300.0)) }
@@ -74,6 +75,8 @@ object DemoData {
             reliableLowHz = lo, reliableHighHz = hi, reliableBandRestricted = true,
             marginDb = io.github.mpastilles.justeson.correction.BandExplanation.worstMargin(points.values.toList(), f.size),
             pointMarginsDb = points,
+            gapsHz = listOf(180.0 to 200.0),
+            pointGapsHz = mapOf("LEFT" to listOf(180.0 to 200.0)),
         )
     }
 

@@ -43,6 +43,11 @@ data class EqDesignConfig(
      */
     val dataLowHz: Double? = null,
     val dataHighHz: Double? = null,
+    /**
+     * Dips of the sound crossed by the reliable band (D54, [ReliableBand.pointBand]): treated like a range without
+     * data, held flat, no bell placed there, left out of the rms deviations and of the broad trend.
+     */
+    val excludedHz: List<Pair<Double, Double>> = emptyList(),
     /** Beyond this standard deviation between points, the correction is disabled. */
     val stdDevLimitDb: Double = 6.0,
     /** Drop (dB below the 500 Hz–2 kHz reference) that defines the speaker's low cutoff. */
@@ -180,10 +185,12 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         val cutoff = if (config.detectLowCutoff) detectLowCutoff(m) else null
         val evalLow = max(config.correctionLowHz, cutoff ?: 0.0)
         val evalHigh = config.correctionHighHz
-        val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh }
-        // Held flat outside the corrected band (D46) and outside the data of an imported file.
+        val dip = BooleanArray(freqs.size) { i -> config.excludedHz.any { freqs[i] >= it.first && freqs[i] <= it.second } }
+        val inBand = BooleanArray(freqs.size) { freqs[it] in evalLow..evalHigh && !dip[it] }
+        // Held flat outside the corrected band (D46), outside the data of an imported file and in a dip (D54).
         val covered = BooleanArray(freqs.size) {
-            freqs[it] >= (config.dataLowHz ?: config.correctionLowHz) && freqs[it] <= (config.dataHighHz ?: config.correctionHighHz)
+            freqs[it] >= (config.dataLowHz ?: config.correctionLowHz) && freqs[it] <= (config.dataHighHz ?: config.correctionHighHz) &&
+                !dip[it]
         }
 
         val e = DoubleArray(freqs.size) { t.db[it] - m.db[it] }

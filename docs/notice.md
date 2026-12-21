@@ -27,7 +27,9 @@ aussi leur page animée, montrée au premier passage et revisible par le bouton 
    s’il est à refaire. Le contrôle de niveau commence et finit de la même façon.
    Un point « à refaire » (bruit, saturation) est signalé : touchez **Refaire**. La place principale compte
    double ; l'option experte des Réglages (**Modifier le poids des points**) permet de régler le poids de
-   chaque point. Il faut au moins 3 points valides.
+   chaque point. Il faut au moins 3 points valides. Un point bon peut signaler un « creux de la pièce » à
+   une fréquence : c'est une annulation propre à cette place, normale ; inutile de refaire le point, ce
+   creux ne sera simplement pas corrigé.
 7. En voiture : véhicule à l'arrêt, moteur coupé, contact mis, portes et vitres fermées, ventilation coupée,
    EQ de l'autoradio à plat, loudness et effets coupés.
 

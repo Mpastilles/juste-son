@@ -73,9 +73,14 @@ class SweepRejectionTest {
 
     @Test
     fun moreSweepsCreditTheirSnrAndRescueANoisyPoint() {
-        // Noise raised until 2 sweeps fail just under 20 dB (18.5 dB); same noise with 4 sweeps: +3 dB, accepted.
+        // Noise raised until 2 sweeps fail just under 20 dB (18.5 dB) at 100 Hz; same noise with 4 sweeps: +3 dB, accepted.
+        // D54: the level is set at 100 Hz, where the rumble buries the whole bass (nothing to cross), and no longer at the
+        // minimum over 100 Hz–5 kHz, which falls in a dip of the simulated room's sound near 130 Hz: such a dip is now
+        // crossed (not counted by LOW_SNR), so the minimum no longer measures the noise alone. Hence also the SNR
+        // compared at a fixed frequency below, instead of the minimum.
         val base = analyse(PointScenario(plan = plan(2)))
-        val k = 10.0.pow((base.snrDb - 18.5) / 20)
+        fun at(a: PointAnalysis, f: Double) = FrequencyResponse(a.freqs, a.snrByFreqDb).valueAt(f)
+        val k = 10.0.pow((at(base, 100.0) - 18.5) / 20)
         fun noisy(n: Int) = PointScenario(plan = plan(n), whiteNoiseRms = 3e-5 * k, rumbleRms = 3e-4 * k)
         val two = analyse(noisy(2))
         val four = analyse(noisy(4))
@@ -83,8 +88,10 @@ class SweepRejectionTest {
         assertTrue(four.ok, four.summary())
         assertEquals(3.01, four.averagingGainDb, 0.01)
         // Same noise: the SNR of ONE sweep is the same, only the credit of the average differs.
-        assertEquals(two.sweepSnrDb, four.sweepSnrDb, 0.7)
-        assertEquals(two.snrDb + 3.0, four.snrDb, 0.7)
+        // Mean over 100 Hz–5 kHz (dB): steadier than one frequency, whose estimate varies with the noise draw.
+        fun mean(a: PointAnalysis) = a.freqs.indices.filter { a.freqs[it] in 100.0..5_000.0 }.map { a.snrByFreqDb[it] }.average()
+        assertEquals(mean(two) - two.averagingGainDb, mean(four) - four.averagingGainDb, 0.7)
+        assertEquals(mean(two) + 3.0, mean(four), 0.7)
         // The reliable band widens accordingly.
         assertTrue(four.reliableLowHz <= two.reliableLowHz || two.reliableLowHz.isNaN())
     }

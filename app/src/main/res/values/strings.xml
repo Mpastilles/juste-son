@@ -541,7 +541,7 @@
     <string name="band_threshold">20 dB threshold</string>
     <string name="band_details">Details: margin over the noise</string>
     <string name="band_details_title">Margin over the background noise</string>
-    <string name="band_details_text">For each frequency, the gap between the measured sound and the background noise, at the least favourable measuring point. The app only corrects the continuous band around 1 kHz where this gap reaches 20 dB. At a 20 dB gap, the noise can still shift the measured level by about 1 dB; below it, the error grows fast (up to 3 dB at a 10 dB gap).</string>
+    <string name="band_details_text">For each frequency, the gap between the measured sound and the background noise, at the least favourable measuring point. The app only corrects the band around 1 kHz where this gap reaches 20 dB; a narrow dip of the sound (at most 1/3 octave) where the noise does not rise is crossed, greyed and left uncorrected. At a 20 dB gap, the noise can still shift the measured level by about 1 dB; below it, the error grows fast (up to 3 dB at a 10 dB gap).</string>
     <string name="band_chart_note">The grey area is not corrected. The noise is placed under the sound by the smallest gap found among the measuring points.</string>
     <string name="band_legend_sound">Measured sound</string>
     <string name="band_legend_noise">Background noise</string>
@@ -600,4 +600,9 @@
     <string name="band_limiter_free_high">The point “%1$s” limits the treble: without it, the noise would no longer limit the band. Next time, measure this point in a quiet moment.</string>
     <string name="band_limiter_many">Several points are too noisy at this limit, including “%1$s”: next time, measure them in a quiet moment.</string>
     <string name="band_details_points">Thin lines: the margin of each measuring point. The thick curve follows, at each frequency, the noisiest point.</string>
+    <string name="band_quoted">“%1$s”</string>
+    <string name="band_gap_range">%1$s to %2$s</string>
+    <string name="band_gap">From %1$s, the sound dips at one measuring seat (cancellation caused by the room) while the noise does not rise: the band carries on beyond it, but this dip is not corrected. An equalizer should never fill a cancellation.</string>
+    <string name="band_gap_seats">From %1$s, the sound dips at the point %2$s (cancellation caused by the room at that seat) while the noise does not rise: the band carries on beyond it, but this dip is not corrected. An equalizer should never fill a cancellation.</string>
+    <string name="point_room_dip">Room dip at this seat around %1$s: this is normal, measuring the point again would not change it. This dip will not be corrected.</string>
 </resources>

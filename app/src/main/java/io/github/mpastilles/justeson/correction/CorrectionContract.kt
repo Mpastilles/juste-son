@@ -81,6 +81,13 @@ data class Correction(
      * limits the band. null = old file, import, demo.
      */
     val pointMarginsDb: Map<String, DoubleArray>? = null,
+    /**
+     * Added in sprint 7 (D54): dips of the sound crossed by the corrected band, Hz: held flat by the EQ, also when the
+     * target changes ([CorrectionRetarget]). null = none, or old file.
+     */
+    val gapsHz: List<Pair<Double, Double>>? = null,
+    /** Added in sprint 7 (D54): dips crossed by each point, by position name. null = none, or old file. */
+    val pointGapsHz: Map<String, List<Pair<Double, Double>>>? = null,
 )
 
 /** Saving of the correction (private file of the app). Implementation: interface. */

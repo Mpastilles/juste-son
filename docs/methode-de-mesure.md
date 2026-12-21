@@ -214,13 +214,25 @@ pas dans l'estimation du bruit de fond ; il est détecté, s'il est assez fort, 
 
 ### 3.2 Bande fiable
 
-La « bande fiable » d'un point est la bande continue autour de 1 kHz où le RSB (1/6 oct) atteint 20 dB,
-sur la grille 1/48 d'octave. Elle est journalisée (`bandeFiable=`) et transmise avec le résultat du
-point. Entre 40 et 100 Hz, et au-dessus de 5 kHz, un RSB inférieur à 20 dB ne refuse pas le point : il
-**réduit la bande corrigée** (section 5.3). Le contrôle `LOW_SNR` garantit 20 dB sur 100 Hz–5 kHz pour
-tout point accepté ; la bande fiable d'un point accepté contient donc toujours 100 Hz–5 kHz, et la
-restriction ne porte en pratique que sur le grave sous 100 Hz et, avec une calibration, sur l'aigu
-au-dessus de 5 kHz.
+La « bande fiable » d'un point est la bande autour de 1 kHz où le RSB (1/6 oct) atteint 20 dB, sur la
+grille 1/48 d'octave, en enjambant les creux étroits du son décrits ci-dessous. Elle est journalisée
+(`bandeFiable=`, `creux=`) et transmise avec le résultat du point. Entre 40 et 100 Hz, et au-dessus de
+5 kHz, un RSB inférieur à 20 dB ne refuse pas le point : il **réduit la bande corrigée** (section 5.3).
+Le contrôle `LOW_SNR` garantit 20 dB sur 100 Hz–5 kHz, creux enjambés exceptés, pour tout point
+accepté ; la restriction ne porte donc en pratique que sur le grave sous 100 Hz et, avec une calibration,
+sur l'aigu au-dessus de 5 kHz.
+
+**Creux du son enjambés (D54).** En partant de 1 kHz, quand le RSB passe sous 20 dB, la bande continue au-delà
+si les trois conditions suivantes sont réunies (`ReliableBand.pointBand`) : le trou fait au plus 1/3 d'octave
+entre les fréquences fiables de part et d'autre ; le bruit, lissé au 1/3 d'octave (plus large que le creux, pour
+que le lissage n'invente pas de montée), n'y dépasse pas de plus de 3 dB son niveau aux deux bords ; au plus
+deux creux de chaque côté de 1 kHz. Le RSB baisse alors parce que **le son** creuse (annulation de la pièce à
+cette place), pas parce que le bruit monte : refaire le point n'y changerait rien. Le creux est enregistré
+(`PointAnalysis.reliableGapsHz`), ne compte pas pour `LOW_SNR`, et n'est jamais corrigé (5.3). Avant D54, la
+bande s'arrêtait au premier creux : sur les mesures de la Bose du 19 et du 21/12, une annulation vers 90 Hz à
+une seule place coupait tout le grave sous 100 Hz pour la mesure entière, alors que les points étaient fiables
+de 45 à 80 Hz, et faisait refuser ce point à plusieurs reprises pour « bruit trop fort ». Prototype et chiffres :
+`MethodPrototypeTest` ; tests `SoundDipTest`.
 
 Si le RSB n'atteint pas 20 dB à 1 kHz même, la bande est indéfinie dans l'analyse ; le résultat
 transmis vaut alors 100 Hz–5 kHz (seule bande que le contrôle `LOW_SNR` vise). Un tel point est de toute
@@ -233,7 +245,7 @@ Biais corrigé par cette règle : là où le bruit n'est pas au moins 20 dB sous
 **Affichage (D51).** Le RSB par fréquence de chaque point (`PointResult.snrByFreqDb`) est conservé ; son minimum
 sur les points utilisés (`BandExplanation.worstMargin`) est enregistré avec le profil, arrondi vers le bas à
 0,1 dB pour qu'une marge sous 20 dB le reste. Comme la bande retenue est l'intersection des bandes fiables
-(5.3), elle est exactement la bande continue autour de 1 kHz où ce minimum atteint 20 dB : les écrans Résultat
+(5.3), elle est exactement la bande autour de 1 kHz où ce minimum atteint 20 dB, creux enjambés exceptés (D54) : les écrans Résultat
 et Profil tracent le son mesuré, le bruit placé sous lui par cette marge (`BandChartView`), et nomment la cause
 de chaque limite (`BandExplanation.lowCause`, `highCause`) : coupure de l'enceinte, bruit, ou micro (bande de
 base sans calibration, ou plage du fichier de calibration). Ce tracé n'intervient jamais dans le calcul.
@@ -399,6 +411,15 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
   énergie hérite de sa surestimation. Si l'intersection fait moins d'une octave (haut ≤ 2 × bas), l'app
   se replie sur 100 Hz–5 kHz bornée à la bande nominale et l'affiche ; ce cas ne peut pas se produire
   avec des points acceptés (3.2). Quand la bande est réduite, l'écran de résultat l'indique.
+- **Creux enjambés (D54)** : les creux de tous les points (3.2) sont réunis, bornés à la bande retenue
+  (`ReliableBand.intersect`, `Result.gaps`), puis transmis à l'EQ (`EqDesignConfig.excludedHz`). Dans un creux,
+  l'EQ est tenu à plat comme hors des données d'un fichier importé : écart visé 0 à plein poids, aucune cloche
+  placée, et le creux est exclu de la tendance large et des écarts avant/après, au calcul comme à la mesure de
+  vérification (`DefaultVerificationAnalyzer.rmsToTarget`). Un creux d'un seul point est
+  en partie comblé dans la moyenne par les autres points ; le laisser sans correction évite de corriger une
+  fréquence où un point est peu fiable, et un EQ ne doit de toute façon pas remonter une annulation. Les creux
+  sont enregistrés avec le profil (`gap=`, `pointGap=` par point) et repris au changement de cible ; les
+  écrans Résultat et Profil les grisent et nomment la place concernée.
 - Bande utile = [max(bas de la bande retenue, coupure), haut de la bande retenue]. C'est là que la
   correction est visée, que l'écart avant/après est évalué, et c'est la zone non grisée des graphiques
   (résultat, profil, vérification).
@@ -815,7 +836,7 @@ prouver avec ces seuls chiffres.
 | latence | 468,5 ms | du lancement de la lecture au pic du sweep 1 (borne haute de la latence réelle) |
 | cadence | 3159 ppm, non compensée | écart entre les pics des deux sweeps rapporté à l'écart nominal de 7,5 s |
 | rsbMin | 28,1 dB à 2248 Hz | minimum du RSB par fréquence (1/6 oct) sur 100 Hz–5 kHz ; seuil 20 dB |
-| bandeFiable | 42–18 780 Hz | bande continue autour de 1 kHz où le RSB atteint 20 dB |
+| bandeFiable | 42–18 780 Hz | bande autour de 1 kHz où le RSB atteint 20 dB, creux du son enjambés (`creux=`, D54) |
 | écartSweeps | 0,24 dB à 2153 Hz | plus grand écart dans le cœur, à la résolution du calcul (1/3 oct à cette fréquence) |
 | horloges du téléphone | lecture −53 ppm, capture −1 ppm | cadences mesurées côté téléphone |
 
