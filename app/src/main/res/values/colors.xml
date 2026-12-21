@@ -11,6 +11,17 @@
     <color name="js_accent">#00736A</color>
     <color name="js_on_accent">#FFFFFF</color>
     <color name="js_accent_soft">#DDF1EE</color>
+    <!-- Expert mode (D57): the accent moves up the level meter, from teal through blue to violet. -->
+    <color name="js_accent_expert">#A100E0</color>
+    <color name="js_on_accent_expert">#FFFFFF</color>
+    <color name="js_accent_soft_expert">#F3E0FC</color>
+    <color name="js_meter_low">#3DFFD0</color>
+    <color name="js_meter_blue">#2E7BFF</color>
+    <!-- Fluorescent fills (D57): primary buttons and meter; dark text on the Normal one keeps contrast. -->
+    <color name="js_accent_fill">#00DDB4</color>
+    <color name="js_on_accent_fill">#00201D</color>
+    <color name="js_accent_fill_expert">#A100E0</color>
+    <color name="js_on_accent_fill_expert">#FFFFFF</color>
     <color name="js_error">#B3261E</color>
     <color name="js_error_soft">#F9E1DF</color>
     <color name="js_warn">#8A5300</color>
@@ -23,7 +34,8 @@
     <color name="js_curve_before">#B85C00</color>
     <color name="js_curve_after">#00736A</color>
     <color name="js_curve_target">#4A555C</color>
-    <color name="js_curve_corr">#6747B8</color>
+    <!-- Raspberry pink (D57): kept apart from the violet of Expert mode. -->
+    <color name="js_curve_corr">#C2187A</color>
     <color name="js_chart_grid">#1F000000</color>
     <color name="js_chart_zero">#66000000</color>
     <color name="js_chart_outband">#14000000</color>

@@ -120,17 +120,29 @@ class MainActivity : LocalizedActivity() {
     /** Normal | Expert (D55): two buttons side by side, the chosen one filled; changing rebuilds the screen. */
     private fun modeSelector(expert: Boolean): android.view.View {
         val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        val meter = io.github.mpastilles.justeson.ui.LevelMeterView(this, if (expert) 1f else 0.5f)
+        var switching = false
         for ((on, res) in listOf(false to R.string.mode_normal, true to R.string.mode_expert)) {
             val b = button(res) {
-                if (on != AppMode.expert(this)) { AppMode.setExpert(this, on); recreate() }
+                if (on != AppMode.expert(this) && !switching) {
+                    // D57: the meter glides on this screen first, then the screen is rebuilt in the new mode.
+                    switching = true
+                    meter.animateTo(if (on) 1f else 0.5f) { AppMode.setExpert(this, on); recreate() }
+                }
             }
-            if (on == expert) b.asPrimary() else b.asSecondary()
+            // D57: each mode button keeps its own colour (fluorescent mint / violet), as on the meter.
+            val fill = getColor(if (on) R.color.js_accent_fill_expert else R.color.js_accent_fill)
+            val onFill = getColor(if (on) R.color.js_on_accent_fill_expert else R.color.js_on_accent_fill)
+            // Outline text: the readable accent of that mode (a fluorescent fill is too light for text).
+            val text = getColor(if (on) R.color.js_accent_expert else R.color.js_accent)
+            if (on == expert) b.asPrimary(fill, onFill) else b.asSecondary(text)
             b.contentDescription = getString(if (on == expert) R.string.mode_chosen else R.string.mode_choose, getString(res))
             row.addView(b, android.widget.LinearLayout.LayoutParams(0, -2, 1f).apply { if (on) marginStart = dp(8) })
         }
         return android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(row)
+            addView(meter, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(4) })
             addView(caption(if (expert) R.string.mode_expert_hint else R.string.mode_normal_hint))
         }
     }

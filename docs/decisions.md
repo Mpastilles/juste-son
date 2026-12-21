@@ -561,3 +561,22 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   déjà enregistrés pour le haut-parleur restent utilisables.
 - **Code** : `OutputGuard.Decision.BLOCKED_PHONE_SPEAKER`, `OutputInfo.blocked`, `UiMessages.outputBlocked` ;
   test `OutputGuardTest` (attente du cas « haut-parleur autorisé » changée, raison en commentaire).
+
+## D57 — Couleurs des modes : un afficheur de niveau (21/12/2026)
+
+- **Idée de Mathias** : représenter le passage de Normal à Expert comme un niveau de volume qui monte.
+- **Choix** (maquette B validée, puis couleurs fluo demandées par Mathias) :
+  - une **barre de niveau** de 12 segments sous le choix du mode, en dégradé menthe → vert fluo → bleu électrique →
+    violet ; Normal l'allume à moitié, Expert entièrement. Au changement de mode, la barre glisse sur l'écran affiché,
+    puis l'écran est reconstruit (sinon la reconstruction coupe l'animation) ; chaque segment se remplit en continu ;
+  - **toute l'app prend la couleur du mode** : en Expert, boutons, interrupteurs, cases, curseurs, liens et
+    dialogues passent au violet (#A100E0 clair, #E040FB sombre) ; en Normal, aplats vert menthe fluo (#00DDB4 clair,
+    texte foncé dessus) ;
+  - **lisibilité d'abord** : en thème clair, les textes, liens, contours et commandes du mode Normal gardent la
+    sarcelle foncée (#00736A), un vert fluo sur blanc n'atteignant pas le contraste minimal du texte (4,5:1) ;
+  - **les couleurs de données ne changent jamais avec le mode** : courbes, avertissements, erreurs. La courbe
+    « Correction (EQ) » passe du violet au **rose framboise** (#C2187A clair, #F48FC4 sombre) pour ne pas se confondre
+    avec le violet de l'Expert.
+- **Code** : `ui/LevelMeterView.kt` ; `Context.col` (`ui/Ui.kt`) remplace la famille d'accent en Expert ;
+  `ThemeOverlay.Justeson.Expert` appliqué par `LocalizedActivity` ; couleurs `js_accent_fill*`, `js_*_expert`,
+  `js_meter_*` (`values`, `values-night`).

@@ -98,6 +98,12 @@ object AppLanguage {
 
 /** Base class of every screen: applies the chosen language (API 28–32). */
 open class LocalizedActivity : Activity() {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // Expert mode (D57): blue accent for the system controls, before any view is built.
+        if (AppMode.expert(this)) theme.applyStyle(R.style.ThemeOverlay_Justeson_Expert, true)
+        super.onCreate(savedInstanceState)
+    }
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }

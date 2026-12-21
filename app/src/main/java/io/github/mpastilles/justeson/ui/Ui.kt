@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.AppMode
 
 /*
  * "Sober studio" design system (D31): common components, built in code (native views, no library).
@@ -29,7 +30,17 @@ import io.github.mpastilles.justeson.R
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
 /** Palette colour (light or dark depending on the current theme). */
-fun Context.col(res: Int): Int = getColor(res)
+fun Context.col(res: Int): Int = getColor(if (AppMode.expert(this)) expertColor(res) else res)
+
+/** Expert mode (D57): the accent family turns violet; data colours (curves, warnings) never change. */
+private fun expertColor(res: Int): Int = when (res) {
+    R.color.js_accent -> R.color.js_accent_expert
+    R.color.js_on_accent -> R.color.js_on_accent_expert
+    R.color.js_accent_soft -> R.color.js_accent_soft_expert
+    R.color.js_accent_fill -> R.color.js_accent_fill_expert
+    R.color.js_on_accent_fill -> R.color.js_on_accent_fill_expert
+    else -> res
+}
 
 /**
  * Light/dark bits of [c]. The screens that play a sound handle `uiMode` themselves (manifest), so that a light/dark
@@ -162,11 +173,11 @@ private fun Button.styled(fill: Int, text: Int, stroke: Int = 0, disabledFill: I
     setTextColor(withDisabledFade(text))
 }
 
-/** Primary button: solid accent. Only one per screen. */
+/** Primary button: solid fluorescent accent fill. Only one per screen. */
 fun Button.asPrimary() {
-    styled(context.col(R.color.js_accent), context.col(R.color.js_on_accent), disabledFill = context.col(R.color.js_surface2))
+    styled(context.col(R.color.js_accent_fill), context.col(R.color.js_on_accent_fill), disabledFill = context.col(R.color.js_surface2))
     setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-        intArrayOf(context.col(R.color.js_text2), context.col(R.color.js_on_accent))))
+        intArrayOf(context.col(R.color.js_text2), context.col(R.color.js_on_accent_fill))))
     textSize = 16f
     minHeight = context.dp(56)
     minimumHeight = context.dp(56)
@@ -174,6 +185,17 @@ fun Button.asPrimary() {
 
 /** Secondary button: outline. */
 fun Button.asSecondary() = styled(0, context.col(R.color.js_accent), context.col(R.color.js_outline))
+
+/** Primary button in a given colour pair, whatever the mode (the Normal / Expert selector shows both colours). */
+fun Button.asPrimary(fill: Int, onFill: Int) {
+    styled(fill, onFill, disabledFill = context.col(R.color.js_surface2))
+    textSize = 16f
+    minHeight = context.dp(56)
+    minimumHeight = context.dp(56)
+}
+
+/** Secondary button in a given colour, whatever the mode. */
+fun Button.asSecondary(color: Int) = styled(0, color, context.col(R.color.js_outline))
 
 /** Text button: no frame. */
 fun Button.asTextButton() = styled(0, context.col(R.color.js_accent))

@@ -30,6 +30,7 @@ import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.caption
+import io.github.mpastilles.justeson.ui.col
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
@@ -192,7 +193,7 @@ class CorrectionActivity : LocalizedActivity() {
         targetCard.addView(targetList)
         targetRms = label(size = 14f).also { it.setPadding(0, dp(8), 0, dp(4)) }
         targetCard.addView(targetRms)
-        targetState = label(size = 14f).also { it.setTextColor(getColor(R.color.js_accent)) }
+        targetState = label(size = 14f).also { it.setTextColor(col(R.color.js_accent)) }
         targetCard.addView(targetState)
         targetLegacy = label(R.string.corr_target_legacy, 13f)
         targetCard.addView(targetLegacy)

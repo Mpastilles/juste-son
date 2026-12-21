@@ -82,7 +82,7 @@ class MiniCurveView(context: Context) : View(context) {
         p.style = Paint.Style.STROKE
         p.strokeWidth = context.dp(2).toFloat()
         p.strokeJoin = Paint.Join.ROUND
-        p.color = context.getColor(R.color.js_accent)
+        p.color = context.col(R.color.js_accent)
         c.drawPath(path, p)
     }
 }

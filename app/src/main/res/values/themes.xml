@@ -28,4 +28,14 @@
         <item name="android:textColorPrimary">@color/js_text</item>
         <item name="android:textColorSecondary">@color/js_text2</item>
     </style>
+    <!-- Expert mode (D57): accent of the system controls (switches, sliders, radio buttons, dialogs). -->
+    <style name="ThemeOverlay.Justeson.Expert" parent="">
+        <item name="android:colorAccent">@color/js_accent_expert</item>
+        <item name="android:colorControlActivated">@color/js_accent_expert</item>
+        <item name="android:alertDialogTheme">@style/Theme.Justeson.Dialog.Expert</item>
+    </style>
+    <style name="Theme.Justeson.Dialog.Expert" parent="Theme.Justeson.Dialog">
+        <item name="android:colorAccent">@color/js_accent_expert</item>
+        <item name="android:colorControlActivated">@color/js_accent_expert</item>
+    </style>
 </resources>
