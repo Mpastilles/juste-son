@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">অডিও আউটপুট</string>
+    <string name="eng_no_output">কোনো আউটপুট নেই</string>
+    <string name="eng_channel_switch">স্বয়ংক্রিয় সংশোধন</string>
+    <string name="eng_channel_new">নতুন ডিভাইস</string>
+    <string name="eng_notif_on">সংশোধন: %1$s · %2$s</string>
+    <string name="eng_notif_off">কোনো সংশোধন নেই: %1$s</string>
+    <string name="eng_notif_bypass">পরিমাপ চলাকালীন সংশোধন পজ করা আছে</string>
+    <string name="eng_action_disable">বন্ধ করুন</string>
+    <string name="eng_action_change">প্রোফাইল বদলান</string>
+    <string name="eng_action_pause">পজ করুন</string>
+    <string name="eng_new_title">নতুন ডিভাইস: %1$s</string>
+    <string name="eng_new_text">ডিভাইসের ধরন ও প্রোফাইল বেছে নিন।</string>
+    <string name="eng_mic_calibrated">মাইক্রোফোন ক্যালিব্রেট করা আছে: সংশোধন %1$s Hz থেকে %2$s Hz পর্যন্ত।</string>
+    <string name="eng_mic_calibration_name">মাইক্রোফোন ক্যালিব্রেশন: %1$s</string>
+    <string name="eng_autoeq_attribution">টার্গেট কার্ভ: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT লাইসেন্স।</string>
+</resources>

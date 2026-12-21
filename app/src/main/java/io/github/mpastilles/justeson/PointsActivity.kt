@@ -202,7 +202,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         levelView.text = if (levelWarn) UiMessages.pointLevel(this, deviation) else ""
         levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
         resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)
-        resultBtn.text = getString(R.string.point_see_result_n, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
+        resultBtn.text = resources.getQuantityString(R.plurals.point_see_result_n, MeasureSession.validCount, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
     }
 
     private fun showPointResult(r: PointResult) {

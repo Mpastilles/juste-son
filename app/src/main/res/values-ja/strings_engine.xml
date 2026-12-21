@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">オーディオ出力</string>
+    <string name="eng_no_output">出力なし</string>
+    <string name="eng_channel_switch">自動補正</string>
+    <string name="eng_channel_new">新しいデバイス</string>
+    <string name="eng_notif_on">補正：%1$s · %2$s</string>
+    <string name="eng_notif_off">%1$s：補正なし</string>
+    <string name="eng_notif_bypass">測定中のため、補正は一時停止中です</string>
+    <string name="eng_action_disable">無効にする</string>
+    <string name="eng_action_change">プロファイルを変更</string>
+    <string name="eng_action_pause">一時停止</string>
+    <string name="eng_new_title">新しいデバイス：%1$s</string>
+    <string name="eng_new_text">種類とプロファイルを選択してください。</string>
+    <string name="eng_mic_calibrated">マイクはキャリブレーション済みのため、補正は %1$s Hz〜%2$s Hz で行われます。</string>
+    <string name="eng_mic_calibration_name">マイクのキャリブレーション：%1$s</string>
+    <string name="eng_autoeq_attribution">ターゲットカーブ：AutoEq、Copyright (c) 2018-2022 Jaakko Pasanen、MIT ライセンス。</string>
+</resources>

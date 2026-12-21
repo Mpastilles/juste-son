@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Zvukový výstup</string>
+    <string name="eng_no_output">žiadny výstup</string>
+    <string name="eng_channel_switch">Automatická korekcia</string>
+    <string name="eng_channel_new">Nové zariadenia</string>
+    <string name="eng_notif_on">Korekcia: %1$s · %2$s</string>
+    <string name="eng_notif_off">Bez korekcie: %1$s</string>
+    <string name="eng_notif_bypass">Korekcia pozastavená počas merania</string>
+    <string name="eng_action_disable">Vypnúť</string>
+    <string name="eng_action_change">Zmeniť profil</string>
+    <string name="eng_action_pause">Pozastaviť</string>
+    <string name="eng_new_title">Nové zariadenie: %1$s</string>
+    <string name="eng_new_text">Vyberte jeho typ a profil.</string>
+    <string name="eng_mic_calibrated">Kalibrovaný mikrofón: korekcia od %1$s Hz do %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Kalibrácia mikrofónu: %1$s</string>
+    <string name="eng_autoeq_attribution">Cieľové krivky: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licencia MIT.</string>
+</resources>

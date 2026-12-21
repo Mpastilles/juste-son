@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Aschur fuaime</string>
+    <string name="eng_no_output">gan aschur</string>
+    <string name="eng_channel_switch">Ceartúchán uathoibríoch</string>
+    <string name="eng_channel_new">Gléasanna nua</string>
+    <string name="eng_notif_on">Ceartúchán: %1$s · %2$s</string>
+    <string name="eng_notif_off">Gan cheartúchán: %1$s</string>
+    <string name="eng_notif_bypass">Ceartúchán ar sos le linn an tomhais</string>
+    <string name="eng_action_disable">Díchumasaigh</string>
+    <string name="eng_action_change">Athraigh an phróifíl</string>
+    <string name="eng_action_pause">Cuir ar sos</string>
+    <string name="eng_new_title">Gléas nua: %1$s</string>
+    <string name="eng_new_text">Roghnaigh a chineál agus a phróifíl.</string>
+    <string name="eng_mic_calibrated">Micreafón calabraithe: ceartúchán ó %1$s Hz go %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Calabrú micreafóin: %1$s</string>
+    <string name="eng_autoeq_attribution">Cuair sprice: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, ceadúnas MIT.</string>
+</resources>

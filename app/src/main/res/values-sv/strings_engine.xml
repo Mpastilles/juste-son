@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Ljudutgång</string>
+    <string name="eng_no_output">ingen utgång</string>
+    <string name="eng_channel_switch">Automatisk korrigering</string>
+    <string name="eng_channel_new">Nya enheter</string>
+    <string name="eng_notif_on">Korrigering: %1$s · %2$s</string>
+    <string name="eng_notif_off">Ingen korrigering: %1$s</string>
+    <string name="eng_notif_bypass">Korrigering pausad under mätningen</string>
+    <string name="eng_action_disable">Inaktivera</string>
+    <string name="eng_action_change">Byt profil</string>
+    <string name="eng_action_pause">Pausa</string>
+    <string name="eng_new_title">Ny enhet: %1$s</string>
+    <string name="eng_new_text">Välj typ och profil för enheten.</string>
+    <string name="eng_mic_calibrated">Kalibrerad mikrofon: korrigering från %1$s Hz till %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Mikrofonkalibrering: %1$s</string>
+    <string name="eng_autoeq_attribution">Målkurvor: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT-licens.</string>
+</resources>

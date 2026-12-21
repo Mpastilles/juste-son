@@ -311,3 +311,22 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   écouteurs et casque ; mains libres ou autre → rien) ; l'utilisateur le confirme ou en choisit un autre.
 - Code : `safety/OutputGuard.kt` (`decide`), `devices/DeviceLogic.kt` (`declaredCategory`),
   `DeviceActivity.kt` ; tests `OutputGuardTest`, `DeclaredCategoryTest`.
+
+### D46. Interface traduite en 38 langues — Demandé par Mathias (20/12/2026)
+- En plus du français et de l'anglais : les 22 autres langues officielles de l'Union européenne (bulgare,
+  croate, danois, espagnol, estonien, finnois, grec, hongrois, irlandais, italien, letton, lituanien, maltais,
+  néerlandais, polonais, portugais du Portugal, roumain, slovaque, slovène, suédois, tchèque, allemand) et les
+  langues les plus parlées au monde (Ethnologue, nombre total de locuteurs) : chinois simplifié, hindi, arabe,
+  bengali, portugais du Brésil, russe, indonésien, ourdou, japonais, marathi, vietnamien, télougou, turc, tamoul.
+- Écartés : pidgin nigérian et haoussa (presque jamais proposés comme langue du téléphone, pas de vocabulaire
+  Android de référence), chinois traditionnel (non demandé ; Taïwan et Hong Kong restent en anglais).
+- Dossiers : `values-pt` = portugais du Brésil (repli de tout portugais sans région), `values-pt-rPT` = Portugal,
+  `values-zh-rCN` = chinois simplifié, `values-in` = indonésien (ancien code exigé par Android).
+- Chaque langue a été traduite par un agent puis relue par un second, indépendant ; règles communes dans
+  `docs/traduction/`. Ces traductions n'ont pas encore été relues par des locuteurs natifs.
+- Préalables faits dans le code : compteurs en `<plurals>` (« point(s) » ne se traduit pas en polonais ou en
+  arabe), phrase « bruit de fond vers … » en deux chaînes complètes, sélecteur de langue ouvert à toutes les
+  langues (noms affichés dans leur propre langue).
+- Règle désormais : une chaîne ajoutée l'est dans toutes les langues (test `TranslationsTest`), en reprenant
+  les termes déjà employés dans chaque langue ; à défaut, la demander à un agent traducteur avant de fusionner.
+- Coût : l'APK passe d'environ 474 Ko à 2 Mo (`resources.arsc`, stocké sans compression, porte les 38 langues).

@@ -13,7 +13,7 @@
   <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-0E9F93?style=flat-square">
   <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-0E9F93?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-0E9F93?style=flat-square">
-  <img alt="474 KB APK" src="https://img.shields.io/badge/APK-474%20KB-0E9F93?style=flat-square">
+  <img alt="2 MB APK" src="https://img.shields.io/badge/APK-2%20MB-0E9F93?style=flat-square">
   <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-0E9F93?style=flat-square"></a>
 </p>
 
@@ -63,7 +63,7 @@ everything on the phone, for any speaker.
   before, expected and obtained.
 - **Headphones and earbuds**: import of AutoEq measurements (Harman targets) or of a ParametricEQ profile.
 - **Exports**: Equalizer APO for a computer, profile backup and restore.
-- **French and English**, light and dark theme.
+- **38 languages** (French, English, every official EU language and the most spoken languages in the world), light and dark theme.
 
 ## A correction you can check
 

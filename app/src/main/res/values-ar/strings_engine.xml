@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">مخرج صوتي</string>
+    <string name="eng_no_output">لا يوجد مخرج</string>
+    <string name="eng_channel_switch">التصحيح التلقائي</string>
+    <string name="eng_channel_new">الأجهزة الجديدة</string>
+    <string name="eng_notif_on">التصحيح: %1$s · %2$s</string>
+    <string name="eng_notif_off">بلا تصحيح: %1$s</string>
+    <string name="eng_notif_bypass">التصحيح متوقف مؤقتًا أثناء القياس</string>
+    <string name="eng_action_disable">إيقاف</string>
+    <string name="eng_action_change">تغيير ملف التعريف</string>
+    <string name="eng_action_pause">إيقاف مؤقت</string>
+    <string name="eng_new_title">جهاز جديد: %1$s</string>
+    <string name="eng_new_text">اختر نوع الجهاز وملف التعريف.</string>
+    <string name="eng_mic_calibrated">ميكروفون معايَر: التصحيح من %1$s Hz إلى %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">معايرة الميكروفون: %1$s</string>
+    <string name="eng_autoeq_attribution">المنحنيات المستهدفة: AutoEq، Copyright (c) 2018-2022 Jaakko Pasanen، رخصة MIT.</string>
+</resources>

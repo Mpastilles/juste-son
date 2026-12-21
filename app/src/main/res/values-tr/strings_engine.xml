@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Ses çıkışı</string>
+    <string name="eng_no_output">çıkış yok</string>
+    <string name="eng_channel_switch">Otomatik düzeltme</string>
+    <string name="eng_channel_new">Yeni cihazlar</string>
+    <string name="eng_notif_on">Düzeltme: %1$s · %2$s</string>
+    <string name="eng_notif_off">%1$s için düzeltme yok</string>
+    <string name="eng_notif_bypass">Ölçüm sırasında düzeltme duraklatıldı</string>
+    <string name="eng_action_disable">Devre dışı bırak</string>
+    <string name="eng_action_change">Profili değiştir</string>
+    <string name="eng_action_pause">Duraklat</string>
+    <string name="eng_new_title">Yeni cihaz: %1$s</string>
+    <string name="eng_new_text">Cihaz türünü ve profilini seçin.</string>
+    <string name="eng_mic_calibrated">Kalibre edilmiş mikrofon: düzeltme %1$s Hz ile %2$s Hz arasında uygulanır.</string>
+    <string name="eng_mic_calibration_name">Mikrofon kalibrasyonu: %1$s</string>
+    <string name="eng_autoeq_attribution">Hedef eğriler: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT lisansı.</string>
+</resources>

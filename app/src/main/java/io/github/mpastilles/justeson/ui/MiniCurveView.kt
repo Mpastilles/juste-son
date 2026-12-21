@@ -29,7 +29,7 @@ class MiniCurveView(context: Context) : View(context) {
         db = c?.let { corr -> corr.profile.filtersResponseDb(freqs).also { a -> for (i in a.indices) a[i] *= corr.intensity } }
         val peak = db?.maxOfOrNull { abs(it) } ?: 0.0
         range = if (peak > 12.0) 18.0 else 12.0
-        contentDescription = c?.let { context.getString(R.string.mini_curve_desc, it.profile.filters.size) }
+        contentDescription = c?.let { context.resources.getQuantityString(R.plurals.mini_curve_desc, it.profile.filters.size, it.profile.filters.size) }
         invalidate()
     }
 

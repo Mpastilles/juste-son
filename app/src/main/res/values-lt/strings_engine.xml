@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Garso išvestis</string>
+    <string name="eng_no_output">nėra išvesties</string>
+    <string name="eng_channel_switch">Automatinė korekcija</string>
+    <string name="eng_channel_new">Nauji įrenginiai</string>
+    <string name="eng_notif_on">Korekcija: %1$s · %2$s</string>
+    <string name="eng_notif_off">Be korekcijos: %1$s</string>
+    <string name="eng_notif_bypass">Korekcija pristabdyta matavimo metu</string>
+    <string name="eng_action_disable">Išjungti</string>
+    <string name="eng_action_change">Keisti profilį</string>
+    <string name="eng_action_pause">Pristabdyti</string>
+    <string name="eng_new_title">Naujas įrenginys: %1$s</string>
+    <string name="eng_new_text">Pasirinkite jo kategoriją ir profilį.</string>
+    <string name="eng_mic_calibrated">Mikrofonas kalibruotas: korekcija taikoma %1$s Hz–%2$s Hz juostoje.</string>
+    <string name="eng_mic_calibration_name">Mikrofono kalibravimas: %1$s</string>
+    <string name="eng_autoeq_attribution">Tikslinės kreivės: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT licencija.</string>
+</resources>

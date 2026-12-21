@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Έξοδος ήχου</string>
+    <string name="eng_no_output">καμία έξοδος</string>
+    <string name="eng_channel_switch">Αυτόματη διόρθωση</string>
+    <string name="eng_channel_new">Νέες συσκευές</string>
+    <string name="eng_notif_on">Διόρθωση: %1$s · %2$s</string>
+    <string name="eng_notif_off">Χωρίς διόρθωση για %1$s</string>
+    <string name="eng_notif_bypass">Η διόρθωση είναι σε παύση κατά τη μέτρηση</string>
+    <string name="eng_action_disable">Απενεργοποίηση</string>
+    <string name="eng_action_change">Αλλαγή προφίλ</string>
+    <string name="eng_action_pause">Παύση</string>
+    <string name="eng_new_title">Νέα συσκευή: %1$s</string>
+    <string name="eng_new_text">Επιλέξτε τον τύπο και το προφίλ της συσκευής.</string>
+    <string name="eng_mic_calibrated">Βαθμονομημένο μικρόφωνο: διόρθωση από %1$s Hz έως %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Βαθμονόμηση μικροφώνου: %1$s</string>
+    <string name="eng_autoeq_attribution">Καμπύλες-στόχοι: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, άδεια MIT.</string>
+</resources>

@@ -321,7 +321,7 @@ class ImportActivity : LocalizedActivity() {
             }
             is ImportResult.Profile -> showProfile(r.profile)
             is ImportResult.Calibration -> {
-                var t = getString(R.string.imp_mic_info, r.response.size)
+                var t = resources.getQuantityString(R.plurals.imp_mic_info, r.response.size, r.response.size)
                 r.sensitivityDb?.let { t += "\n" + getString(R.string.imp_mic_sens, String.format(Locale.getDefault(), "%.1f", it)) }
                 micInfo.text = t
             }
@@ -355,7 +355,7 @@ class ImportActivity : LocalizedActivity() {
         for (t in ImportLogic.targetsFor(selectedCategory())) {
             val (l, d) = targetLabels(t)
             val rb = RadioButton(this).apply {
-                text = getString(l) + if (t == recommended) " (" + getString(R.string.imp_target_recommended) + ")" else ""
+                text = if (t == recommended) getString(R.string.imp_target_recommended_label, getString(l)) else getString(l)
                 setOnClickListener { targetTouched = true; target = t; syncTargets(); compute() }
             }
             targetRadios[t] = rb

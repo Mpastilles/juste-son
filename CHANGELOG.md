@@ -12,7 +12,8 @@ Première version publique.
 - Mes appareils : un ou plusieurs profils par appareil, bascule automatique à la connexion Bluetooth.
 - Import de mesures d'écouteurs et de casques (cibles Harman d'AutoEq), de profils AutoEq / Equalizer APO,
   de calibrations de micro. Export au format Equalizer APO.
-- Thèmes clair et sombre, français et anglais.
+- Thèmes clair et sombre. Interface en 38 langues : français, anglais, les autres langues officielles de
+  l'Union européenne et les langues les plus parlées au monde.
 - Version publiée allégée : aucun enregistrement brut conservé, pas d'écrans de test technique.
 - Aucune permission Internet, aucun traceur.
 
@@ -22,4 +23,4 @@ Première version publique.
 
 First public release: measure a speaker, hi-fi or car with the phone mic, compute a corrective EQ applied
 system-wide, per-device profiles with automatic Bluetooth switching, headphone import (AutoEq/Harman),
-Equalizer APO export, no Internet permission, no trackers.
+Equalizer APO export, interface in 38 languages, no Internet permission, no trackers.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">Audioizlaz</string>
+    <string name="eng_no_output">nema izlaza</string>
+    <string name="eng_channel_switch">Automatska korekcija</string>
+    <string name="eng_channel_new">Novi uređaji</string>
+    <string name="eng_notif_on">Korekcija: %1$s · %2$s</string>
+    <string name="eng_notif_off">Bez korekcije: %1$s</string>
+    <string name="eng_notif_bypass">Korekcija je pauzirana tijekom mjerenja</string>
+    <string name="eng_action_disable">Isključi</string>
+    <string name="eng_action_change">Promijeni profil</string>
+    <string name="eng_action_pause">Pauziraj</string>
+    <string name="eng_new_title">Novi uređaj: %1$s</string>
+    <string name="eng_new_text">Odaberite vrstu uređaja i profil.</string>
+    <string name="eng_mic_calibrated">Mikrofon je kalibriran: korekcija od %1$s Hz do %2$s Hz.</string>
+    <string name="eng_mic_calibration_name">Kalibracija mikrofona: %1$s</string>
+    <string name="eng_autoeq_attribution">Ciljne krivulje: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, licenca MIT.</string>
+</resources>

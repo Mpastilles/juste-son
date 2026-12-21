@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="eng_unknown_name">ஆடியோ அவுட்புட்</string>
+    <string name="eng_no_output">அவுட்புட் இல்லை</string>
+    <string name="eng_channel_switch">தானியங்கு திருத்தம்</string>
+    <string name="eng_channel_new">புதிய சாதனங்கள்</string>
+    <string name="eng_notif_on">திருத்தம்: %1$s · %2$s</string>
+    <string name="eng_notif_off">%1$s-க்குத் திருத்தம் இல்லை</string>
+    <string name="eng_notif_bypass">அளவீட்டின்போது திருத்தம் இடைநிறுத்தப்பட்டது</string>
+    <string name="eng_action_disable">முடக்கு</string>
+    <string name="eng_action_change">சுயவிவரத்தை மாற்று</string>
+    <string name="eng_action_pause">இடைநிறுத்து</string>
+    <string name="eng_new_title">புதிய சாதனம்: %1$s</string>
+    <string name="eng_new_text">இதன் வகையையும் சுயவிவரத்தையும் தேர்வுசெய்யவும்.</string>
+    <string name="eng_mic_calibrated">அளவுத்திருத்தம் செய்யப்பட்ட மைக்: திருத்தம் %1$s Hz முதல் %2$s Hz வரை செயல்படும்.</string>
+    <string name="eng_mic_calibration_name">மைக் அளவுத்திருத்தம்: %1$s</string>
+    <string name="eng_autoeq_attribution">இலக்கு வளைவுகள்: AutoEq, Copyright (c) 2018-2022 Jaakko Pasanen, MIT உரிமம்.</string>
+</resources>

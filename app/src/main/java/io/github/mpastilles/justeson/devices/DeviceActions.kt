@@ -9,7 +9,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
+import io.github.mpastilles.justeson.AppLanguage
 import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.UiMessages
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.correction.CorrectionStore
 import io.github.mpastilles.justeson.eq.EqEngine
@@ -65,12 +67,17 @@ object DeviceActions {
         }
     }
 
-    /** A text in each of the app's languages (English and French). */
-    private fun defaultNames(context: Context, res: Int): Set<String> =
-        listOf(Locale.ENGLISH, Locale.FRENCH).map { l ->
-            val c = Configuration(context.resources.configuration).apply { setLocale(l) }
-            context.createConfigurationContext(c).getString(res)
-        }.toSet()
+    private val defaultNamesCache = HashMap<Int, Set<String>>()
+
+    /** A text in each of the app's languages (D46), computed once per string. */
+    private fun defaultNames(context: Context, res: Int): Set<String> = synchronized(defaultNamesCache) {
+        defaultNamesCache.getOrPut(res) {
+            AppLanguage.TAGS.map { tag ->
+                val c = Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(tag)) }
+                context.createConfigurationContext(c).getString(res)
+            }.toSet()
+        }
+    }
 
     /** True if this profile is, right now, the one applied to the sound (engine running, right output, device enabled). */
     fun isLive(context: Context, key: DeviceKey, profileId: String): Boolean {
@@ -103,7 +110,7 @@ object DeviceActions {
      * Adds [correction] as the new active profile of the current output's device (created if unknown)
      * and enables it. Returns the device and the profile, or null if the output cannot be identified.
      */
-    fun addProfileToCurrentOutput(context: Context, correction: Correction, prefix: String, now: Long): Pair<DeviceKey, DeviceProfile>? {
+    fun addProfileToCurrentOutput(context: Context, correction: Correction, namePattern: String, now: Long): Pair<DeviceKey, DeviceProfile>? {
         val o = currentOutput(context) ?: return null
         val key = o.key
         val reg = FileDeviceRegistry.of(context)
@@ -112,7 +119,7 @@ object DeviceActions {
             val existing = DefaultProfileSelector.find(key, reg)
             val profile = DeviceProfile(
                 DeviceLogic.newProfileId(),
-                DeviceLogic.nextProfileName(existing?.profiles?.map { it.name }.orEmpty(), prefix),
+                DeviceLogic.nextProfileName(existing?.profiles?.map { it.name }.orEmpty(), namePattern),
                 correction.copy(active = true),
             )
             val dev = (existing ?: KnownDevice(key, o.name, DeviceLogic.categoryForTarget(correction.target), emptyList(), null, true, now))
@@ -131,7 +138,7 @@ object DeviceActions {
     fun confirmRestore(activity: Activity, backup: List<KnownDevice>, onDone: () -> Unit = {}) {
         AlertDialog.Builder(activity)
             .setTitle(R.string.set_backup_import)
-            .setMessage(activity.getString(R.string.set_backup_confirm, backup.size, backup.sumOf { it.profiles.size }))
+            .setMessage(activity.getString(R.string.set_backup_confirm, UiMessages.devices(activity, backup.size), UiMessages.profiles(activity, backup.sumOf { it.profiles.size })))
             .setPositiveButton(R.string.set_backup_restore_ok) { _, _ ->
                 val reg = DeviceHub.registry(activity)
                 val m = synchronized(reg) {
@@ -141,7 +148,7 @@ object DeviceActions {
                 }
                 requestRefresh(activity)
                 android.widget.Toast.makeText(
-                    activity, activity.getString(R.string.set_backup_restored, m.addedDevices, m.addedProfiles),
+                    activity, activity.getString(R.string.set_backup_restored, UiMessages.devices(activity, m.addedDevices), UiMessages.profiles(activity, m.addedProfiles)),
                     android.widget.Toast.LENGTH_LONG,
                 ).show()
                 onDone()

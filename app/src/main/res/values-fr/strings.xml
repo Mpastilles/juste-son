@@ -129,7 +129,11 @@
     <string name="point_to_redo">Point à refaire</string>
     <string name="point_details">Rapport signal/bruit : %1$s dB · latence : %2$s ms</string>
     <string name="point_see_result">Voir le résultat</string>
-    <string name="point_see_result_n">Voir le résultat (%1$d point(s) valide(s), minimum %2$d)</string>
+    <plurals name="point_see_result_n">
+        <item quantity="one">Voir le résultat (%1$d point valide, minimum %2$d)</item>
+        <item quantity="many">Voir le résultat (%1$d points valides, minimum %2$d)</item>
+        <item quantity="other">Voir le résultat (%1$d points valides, minimum %2$d)</item>
+    </plurals>
     <string name="step_sweep">Sweep en cours…</string>
 
     <string name="result_title">Résultat</string>
@@ -170,7 +174,7 @@
     <string name="corr_info">Mesure du %1$s</string>
     <string name="corr_info_output">Mesure du %1$s · sortie : %2$s</string>
     <string name="corr_intensity">Intensité : %1$d %%</string>
-    <string name="corr_intensity_hint">100 % applique toute la correction calculée ; 0 % ne change rien au son.</string>
+    <string name="corr_intensity_hint" formatted="false">100 % applique toute la correction calculée ; 0 % ne change rien au son.</string>
     <string name="corr_ab_hold">Maintenir pour écouter sans correction (avant)</string>
     <string name="corr_ab_hint">Relâchez pour réentendre le son corrigé (après).</string>
     <string name="corr_filters_title">Filtres de la correction</string>
@@ -301,7 +305,7 @@
     <string name="imp_warnings_title">À savoir sur ce fichier</string>
     <string name="imp_target_title">Cible à atteindre</string>
     <string name="imp_target_intro">Harman est une courbe de référence qui reproduit le rendu d’enceintes neutres dans une bonne pièce : c’est le son le plus fidèle à ce que l’auteur a voulu faire. Gardez la proposition si vous hésitez.</string>
-    <string name="imp_target_recommended">recommandé</string>
+    <string name="imp_target_recommended_label">%1$s (recommandé)</string>
     <string name="imp_t_in_ear">Harman intra-auriculaire 2019</string>
     <string name="imp_t_in_ear_d">Pour les écouteurs intra : rendu d’enceintes neutres, avec un peu de grave en plus, comme on l’apprécie au casque.</string>
     <string name="imp_t_in_ear_nb">Harman intra-auriculaire 2019, sans renfort de grave</string>
@@ -323,7 +327,11 @@
     <string name="imp_live_on">🎧 Écoute en direct : le son de cet appareil suit la cible choisie. Sans enregistrement, il revient à l’état précédent en quittant l’écran.</string>
     <string name="imp_live_off">Écoute en direct possible quand l’appareil choisi est celui qui joue la musique.</string>
     <string name="imp_mic_title">Calibration de micro</string>
-    <string name="imp_mic_info">Ce fichier contient l’écart de votre micro par fréquence (%1$d points).</string>
+    <plurals name="imp_mic_info">
+        <item quantity="one">Ce fichier contient l’écart de votre micro par fréquence (%1$d point).</item>
+        <item quantity="many">Ce fichier contient l’écart de votre micro par fréquence (%1$d points).</item>
+        <item quantity="other">Ce fichier contient l’écart de votre micro par fréquence (%1$d points).</item>
+    </plurals>
     <string name="imp_mic_sens">Sensibilité indiquée : %1$s dB</string>
     <string name="imp_mic_save">Enregistrer comme calibration du micro</string>
     <string name="imp_mic_saved">Calibration du micro enregistrée.</string>
@@ -360,7 +368,11 @@
     <string name="set_about_autoeq">Courbes cibles : AutoEq, © 2018-2022 Jaakko Pasanen, licence MIT</string>
     <string name="set_about_mit_show">Afficher la licence MIT</string>
     <string name="set_about_mit_title">Licence MIT (AutoEq)</string>
-    <string name="mini_curve_desc">Courbe d’égalisation, %d filtres</string>
+    <plurals name="mini_curve_desc">
+        <item quantity="one">Courbe d’égalisation, %1$d filtre</item>
+        <item quantity="many">Courbe d’égalisation, %1$d filtres</item>
+        <item quantity="other">Courbe d’égalisation, %1$d filtres</item>
+    </plurals>
     <!-- Target sound of a profile (sprint 7, D35) -->
     <string name="corr_target_title">Son visé</string>
     <string name="corr_target_intro">Le profil est recalculé à partir de la mesure enregistrée, sans nouvelle mesure. Écoutez, puis enregistrez si le son vous plaît.</string>
@@ -396,12 +408,22 @@
     <string name="set_backup_intro">Enregistrez vos appareils et leurs profils dans un fichier (Téléchargements, cloud…), pour changer de téléphone ou réinstaller l’app sans refaire vos mesures. L’import ajoute ce qui manque, sans rien effacer.</string>
     <string name="set_backup_export">Exporter mes profils</string>
     <string name="set_backup_import">Importer une sauvegarde</string>
-    <string name="set_backup_exported">Sauvegarde enregistrée : %1$d appareils, %2$d profils.</string>
+    <string name="set_backup_exported">Sauvegarde enregistrée : %1$s, %2$s.</string>
+    <plurals name="backup_devices">
+        <item quantity="one">%1$d appareil</item>
+        <item quantity="many">%1$d appareils</item>
+        <item quantity="other">%1$d appareils</item>
+    </plurals>
+    <plurals name="backup_profiles">
+        <item quantity="one">%1$d profil</item>
+        <item quantity="many">%1$d profils</item>
+        <item quantity="other">%1$d profils</item>
+    </plurals>
     <string name="set_backup_error">Sauvegarde impossible : %1$s</string>
     <string name="set_backup_invalid">Ce fichier n’est pas une sauvegarde de Juste son.</string>
-    <string name="set_backup_confirm">Cette sauvegarde contient %1$d appareils et %2$d profils. Les appareils et profils absents seront ajoutés ; rien ne sera effacé ni remplacé.</string>
+    <string name="set_backup_confirm">Cette sauvegarde contient %1$s et %2$s. Les appareils et profils absents seront ajoutés ; rien ne sera effacé ni remplacé.</string>
     <string name="set_backup_restore_ok">Importer</string>
-    <string name="set_backup_restored">Import terminé : %1$d appareils et %2$d profils ajoutés.</string>
+    <string name="set_backup_restored">Import terminé : %1$s et %2$s ajoutés.</string>
     <string name="set_report_copy">Copier les infos pour un signalement</string>
     <string name="set_report_copied">Infos copiées : collez-les dans votre message.</string>
     <string name="pos_car_front">Avant</string>
@@ -409,8 +431,8 @@
     <!-- Texts coming from the computing engine (PointMessages, ImportMessages, VerificationMessages) and audio -->
     <string name="point_msg_no_signal">Aucun sweep n\'a été détecté dans l\'enregistrement. Vérifiez que l\'enceinte est allumée, connectée au téléphone et que son volume n\'est pas à zéro, puis refaites le point.</string>
     <string name="point_msg_clipping">Le son capté sature (pic à %1$s dBFS). Baissez le volume et recommencez toute la mesure.</string>
-    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB%2$s (%3$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
-    <string name="point_msg_low_snr_near">" vers %1$s"</string>
+    <string name="point_msg_low_snr">Le sweep ne dépasse le bruit de fond que de %1$s dB (%2$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
+    <string name="point_msg_low_snr_near">Le sweep ne dépasse le bruit de fond que de %1$s dB vers %2$s (%3$s dB nécessaires). Faites le silence et refaites le point, sans toucher au volume. Toujours refusé : montez le volume et recommencez toute la mesure.</string>
     <string name="point_msg_mismatch">Les deux sweeps diffèrent de %1$s dB (vers %2$s) : un bruit ou un mouvement a perturbé la mesure. Gardez le téléphone immobile, faites le silence et refaites le point.</string>
     <string name="point_msg_noise_up">Le bruit de fond a augmenté de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
     <string name="point_msg_noise_down">Le bruit de fond a baissé de %1$s dB entre avant et après les sweeps : le gain du micro a bougé ou un bruit extérieur est apparu. Refaites le point dans le calme.</string>
@@ -452,9 +474,21 @@
     <string name="imp_issue_filter_slope">Filtre %1$s : pente imposée approchée par un plateau standard.</string>
     <string name="imp_issue_preamp_added">Pas de préampli dans le fichier : %1$s dB ajouté pour éviter la saturation.</string>
     <string name="imp_issue_preamp_raised">Préampli de %1$s dB insuffisant : porté à %2$s dB pour éviter la saturation.</string>
-    <string name="imp_issue_skipped_lines">%1$d ligne(s) illisible(s) ignorée(s).</string>
-    <string name="imp_issue_dup_freqs">%1$d fréquence(s) en double ignorée(s).</string>
-    <string name="imp_issue_out_of_band">%1$d point(s) hors de 20 Hz–20 kHz ignoré(s).</string>
+    <plurals name="imp_issue_skipped_lines">
+        <item quantity="one">%1$d ligne illisible ignorée.</item>
+        <item quantity="many">%1$d lignes illisibles ignorées.</item>
+        <item quantity="other">%1$d lignes illisibles ignorées.</item>
+    </plurals>
+    <plurals name="imp_issue_dup_freqs">
+        <item quantity="one">%1$d fréquence en double ignorée.</item>
+        <item quantity="many">%1$d fréquences en double ignorées.</item>
+        <item quantity="other">%1$d fréquences en double ignorées.</item>
+    </plurals>
+    <plurals name="imp_issue_out_of_band">
+        <item quantity="one">%1$d point hors de 20 Hz–20 kHz ignoré.</item>
+        <item quantity="many">%1$d points hors de 20 Hz–20 kHz ignorés.</item>
+        <item quantity="other">%1$d points hors de 20 Hz–20 kHz ignorés.</item>
+    </plurals>
     <string name="imp_issue_starts_measure">La mesure commence à %1$s : en dessous, le niveau de %1$s est maintenu.</string>
     <string name="imp_issue_ends_measure">La mesure s\'arrête à %1$s : au-dessus, le niveau de %1$s est maintenu.</string>
     <string name="imp_issue_starts_cal">La calibration commence à %1$s : en dessous, le niveau de %1$s est maintenu.</string>
