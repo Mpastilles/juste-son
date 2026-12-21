@@ -406,8 +406,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   placement. Le choix « Voiture » ouvre, la première fois, la page de placement en voiture.
 - Les textes reprennent les consignes déjà données par l'app (`setup_placement`, `pos_driver_center_hint`,
   compte à rebours `MeasurePlan.COUNTDOWN_S` = 10 s, ordre des points voiture de `MeasurePlan`).
-- **À confirmer par Mathias** : le dessin montre le téléphone tête en bas, le micro (bord bas) en haut,
-  pour suivre « le micro vers le plafond ».
+- **Confirmé par Mathias (21/12/2026)** : le dessin montre le téléphone tête en bas, le micro (bord bas) en haut,
+  pour suivre « le micro vers le plafond » ; c'est ainsi qu'il le pose lui-même.
 - Code : `GuideActivity.kt` (énumération `Guide`, `showOnce`, `reviewButton`), `ui/GuideIllustrationView.kt`,
   `ui/GuideMotion.kt` (`segment`, `tour`) ; écrans `MeasureSetupActivity`, `LevelCheckActivity`,
   `PointsActivity`, `DevicesActivity`, `ImportActivity`, `SettingsActivity` ; test `GuideMotionTest`.
