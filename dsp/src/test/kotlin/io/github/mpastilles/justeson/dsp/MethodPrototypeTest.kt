@@ -246,6 +246,13 @@ class MethodPrototypeTest {
             val (lo0, _) = band(a.freqs, a.snrByFreqDb)
             val lo = bridgedLow(a.freqs, a.snrByFreqDb, a.levelDb)
             if (lo < lo0 / 1.01) p(String.format(Locale.ROOT, "%s : %.0f Hz → %.0f Hz", r.name.removePrefix("point-").removeSuffix(".wav"), lo0, lo))
+            if (r.name.startsWith("point-20261221") && lo0 > 80.0) {
+                val sound = Smoothing.fractionalOctave(FrequencyResponse(a.freqs, a.levelDb), 6.0)
+                val noise = Smoothing.fractionalOctave(FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { sound.db[it] - a.snrByFreqDb[it] }), 3.0)
+                val hz = doubleArrayOf(63.0, 75.0, 85.0, 95.0, 100.0, 105.0, 115.0, 130.0, 160.0)
+                p("  " + r.name.substring(6, 21) + " son   " + hz.joinToString(" ") { String.format(Locale.ROOT, "%.0f:%+.0f", it, sound.valueAt(it)) })
+                p("  " + r.name.substring(6, 21) + " bruit " + hz.joinToString(" ") { String.format(Locale.ROOT, "%.0f:%+.0f", it, noise.valueAt(it)) })
+            }
         }
         p("(autres enregistrements : inchangés)")
         p("")
@@ -254,7 +261,8 @@ class MethodPrototypeTest {
         fun minutes(r: Rec) = r.name.substring(15, 17).toInt() * 60 + r.name.substring(17, 19).toInt() + r.name.substring(6, 14).toInt() * 10_000
         for (r in recs) if (sessions.isNotEmpty() && minutes(r) - minutes(sessions.last().last()) <= 10) sessions.last().add(r) else sessions.add(mutableListOf(r))
         for (s in sessions) {
-            val an = s.map { PointAnalyzer(it.plan).analyse(it.samples, it.playStart) }
+            val an = s.map { PointAnalyzer(it.plan).analyse(it.samples, it.playStart) }.filter { it.problems.isEmpty() }
+            if (an.isEmpty()) continue
             val now = an.maxOf { band(it.freqs, it.snrByFreqDb).first }
             val bridged = an.maxOf { bridgedLow(it.freqs, it.snrByFreqDb, it.levelDb) }
             p(String.format(Locale.ROOT, "%s → %s (%d points) : actuel %.0f Hz, creux enjambé %.0f Hz",
