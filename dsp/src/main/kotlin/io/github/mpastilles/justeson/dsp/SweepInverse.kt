@@ -72,11 +72,18 @@ class SweepInverse(
      * fade of [taperS] to avoid cutting clicks.
      */
     fun deconvolve(recording: DoubleArray, start: Int, length: Int, taperS: Double = 0.01): DoubleArray {
-        require(length in 1..fftSize)
+        val yr = DoubleArray(fftSize)
+        deconvolve(recording, start, length, yr, DoubleArray(fftSize), taperS)
+        return yr
+    }
+
+    /** Same as above in the work arrays [yr] and [yi] (size [fftSize], any content); result in [yr]. */
+    internal fun deconvolve(recording: DoubleArray, start: Int, length: Int, yr: DoubleArray, yi: DoubleArray, taperS: Double = 0.01) {
+        require(length in 1..fftSize && yr.size == fftSize && yi.size == fftSize)
         val n = fftSize
         val half = n / 2
-        val yr = DoubleArray(n)
-        val yi = DoubleArray(n)
+        yr.fill(0.0)
+        yi.fill(0.0)
         val from = maxOf(start, 0)
         val to = min(start + length, recording.size)
         for (i in from until to) yr[i - start] = recording[i]
@@ -98,7 +105,6 @@ class SweepInverse(
             }
         }
         Fft.transform(yr, yi, inverse = true)
-        return yr
     }
 
     /**
@@ -106,11 +112,21 @@ class SweepInverse(
      * so filtering a + i·b gives filter(a) + i·filter(b). Same conventions as [deconvolve].
      */
     fun deconvolvePair(recording: DoubleArray, startA: Int, startB: Int, length: Int, taperS: Double = 0.01): Pair<DoubleArray, DoubleArray> {
-        require(length in 1..fftSize)
+        val yr = DoubleArray(fftSize)
+        val yi = DoubleArray(fftSize)
+        deconvolvePair(recording, startA, startB, length, yr, yi, taperS)
+        return yr to yi
+    }
+
+    /** Same as above in the work arrays [yr] and [yi] (size [fftSize], any content): response A in [yr], B in [yi]. */
+    internal fun deconvolvePair(
+        recording: DoubleArray, startA: Int, startB: Int, length: Int, yr: DoubleArray, yi: DoubleArray, taperS: Double = 0.01,
+    ) {
+        require(length in 1..fftSize && yr.size == fftSize && yi.size == fftSize)
         val n = fftSize
         val half = n / 2
-        val yr = DoubleArray(n)
-        val yi = DoubleArray(n)
+        yr.fill(0.0)
+        yi.fill(0.0)
         for (i in maxOf(startA, 0) until min(startA + length, recording.size)) yr[i - startA] = recording[i]
         for (i in maxOf(startB, 0) until min(startB + length, recording.size)) yi[i - startB] = recording[i]
         val taper = (taperS * sweep.sampleRate).toInt().coerceIn(1, length / 4)
@@ -131,7 +147,6 @@ class SweepInverse(
             yi[k] = q
         }
         Fft.transform(yr, yi, inverse = true)
-        return yr to yi
     }
 
     companion object {
@@ -169,6 +184,18 @@ class BandLimiter(loHz: Double, hiHz: Double, sampleRate: Int) {
         var y = x
         for (c in stages) y = Biquad(c).process(y)
         return y
+    }
+
+    /** Energy (sum of squares) of [x][from, to[ once filtered, the filter starting at [start]; nothing is copied. */
+    fun energy(x: DoubleArray, start: Int, from: Int, to: Int): Double {
+        val filters = stages.map { Biquad(it) }.toTypedArray()
+        var s = 0.0
+        for (i in start until to) {
+            var y = x[i]
+            for (f in filters) y = f.process(y)
+            if (i >= from) s += y * y
+        }
+        return s
     }
 
     fun magnitudeDb(f: Double, sampleRate: Int): Double = stages.sumOf { it.magnitudeDb(f, sampleRate) }

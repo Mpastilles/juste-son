@@ -4,12 +4,17 @@ package io.github.mpastilles.justeson.dsp
 import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 
 /** Quality checks of a measurement (spec: clipping, noise, coherence, microphone limiter). */
 object MeasurementChecks {
 
-    fun peakDbfs(samples: DoubleArray): Double = 20.0 * log10(max(samples.maxOfOrNull { abs(it) } ?: 0.0, 1e-15))
+    fun peakDbfs(samples: DoubleArray, from: Int = 0, to: Int = samples.size): Double {
+        var peak = 0.0
+        for (i in max(from, 0) until min(to, samples.size)) peak = max(peak, abs(samples[i]))
+        return 20.0 * log10(max(peak, 1e-15))
+    }
 
     fun rmsDbfs(samples: DoubleArray, from: Int = 0, to: Int = samples.size): Double {
         require(to > from)

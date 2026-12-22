@@ -107,7 +107,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             }
             val am = context.getSystemService(AudioManager::class.java)
             val unprocessedSupported = am.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
-            val played = plan.playback().let { d -> FloatArray(d.size) { d[it].toFloat() } }
+            var signal: FloatArray? = plan.playbackFloat() // released before the analysis
+            val playedSize = plan.playbackLength
 
             val capture = MeasureAudio.openCapture(SAMPLE_RATE, unprocessedSupported)
             if (capture == null) {
@@ -125,9 +126,11 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
 
             val startDelay = (0.25 * SAMPLE_RATE).toInt()
             val tailAfter = plan.recordAfterPlayback
-            val maxTotal = startDelay + played.size + tailAfter + SAMPLE_RATE
-            val rec = FloatArray(maxTotal)
             val chunk = SAMPLE_RATE / 50
+            // Single copy of the recording, in the format of the analysis: short until playback starts, then
+            // extended once to its exact final size.
+            var rec = DoubleArray(startDelay + chunk)
+            val floatBuf = if (capture.isFloat) FloatArray(chunk) else null
             val shortBuf = if (capture.isFloat) null else ShortArray(chunk)
             var recorded = 0
             var playStart = -1
@@ -135,7 +138,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             var deviceName: String? = null
             val sweepFrom = plan.sweepStart(0)
             var chunks = 0
-            val clocks = ClockProbe(SAMPLE_RATE, played.size)
+            val clocks = ClockProbe(SAMPLE_RATE, playedSize)
 
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
@@ -145,14 +148,15 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             step(run, PointMeasurer.Step.NOISE_FLOOR, 0.0)
 
             while (!run.cancelled) {
-                val target = if (playStart < 0) maxTotal else playStart + played.size + tailAfter
-                if (recorded >= target) break
-                val n = minOf(chunk, target - recorded)
-                val got = if (shortBuf == null) {
-                    record.read(rec, recorded, n, AudioRecord.READ_BLOCKING)
+                if (recorded >= rec.size) break
+                val n = minOf(chunk, rec.size - recorded)
+                val got = if (floatBuf != null) {
+                    val g = record.read(floatBuf, 0, n, AudioRecord.READ_BLOCKING)
+                    for (i in 0 until max(g, 0)) rec[recorded + i] = floatBuf[i].toDouble()
+                    g
                 } else {
-                    val g = record.read(shortBuf, 0, n, AudioRecord.READ_BLOCKING)
-                    for (i in 0 until max(g, 0)) rec[recorded + i] = shortBuf[i] / 32768f
+                    val g = record.read(shortBuf!!, 0, n, AudioRecord.READ_BLOCKING)
+                    for (i in 0 until max(g, 0)) rec[recorded + i] = (shortBuf[i] / 32768f).toDouble()
                     g
                 }
                 if (got < 0) throw IllegalStateException("lecture du micro : erreur $got")
@@ -161,13 +165,15 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                 if (playStart < 0 && recorded >= startDelay) {
                     // Lower bound of the playback time in the recording: the latency is searched beyond it.
                     playStart = recorded
+                    rec = rec.copyOf(playStart + playedSize + tailAfter)
                     synchronized(run.lock) { run.track?.play() }
                 }
                 if (playStart >= 0) {
                     synchronized(run.lock) {
                         val t = run.track ?: return@synchronized
-                        if (written < played.size) {
-                            val w = t.write(played, written, played.size - written, AudioTrack.WRITE_NON_BLOCKING)
+                        val played = signal
+                        if (played != null && written < playedSize) {
+                            val w = t.write(played, written, playedSize - written, AudioTrack.WRITE_NON_BLOCKING)
                             if (w < 0) throw IllegalStateException("lecture du son : erreur $w")
                             written += w
                         }
@@ -175,7 +181,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                         if (chunks % 25 == 0) {
                             clocks.sample(t, capture.record)
                             // Count stopped before the end of the data (the end of the sound counts as an underrun).
-                            if (t.playbackHeadPosition < played.size) clocks.underruns = t.underrunCount
+                            if (t.playbackHeadPosition < playedSize) clocks.underruns = t.underrunCount
                         }
                     }
                     if (++chunks % 5 == 0) {
@@ -183,7 +189,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                         if (elapsed < sweepFrom) step(run, PointMeasurer.Step.NOISE_FLOOR, elapsed.toDouble() / sweepFrom)
                         else step(
                             run, PointMeasurer.Step.SWEEP,
-                            (elapsed - sweepFrom).toDouble() / (played.size + tailAfter - sweepFrom),
+                            (elapsed - sweepFrom).toDouble() / (playedSize + tailAfter - sweepFrom),
                         )
                     }
                 }
@@ -197,7 +203,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             if (run.cancelled) return
 
             step(run, PointMeasurer.Step.ANALYSING, 0.0)
-            val samples = DoubleArray(recorded) { rec[it].toDouble() }
+            signal = null
+            val samples = rec // filled to the end: the loop above only stops there, or when cancelled
             // D29: the raw recording is only kept in the development build; the analysis works in memory.
             val file = if (BuildConfig.DEBUG) saveWav(samples, plan, playStart) else null
             // Microphone calibration (US-16): checks of the point on the widened band, limited to the range covered by

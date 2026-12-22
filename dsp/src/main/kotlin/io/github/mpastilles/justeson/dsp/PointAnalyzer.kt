@@ -499,7 +499,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val outsideFails = outsideMargin > 0.0
 
         // 7. Levels: peak, wideband levels (logs), noise before/after in the gain band.
-        val peakDbfs = MeasurementChecks.peakDbfs(slice(recording, arrivals[0] - sec(0.2), lastEnd + sec(0.5)))
+        val peakDbfs = MeasurementChecks.peakDbfs(recording, arrivals[0] - sec(0.2), lastEnd + sec(0.5))
         val levelBand = { from: Int, to: Int -> bandPower(recording, from, to, config.levelLoHz, config.levelHiHz) }
         val noiseP = levelBand(noiseFrom, noiseTo)
         var sweepP = 0.0
@@ -615,18 +615,37 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         return r
     }
 
-    /** Deconvolution of the excerpts [starts] by [inverse], two at a time. */
+    /**
+     * Part of a raw response that the analysis reads, instead of the whole FFT buffer (4 MB per sweep): from 0 to the
+     * end of the window of the latest possible peak, then the last samples of the buffer, so that the
+     * window of a very early peak, which wraps around ([Deconvolution.extractAt]), still reads the same values.
+     */
+    private fun usefulPart(raw: DoubleArray): DoubleArray {
+        // Latest peak: end of the search, + 0.1 s (other sweeps), + 0.02 s (rate compensation). After it: 1 s
+        // ([prominenceDb]) or the response window.
+        val head = sec(0.1) + sec(plan.maxLatencyS) + sec(0.15) + max(sec(1.0), sec(config.irLengthMs / 1000.0))
+        val tail = sec(config.irPreMs / 1000.0) + 1
+        if (head + tail >= raw.size) return raw.copyOf()
+        val out = raw.copyOf(head + tail)
+        raw.copyInto(out, head, raw.size - tail, raw.size)
+        return out
+    }
+
+    /** Deconvolution of the excerpts [starts] by [inverse], two at a time, in the same work arrays ([usefulPart] kept). */
     private fun deconvolveAll(inverse: SweepInverse, recording: DoubleArray, starts: IntArray, length: Int): List<DoubleArray> {
         val out = arrayOfNulls<DoubleArray>(starts.size)
+        val re = DoubleArray(inverse.fftSize)
+        val im = DoubleArray(inverse.fftSize)
         var k = 0
         while (k < starts.size) {
             if (k + 1 < starts.size) {
-                val (a, b) = inverse.deconvolvePair(recording, starts[k], starts[k + 1], length)
-                out[k] = a
-                out[k + 1] = b
+                inverse.deconvolvePair(recording, starts[k], starts[k + 1], length, re, im)
+                out[k] = usefulPart(re)
+                out[k + 1] = usefulPart(im)
                 k += 2
             } else {
-                out[k] = inverse.deconvolve(recording, starts[k], length)
+                inverse.deconvolve(recording, starts[k], length, re, im)
+                out[k] = usefulPart(re)
                 k++
             }
         }
@@ -722,12 +741,6 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         return 10 * log10(pk / max(p, 1e-300))
     }
 
-    private fun slice(x: DoubleArray, from: Int, to: Int): DoubleArray {
-        val a = from.coerceIn(0, x.size)
-        val b = to.coerceIn(a, x.size)
-        return x.copyOfRange(a, b)
-    }
-
     /**
      * Average power of [x][from, to[ filtered in [lo]–[hi]; NaN if less than 0.25 s. The filter
      * only sees the excerpt (and 0.1 s before, discarded, while the filter settles).
@@ -737,10 +750,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
         val b = min(to, x.size)
         if (b - a < sec(0.25)) return Double.NaN
         val lead = min(sec(0.1), a)
-        val y = BandLimiter(lo, hi, fs).process(x.copyOfRange(a - lead, b))
-        var s = 0.0
-        for (i in lead until y.size) s += y[i] * y[i]
-        return s / (b - a)
+        return BandLimiter(lo, hi, fs).energy(x, a - lead, a, b) / (b - a)
     }
 
     private fun dbfs(p: Double) = if (p.isNaN()) Double.NaN else 10 * log10(max(p, 1e-30))

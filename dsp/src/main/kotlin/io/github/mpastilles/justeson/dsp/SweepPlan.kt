@@ -67,6 +67,17 @@ data class SweepPlan(
         return out
     }
 
+    /** Same signal as [playback], in single precision for the audio output, without the double-precision copy. */
+    fun playbackFloat(): FloatArray {
+        val out = FloatArray(playbackLength)
+        val x = sweep.generate()
+        for (k in 0 until sweepsPerPoint) {
+            val at = sweepStart(k)
+            for (i in x.indices) out[at + i] = x[i].toFloat()
+        }
+        return out
+    }
+
     /** Text description for the WAV comment, read back by [fromComment]. */
     fun toComment(playStartIndex: Int): String = String.format(
         Locale.ROOT,
