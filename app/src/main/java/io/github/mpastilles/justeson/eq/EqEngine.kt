@@ -77,6 +77,10 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private var lastWritten: DpEqSettings? = null
     /** Generation of the current fade: any step of an older generation is ignored. */
     private var fadeGen = 0
+    /** Timing of the current fade, and of the last write (ns), for the log only. */
+    private var fadeTimer: FadeTimer? = null
+    private var writeStartNs = 0L
+    private var writeEndNs = 0L
     private var createRetries = 0
 
     private val testSettings = DpEqSettings(0f, TestEq.bands().map { DpBand(it.cutoffHz, it.gainDb) })
@@ -259,7 +263,11 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         // D48: nothing to apply (no correction, not the test EQ): no effect at all, not a neutral one.
         if (!needed()) { removeGlobal("aucune correction pour cette sortie"); return }
         val s = effective()
-        if (writeInPlace(s)) { notifyChange(); return }
+        if (writeInPlace(s)) {
+            Log.i(TAG, "réglage écrit en ${FadeTimer.ms(writeEndNs - writeStartNs)} ms (${s.bands.size} bandes)")
+            notifyChange()
+            return
+        }
         releaseGlobal()
         create(s)
     }
@@ -269,8 +277,10 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         val dp = global ?: return false
         if (globalBands != s.bands.size) return false
         return try {
+            writeStartNs = SystemClock.elapsedRealtimeNanos()
             dp.setPreEqAllChannelsTo(toEq(s))
             dp.setInputGainAllChannelsTo(s.inputGainDb)
+            writeEndNs = SystemClock.elapsedRealtimeNanos()
             lastWritten = s
             true
         } catch (t: Throwable) {
@@ -342,11 +352,21 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     // ------------------------------------------------------------------ fade
 
-    private fun cancelFade() { fadeGen++ }
+    private fun cancelFade() {
+        fadeGen++
+        logFade("interrompu")
+    }
+
+    /** One line per fade, at its end or when it is interrupted after at least one step. */
+    private fun logFade(how: String) {
+        fadeTimer?.let { if (it.started) Log.i(TAG, "fondu $how : ${it.summary()}") }
+        fadeTimer = null
+    }
 
     private fun startFade(from: DpEqSettings, to: DpEqSettings, durationMs: Int) {
         val gen = ++fadeGen
         val plan = CrossfadePlan.steps(from, to, max(1, durationMs / FADE_STEP_MS))
+        fadeTimer = FadeTimer(plan.size, FADE_STEP_MS)
         plan.forEachIndexed { i, s ->
             val last = i == plan.lastIndex
             val run = Runnable { fadeStep(gen, s, last) }
@@ -358,11 +378,13 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         if (gen != fadeGen || !enabled) return
         if (!writeInPlace(s)) {
             // Effect lost or incompatible split during the fade: go straight to the target.
-            fadeGen++
+            cancelFade()
             push()
             return
         }
+        fadeTimer?.step(writeStartNs, writeEndNs)
         if (!last) return
+        logFade("terminé")
         // D48: a fade towards "no correction" ends with the release of the effect.
         if (!needed()) removeGlobal("aucune correction pour cette sortie (après le fondu)") else notifyChange()
     }
