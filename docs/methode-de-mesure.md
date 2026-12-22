@@ -427,7 +427,8 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
   en partie comblé dans la moyenne par les autres points ; le laisser sans correction évite de corriger une
   fréquence où un point est peu fiable, et un EQ ne doit de toute façon pas remonter une annulation. Les creux
   sont enregistrés avec le profil (`gap=`, `pointGap=` par point) et repris au changement de cible ; les
-  écrans Résultat et Profil les grisent et nomment la place concernée.
+  écrans Résultat et Profil les grisent et nomment la place concernée. La courbe affichée étant la moyenne des points, elle
+  peut ne pas creuser à cet endroit, et même y monter ; le texte de l'écran le précise.
 - Bande utile = [max(bas de la bande retenue, coupure), haut de la bande retenue]. C'est là que la
   correction est visée, que l'écart avant/après est évalué, et c'est la zone non grisée des graphiques
   (résultat, profil, vérification).
@@ -695,6 +696,24 @@ places d'écoute, ni de la phase, ni du comportement à un autre volume.
 - Peu de points (3 au minimum en pièce) donnent un écart-type peu représentatif : la désactivation à
   6 dB devient alors peu fiable.
 - Les emplacements ne sont pas vérifiés : l'app ne sait pas où le téléphone a été posé.
+
+**Répétabilité constatée** (22/12/2026 ; 52 enregistrements, une seule enceinte Bose, un seul téléphone, une seule
+pièce). Refaite de nombreuses fois, la courbe moyenne d'une séance resterait environ 95 fois sur 100 dans ces limites :
+
+| Zone | Courbe moyenne d'une séance |
+| --- | --- |
+| 50–300 Hz | environ ±2 dB |
+| 300 Hz–5 kHz | environ ±1 dB |
+
+- Estimation par tirage au sort des points d'une même séance, puis par comparaison de séances entières. Contrôle sur les
+  trois séances complètes de 7 points du 22/12 au soir, courbes affichées ramenées au même niveau moyen entre 300 Hz et
+  5 kHz : écart-type d'une séance de 0,6 dB dans les deux zones ; deux séances diffèrent de moins de 1,8 dB à 95 % des
+  fréquences, de 2,7 dB au plus.
+- La source principale est la place du téléphone (environ 1 dB dans le grave, 0,5 dB au-dessus), loin devant les
+  répétitions du sweep sur un même point (0,2 dB dans l'extrême grave, moins de 0,05 dB ailleurs).
+- **C'est une répétabilité, pas une exactitude** : l'erreur du micro (9.1) est la même à chaque mesure, donc la répétition
+  ne la révèle pas, et elle n'est pas comptée. Ces chiffres ne valent pas pour une autre enceinte, un autre téléphone ou
+  une autre pièce, et l'app ne les affiche pas.
 
 ### 9.3 Modes de pièce et creux non comblables
 

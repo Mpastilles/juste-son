@@ -423,7 +423,8 @@ target, taken from AutoEq, apply only to imported earphone and headphone profile
   filled in the average by the other points; leaving it uncorrected avoids correcting a frequency where one
   point is unreliable, and an EQ should not fill a cancellation anyway. The dips are stored with the profile
   (`gap=`, `pointGap=` per point) and reused when the target changes; the Result and Profile screens grey them
-  and name the seat concerned.
+  and name the seat concerned. As the displayed curve is the average of the points, it may show no dip
+  there, and even rise; the text on the screen says so.
 - Useful band = [max(low edge of the retained band, cutoff), high edge of the retained band]. This is
   where the correction is targeted, where the before/after difference is evaluated, and it is the
   non-greyed zone of the graphs (result, profile, verification).
@@ -692,6 +693,24 @@ listening positions, about phase, or about behavior at another volume.
 - Few points (3 at minimum in a room) give a poorly representative standard deviation: the 6 dB
   deactivation then becomes unreliable.
 - The positions are not checked: the app does not know where the phone was placed.
+
+**Observed repeatability** (2026-12-22; 52 recordings, a single Bose speaker, a single phone, a single room). Measured
+again many times, the average curve of a session would stay within these limits about 95 times out of 100:
+
+| Range | Average curve of a session |
+| --- | --- |
+| 50–300 Hz | about ±2 dB |
+| 300 Hz–5 kHz | about ±1 dB |
+
+- Estimated by random resampling of the points of a session, then by comparing whole sessions. Check on the three complete
+  7-point sessions of the evening of 2026-12-22, displayed curves brought to the same mean level between 300 Hz and 5 kHz:
+  standard deviation of a session of 0.6 dB in both ranges; two sessions differ by less than 1.8 dB at 95% of the
+  frequencies, by 2.7 dB at most.
+- The main source is where the phone is placed (about 1 dB in the bass, 0.5 dB above), far ahead of the repetitions of the
+  sweep at one point (0.2 dB in the deepest bass, less than 0.05 dB elsewhere).
+- **This is repeatability, not accuracy**: the error of the microphone (9.1) is the same in every measurement, so
+  repeating does not reveal it, and it is not counted. These figures do not hold for another speaker, phone or room, and
+  the app does not display them.
 
 ### 9.3 Room modes and dips that cannot be filled
 
