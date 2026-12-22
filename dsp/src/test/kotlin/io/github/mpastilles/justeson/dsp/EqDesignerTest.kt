@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson.dsp
 
 import kotlin.math.abs
+import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.test.Test
@@ -172,6 +173,45 @@ class EqDesignerTest {
         assertEquals(-3.1, half.preampDb, 1e-9)
         assertEquals(-1.7, half.filters[1].gainDb, 1e-9)
         assertEquals("Preamp: 0.0 dB\n", EqProfile(-0.0, emptyList()).toEqualizerApo())
+    }
+
+    // --- D66: speaker that collapses just below the bottom of the band ---
+
+    /** Flat speaker falling at 60 dB/octave below [f0], 3 dB short in the bass, [offset] dB added below 100 Hz. */
+    private fun collapsing(f0: Double, offset: Double) = FrequencyResponse(grid, DoubleArray(grid.size) { i ->
+        val f = grid[i]
+        (if (f < f0) -60.0 * log2(f0 / f) else 0.0) + (if (f < 100.0) offset - 3.0 else 0.0)
+    })
+
+    /** Level at the bottom of the band just above or just below −10 dB: the EQ must not switch from one to the other. */
+    @Test
+    fun lowCutoffJustBelowTheBandGivesTheSameEq() {
+        val target = TargetCurves.room(grid)
+        val config = EqDesignConfig.uncalibratedInternalMic().copy(correctionLowHz = 50.0)
+        val at50 = grid.indices.minByOrNull { abs(grid[it] - 50.4) }!!
+        val curves = listOf(-0.8, 0.8).map { d ->
+            // −10 dB at 50.4 Hz, give or take 0.8 dB.
+            val base = collapsing(56.0, 0.0)
+            val shift = -10.0 + d - base.db[at50]
+            EqDesigner(config).design(collapsing(56.0, shift), target)
+        }
+        assertTrue(curves.all { it.lowCutoffHz != null && it.lowCutoffHz!! in 48.0..52.0 }, "coupures ${curves.map { it.lowCutoffHz }}")
+        val (a, b) = curves.map { it.profile.filtersResponseDb(grid) }
+        val worst = grid.indices.filter { grid[it] in 20.0..100.0 }.maxOf { abs(a[it] - b[it]) }
+        assertTrue(worst < 1.7, "écart entre les deux égaliseurs : $worst dB")
+        for (x in listOf(a, b)) assertTrue(x[at50] < 0.5, "renfort à la coupure : ${x[at50]} dB")
+    }
+
+    /** A speaker that really goes lower than the band keeps its boost: the ramp starts at its own cutoff. */
+    @Test
+    fun cutoffFarBelowTheBandChangesNothing() {
+        val config = EqDesignConfig.uncalibratedInternalMic().copy(correctionLowHz = 80.0)
+        assertEquals(null, EqDesigner(config).detectLowCutoff(collapsing(38.0, 0.0)))
+        // A narrow dip under the band is a room dip, not a cutoff.
+        val dip = FrequencyResponse(grid, DoubleArray(grid.size) { if (grid[it] in 60.0..70.0) -15.0 else 0.0 })
+        assertEquals(null, EqDesigner(config).detectLowCutoff(dip))
+        // Not searched below the data of an imported file.
+        assertEquals(null, EqDesigner(config.copy(dataLowHz = 80.0)).detectLowCutoff(collapsing(78.0, 0.0)))
     }
 
     // --- D46: held flat outside the corrected (reliable) band ---

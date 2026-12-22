@@ -709,3 +709,20 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   le 21/12 ; 192321, 192425 et 195514 le 22/12), aucun autre verdict ne change ; 184028, trop faible, reste refusé.
 - **Limite** : ces enregistrements viennent de très peu de lieux et d'enceintes. À surveiller avec les testeurs.
 - Code : `ReliableBand.MAX_GAP_OCTAVES` ; tests : `SoundDipTest`.
+
+## D66 — Voir la coupure de l'enceinte juste sous la bande (22/12/2026)
+
+- **Besoin** : deux mesures de la Bose le même soir, presque identiques (0,5 dB d'écart de 50 à 70 Hz), ont donné des
+  égaliseurs différents de 3,4 dB vers 60 Hz. La coupure (−10 dB) n'était cherchée qu'à partir du bas de la bande (D46) :
+  à −9,3 dB au lieu de −10,1 dB à 50 Hz, elle n'était plus vue, alors que l'enceinte est à −30 dB à 40 Hz. Le renfort
+  permis passait alors d'un coup de presque rien à +6 dB.
+- **Choix** (Mathias : « quelque chose d'adapté ») : si le bas de la bande est encore au-dessus du seuil, chercher la
+  coupure jusqu'à une octave plus bas, si la courbe reste sous le seuil sur une demi-octave. Plus bas qu'une octave, elle
+  ne change plus le renfort permis dans la bande.
+- **D46 reste vraie** : la correction est à plat hors de la bande ; du bruit sous la bande n'invente pas de coupure, car il ne
+  fait que remonter la courbe.
+- **Effet** sur 7 séances réelles rejouées avec 9 positions du bas de la bande (45 à 62 Hz) : le gain à 60 Hz allait de
+  −0,3 à +4,8 dB selon la position ; il reste entre −0,3 et −0,1 dB. Parmi les réglages tels que calculés par l'app, seul
+  celui de 20 h 38 change.
+- **Contrepartie** : moins de grave profond que l'ancien calcul dans ces cas-là. C'est voulu : l'enceinte n'y descend pas.
+- Les profils enregistrés gardent leurs filtres. Code : `EqDesigner.cutoffBelow` ; tests : `EqDesignerTest`.

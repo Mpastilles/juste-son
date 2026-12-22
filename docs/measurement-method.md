@@ -405,8 +405,10 @@ target, taken from AutoEq, apply only to imported earphone and headphone profile
   frequency that goes back above −10 dB; the cutoff is the previous frequency. The search stops at
   200 Hz. Walking up from the bottom avoids mistaking an upper-bass room dip for a cutoff. The search
   starts at the bottom of the band, not at 20 Hz (D46): below it the curve is only noise, which could invent
-  a cutoff or hide one; a cutoff lower than the band is therefore not seen, but the correction is held flat
-  there anyway (5.7).
+  a cutoff or hide one. One exception (D66): if the bottom of the band is still above −10 dB, the cutoff is
+  searched up to one octave lower, provided the curve then stays below −10 dB over half an octave. Noise cannot
+  invent it (it only raises the curve), and a room dip is narrower. The boost ramp (5.4) then starts at that
+  cutoff; the correction is still held flat below the band (5.7).
 - **Reliable band**: the nominal band is first reduced to the intersection of the reliable bands (3.2)
   of all the points used (weight > 0): low edge = maximum of the low edges, high edge = minimum of the
   high edges. It is enough for one point to be noisy in the bass for the correction to stop there, since

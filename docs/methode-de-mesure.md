@@ -408,8 +408,11 @@ d'AutoEq, ne concernent que les profils importés d'écouteurs et de casques.
   fréquence qui repasse au-dessus de −10 dB ; la coupure est la fréquence précédente. La recherche
   s'arrête à 200 Hz. Remonter depuis le bas évite de prendre un creux de pièce du haut grave pour une
   coupure. La recherche part du bas de la bande, pas de 20 Hz (D46) : en dessous, la courbe n'est que du
-  bruit, qui pourrait inventer une coupure ou en cacher une ; une coupure plus basse que la bande n'est
-  donc pas vue, mais la correction y reste de toute façon à plat (5.7).
+  bruit, qui pourrait inventer une coupure ou en cacher une. Une exception (D66) : si le bas de la bande est
+  encore au-dessus de −10 dB, la coupure est cherchée jusqu'à une octave plus bas, à condition que la courbe
+  reste ensuite sous −10 dB sur une demi-octave. Le bruit ne peut pas l'inventer (il ne fait que remonter la
+  courbe), et un creux de pièce est plus étroit. La rampe de boost (5.4) part alors de cette coupure ; la
+  correction reste à plat sous la bande (5.7).
 - **Bande fiable** : la bande nominale est d'abord réduite à l'intersection des bandes fiables (3.2) de
   tous les points utilisés (poids > 0) : bas = maximum des bas, haut = minimum des hauts. Il suffit
   qu'un point soit bruité dans le grave pour que la correction s'y arrête, puisque la moyenne en

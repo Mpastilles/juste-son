@@ -388,18 +388,41 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
      * −[EqDesignConfig.lowCutoffDropDb] dB point: going up from the bottom of the grid, first
      * frequency that goes back above the threshold (a room dip in the upper bass does not count
      * as a cutoff). null if the response is above the threshold from the bottom of the band.
-     * Searched from the bottom of the corrected band only (D46): below it the curve is noise, which could invent
-     * a cutoff or hide a real one. A cutoff below the band is not seen; the band is held flat there anyway.
+     * Searched from the bottom of the corrected band (D46): below it the curve may be noise.
+     * If the level is still above the threshold there, the cutoff may be just below ([cutoffBelow], D66).
      */
     fun detectLowCutoff(normalized: FrequencyResponse): Double? {
         val f = normalized.freqs
         val limit = f.indexOfLast { it <= 200.0 }
         val start = f.indexOfFirst { it >= max(config.correctionLowHz, config.dataLowHz ?: 0.0) * (1 - 1e-9) }
-        if (limit < 0 || start < 0 || start > limit || normalized.db[start] >= -config.lowCutoffDropDb) return null
+        if (limit < 0 || start < 0 || start > limit) return null
+        if (normalized.db[start] >= -config.lowCutoffDropDb) return cutoffBelow(normalized, start)
         for (i in start + 1..limit) {
             if (normalized.db[i] >= -config.lowCutoffDropDb) return f[i - 1]
         }
         return f[limit]
+    }
+
+    /**
+     * Cutoff below the bottom of the band (index [start], above the threshold), down to [EqDesignConfig.boostRampOctaves]
+     * below: further down it no longer changes the boost allowed in the band. The level must stay under the threshold
+     * over [CUTOFF_HOLD_OCTAVES], which a narrow room dip does not do. Noise cannot invent it: it only adds level (D66).
+     */
+    private fun cutoffBelow(normalized: FrequencyResponse, start: Int): Double? {
+        val f = normalized.freqs
+        val floor = max(f[start] * 2.0.pow(-config.boostRampOctaves), config.dataLowHz ?: 0.0) * (1 - 1e-9)
+        var i = start - 1
+        while (i >= 0 && f[i] >= floor) {
+            if (normalized.db[i] < -config.lowCutoffDropDb) {
+                val holdHz = f[i] * 2.0.pow(-CUTOFF_HOLD_OCTAVES)
+                var j = i
+                while (j > 0 && f[j] > holdHz && normalized.db[j] < -config.lowCutoffDropDb) j--
+                if (f[j] <= holdHz) return f[i]
+                i = j
+            }
+            i--
+        }
+        return null
     }
 
     private fun sameLobe(r: Double, r0: Double) = r * r0 > 0 && abs(r) > abs(r0) / 2
@@ -666,6 +689,9 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
     private companion object {
         const val NO_BOOST_WEIGHT = 30.0
         const val FIGHT_WIDTH_OCTAVES = 0.5
+        /** Width over which the level stays low under a speaker's cutoff (octaves); a room dip is narrower. */
+        private const val CUTOFF_HOLD_OCTAVES = 0.5
+
         /** Boost tolerated below the low cutoff (dB): rounding only. */
         const val NO_BOOST_TOLERANCE_DB = 0.05
         const val PENALTY_SOFTENING_DB2 = 0.25
