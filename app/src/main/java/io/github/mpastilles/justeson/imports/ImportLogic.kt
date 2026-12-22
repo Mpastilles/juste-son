@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson.imports
 
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.devices.DeviceCategory
+import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.dsp.HeadphoneTarget
 import io.github.mpastilles.justeson.measure.MeasureMode
 
@@ -35,6 +36,13 @@ object ImportLogic {
 
     /** True for the categories highlighted in the device list. */
     fun isHeadphoneLike(c: DeviceCategory?): Boolean = c == DeviceCategory.EARBUDS || c == DeviceCategory.HEADPHONES
+
+    /**
+     * True if the current output can be the headphones to correct: not the phone speaker, and a type that is either
+     * headphones or not chosen yet. Otherwise the import screen asks to connect them.
+     */
+    fun headphonesConnected(output: OutputKind?, category: DeviceCategory?): Boolean =
+        output != null && output != OutputKind.BUILTIN_SPEAKER && (category == null || isHeadphoneLike(category))
 
     /** Offered targets, the category's default target first. */
     fun targetsFor(category: DeviceCategory?): List<HeadphoneTarget> {

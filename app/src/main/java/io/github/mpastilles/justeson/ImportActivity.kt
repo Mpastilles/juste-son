@@ -3,6 +3,9 @@ package io.github.mpastilles.justeson
 
 import android.app.Activity
 import android.content.Intent
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -51,6 +54,7 @@ import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.screen
+import io.github.mpastilles.justeson.ui.withIcon
 import java.util.Locale
 import kotlin.concurrent.thread
 
@@ -80,6 +84,21 @@ class ImportActivity : LocalizedActivity() {
     private var selectedKey: DeviceKey? = null
     private var currentNew: DeviceKey? = null
     private var chosenCategory: DeviceCategory? = null
+    private var shownRows: List<Any?>? = null
+
+    // Headphones connected or disconnected while the screen is shown: device list read again, once the output has
+    // settled, then once more after the engine has saved a new device (same delays as DevicesActivity).
+    private val reread = Runnable { if (!destroyed && saveBox.visibility == View.VISIBLE) buildDevices(keep = true) }
+    private val devicesChanged = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = rereadSoon()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = rereadSoon()
+    }
+
+    private fun rereadSoon() {
+        main.removeCallbacks(reread)
+        main.postDelayed(reread, 700)
+        main.postDelayed(reread, 2_200)
+    }
 
     private lateinit var chooseBtn: android.widget.Button
     private lateinit var statusView: TextView
@@ -92,6 +111,7 @@ class ImportActivity : LocalizedActivity() {
     private lateinit var liveView: TextView
     private lateinit var filtersView: TextView
     private lateinit var saveBox: LinearLayout
+    private lateinit var connectNotice: TextView
     private lateinit var devicesBox: LinearLayout
     private lateinit var categoryBox: LinearLayout
     private lateinit var nameInput: EditText
@@ -172,6 +192,9 @@ class ImportActivity : LocalizedActivity() {
         // Saving as a profile
         saveBox = card()
         saveBox.addView(label(R.string.imp_save_title, 18f, bold = true))
+        connectNotice = notice(ChipKind.WARN)
+        saveBox.addView(connectNotice, matchWrap(8))
+        saveBox.addView(button(R.string.dev_refresh) { refreshDevices() }.withIcon(R.drawable.ic_refresh), matchWrap(8))
         devicesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         saveBox.addView(devicesBox, matchWrap(4))
         categoryBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
@@ -179,7 +202,7 @@ class ImportActivity : LocalizedActivity() {
         for (c in listOf(DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES)) {
             val rb = RadioButton(this).apply {
                 setText(c.labelRes())
-                setOnClickListener { chosenCategory = c; syncCategory() }
+                setOnClickListener { chosenCategory = c; syncCategory(); followCategory() }
             }
             categoryRadios[c] = rb
             categoryBox.addView(rb)
@@ -200,6 +223,18 @@ class ImportActivity : LocalizedActivity() {
         setContentView(sv)
         // D50: what this screen is for (earphones and headphones first), the first time.
         if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.IMPORT)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Registering calls onAudioDevicesAdded at once: headphones connected from the system settings are seen on return.
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devicesChanged)
+        main.removeCallbacks(reread)
     }
 
     override fun onDestroy() {
@@ -429,20 +464,48 @@ class ImportActivity : LocalizedActivity() {
 
     // --- Device choice and saving --------------------------------------------------------------------
 
-    private fun selectedCategory(): DeviceCategory? = selectedKey?.let { k -> registry.get(k)?.category }
+    /** Type of the chosen device: the saved one, otherwise the one being chosen on this screen. */
+    private fun selectedCategory(): DeviceCategory? = selectedKey?.let { k -> registry.get(k)?.category ?: chosenCategory }
 
-    private fun buildDevices() {
+    /**
+     * "Refresh" button: saves the current output if it is unknown (as in "My devices"), then reads the list again.
+     * Bluetooth permission requested first if it is missing: without it the device cannot be identified reliably.
+     */
+    private fun refreshDevices() {
+        if (DeviceActions.needsBluetoothPermission(this)) DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { discoverAndBuild() }
+        else discoverAndBuild()
+    }
+
+    private fun discoverAndBuild() {
+        DeviceActions.currentOutput(this)?.let { DeviceLogic.discover(it, registry, System.currentTimeMillis()) }
+        buildDevices(keep = true)
+        rereadSoon()
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_BT) discoverAndBuild()
+    }
+
+    /** Device list. [keep]: read again on the same import, the choices already made are kept. */
+    private fun buildDevices(keep: Boolean = false) {
         DeviceActions.ensureBuiltins(this)
-        devicesBox.removeAllViews()
-        deviceRadios.clear()
         val known = registry.all()
         val cur = DeviceActions.currentOutput(this)
         currentNew = cur?.key?.takeIf { k -> known.none { it.key == k } }
-        val (phones, others) = known.partition { ImportLogic.isHeadphoneLike(it.category) }
+        val fresh = known.filter { it.category == null }.sortedByDescending { it.firstSeenMs }
+        val (phones, others) = known.filter { it.category != null }.partition { ImportLogic.isHeadphoneLike(it.category) }
         if (selectedKey != null && known.none { it.key == selectedKey } && selectedKey != currentNew) selectedKey = null
-        if (known.isEmpty() && currentNew == null) {
-            devicesBox.addView(label(R.string.imp_save_no_device, 14f))
-        }
+        val connected = ImportLogic.headphonesConnected(cur?.key?.kind, known.firstOrNull { it.key == cur?.key }?.category)
+        connectNotice.text = if (connected) "" else getString(R.string.imp_save_connect)
+        // Same list as on screen: views left alone (scroll position, screen reader focus).
+        val rows = listOf(known.map { Triple(it.key, it.name, it.category) }, cur?.key, cur?.name)
+        if (keep && rows == shownRows) { onDeviceChosen(keep = true); return }
+        shownRows = rows
+        devicesBox.removeAllViews()
+        deviceRadios.clear()
         fun addRow(key: DeviceKey, text: String) {
             val rb = RadioButton(this).apply {
                 this.text = text
@@ -452,32 +515,42 @@ class ImportActivity : LocalizedActivity() {
             devicesBox.addView(rb)
         }
         val newKey = currentNew
-        if (phones.isNotEmpty() || newKey != null) devicesBox.addView(label(R.string.imp_save_devices_headphones, 14f, bold = true))
-        for (d in phones.sortedBy { it.name.lowercase() }) addRow(d.key, deviceText(d))
+        fun rowText(d: KnownDevice) = deviceText(d) + if (d.key == cur?.key) " · " + getString(R.string.dev_current_badge) else ""
+        // Devices without a type first: those are the headphones just connected, their type is chosen below the list.
+        if (fresh.isNotEmpty() || newKey != null) devicesBox.addView(label(R.string.imp_save_devices_new, 14f, bold = true))
         if (newKey != null) addRow(newKey, getString(R.string.imp_save_current_new, cur!!.name))
+        for (d in fresh) addRow(d.key, rowText(d))
+        if (phones.isNotEmpty()) devicesBox.addView(label(R.string.imp_save_devices_headphones, 14f, bold = true))
+        for (d in phones.sortedBy { it.name.lowercase() }) addRow(d.key, rowText(d))
         if (others.isNotEmpty()) devicesBox.addView(label(R.string.imp_save_devices_other, 14f, bold = true))
-        for (d in others.sortedBy { it.name.lowercase() }) addRow(d.key, deviceText(d))
-        onDeviceChosen(initial = true)
+        for (d in others.sortedBy { it.name.lowercase() }) addRow(d.key, rowText(d))
+        onDeviceChosen(initial = !keep, keep = keep)
     }
 
     private fun deviceText(d: KnownDevice): String = d.name + (d.category?.let { " · " + getString(it.labelRes()) } ?: "")
 
     /** After a device choice: default target according to its category (if the user has not chosen), category to offer. */
-    private fun onDeviceChosen(initial: Boolean = false) {
+    private fun onDeviceChosen(initial: Boolean = false, keep: Boolean = false) {
         for ((k, rb) in deviceRadios) rb.isChecked = k == selectedKey
-        val category = selectedCategory()
-        if (imported is ImportResult.Response && !targetTouched) {
-            val t = ImportLogic.defaultTarget(category)
-            val changed = t != target
-            target = t
-            buildTargets()
-            if (changed && !initial) compute()
-        }
-        val noCategory = selectedKey != null && category == null
+        val noCategory = selectedKey != null && selectedKey?.let { registry.get(it)?.category } == null
+        if (!keep || !noCategory) chosenCategory = null
+        followCategory()
         categoryBox.visibility = if (noCategory) View.VISIBLE else View.GONE
-        chosenCategory = if (noCategory) ImportLogic.categoryToSave(null, (imported as? ImportResult.Response)?.let { target }) else null
+        if (noCategory && chosenCategory == null)
+            chosenCategory = ImportLogic.categoryToSave(null, (imported as? ImportResult.Response)?.let { target })
         syncCategory()
-        if (!initial) livePreview()
+        // List read again during a calculation: the preview is updated at the end of the calculation.
+        if (!initial && !(keep && correctionToSave() == null)) livePreview()
+    }
+
+    /** Default target of the chosen device's type, unless the user has chosen a target. */
+    private fun followCategory() {
+        if (imported !is ImportResult.Response || targetTouched) return
+        val t = ImportLogic.defaultTarget(selectedCategory())
+        val changed = t != target
+        target = t
+        if (changed || targetRadios.keys.firstOrNull() != t) buildTargets()
+        if (changed) compute()
     }
 
     private fun syncCategory() { for ((c, rb) in categoryRadios) rb.isChecked = c == chosenCategory }
@@ -493,7 +566,7 @@ class ImportActivity : LocalizedActivity() {
 
     private fun save() {
         val key = selectedKey
-        if (key == null) { Toast.makeText(this, R.string.imp_save_need_device, Toast.LENGTH_SHORT).show(); return }
+        if (key == null) { Toast.makeText(this, if (connectNotice.text.isEmpty()) R.string.imp_save_need_device else R.string.imp_save_need_connect, Toast.LENGTH_LONG).show(); return }
         val correction = correctionToSave() ?: return
         val name = nameInput.text.toString().trim().ifEmpty { getString(R.string.imp_default_name) }.take(60)
         val activate = activateCheck.isChecked
@@ -538,5 +611,6 @@ class ImportActivity : LocalizedActivity() {
 
     companion object {
         private const val REQ_PICK = 21
+        private const val REQ_BT = 22
     }
 }

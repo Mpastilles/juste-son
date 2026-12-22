@@ -128,7 +128,8 @@ Le fichier arrive dans le dossier **Téléchargements** du téléphone.
 2. Gardez le son visé proposé (Harman intra 2019 pour des écouteurs, Harman casque 2018 pour un casque)
    ou essayez les autres avec de la musique dans le casque : l'écoute en direct fait entendre la
    différence tout de suite.
-3. Choisissez votre casque dans la liste des appareils, puis **Enregistrer le profil**. Il s'appliquera
+3. Choisissez votre casque dans la liste des appareils (il n'y est pas ? Connectez-le en Bluetooth : la liste se met
+   à jour, sinon touchez **Actualiser la liste** ; puis choisissez son type, écouteurs ou casque), puis **Enregistrer le profil**. Il s'appliquera
    tout seul à chaque connexion.
 
 **Bon à savoir**

@@ -325,7 +325,9 @@
     <string name="imp_save_devices_headphones">Earbuds and headphones</string>
     <string name="imp_save_devices_other">Other devices</string>
     <string name="imp_save_current_new">%1$s (current output, new device)</string>
-    <string name="imp_save_no_device">No known device. Connect your earbuds or headphones to the phone and play sound to them, then come back: they will appear in this list.</string>
+    <string name="imp_save_connect">Your headphones are not in the list? Turn them on and connect them over Bluetooth: they will be added here. Then choose them, and their type (earbuds or headphones).</string>
+    <string name="imp_save_devices_new">New devices (type to choose)</string>
+    <string name="imp_save_need_connect">Connect your headphones, then choose them in the list.</string>
     <string name="imp_save_category">Choose the type of this device:</string>
     <string name="imp_save_name">Profile name</string>
     <string name="imp_save_activate">Make this profile active for this device</string>

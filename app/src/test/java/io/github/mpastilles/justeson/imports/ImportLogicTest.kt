@@ -3,6 +3,7 @@ package io.github.mpastilles.justeson.imports
 
 import io.github.mpastilles.justeson.correction.ImportedCorrection
 import io.github.mpastilles.justeson.devices.DeviceCategory
+import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.dsp.EqFilter
 import io.github.mpastilles.justeson.dsp.EqProfile
 import io.github.mpastilles.justeson.dsp.FilterType
@@ -20,6 +21,16 @@ class ImportLogicTest {
         assertEquals(HeadphoneTarget.HARMAN_OVER_EAR_2018, ImportLogic.defaultTarget(DeviceCategory.HEADPHONES))
         assertEquals(HeadphoneTarget.HARMAN_IN_EAR_2019, ImportLogic.defaultTarget(null))
         assertEquals(HeadphoneTarget.HARMAN_IN_EAR_2019, ImportLogic.defaultTarget(DeviceCategory.OTHER))
+    }
+
+    @Test fun asksToConnectHeadphonesUnlessTheOutputCanBeThem() {
+        assertFalse(ImportLogic.headphonesConnected(null, null))
+        assertFalse(ImportLogic.headphonesConnected(OutputKind.BUILTIN_SPEAKER, DeviceCategory.OTHER))
+        assertFalse(ImportLogic.headphonesConnected(OutputKind.BLUETOOTH, DeviceCategory.SPEAKER))
+        assertFalse(ImportLogic.headphonesConnected(OutputKind.BLUETOOTH, DeviceCategory.CAR))
+        assertTrue(ImportLogic.headphonesConnected(OutputKind.BLUETOOTH, null)) // just connected, type to choose
+        assertTrue(ImportLogic.headphonesConnected(OutputKind.BLUETOOTH, DeviceCategory.EARBUDS))
+        assertTrue(ImportLogic.headphonesConnected(OutputKind.WIRED, DeviceCategory.HEADPHONES))
     }
 
     @Test fun targetListStartsWithTheDefaultAndKeepsAll() {
