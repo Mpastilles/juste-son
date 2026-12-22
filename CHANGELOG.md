@@ -3,7 +3,7 @@
 ## 1.0.0 (versionCode 110, à venir)
 
 Première version publique. Pré-versions de test publiées sur GitHub avant elle : `1.0.0-rc1` (versionCode
-101, 21/12/2026)… (D60).
+101, 21/12/2026), `1.0.0-rc2` (versionCode 102, 22/12/2026)… (D60).
 
 - Mesure d'une enceinte, d'une chaîne ou d'une voiture avec le micro du téléphone (sweep, 5 à 9 points
   guidés, compte à rebours avant chaque son et mélodie de fin, contrôles du niveau, du bruit et de la
