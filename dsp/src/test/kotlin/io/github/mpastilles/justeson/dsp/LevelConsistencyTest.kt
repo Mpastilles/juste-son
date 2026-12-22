@@ -81,7 +81,7 @@ class LevelConsistencyTest {
         println("niveau brut ${a.rawLevelDb} → ${b.rawLevelDb} dB (gain $gainDb dB)")
         assertEquals(gainDb, b.rawLevelDb - a.rawLevelDb, 0.05)
         // Raw level = true average response over 500 Hz–2 kHz (gain included): only the normalization removes it.
-        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { base.trueDb(a.freqs[it]) })
+        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { base.trueCellDb(a.freqs[it]) })
         assertEquals(truth.meanDb(500.0, 2_000.0), a.rawLevelDb, 0.3)
         var worst = 0.0
         for (i in a.freqs.indices) {

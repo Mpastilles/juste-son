@@ -156,8 +156,11 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
 
 ### 2.6 Response computation
 
-1. FFT of each windowed response (zero-padded to at least 65,536 points), power per bin, interpolated
-   onto a logarithmic grid of **1/48 octave from 20 Hz to 20 kHz** (479 points). No weighting (Z).
+1. FFT of each windowed response (zero-padded to at least 65,536 points), power per bin, brought
+   onto a logarithmic grid of **1/48 octave from 20 Hz to 20 kHz** (479 points): each point receives the
+   **average power of its whole cell** (±1/96 octave), so that every bin counts in the smoothing that
+   follows (D64). Where the cell is narrower than a bin (0.73 Hz, hence below about 50 Hz), this amounts to
+   an interpolation, with no step between the two cases. No weighting (Z).
 2. **Energy** average of the kept sweeps (average of the powers, not of the dB): all of them, or all but
    one disturbed sweep (section 3.3).
 3. Normalization: the curve is shifted so that the mean of the dB over **500 Hz–2 kHz** is 0 dB. The
@@ -262,7 +265,7 @@ Tolerance at frequency f, for curves smoothed at 1/N octave and a local SNR R (a
 
   tolerance = base + 2 × 20·log10(1 + k·10^(−R/20)), with k = 3/√(2·L)
 
-where L is the number of independent bins in the smoothing window (bandwidth × 0.5 s, at least 1). The
+where L is the number of independent bins in the smoothing window (bandwidth × 0.5 s, at least 1; all of them are really averaged since D64). The
 base is 1 dB up to 5 kHz and 3 dB above. The noise term covers 99.7 % of cases (3 standard deviations).
 In practice, according to the code and D23: about 1 dB above 300 Hz, and 1.8 to 2.1 dB around
 100–160 Hz for an SNR of 23 to 27 dB.

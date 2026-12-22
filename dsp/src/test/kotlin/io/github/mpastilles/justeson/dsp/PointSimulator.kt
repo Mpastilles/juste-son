@@ -54,6 +54,17 @@ class PointScenario(
         return 20 * log10(gain) + system.sumOf { it.magnitudeDb(f, fs) } + 10 * log10(re * re + im * im)
     }
 
+    /**
+     * True level (dB) of the grid cell around [f] (±1/96 octave): average of the power, as [FrequencyResponse.fromImpulse]
+     * gives it (D64). Differs from [trueDb] where the echoes make a comb finer than the cell, from about 5 kHz.
+     */
+    fun trueCellDb(f: Double): Double {
+        val n = 200
+        val lo = f * 2.0.pow(-1.0 / 96)
+        val hi = f * 2.0.pow(1.0 / 96)
+        return 10 * log10((0 until n).sumOf { 10.0.pow(trueDb(lo + (hi - lo) * (it + 0.5) / n) / 10) } / n)
+    }
+
     fun record(): DoubleArray {
         val total = playStartIndex + plan.playbackLength + plan.recordAfterPlayback
         val y = if (ratePpmAt != null || gaps.isNotEmpty()) playedWithTimeMap(total) else playedConstantRate(total)

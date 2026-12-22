@@ -11,7 +11,7 @@ class PointAnalyzerTest {
 
     /** Largest deviation (dB) between the measured and the true response, normalized, over [lo, hi]. */
     private fun maxError(a: PointAnalysis, sc: PointScenario, lo: Double = 40.0, hi: Double = 16_000.0): Pair<Double, Double> {
-        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { sc.trueDb(a.freqs[it]) }).normalized()
+        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { sc.trueCellDb(a.freqs[it]) }).normalized()
         var worst = 0.0
         var at = 0.0
         for (i in a.freqs.indices) {
@@ -165,18 +165,19 @@ class PointAnalyzerTest {
         val sc = PointScenario(whiteNoiseRms = 3e-3, rumbleRms = 0.0)
         val rec = sc.record()
         val a = analyse(sc, rec)
-        // Actual error of each sweep against the truth: noise alone (the chain is known).
-        val truth = DoubleArray(a.freqs.size) { FrequencyResponse.dbToPower(sc.trueDb(a.freqs[it])) }
-        val errPower = DoubleArray(a.freqs.size)
-        for (r in a.sweepResponses) {
-            for (i in a.freqs.indices) {
-                val p = FrequencyResponse.dbToPower(r.db[i])
-                // |H + N|² − |H|² has mean |N|²; smoothed over 1 octave to get a stable estimate.
-                errPower[i] += (p - truth[i]).let { it * it } / a.sweepResponses.size
-            }
-        }
-        // For |N| ≪ |H|: E[(|H+N|² − |H|²)²] = 2|H|²·E|N|², hence E|N|² estimated.
-        val noiseDb = DoubleArray(a.freqs.size) { FrequencyResponse.powerToDb(errPower[it] / (2 * truth[it])) }
+        // Noise really present in the response of each sweep: the deconvolution is linear, so it is the response of the
+        // recording minus the same one without noise, in the same window.
+        val silent = PointScenario(whiteNoiseRms = 0.0, rumbleRms = 0.0).record()
+        val noiseOnly = DoubleArray(rec.size) { rec[it] - silent[it] }
+        val truth = DoubleArray(a.freqs.size) { FrequencyResponse.dbToPower(sc.trueCellDb(a.freqs[it])) }
+        val c = PointAnalysisConfig()
+        val inverse = SweepInverse.cached(sc.plan.sweep, 524_288)
+        val noise = SpatialAverage.average(a.arrivals.map { arrival ->
+            val from = arrival - 28_800
+            val raw = inverse.deconvolve(noiseOnly, from, 412_800)
+            FrequencyResponse.fromImpulse(Deconvolution.extractAt(raw, sc.fs, arrival - from, c.irPreMs, c.irFadeInMs, c.irLengthMs), a.freqs)
+        }).mean
+        val noiseDb = noise.db
         // Noise and response smoothed separately (as power) over 1 octave.
         val noiseSmooth = Smoothing.fractionalOctave(FrequencyResponse(a.freqs, noiseDb), 1.0)
         val truthSmooth = Smoothing.fractionalOctave(FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { FrequencyResponse.powerToDb(truth[it]) }), 1.0)

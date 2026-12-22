@@ -25,7 +25,7 @@ class SweepRejectionTest {
     }
 
     private fun maxError(a: PointAnalysis, sc: PointScenario): Double {
-        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { sc.trueDb(a.freqs[it]) }).normalized()
+        val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { sc.trueCellDb(a.freqs[it]) }).normalized()
         return a.freqs.indices.filter { a.freqs[it] in 40.0..16_000.0 }.maxOf { abs(a.levelDb[it] - truth.db[it]) }
     }
 

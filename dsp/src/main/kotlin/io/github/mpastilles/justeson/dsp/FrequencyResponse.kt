@@ -6,6 +6,7 @@ import kotlin.math.log10
 import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.pow
+import kotlin.math.sqrt
 
 /** Logarithmic frequency grid (1/48 octave by default, 20 Hz to 20 kHz). */
 object LogGrid {
@@ -63,7 +64,12 @@ class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
         FrequencyResponse(freqs, DoubleArray(size) { db[it] - calibration.valueAt(freqs[it]) })
 
     companion object {
-        /** FFT of the impulse response, then interpolation of the powers on [grid]. */
+        /**
+         * FFT of the impulse response, then average of the powers over the cell of each point of [grid], which goes halfway
+         * (in octaves) to its neighbours (D64). All the lines count, so [Smoothing] then averages everything the
+         * response contains. The spectrum is taken as continuous (straight between two bins) and integrated exactly:
+         * where a cell is narrower than a bin, this is the interpolated value, without a step between the two cases.
+         */
         fun fromImpulse(ir: ImpulseResponse, grid: DoubleArray = LogGrid.create(), minFftSize: Int = 65_536): FrequencyResponse {
             val n = Fft.nextPowerOfTwo(max(minFftSize, ir.samples.size))
             val re = ir.samples.copyOf(n)
@@ -72,12 +78,26 @@ class FrequencyResponse(val freqs: DoubleArray, val db: DoubleArray) {
             val half = n / 2
             val power = DoubleArray(half + 1) { re[it] * re[it] + im[it] * im[it] }
             val binHz = ir.sampleRate.toDouble() / n
-            val out = DoubleArray(grid.size) { i ->
-                val pos = (grid[i] / binHz).coerceIn(0.0, half.toDouble())
+            // Running integral of the spectrum, in bins.
+            val sum = DoubleArray(half + 1)
+            for (k in 1..half) sum[k] = sum[k - 1] + 0.5 * (power[k - 1] + power[k])
+            fun integral(pos: Double): Double {
                 val k = pos.toInt().coerceAtMost(half - 1)
                 val t = pos - k
-                val p = power[k] * (1 - t) + power[k + 1] * t
-                powerToDb(p)
+                return sum[k] + t * power[k] + 0.5 * t * t * (power[k + 1] - power[k])
+            }
+            fun pos(f: Double) = (f / binHz).coerceIn(0.0, half.toDouble())
+            val out = DoubleArray(grid.size) { i ->
+                // Half-ratio to the neighbour; at both ends, the same as on the other side.
+                val below = sqrt(if (i > 0) grid[i] / grid[i - 1] else if (grid.size > 1) grid[1] / grid[0] else 1.0)
+                val above = sqrt(if (i < grid.size - 1) grid[i + 1] / grid[i] else if (i > 0) grid[i] / grid[i - 1] else 1.0)
+                val lo = pos(grid[i] / below)
+                val hi = pos(grid[i] * above)
+                if (hi > lo) powerToDb((integral(hi) - integral(lo)) / (hi - lo))
+                else { // single frequency, or beyond half the sampling rate
+                    val k = lo.toInt().coerceAtMost(half - 1)
+                    powerToDb(power[k] * (1 - (lo - k)) + power[k + 1] * (lo - k))
+                }
             }
             return FrequencyResponse(grid.copyOf(), out)
         }

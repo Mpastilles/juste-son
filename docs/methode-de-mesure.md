@@ -159,7 +159,10 @@ quantifie pas.
 ### 2.6 Calcul de la réponse
 
 1. FFT de chaque réponse fenêtrée (complétée par des zéros jusqu'à 65 536 points au moins), puissance
-   par raie, interpolée sur une grille logarithmique de **1/48 d'octave de 20 Hz à 20 kHz** (479 points).
+   par raie, ramenée sur une grille logarithmique de **1/48 d'octave de 20 Hz à 20 kHz** (479 points) :
+   chaque point reçoit la **moyenne des puissances de toute sa case** (±1/96 d'octave), si bien que toutes
+   les raies comptent dans les lissages qui suivent (D64). Là où la case est plus étroite qu'une raie
+   (0,73 Hz, donc sous 50 Hz environ), cela revient à une interpolation, sans marche entre les deux cas.
    Aucune pondération (Z).
 2. Moyenne **en énergie** des sweeps gardés (moyenne des puissances, pas des dB) : tous, ou tous sauf
    un sweep perturbé (section 3.3).
@@ -268,7 +271,7 @@ résolution) :
   tolérance = base + 2 × 20·log10(1 + k·10^(−R/20)), avec k = 3/√(2·L)
 
 où L est le nombre de raies indépendantes dans la fenêtre de lissage (largeur de bande × 0,5 s, au
-moins 1). La base vaut 1 dB jusqu'à 5 kHz et 3 dB au-dessus. Le terme de bruit couvre 99,7 % des cas
+moins 1 ; toutes sont bien moyennées depuis D64). La base vaut 1 dB jusqu'à 5 kHz et 3 dB au-dessus. Le terme de bruit couvre 99,7 % des cas
 (3 écarts-types). En pratique, d'après le code et D23 : environ 1 dB au-dessus de 300 Hz, de 1,8 à
 2,1 dB vers 100–160 Hz pour un RSB de 23 à 27 dB.
 

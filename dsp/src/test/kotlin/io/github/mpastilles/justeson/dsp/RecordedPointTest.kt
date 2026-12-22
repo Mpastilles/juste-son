@@ -69,7 +69,7 @@ class RecordedPointTest {
                 assertTrue(a.ok, a.message)
                 assertEquals(35.0, a.clockDriftPpm, 1.0)
                 assertEquals(730.0, a.latencyMs, 5.0)
-                val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { fixtureScenario.trueDb(a.freqs[it]) }).normalized()
+                val truth = FrequencyResponse(a.freqs, DoubleArray(a.freqs.size) { fixtureScenario.trueCellDb(a.freqs[it]) }).normalized()
                 var worst = 0.0
                 for (i in a.freqs.indices) if (a.freqs[i] in 40.0..16_000.0) worst = maxOf(worst, abs(a.levelDb[i] - truth.db[i]))
                 assertTrue(worst < 0.5, "écart $worst dB")
@@ -77,7 +77,7 @@ class RecordedPointTest {
         }
         // Repeatability (sprint 2 validation criterion, approved by Mathias on 19/12/2026): two successive
         // measurements at the same point, phone on a stand and untouched, 28 s apart.
-        // Curves normalized at 1/6 octave over 100 Hz–5 kHz: rms 0.31 dB, worst 1.05 dB at 446 Hz.
+        // Curves normalized at 1/6 octave over 100 Hz–5 kHz: rms 0.23 dB, worst 1.00 dB (0.31 and 1.05 before D64).
         // (135012 was refused for the deviation between its two sweeps, but its average curve stays close.)
         // For comparison, two measurements with the phone in hand (135325 / 135351): rms 1.9 dB, worst 6.3 dB.
         val r1 = analyses["point-20261219-135012.wav"]
@@ -125,18 +125,18 @@ class RecordedPointTest {
      * - 184119, 184158, 184410: good (deviation in the corrected band ≤ 0.9 dB).
      * - 192039 (centre) and 192204 (left): good; at 1/6 octave, 0.8 dB around 5 kHz and 3.2 dB around
      *   13 kHz (outside the corrected band) wrongly made them refused.
-     * - 192130 (left): rightly refused. At third octave (resolution of the correction), the
-     *   two sweeps differ by 2.2 dB around 4.8 kHz with an SNR of 35 dB (the noise explains only
-     *   0.03 dB) and the background noise has not moved: the acoustics changed between the two sweeps
-     *   (movement of the phone or of a person).
+     * - 192130 (left): good since D64. It was refused for 2.2 dB between its two sweeps around 4.8 kHz, but that
+     *   came from the smoothing, which kept only 16 values of the third of octave; with all the lines of the
+     *   FFT, the two sweeps differ by 0.8 dB at worst, 0.2 dB rms over 100 Hz-5 kHz.
+     * - 135012 (19/12): refused, 1.9 dB between its two sweeps around 273 Hz, before and after D64.
      * The verdict is only checked if the deviation is more than 0.15 dB from its threshold (otherwise it depends
      * on fine settings); the other thresholds are wide for the same reason.
      */
     private fun checkReal(name: String, a: PointAnalysis) {
         val expectedOk = when (name) {
-            "point-20261218-184028.wav", "point-20261218-192130.wav" -> false
+            "point-20261218-184028.wav", "point-20261219-135012.wav" -> false
             "point-20261218-184119.wav", "point-20261218-184158.wav", "point-20261218-184410.wav",
-            "point-20261218-192039.wav", "point-20261218-192204.wav" -> true
+            "point-20261218-192039.wav", "point-20261218-192130.wav", "point-20261218-192204.wav" -> true
             else -> return
         }
         assertTrue(a.latencyMs in 200.0..1_000.0, "$name : latence ${a.latencyMs} ms")
@@ -158,10 +158,10 @@ class RecordedPointTest {
             assertTrue(a.snrDb < 17.0, "$name : RSB ${a.snrDb} dB")
             assertTrue(a.sweepMismatchDb < 3.0, "$name : écart ${a.sweepMismatchDb} dB")
         } else {
-            // 192130: only the deviation between sweeps makes it refused, clearly (margin ≈ +1.2 dB).
+            // 135012: only the deviation between sweeps makes it refused, clearly (margin ≈ +0.8 dB).
             assertTrue(PointProblem.LOW_SNR !in a.problems, "$name : ${a.summary()}")
             if (clearCut) assertEquals(listOf(PointProblem.SWEEPS_MISMATCH), a.problems, "$name : ${a.summary()}")
-            assertTrue(a.sweepMismatchDb in 1.5..3.0 && a.mismatchAtHz in 3_000.0..5_000.0, "$name : ${a.summary()}")
+            assertTrue(a.sweepMismatchDb in 1.5..3.0 && a.mismatchAtHz in 200.0..350.0, "$name : ${a.summary()}")
             assertTrue(a.message.contains("immobile"), a.message)
         }
     }

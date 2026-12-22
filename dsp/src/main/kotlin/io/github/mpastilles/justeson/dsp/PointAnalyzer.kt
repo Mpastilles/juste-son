@@ -567,7 +567,7 @@ class PointAnalyzer(val plan: SweepPlan, val config: PointAnalysisConfig = Point
      * same resolution is [snrDb]: base ([maxMismatchDb], or [mismatchHighBaseDb] above
      * [snrCoreHiHz]) plus the deviation that the measured noise can create between two sweeps,
      * 2 × 20·log10(1 + k·10^(−SNR/20)). The smoothing averages N independent bins (spaced by
-     * 1/window duration, 2 Hz for 500 ms): the deviation due to noise on the average power has a
+     * 1/window duration, 2 Hz for 500 ms; all of them since D64, see [FrequencyResponse.fromImpulse]): the deviation due to noise on the average power has a
      * relative standard deviation of 2·10^(−SNR/20)/√(2N); k = 3/√(2N) covers 99.7 % of cases. At 1/12 octave,
      * N ≈ 1 at 40 Hz (k ≈ 2), 3 at 100 Hz (k ≈ 1.2); at 1/3 octave, N ≈ 35 at 300 Hz (k ≈ 0.36), and
      * the noise explains only a few hundredths of a dB from 1 kHz. Blocking in the corrected

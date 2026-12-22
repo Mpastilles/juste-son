@@ -674,3 +674,25 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Curseur** : pas de gain attribuable à ce changement, car un cran modifie presque toutes les bandes (environ 130 envois,
   comme avant). Écrire hors du fil principal n'est pas retenu : plus risqué, et Mathias ne sent aucune gêne.
 - Code : `eq/EqEngine.kt` (`writeInPlace`, `CrossfadePlan`), `eq/FadeTimer.kt` (durées dans le journal).
+
+## D64 — Des courbes calculées avec toute l'information de la mesure (22/12/2026)
+
+- **Besoin** : la réponse ne gardait qu'une valeur par point de la grille (1/48 d'octave). À 5 kHz, le lissage au tiers
+  d'octave moyennait 16 valeurs alors que la mesure en contient environ 580 indépendantes. La tolérance entre sweeps
+  supposait pourtant qu'elles étaient toutes moyennées (méthode de mesure, 3.3).
+- **Étude** sur 41 enregistrements réels (`SmoothingStudyTest`), écart à la moyenne de toutes les raies, 300 Hz–5 kHz :
+  0,59 dB rms par point sur la courbe de correction et 0,86 sur la courbe affichée (6,4 au pire) ; après la moyenne d'une
+  séance, 0,30 et 0,40. Sous 300 Hz, l'étude ne permet pas de conclure.
+- **Options** : 1) ne rien changer ; 2) moyenner toute la case de chaque point de la grille ; 3) lisser directement sur la
+  FFT, ce qui changerait le format des courbes enregistrées.
+- **Choix** (Mathias) : option 2, avant la 1.0.0 (l'agent conseillait de le faire après). Grille et format inchangés : les
+  profils enregistrés se relisent.
+- **Effets** : l'écart par point passe à 0,22 dB rms (correction) et 0,35 (affichage) ; par séance, 0,15 et 0,21. L'égaliseur
+  change de 0,08 à 0,23 dB rms selon la séance, pas plus que ce que son calcul varie déjà pour des courbes déplacées de
+  0,001 dB : aucun gain de son n'est affirmé.
+- **Points acceptés** : aucun seuil n'a changé, mais 3 des 41 enregistrements refusés pour un écart entre sweeps (192130,
+  195437, 195520) sont désormais acceptés. Leur écart venait surtout du petit nombre de valeurs moyennées : leurs sweeps
+  diffèrent de 0,1 à 0,3 dB rms et restent dans la tolérance, de justesse pour 195520 (0,01 dB). 135012 reste refusé.
+- **Reste connu** : la fenêtre de `Smoothing` compte ou non ses deux points extrêmes selon l'arrondi (largeur variable
+  d'une case ou deux). Non corrigé ici.
+- Code : `FrequencyResponse.fromImpulse` ; tests : `DenseSmoothingTest`.

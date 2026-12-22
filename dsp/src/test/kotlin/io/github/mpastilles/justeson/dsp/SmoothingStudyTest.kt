@@ -15,7 +15,8 @@ import kotlin.test.assertTrue
 /**
  * Study (22/12/2026), no effect on the app: what the smoothing loses by averaging a few interpolated values of the
  * 1/48-octave grid ([FrequencyResponse.fromImpulse], [Smoothing]) instead of every FFT line of the window.
- * Also lists the dips that make points refused (LOW_SNR), for the width limit of D54.
+ * Written before D64 and the reason for it: since then the app's response IS the "cellules" variant, and "actuel"
+ * equals it. Also lists the dips that make points refused (LOW_SNR), for the width limit of D54.
  *
  * Skipped unless STUDY_OUT gives the file to write; STUDY_EXTRA: folder of recordings added to points/reel.
  */
@@ -92,7 +93,7 @@ class SmoothingStudyTest {
     private fun stats() = bands.map { Stat() }
 
     @Test fun study() {
-        val out = System.getenv("STUDY_OUT") ?: return
+        val out = System.getenv("STUDY_OUT")?.ifEmpty { null } ?: return
         val dirs = listOfNotNull(javaClass.getResource("/points/reel")?.let { File(it.toURI()) }, System.getenv("STUDY_EXTRA")?.let(::File))
         val recs = dirs.flatMap { it.listFiles { f -> f.name.endsWith(".wav") }.orEmpty().toList() }.sortedBy { it.name }.mapNotNull(::load)
         val o = StringBuilder()
