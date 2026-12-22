@@ -293,6 +293,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     }
 
     private fun releaseGlobal() {
+        if (global != null) ConnectionLog.shared.add("audio effect removed")
         runCatching { global?.release() }
         global = null
         globalBands = -1
@@ -307,6 +308,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             created.enabled = true
             created.setControlStatusListener { _, granted ->
                 Log.i(TAG, "session 0 : contrôle ${if (granted) "rendu" else "perdu (autre appli d'effets ?)"}")
+                ConnectionLog.shared.add("audio effect control ${if (granted) "back" else "lost"}")
                 // Control regained: our settings are written again (the other app may have changed them).
                 if (granted) main.post { synchronized(this) { if (enabled && global === created) push() } }
             }
@@ -317,12 +319,14 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             val msg = "session 0 créée, effet id=${created.id} (${s.bands.size} bandes, bloc ${mapper.frameDurationMs} ms, " +
                 "${SystemClock.elapsedRealtime() - t0} ms), enabled=${created.enabled}, hasControl=${created.hasControl()}"
             globalState = MethodState(created.enabled, msg)
+            ConnectionLog.shared.add("audio effect created (${SystemClock.elapsedRealtime() - t0} ms)")
             Log.i(TAG, msg)
             notifyChange()
             return true
         } catch (t: Throwable) {
             globalState = MethodState(false, "${t.javaClass.simpleName}: ${t.message}")
             Log.w(TAG, "session 0 : échec ${t.javaClass.simpleName}: ${t.message}")
+            ConnectionLog.shared.add("audio effect FAILED (${t.javaClass.simpleName})")
             if (createRetries < MAX_CREATE_RETRIES) {
                 createRetries++
                 main.postDelayed({

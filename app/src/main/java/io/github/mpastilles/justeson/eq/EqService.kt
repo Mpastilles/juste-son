@@ -82,6 +82,7 @@ class EqService : Service() {
     private var mode = Mode.NONE
     private val main = Handler(Looper.getMainLooper())
     private var watcher: OutputWatcher? = null
+    private var journal: ConnectionJournal? = null
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
 
@@ -158,6 +159,7 @@ class EqService : Service() {
         if (wasTest) { appliedKey = null; appliedFingerprint = null; appliedOnce = false }
         val w = watcher
         if (w == null) {
+            journal = ConnectionJournal(this).also { it.start() }
             watcher = OutputWatcher(this) { out, eventMs -> onOutput(out, eventMs, force = false) }.also { it.start() }
         } else {
             // Profile or registry modified: everything is read again, even if the output is the same.
@@ -167,6 +169,8 @@ class EqService : Service() {
 
     private fun stopAll() {
         mode = Mode.NONE
+        journal?.stop()
+        journal = null
         watcher?.stop()
         watcher = null
         EqEngine.disable()
@@ -176,6 +180,8 @@ class EqService : Service() {
 
     override fun onDestroy() {
         if (sessionsRegistered) { runCatching { unregisterReceiver(sessionReceiver) }; sessionsRegistered = false }
+        journal?.stop()
+        journal = null
         watcher?.stop()
         watcher = null
         workerThread?.quitSafely()
@@ -224,6 +230,10 @@ class EqService : Service() {
     private fun onOutput(output: CurrentOutput?, eventMs: Long, force: Boolean) {
         lastOutput = output
         if (mode != Mode.SWITCHING) return
+        if (!force) {
+            val name = output?.key?.let { if (it.kind == OutputKind.BLUETOOTH) ConnectionLog.shared.alias(it.address) else it.kind.name }
+            ConnectionLog.shared.add("output shown: ${name ?: "none"}${output?.let { " ${it.sampleRateHz} Hz" } ?: ""}")
+        }
         val my = ++seq
         ensureWorker().post {
             val sel = runCatching { select(output) }.getOrElse {
@@ -261,6 +271,8 @@ class EqService : Service() {
         // without the service knowing, so the saved profile is always applied again.
         val same = !force && !keyChanged && sel.fingerprint == appliedFingerprint
         if (!same) {
+            val music = runCatching { getSystemService(AudioManager::class.java).isMusicActive }.getOrDefault(false)
+            ConnectionLog.shared.add("correction: ${if (sel.settings != null) "on" else "none"}${if (force) " (refresh)" else ""}, music ${if (music) "playing" else "silent"}")
             if (keyChanged) {
                 // Fade in place; recreation only if requested (RECREATE_ON_OUTPUT_CHANGE) AND nothing is playing.
                 val silent = RECREATE_ON_OUTPUT_CHANGE &&
@@ -366,6 +378,7 @@ class EqService : Service() {
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
+        ConnectionLog.shared.add("new device notification (plays a sound)")
         notifyManager().notify(id, n)
     }
 

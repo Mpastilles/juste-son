@@ -647,3 +647,13 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Les cibles dessinées sont les vraies cibles Harman intra 2019 de l'app ; la mesure du casque est illustrative.
 - Code : `GuideActivity.kt` (`HEADPHONES`, `HEADPHONES_READY`, `HEADPHONE_PROFILE…`, `Guide.forProfile`),
   `ImportActivity.resultGuide`, `ui/GuideIllustrationView.kt` (`HP_…`), `ui/GuideMotion.kt`.
+
+## D62 — Historique des connexions dans les infos de signalement (22/12/2026)
+
+- **Besoin** : double son de connexion des WF-1000XM5 de Mathias sur un Pixel sous GrapheneOS, téléphone qui ne sera pas
+  relié au PC. Cause non établie ; il faut l'ordre exact des événements.
+- **Choix** : « Copier les infos pour un signalement » (Expert) ajoute les 200 derniers événements : liaison radio, liaison
+  musique, sortie affichée, effet audio créé ou retiré, notification « Nouvel appareil ». Heure de chaque événement, mais
+  **ni nom ni adresse** (appareils numérotés BT1, BT2…). Gardé **en mémoire seulement**, perdu quand l'app s'arrête ;
+  rien n'est envoyé. Rien n'est noté pendant la pause de la correction (le service est arrêté).
+- Code : `eq/ConnectionLog.kt` (testé), `eq/ConnectionJournal.kt`, `ReportInfo.kt`.

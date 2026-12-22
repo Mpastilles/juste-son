@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.os.Build
 import io.github.mpastilles.justeson.devices.DeviceHub
 import io.github.mpastilles.justeson.devices.OutputWatcher
+import io.github.mpastilles.justeson.eq.ConnectionLog
 import io.github.mpastilles.justeson.eq.EqService
 import io.github.mpastilles.justeson.imports.ImportHub
 import java.text.SimpleDateFormat
@@ -15,6 +16,7 @@ import java.util.Locale
 /**
  * Text to paste into a bug report (Settings button). Nothing is sent: it goes to the clipboard.
  * No personal data: no Bluetooth device name, no address, no profile name, no file name.
+ * The connection history ([ConnectionLog]) numbers the Bluetooth devices, without name or address.
  * Keys in English, stable, to be read whatever the phone's language.
  */
 object ReportInfo {
@@ -51,6 +53,9 @@ object ReportInfo {
                 }
             }
             appendLine("Mic: phone, UNPROCESSED ${if (unprocessed) "supported" else "not supported"}, calibration ${if (ImportHub.micCalibration(ctx).fileName() != null) "loaded" else "none"}")
+            val history = ConnectionLog.shared.dump()
+            appendLine("Connections (${history.size} events since the app started):")
+            history.forEach { appendLine(it) }
         }.trimEnd()
     }
 }
