@@ -486,70 +486,97 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         return EqFilter(type, f, g, exp(logQ).coerceIn(qLo, qHi))
     }
 
-    /** Levenberg–Marquardt with numerical Jacobian; parameters (ln f, gain, ln Q), clamped after each step. */
+    /**
+     * Levenberg–Marquardt with numerical Jacobian; parameters (ln f, gain, ln Q), clamped after each step.
+     * Run dozens of times per calculation: works in the arrays of [Work], shared by all the runs of a [Model].
+     */
     private fun optimize(model: Model, filters: MutableList<EqFilter>, signs: List<Int>, maxIterations: Int = 80) {
-        val nP = filters.size * 3
-        val nR = model.residualSize(filters.size)
-        fun toParams(fs: List<EqFilter>) = DoubleArray(nP) { j ->
-            val f = fs[j / 3]
-            when (j % 3) { 0 -> ln(f.freqHz); 1 -> f.gainDb; else -> ln(f.q) }
+        val nF = filters.size
+        val nP = nF * 3
+        val nR = model.residualSize(nF)
+        val nX = model.freqs.size
+        val w = model.work(nF)
+        val jac = w.jac
+        val a = w.a
+        val g = w.g
+        val rk = w.filter
+        val resp2 = w.response
+        val r2 = w.shifted
+        fun toParams(fs: List<EqFilter>, out: DoubleArray) {
+            for (k in 0 until nF) {
+                out[3 * k] = ln(fs[k].freqHz); out[3 * k + 1] = fs[k].gainDb; out[3 * k + 2] = ln(fs[k].q)
+            }
         }
-        fun toFilters(p: DoubleArray) = List(filters.size) { k ->
-            clamp(model, filters[k].type, signs[k], p[3 * k], p[3 * k + 1], p[3 * k + 2])
-        }
+        fun filterOf(p: DoubleArray, k: Int) = clamp(model, filters[k].type, signs[k], p[3 * k], p[3 * k + 1], p[3 * k + 2])
 
-        var current = filters.toList()
-        var params = toParams(current)
-        var perFilter = current.map { model.filterDb(it) }
-        var total = sum(perFilter, model.freqs.size)
-        var residual = model.residual(current, total)
-        var cost = residual.sumOf { it * it }
+        // Accepted state, and the one being tried: exchanged when a step is accepted.
+        var current = filters.toMutableList()
+        var trialFilters = filters.toMutableList()
+        val params = w.params
+        val trial = w.trial
+        var perFilter = w.perFilter
+        var trialPer = w.trialPerFilter
+        var total = w.total
+        var trialTotal = w.trialTotal
+        var residual = w.residual
+        var trialResidual = w.trialResidual
+        toParams(current, params)
+        for (k in 0 until nF) model.filterDb(current[k], perFilter[k])
+        sum(perFilter, nF, total)
+        model.residual(current, total, residual)
+        var cost = sumOfSquares(residual, nR)
         var lambda = 1e-2
 
         repeat(maxIterations) {
-            val jac = Array(nP) { DoubleArray(nR) }
             for (j in 0 until nP) {
                 val h = if (j % 3 == 1) 1e-3 else 1e-4
-                val p2 = params.copyOf()
-                p2[j] += h
                 val k = j / 3
-                val fk = clamp(model, filters[k].type, signs[k], p2[3 * k], p2[3 * k + 1], p2[3 * k + 2])
-                val rk = model.filterDb(fk)
+                val p = params[j]
+                params[j] = p + h
+                val fk = filterOf(params, k)
+                params[j] = p
+                model.filterDb(fk, rk)
                 val old = perFilter[k]
-                val resp2 = DoubleArray(total.size) { total[it] - old[it] + rk[it] }
-                val r2 = model.residual(current.toMutableList().also { it[k] = fk }, resp2)
-                for (i in 0 until nR) jac[j][i] = (r2[i] - residual[i]) / h
+                for (i in 0 until nX) resp2[i] = total[i] - old[i] + rk[i]
+                val before = current[k]
+                current[k] = fk
+                model.residual(current, resp2, r2)
+                current[k] = before
+                val row = jac[j]
+                for (i in 0 until nR) row[i] = (r2[i] - residual[i]) / h
             }
-            val a = Array(nP) { DoubleArray(nP) }
-            val g = DoubleArray(nP)
             for (j in 0 until nP) {
+                val row = jac[j]
                 for (k in j until nP) {
+                    val other = jac[k]
                     var s = 0.0
-                    for (i in 0 until nR) s += jac[j][i] * jac[k][i]
+                    for (i in 0 until nR) s += row[i] * other[i]
                     a[j][k] = s; a[k][j] = s
                 }
                 var s = 0.0
-                for (i in 0 until nR) s += jac[j][i] * residual[i]
+                for (i in 0 until nR) s += row[i] * residual[i]
                 g[j] = -s
             }
             var accepted = false
             while (!accepted && lambda < 1e8) {
-                val damped = Array(nP) { j -> DoubleArray(nP) { k -> a[j][k] + if (j == k) lambda * a[j][j] + 1e-9 else 0.0 } }
-                val step = solve(damped, g.copyOf())
-                if (step == null) { lambda *= 10; continue }
-                val trial = DoubleArray(nP) { params[it] + step[it] }
-                val trialFilters = toFilters(trial)
-                val trialPer = trialFilters.map { model.filterDb(it) }
-                val trialTotal = sum(trialPer, model.freqs.size)
-                val trialResidual = model.residual(trialFilters, trialTotal)
-                val trialCost = trialResidual.sumOf { it * it }
+                for (j in 0 until nP) for (k in 0 until nP) w.damped[j][k] = a[j][k] + if (j == k) lambda * a[j][j] + 1e-9 else 0.0
+                g.copyInto(w.rhs, 0, 0, nP)
+                if (!solve(w.damped, w.rhs, nP, w.step)) { lambda *= 10; continue }
+                for (i in 0 until nP) trial[i] = params[i] + w.step[i]
+                for (k in 0 until nF) {
+                    trialFilters[k] = filterOf(trial, k)
+                    model.filterDb(trialFilters[k], trialPer[k])
+                }
+                sum(trialPer, nF, trialTotal)
+                model.residual(trialFilters, trialTotal, trialResidual)
+                val trialCost = sumOfSquares(trialResidual, nR)
                 if (trialCost < cost) {
                     val improvement = (cost - trialCost) / max(cost, 1e-12)
-                    current = trialFilters
-                    perFilter = trialPer
-                    total = trialTotal
-                    params = toParams(trialFilters)
-                    residual = trialResidual
+                    current = trialFilters.also { trialFilters = current }
+                    perFilter = trialPer.also { trialPer = perFilter }
+                    total = trialTotal.also { trialTotal = total }
+                    residual = trialResidual.also { trialResidual = residual }
+                    toParams(current, params)
                     cost = trialCost
                     lambda = max(lambda / 3, 1e-7)
                     accepted = true
@@ -566,19 +593,50 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         filters.clear(); filters.addAll(current)
     }
 
-    private fun sum(parts: List<DoubleArray>, n: Int): DoubleArray {
-        val out = DoubleArray(n)
-        for (r in parts) for (i in 0 until n) out[i] += r[i]
-        return out
+    /** Sum of the first [count] arrays of [parts] into [out]. */
+    private fun sum(parts: Array<DoubleArray>, count: Int, out: DoubleArray) {
+        out.fill(0.0)
+        for (k in 0 until count) { val r = parts[k]; for (i in out.indices) out[i] += r[i] }
     }
 
-    /** Gaussian elimination with partial pivoting; null if the matrix is singular. */
-    private fun solve(a: Array<DoubleArray>, b: DoubleArray): DoubleArray? {
-        val n = b.size
+    private fun sumOfSquares(x: DoubleArray, n: Int): Double {
+        var s = 0.0
+        for (i in 0 until n) s += x[i] * x[i]
+        return s
+    }
+
+    /** Arrays of [optimize] for up to [maxFilters] filters on [nX] frequencies; larger than needed with fewer filters. */
+    private class Work(val maxFilters: Int, nX: Int) {
+        private val nP = 3 * maxFilters
+        private val nR = nX + maxFilters + maxFilters * (maxFilters - 1) / 2
+        val jac = Array(nP) { DoubleArray(nR) }
+        val a = Array(nP) { DoubleArray(nP) }
+        val damped = Array(nP) { DoubleArray(nP) }
+        val g = DoubleArray(nP)
+        val rhs = DoubleArray(nP)
+        val step = DoubleArray(nP)
+        val params = DoubleArray(nP)
+        val trial = DoubleArray(nP)
+        val filter = DoubleArray(nX)
+        val response = DoubleArray(nX)
+        val shifted = DoubleArray(nR)
+        val perFilter = Array(maxFilters) { DoubleArray(nX) }
+        val trialPerFilter = Array(maxFilters) { DoubleArray(nX) }
+        val total = DoubleArray(nX)
+        val trialTotal = DoubleArray(nX)
+        val residual = DoubleArray(nR)
+        val trialResidual = DoubleArray(nR)
+    }
+
+    /**
+     * Gaussian elimination with partial pivoting of the first [n] rows and columns of [a] (modified, like [b]) into [x];
+     * false if the matrix is singular.
+     */
+    private fun solve(a: Array<DoubleArray>, b: DoubleArray, n: Int, x: DoubleArray): Boolean {
         for (col in 0 until n) {
             var piv = col
             for (r in col + 1 until n) if (abs(a[r][col]) > abs(a[piv][col])) piv = r
-            if (abs(a[piv][col]) < 1e-14) return null
+            if (abs(a[piv][col]) < 1e-14) return false
             if (piv != col) {
                 val tr = a[piv]; a[piv] = a[col]; a[col] = tr
                 val tb = b[piv]; b[piv] = b[col]; b[col] = tb
@@ -590,13 +648,12 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
                 b[r] -= factor * b[col]
             }
         }
-        val x = DoubleArray(n)
         for (r in n - 1 downTo 0) {
             var s = b[r]
             for (c in r + 1 until n) s -= a[r][c] * x[c]
             x[r] = s / a[r][r]
         }
-        return x
+        return true
     }
 
     private inner class Model(
@@ -617,22 +674,29 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
         private val cos2 = DoubleArray(freqs.size) { cos(4.0 * PI * freqs[it] / config.sampleRate) }
         private val sin2 = DoubleArray(freqs.size) { sin(4.0 * PI * freqs[it] / config.sampleRate) }
 
-        /** Response of one filter on the grid (dB). */
-        fun filterDb(filter: EqFilter): DoubleArray {
+        private var work: Work? = null
+
+        /** Work arrays for [filterCount] filters: made once for the largest usual number (bells, shelves). */
+        fun work(filterCount: Int): Work = work?.takeIf { it.maxFilters >= filterCount }
+            ?: Work(max(filterCount, config.maxPeakingFilters + 2), freqs.size).also { work = it }
+
+        /** Response of one filter on the grid (dB), into [out]. */
+        fun filterDb(filter: EqFilter, out: DoubleArray) {
             val c = filter.coefficients(config.sampleRate)
-            return DoubleArray(freqs.size) { i ->
+            for (i in freqs.indices) {
                 val nr = c.b0 + c.b1 * cos1[i] + c.b2 * cos2[i]
                 val ni = -(c.b1 * sin1[i] + c.b2 * sin2[i])
                 val dr = 1 + c.a1 * cos1[i] + c.a2 * cos2[i]
                 val di = -(c.a1 * sin1[i] + c.a2 * sin2[i])
-                10.0 * log10((nr * nr + ni * ni) / (dr * dr + di * di))
+                out[i] = 10.0 * log10((nr * nr + ni * ni) / (dr * dr + di * di))
             }
         }
 
         fun response(filters: List<EqFilter>): DoubleArray {
             val out = DoubleArray(freqs.size)
+            val r = DoubleArray(freqs.size)
             for (f in filters) {
-                val r = filterDb(f)
+                filterDb(f, r)
                 for (i in out.indices) out[i] += r[i]
             }
             return out
@@ -645,11 +709,11 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
          * Below the low cutoff, any boost is strongly penalized ([NO_BOOST_WEIGHT]), as is
          * everywhere a sum of boosts beyond [EqDesignConfig.maxBoostDb].
          */
-        fun residual(filters: List<EqFilter>): DoubleArray = residual(filters, response(filters))
+        fun residual(filters: List<EqFilter>): DoubleArray =
+            DoubleArray(residualSize(filters.size)).also { residual(filters, response(filters), it) }
 
-        /** Like [residual], the total response [resp] of the filters being already known. */
-        fun residual(filters: List<EqFilter>, resp: DoubleArray): DoubleArray {
-            val r = DoubleArray(residualSize(filters.size))
+        /** Like [residual], the total response [resp] of the filters being already known, into the start of [r]. */
+        fun residual(filters: List<EqFilter>, resp: DoubleArray, r: DoubleArray) {
             for (i in resp.indices) {
                 val d = desired[i] - resp[i]
                 val forbidden = (noBoost[i] && resp[i] > 0.0) || resp[i] > config.maxBoostDb
@@ -667,13 +731,12 @@ class EqDesigner(private val config: EqDesignConfig = EqDesignConfig()) {
             for (a in filters.indices) for (b in a + 1 until filters.size) {
                 val ga = filters[a].gainDb
                 val gb = filters[b].gainDb
-                if (ga * gb < 0) {
+                r[p] = if (ga * gb < 0) {
                     val oct = log2(filters[a].freqHz / filters[b].freqHz) / FIGHT_WIDTH_OCTAVES
-                    r[p] = sqrt(config.fightPenalty * min(abs(ga), abs(gb)) * exp(-oct * oct))
-                }
+                    sqrt(config.fightPenalty * min(abs(ga), abs(gb)) * exp(-oct * oct))
+                } else 0.0
                 p++
             }
-            return r
         }
 
         fun cost(filters: List<EqFilter>): Double = residual(filters).sumOf { it * it }
