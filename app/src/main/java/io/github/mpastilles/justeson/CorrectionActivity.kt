@@ -108,7 +108,7 @@ class CorrectionActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val (sv, col) = screen()
-        col.add(GuideActivity.withHelp(label(R.string.corr_title, 26f, bold = true)) { Guide.PROFILE })
+        col.add(GuideActivity.withHelp(label(R.string.corr_title, 26f, bold = true)) { Guide.forProfile(store.load()) })
         infoView = col.add(label(size = 14f)) as TextView
 
         statusView = col.add(label(size = 14f), 8) as TextView
@@ -181,7 +181,8 @@ class CorrectionActivity : LocalizedActivity() {
         col.add(caption(R.string.corr_export_hint).expertOnly())
         col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }.withIcon(R.drawable.ic_delete), 16)
         setContentView(sv)
-        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.PROFILE)
+        // Imported (headphones): already explained on the import screen, before saving; its own guide stays behind the "?".
+        if (savedInstanceState == null && Guide.forProfile(store.load()) == Guide.PROFILE) GuideActivity.showOnce(this, Guide.PROFILE)
     }
 
     private fun buildTargetCard(col: LinearLayout) {

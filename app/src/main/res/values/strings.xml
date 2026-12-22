@@ -642,4 +642,19 @@
     <string name="shortcut_measure_long">New measurement</string>
     <string name="shortcut_devices_short">My devices</string>
     <string name="shortcut_devices_long">My devices and profiles</string>
+    <string name="guide_hp_curves_title">The curve of your headphones</string>
+    <string name="guide_hp_curves_text">Dashes: the measurement in the file. Dots: the target. Solid line: the expected result. The bump in the treble is normal: it is the effect of the ear.</string>
+    <string name="guide_hp_target_title">Choosing the target sound</string>
+    <string name="guide_hp_target_text">Harman: the sound of good speakers, with a little extra bass. Without bass boost: more neutral. If in doubt, keep the recommended target.</string>
+    <string name="guide_hp_ready_title">A ready-made profile</string>
+    <string name="guide_hp_ready_text">This file already holds the equaliser settings. It is only right for the headphone model it names, and its target sound cannot be changed.</string>
+    <string name="guide_hp_save_title">Listen, then save</string>
+    <string name="guide_hp_save_text">Connect the headphones, choose them in the list and play music: you hear the correction. Save it to get it back each time they connect.</string>
+    <string name="guide_label_harman">Harman</string>
+    <string name="guide_label_no_bass">Without bass boost</string>
+    <string name="guide_label_bass">bass</string>
+    <string name="guide_illus_hp_curves">Diagram: the headphone measurement, the Harman target, then the expected result, close to the target, appear one after the other.</string>
+    <string name="guide_illus_hp_target">Diagram: the Harman target with, then without the bass boost; only the bass part of the curve changes.</string>
+    <string name="guide_illus_hp_ready">Diagram: the file sets the equaliser sliders, which are applied to the headphones.</string>
+    <string name="guide_illus_hp_save">Diagram: the phone sends the corrected sound to the headphones, then the “Save the profile” button is tapped.</string>
 </resources>

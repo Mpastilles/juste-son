@@ -19,6 +19,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import io.github.mpastilles.justeson.correction.Correction
+import io.github.mpastilles.justeson.imports.ImportLogic
+import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.ui.GuideIllustrationView
 import io.github.mpastilles.justeson.ui.GuideIllustrationView.Scene
 import io.github.mpastilles.justeson.ui.add
@@ -38,7 +41,8 @@ class GuidePage(val title: Int, val text: Int, val scene: Scene)
 
 /**
  * The guides (D49, D50): the intro of the app (5 pages) and one page for each screen of the home and each
- * step of a measurement, shown the first time the screen opens (except DEVICES, already in the intro) and again from the "?" next to its title.
+ * step of a measurement, shown the first time the screen opens (except DEVICES,
+ * already in the intro) and again from the "?" next to its title.
  * Each guide remembers on its own that it has been seen.
  */
 enum class Guide(vararg val pages: GuidePage) {
@@ -65,6 +69,40 @@ enum class Guide(vararg val pages: GuidePage) {
         GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS),
         GuidePage(R.string.guide_verify_title, R.string.guide_verify_text, Scene.VERIFY),
     ),
+
+    /** Headphone measurement just imported, before saving: its curves, its targets, listening and saving. */
+    HEADPHONES(
+        GuidePage(R.string.guide_hp_curves_title, R.string.guide_hp_curves_text, Scene.HP_CURVES),
+        GuidePage(R.string.guide_hp_target_title, R.string.guide_hp_target_text, Scene.HP_TARGET),
+        GuidePage(R.string.guide_hp_save_title, R.string.guide_hp_save_text, Scene.HP_SAVE),
+    ),
+
+    /** Same for a ready-made profile (ParametricEQ): no measurement, no target to choose. */
+    HEADPHONES_READY(
+        GuidePage(R.string.guide_hp_ready_title, R.string.guide_hp_ready_text, Scene.HP_READY),
+        GuidePage(R.string.guide_hp_save_title, R.string.guide_hp_save_text, Scene.HP_SAVE),
+    ),
+
+    /** Profile screen of an imported profile, only behind its "?": nothing about the room, the car or verifying. */
+    HEADPHONE_PROFILE(
+        GuidePage(R.string.guide_hp_curves_title, R.string.guide_hp_curves_text, Scene.HP_CURVES),
+        GuidePage(R.string.guide_tune_title, R.string.guide_tune_text, Scene.TUNE),
+        GuidePage(R.string.guide_hp_target_title, R.string.guide_hp_target_text, Scene.HP_TARGET),
+        GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS),
+    ),
+    HEADPHONE_PROFILE_READY(
+        GuidePage(R.string.guide_tune_title, R.string.guide_tune_text, Scene.TUNE),
+        GuidePage(R.string.guide_filters_title, R.string.guide_filters_text, Scene.FILTERS),
+    );
+
+    companion object {
+        /** Guide of the profile screen for [c]; the room guide when nothing is known yet. */
+        fun forProfile(c: Correction?): Guide = when {
+            c == null || c.mode != MeasureMode.IMPORT -> PROFILE
+            ImportLogic.isProfileOnly(c) -> HEADPHONE_PROFILE_READY
+            else -> HEADPHONE_PROFILE
+        }
+    }
 }
 
 /**

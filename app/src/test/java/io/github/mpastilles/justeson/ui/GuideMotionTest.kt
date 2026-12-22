@@ -102,4 +102,12 @@ class GuideMotionTest {
             prev = v
         }
     }
+
+    @Test fun `cibles de casque reelles, seul le grave change sans renfort`() {
+        assertEquals(0.0, GuideMotion.headphoneTargetDb(Math.log10(1000.0 / 20.0) / 3, 1f), 0.3) // 0 dB at 1 kHz
+        assertTrue(GuideMotion.headphoneTargetDb(0.1, 1f) - GuideMotion.headphoneTargetDb(0.1, 0f) > 3.0)
+        for (x in doubleArrayOf(0.5, 0.7, 0.9)) assertEquals(GuideMotion.headphoneTargetDb(x, 0f), GuideMotion.headphoneTargetDb(x, 1f), 0.5)
+        // Everything fits in the chart (3 ± 14 dB) down to the last octave.
+        for (i in 0..90) assertTrue("x=$i", abs(GuideMotion.headphoneMeasuredDb(i / 100.0) - 3.0) < 14.0)
+    }
 }

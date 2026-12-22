@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.imports
 
+import io.github.mpastilles.justeson.Guide
 import io.github.mpastilles.justeson.correction.ImportedCorrection
 import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.devices.OutputKind
@@ -76,6 +77,11 @@ class ImportLogicTest {
         assertEquals(20000.0, c.correctionHighHz, 150.0) // edges of the 1/48-octave grid
         assertEquals(p, c.originalProfile)
         assertTrue(ImportLogic.isProfileOnly(c))
+        // The profile screen never explains the room targets for an imported profile.
+        assertEquals(Guide.HEADPHONE_PROFILE_READY, Guide.forProfile(c))
+        assertEquals(Guide.HEADPHONE_PROFILE, Guide.forProfile(c.copy(measuredDb = DoubleArray(c.freqsHz.size) { 1.0 })))
+        assertEquals(Guide.PROFILE, Guide.forProfile(c.copy(mode = MeasureMode.ROOM)))
+        assertEquals(Guide.PROFILE, Guide.forProfile(null))
         assertFalse(ImportLogic.isProfileOnly(c.copy(measuredDb = DoubleArray(c.freqsHz.size) { 1.0 })))
         assertFalse(ImportLogic.isProfileOnly(c.copy(mode = MeasureMode.ROOM)))
     }

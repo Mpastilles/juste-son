@@ -642,4 +642,19 @@
     <string name="shortcut_measure_long">Nouvelle mesure</string>
     <string name="shortcut_devices_short">Mes appareils</string>
     <string name="shortcut_devices_long">Mes appareils et profils</string>
+    <string name="guide_hp_curves_title">La courbe de votre casque</string>
+    <string name="guide_hp_curves_text">Tirets : la mesure du fichier. Pointillés : la cible. Trait plein : le résultat attendu. La bosse des aigus est normale : c’est l’effet de l’oreille.</string>
+    <string name="guide_hp_target_title">Choisir le son visé</string>
+    <string name="guide_hp_target_text">Harman : le rendu de bonnes enceintes, avec un peu de grave en plus. Sans renfort : plus neutre. Dans le doute, gardez la cible recommandée.</string>
+    <string name="guide_hp_ready_title">Un profil déjà calculé</string>
+    <string name="guide_hp_ready_text">Ce fichier contient déjà les réglages de l’égaliseur. Il ne vaut que pour le modèle de casque indiqué, et le son visé ne se change pas.</string>
+    <string name="guide_hp_save_title">Écouter, puis enregistrer</string>
+    <string name="guide_hp_save_text">Connectez le casque, choisissez-le dans la liste et mettez de la musique : vous entendez la correction. Enregistrez pour la retrouver à chaque connexion.</string>
+    <string name="guide_label_harman">Harman</string>
+    <string name="guide_label_no_bass">Sans renfort de grave</string>
+    <string name="guide_label_bass">grave</string>
+    <string name="guide_illus_hp_curves">Schéma : la mesure du casque, la cible Harman puis le résultat attendu, proche de la cible, apparaissent l’un après l’autre.</string>
+    <string name="guide_illus_hp_target">Schéma : la cible Harman avec, puis sans renfort de grave ; seule la partie grave de la courbe change.</string>
+    <string name="guide_illus_hp_ready">Schéma : le fichier place les curseurs de l’égaliseur, qui s’appliquent au casque.</string>
+    <string name="guide_illus_hp_save">Schéma : le téléphone envoie le son corrigé au casque, puis le bouton « Enregistrer le profil » est touché.</string>
 </resources>

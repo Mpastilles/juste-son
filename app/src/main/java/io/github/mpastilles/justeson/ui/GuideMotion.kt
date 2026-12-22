@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.ui
 
+import io.github.mpastilles.justeson.dsp.HeadphoneTarget
+import io.github.mpastilles.justeson.dsp.HeadphoneTargets
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
@@ -93,6 +95,24 @@ object GuideMotion {
         phase < 0.85f -> 1f
         else -> 1f - smooth((phase - 0.85f) / 0.15f)
     }
+
+    /** Points of the headphone curves below: x = i / [HP_N]. */
+    const val HP_N = 100
+
+    /** The app's real Harman in-ear targets over 20 Hz – 20 kHz (dB, 0 at 1 kHz), with and without the added bass. */
+    private val hpFreqs = DoubleArray(HP_N + 1) { 20.0 * Math.pow(1000.0, it.toDouble() / HP_N) }
+    private val hpHarman by lazy { HeadphoneTargets.curve(HeadphoneTarget.HARMAN_IN_EAR_2019, hpFreqs) }
+    private val hpNoBass by lazy { HeadphoneTargets.curve(HeadphoneTarget.HARMAN_IN_EAR_2019_NO_BASS, hpFreqs) }
+
+    /** Headphone target at [x]: [bass] = 1 with the added bass, 0 without. */
+    fun headphoneTargetDb(x: Double, bass: Float): Double {
+        val i = Math.round(x * HP_N).toInt().coerceIn(0, HP_N)
+        return hpNoBass[i] + (hpHarman[i] - hpNoBass[i]) * bass
+    }
+
+    /** ILLUSTRATIVE measurement of a pair of headphones (dB): weak bass, thick low mids, uneven treble. */
+    fun headphoneMeasuredDb(x: Double): Double =
+        headphoneTargetDb(x, 1f) - 7.0 * bump(x, 0.0, 0.2) + 4.5 * bump(x, 0.42, 0.09) - 5.0 * bump(x, 0.68, 0.05) + 4.0 * bump(x, 0.82, 0.04)
 
     private fun bump(x: Double, centre: Double, width: Double): Double {
         val u = (x - centre) / width

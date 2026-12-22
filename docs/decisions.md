@@ -633,3 +633,17 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   `docs/fdroid/io.github.mpastilles.justeson.yml` à `versionCode: 110`.
 - Signature inchangée (D34, docs/signature.md) : toutes les pré-versions sont signées par Mathias avec la clé de
   la version publiée.
+
+## D61 — Une page animée propre au casque, avant d'enregistrer (22/12/2026)
+
+- **Demande de Mathias** : après « Enregistrer le profil », un profil de casque ouvrait les pages de la pièce (cibles
+  Pièce, Voiture, Plate). Il faut une animation propre au casque, juste après le choix du fichier.
+- **Proposé par l'agent, à valider par Mathias** ; montré la première fois, puis par le « ? » de l'écran Importer :
+  - **mesure** de casque (3 pages) : la courbe du casque ; le son visé, Harman avec ou sans renfort de grave ;
+    écouter, puis enregistrer ;
+  - **profil tout fait** (2 pages) : un profil déjà calculé, dont le son visé ne se change pas ; écouter, puis enregistrer.
+- Après l'enregistrement, plus aucune page ne s'ouvre toute seule. Le « ? » du profil importé montre des pages sans
+  pièce, ni voiture, ni mesure de vérification. Celles de la pièce s'ouvrent toujours au premier profil **mesuré**.
+- Les cibles dessinées sont les vraies cibles Harman intra 2019 de l'app ; la mesure du casque est illustrative.
+- Code : `GuideActivity.kt` (`HEADPHONES`, `HEADPHONES_READY`, `HEADPHONE_PROFILE…`, `Guide.forProfile`),
+  `ImportActivity.resultGuide`, `ui/GuideIllustrationView.kt` (`HP_…`), `ui/GuideMotion.kt`.

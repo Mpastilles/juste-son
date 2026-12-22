@@ -130,7 +130,7 @@ class ImportActivity : LocalizedActivity() {
         selectedKey?.let { k -> target = ImportLogic.defaultTarget(registry.get(k)?.category) }
 
         val (sv, col) = screen()
-        col.add(GuideActivity.withHelp(label(R.string.imp_title, 26f, bold = true)) { Guide.IMPORT })
+        col.add(GuideActivity.withHelp(label(R.string.imp_title, 26f, bold = true)) { resultGuide() ?: Guide.IMPORT })
         // D50: this screen is first of all for earphones and headphones (they cannot be measured with the phone).
         col.add(notice(ChipKind.ACCENT).also { it.setText(R.string.imp_headphones_notice) }, 8)
         col.add(label(R.string.imp_intro, 14f).expertOnly(), 8)
@@ -375,6 +375,15 @@ class ImportActivity : LocalizedActivity() {
             nameInput.setText(ImportLogic.defaultProfileName(fileName, getString(R.string.imp_default_name)))
             buildDevices()
         }
+        // What to do with this file, before saving it (first time, then behind the "?").
+        resultGuide()?.let { GuideActivity.showOnce(this, it) }
+    }
+
+    /** Guide of the file on screen: headphone measurement or ready-made profile; null if neither. */
+    private fun resultGuide(): Guide? = when (imported) {
+        is ImportResult.Response -> Guide.HEADPHONES
+        is ImportResult.Profile -> Guide.HEADPHONES_READY
+        else -> null
     }
 
     private fun warningsText(w: List<String>): String =

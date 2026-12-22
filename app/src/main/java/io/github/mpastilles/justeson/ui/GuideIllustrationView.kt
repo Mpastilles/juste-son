@@ -32,6 +32,8 @@ class GuideIllustrationView(context: Context) : View(context) {
         PROFILES(R.string.guide_illus_profiles), CURVES(R.string.guide_illus_curves), TUNE(R.string.guide_illus_tune),
         TARGET(R.string.guide_illus_target), FILTERS(R.string.guide_illus_filters),
         VERIFY(R.string.guide_illus_verify),
+        HP_CURVES(R.string.guide_illus_hp_curves), HP_TARGET(R.string.guide_illus_hp_target),
+        HP_READY(R.string.guide_illus_hp_ready), HP_SAVE(R.string.guide_illus_hp_save),
     }
 
     var scene = Scene.APP
@@ -83,6 +85,10 @@ class GuideIllustrationView(context: Context) : View(context) {
             Scene.TARGET -> drawTarget(canvas, ph(9000, 0.1f))
             Scene.FILTERS -> drawFilters(canvas, ph(9000, 0.5f))
             Scene.VERIFY -> drawVerify(canvas, ph(7000, 0.95f))
+            Scene.HP_CURVES -> drawHeadphoneCurves(canvas, ph(8000, 0.95f))
+            Scene.HP_TARGET -> drawHeadphoneTarget(canvas, ph(7000, 0.4f))
+            Scene.HP_READY -> drawHeadphoneReady(canvas, ph(6000, 0.9f))
+            Scene.HP_SAVE -> drawHeadphoneSave(canvas, ph(7000, 0.95f))
         }
         if (animated) postInvalidateOnAnimation()
     }
@@ -990,6 +996,119 @@ class GuideIllustrationView(context: Context) : View(context) {
             val y = base - maxH * 0.3f - px(26f)
             cv.drawLine(x - px(10f), y, x - px(3f), y + px(8f), p)
             cv.drawLine(x - px(3f), y + px(8f), x + px(12f), y - px(10f), p)
+        }
+    }
+
+    // ---------------------------------------------------------------- headphones, after choosing the file
+
+    /** Middle of the headphone charts (dB): the ear's own boost around 3 kHz takes the target well above 0. */
+    private val hpMid = 3.0
+
+    /** Headphone curves: the measurement of the file, the target, then the expected result. */
+    private fun drawHeadphoneCurves(cv: Canvas, phase: Float) {
+        val plot = plotBox(cv, 8f, 52f)
+        headphones(cv, plot.left + px(30f), plot.top + px(26f), px(40f), c(R.color.js_accent))
+        cv.save(); cv.clipRect(plot) // the target falls out of the chart in the last octave
+        val steps = (0 until 3).map { k -> GuideMotion.segment(phase, 0.04f + k * 0.25f, 0.24f + k * 0.25f) }
+        plotCurve(cv, plot, steps[1], 14.0, c(R.color.js_curve_target), 2.5f, dotted) { GuideMotion.headphoneTargetDb(it, 1f) - hpMid }
+        plotCurve(cv, plot, steps[0], 14.0, c(R.color.js_curve_before), 2f, dash) { GuideMotion.headphoneMeasuredDb(it) - hpMid }
+        plotCurve(cv, plot, steps[2], 14.0, c(R.color.js_curve_after), 3f, null) {
+            val target = GuideMotion.headphoneTargetDb(it, 1f)
+            // Close to the target, not on it: the calculation leaves small gaps.
+            target + 0.12 * (GuideMotion.headphoneMeasuredDb(it) - target) - hpMid
+        }
+        cv.restore()
+        legend2(cv, listOf(
+            Triple(R.color.js_curve_before, R.string.intro_legend_measured, dash),
+            Triple(R.color.js_curve_target, R.string.curve_target, dotted),
+            Triple(R.color.js_curve_after, R.string.curve_predicted, null),
+        ), steps.indexOfLast { it > 0f }, height - px(46f))
+    }
+
+    /** Headphone target: Harman with its added bass, then without; only the bass moves. */
+    private fun drawHeadphoneTarget(cv: Canvas, phase: Float) {
+        val k = GuideMotion.activeIndex(phase, 2)
+        val blend = if (animated) GuideMotion.segment(phase * 2 - k, 0f, 0.3f) else 1f
+        val bass = if (k == 0) blend else 1f - blend
+        listOf(R.string.guide_label_harman, R.string.guide_label_no_bass).forEachIndexed { i, res ->
+            val x = width * (if (i == 0) 0.08f else 0.4f)
+            val y = px(20f)
+            stroke(c(R.color.js_text2), 2f); cv.drawCircle(x, y, px(8f), p)
+            if (i == k) { fill(alpha(c(R.color.js_accent), blend)); cv.drawCircle(x, y, px(5f), p) }
+            caption(cv, res, x + px(14f), y + px(4f), c(if (i == k) R.color.js_text else R.color.js_text2), Paint.Align.LEFT)
+        }
+        val plot = plotBox(cv, 44f, 36f)
+        // The bass, where the two targets differ.
+        rect.set(plot.left, plot.top, plot.left + plot.width() * 0.35f, plot.bottom)
+        fill(c(R.color.js_accent_soft)); cv.drawRoundRect(rect, px(6f), px(6f), p)
+        caption(cv, R.string.guide_label_bass, rect.centerX(), plot.bottom - px(8f))
+        cv.save(); cv.clipRect(plot)
+        plotCurve(cv, plot, 1f, 14.0, alpha(c(R.color.js_curve_before), 0.6f), 2f, dash) { GuideMotion.headphoneMeasuredDb(it) - hpMid }
+        plotCurve(cv, plot, 1f, 14.0, c(R.color.js_curve_target), 3f, dotted) { GuideMotion.headphoneTargetDb(it, bass) - hpMid }
+        cv.restore()
+        legend2(cv, listOf(
+            Triple(R.color.js_curve_target, R.string.curve_target, dotted),
+            Triple(R.color.js_curve_before, R.string.intro_legend_measured, dash),
+        ), 0, height - px(30f))
+    }
+
+    /** Ready-made profile: the file already holds the equaliser settings, they go to the headphones as they are. */
+    private fun drawHeadphoneReady(cv: Canvas, phase: Float) {
+        val cy = height * 0.5f
+        val fx = width * 0.16f
+        val hx = width * 0.84f
+        val read = GuideMotion.segment(phase, 0.08f, 0.45f)
+        val sent = GuideMotion.segment(phase, 0.55f, 0.75f)
+        file(cv, fx, cy, height * 0.3f, c(R.color.js_accent))
+        rect.set(width * 0.34f, height * 0.24f, width * 0.64f, height * 0.76f)
+        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(8f), px(8f), p)
+        stroke(c(R.color.js_divider), 1.5f); cv.drawRoundRect(rect, px(8f), px(8f), p)
+        val box = RectF(rect).apply { inset(px(10f), px(12f)) }
+        val flat = FloatArray(5) { 0.5f }
+        sliders(cv, box, GuideMotion.mix(flat, GuideMotion.DEVICE_SLIDERS[2], read), c(R.color.js_accent))
+        stroke(c(R.color.js_accent), 2f); p.pathEffect = dash
+        cv.drawLine(fx + height * 0.14f, cy, width * 0.33f, cy, p)
+        val size = min(width * 0.2f, height * 0.36f)
+        if (sent > 0f) { stroke(alpha(c(R.color.js_accent), sent), 2f); p.pathEffect = dash; cv.drawLine(width * 0.65f, cy, hx - size * 0.55f, cy, p) }
+        headphones(cv, hx, cy, size, mixColor(c(R.color.js_text2), c(R.color.js_accent), sent))
+    }
+
+    /** Live listening on the connected headphones, then the profile is saved. */
+    private fun drawHeadphoneSave(cv: Canvas, phase: Float) {
+        val live = GuideMotion.segment(phase, 0.08f, 0.25f)
+        val press = phase in 0.55f..0.66f
+        val done = GuideMotion.segment(phase, 0.66f, 0.76f)
+        val cy = height * 0.36f
+        val phx = width * 0.26f
+        val hx = width * 0.72f
+        val ph = height * 0.56f
+        val size = min(width * 0.26f, height * 0.42f)
+        val screen = phone(cv, phx, cy, ph)
+        sliders(cv, screen, GuideMotion.DEVICE_SLIDERS[2], c(R.color.js_accent))
+        stroke(alpha(c(R.color.js_accent), live), 2f); p.pathEffect = dash
+        cv.drawLine(phx + ph * 0.3f, cy, hx - size * 0.62f, cy, p)
+        headphones(cv, hx, cy, size, mixColor(c(R.color.js_text2), c(R.color.js_accent), live))
+        // Music in the headphones, already corrected.
+        if (live >= 1f) for ((r, a) in GuideMotion.ripples((phase * 5f) % 1f, 2)) {
+            stroke(alpha(c(R.color.js_accent), a * 0.8f), 2f)
+            val rad = size * (0.05f + 0.2f * r)
+            for (side in floatArrayOf(-1f, 1f)) {
+                val ex = hx + side * size * 0.22f
+                rect.set(ex - rad, cy + size * 0.13f - rad, ex + rad, cy + size * 0.13f + rad)
+                cv.drawArc(rect, if (side < 0) -40f else 140f, 80f, false, p)
+            }
+        }
+        // "Save the profile" button, pressed, then ticked.
+        val by = height * 0.86f
+        rect.set(width * 0.16f, by - px(20f), width * 0.84f, by + px(20f))
+        fill(alpha(c(R.color.js_accent), if (press) 0.7f else 1f)); cv.drawRoundRect(rect, px(20f), px(20f), p)
+        caption(cv, R.string.imp_save_button, rect.centerX(), by + px(4f), c(R.color.js_on_accent))
+        if (press) { fill(alpha(c(R.color.js_text), 0.4f)); cv.drawCircle(rect.right - px(30f), by, px(11f), p) }
+        if (done > 0f) {
+            stroke(alpha(c(R.color.js_on_accent), done), 3f)
+            val x = rect.right - px(30f)
+            cv.drawLine(x - px(7f), by, x - px(2f), by + px(6f), p)
+            cv.drawLine(x - px(2f), by + px(6f), x + px(8f), by - px(7f), p)
         }
     }
 }
