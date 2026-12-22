@@ -461,6 +461,7 @@
     <string name="rec_err_start">The microphone could not start (it may be in use by another app).</string>
     <string name="rec_err_test_failed">The microphone test failed: %1$s</string>
     <string name="rec_err_measure_failed">The measurement failed: %1$s</string>
+    <string name="rec_err_memory">The phone does not have enough free memory for this measurement. Close the other apps, then try again.</string>
     <string name="out_phone_speaker">Phone speaker</string>
     <string name="out_type">Output of type %1$d</string>
     <string name="out_unknown">Unknown output</string>

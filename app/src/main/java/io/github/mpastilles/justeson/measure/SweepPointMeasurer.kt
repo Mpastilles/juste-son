@@ -233,6 +233,11 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
             fail(run, context.getString(R.string.rec_err_measure_failed, io.github.mpastilles.justeson.UiMessages.error(context, e)))
+        } catch (e: OutOfMemoryError) {
+            // Not an Exception: uncaught, it would close the app. The big arrays were local to the block above, so
+            // they can be reclaimed from here on; the output, the effects and the recorder are released below.
+            Log.e(MeasureAudio.TAG, "échec de la mesure : mémoire insuffisante", e)
+            fail(run, context.getString(R.string.rec_err_memory))
         } finally {
             synchronized(run.lock) { releaseTrack(run) }
             for (fx in effects) runCatching { fx.release() }

@@ -461,6 +461,7 @@
     <string name="rec_err_start">Le micro n\'a pas pu démarrer (il est peut-être utilisé par une autre application).</string>
     <string name="rec_err_test_failed">Le test du micro a échoué : %1$s</string>
     <string name="rec_err_measure_failed">La mesure a échoué : %1$s</string>
+    <string name="rec_err_memory">Le téléphone n\'a pas assez de mémoire libre pour cette mesure. Fermez les autres applications, puis réessayez.</string>
     <string name="out_phone_speaker">Haut-parleur du téléphone</string>
     <string name="out_type">Sortie de type %1$d</string>
     <string name="out_unknown">Sortie inconnue</string>
