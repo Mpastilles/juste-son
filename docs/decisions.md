@@ -657,3 +657,17 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   **ni nom ni adresse** (appareils numérotés BT1, BT2…). Gardé **en mémoire seulement**, perdu quand l'app s'arrête ;
   rien n'est envoyé. Rien n'est noté pendant la pause de la correction (le service est arrêté).
 - Code : `eq/ConnectionLog.kt` (testé), `eq/ConnectionJournal.kt`, `ReportInfo.kt`.
+
+## D63 — Fondu et curseur allégés : moins d'envois à l'effet audio (22/12/2026)
+
+- **Besoin** : relevé du 22/12 sur l'Armor X31 Pro (Bose, 64 bandes). Un fondu prévu en 200 ms durait 454 à 712 ms
+  (8 paliers de 132 envois au serveur audio, soit 1 056) ; un cran du curseur d'intensité prenait 103 ms (médiane de 140,
+  maximum 150). Tout se passe sur le fil principal, donc l'écran est bloqué pendant ce temps.
+- **Choix** (accord de Mathias) : 1) un palier par demi-bloc de FFT, soit 3 au lieu de 8, car l'effet ne prend pas les
+  nouveaux gains plus souvent ; la durée du demi-bloc est déduite de la fréquence du mélangeur ; 2) n'envoyer que les
+  bandes dont le gain change, et le gain d'entrée seulement s'il change.
+- **Tout est renvoyé** quand le contenu réel de l'effet n'est pas certain : coupures des bandes différentes, effet conservé
+  pendant un changement de sortie, contrôle de l'effet repris à une autre application.
+- **À vérifier** : nouveau relevé et écoute par Mathias sur téléphone. Si le curseur reste lent, l'étape suivante serait
+  d'écrire hors du fil principal ; non fait, plus risqué.
+- Code : `eq/EqEngine.kt` (`writeInPlace`, `CrossfadePlan`), `eq/FadeTimer.kt` (durées dans le journal).

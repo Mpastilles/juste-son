@@ -50,6 +50,36 @@ class CrossfadePlanTest {
         for (i in to.bands.indices) monotoneBetween(up.map { it.bands[i].gainDb }, 0f, to.bands[i].gainDb)
     }
 
+    @Test fun `one step per half block at each mixer rate`() {
+        val frame = DynamicsProcessingMapper().frameDurationMs
+        val steps = listOf(44_100, 48_000, 88_200, 96_000).map { CrossfadePlan.stepMs(DynamicsProcessingMapper.forOutput(it).neutral(), frame) }
+        assertEquals(listOf(93, 86, 93, 86), steps) // 4096 or 8192 samples
+        assertEquals(3, CrossfadePlan.stepCount(200, 93))
+        assertEquals(3, CrossfadePlan.stepCount(200, 86))
+        assertEquals(1, CrossfadePlan.stepCount(0, 93))
+    }
+
+    @Test fun `only the bands whose gain changes are written`() {
+        assertEquals(emptyList<Int>(), CrossfadePlan.changedBands(a, a.copy(inputGainDb = 0f)))
+        val c = a.copy(bands = a.bands.mapIndexed { i, b -> if (i == 1) b.copy(gainDb = 3f) else b })
+        assertEquals(listOf(1), CrossfadePlan.changedBands(a, c))
+        // another split, even slightly, or another number of bands: everything is written
+        assertEquals(null, CrossfadePlan.changedBands(a, a.copy(bands = a.bands.map { it.copy(cutoffHz = it.cutoffHz + 0.005f) })))
+        assertEquals(null, CrossfadePlan.changedBands(a, a.copy(bands = a.bands.take(2))))
+    }
+
+    @Test fun `writing only the changes ends on the exact target`() {
+        // Replays a fade on a copy of what the effect holds, as the engine does.
+        val held = a.bands.toMutableList()
+        var prev = a
+        for (s in CrossfadePlan.steps(a, b, 3)) {
+            CrossfadePlan.changedBands(prev, s)!!.forEach { held[it] = s.bands[it] }
+            prev = s
+            assertEquals(s.bands, held)
+        }
+        assertEquals(b.bands, held)
+    }
+
     @Test fun `nombres de bandes differents un seul palier`() {
         val other = DpEqSettings(0f, listOf(DpBand(24_000f, 0f)))
         assertEquals(listOf(other), CrossfadePlan.steps(a, other, 8))

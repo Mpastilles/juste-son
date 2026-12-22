@@ -561,8 +561,8 @@ not replaced the AOSP implementation of the effect.
   about 9 %.
 - Each output (Bluetooth device, speaker, wired) has its own profile, or none. At each output change,
   the output and its rate are re-read several times within 3 s; the bands are recomputed for the rate
-  found, and the effect moves to the new setting through a fade of about 200 ms (25 ms steps, linear
-  interpolation in dB). A device without a profile never receives another device's profile, nor any
+  found, and the effect moves to the new setting through a fade of about 200 ms (one step per half FFT
+  block of the effect, i.e. 3 steps about 90 ms apart, linear interpolation in dB; D63). A device without a profile never receives another device's profile, nor any
   effect at all (D48): the effect only exists while the current output has a correction to apply. It is
   released as soon as the sound moves to an output without a correction, and created flat then brought to
   the setting by the fade when it comes back to a corrected output (`eq/EqEngine.kt`,

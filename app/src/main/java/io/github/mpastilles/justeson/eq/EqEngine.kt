@@ -12,7 +12,9 @@ import io.github.mpastilles.justeson.dsp.DpBand
 import io.github.mpastilles.justeson.dsp.DpEqSettings
 import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 /**
  * Application of the correction to all sound: a DynamicsProcessing on session 0 (output
@@ -25,7 +27,7 @@ import kotlin.math.max
  * - The bypass sets all bands and the input gain to 0 dB without stopping the effect: the
  *   latency stays the same and there is neither gap nor click (disabling the effect would empty its buffers).
  * - [crossfadeTo] (sprint 4): gradual transition from one setting to another (≈ 200 ms) in steps of
- *   gains in dB ([CrossfadePlan]). The bypass keeps priority: during a calibration
+ *   gains in dB ([CrossfadePlan]), one per half FFT block (D63). The bypass keeps priority: during a calibration
  *   measurement, the new correction is only retained, the effect stays neutral.
  * - [switchOutput] (sprint 4): audio output change. The existing effect is KEPT and a
  *   fade is done in place (if the new device has no correction, the effect is released instead: D48). Reason (AOSP,
@@ -59,8 +61,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     /** Profile → bands translation at 48 kHz; used here for the block duration and the neutral split. */
     val mapper = DynamicsProcessingMapper()
 
-    /** Duration of one fade step (ms). */
-    const val FADE_STEP_MS = 25
+    private const val CHANNELS = 2
     private const val MAX_CREATE_RETRIES = 3
     private const val CREATE_RETRY_MS = 700L
 
@@ -77,6 +78,12 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private var lastWritten: DpEqSettings? = null
     /** Generation of the current fade: any step of an older generation is ignored. */
     private var fadeGen = 0
+    /** Every write of the current fade sends all the bands (effect kept across an output change, D63). */
+    private var fadeFull = false
+    /** The effect was kept across an output change and not yet written in full since: [lastWritten] is not sure. */
+    private var stale = false
+    /** Parameters sent by the last write (one per band and per channel…), for the log only. */
+    private var writeCount = 0
     /** Timing of the current fade, and of the last write (ns), for the log only. */
     private var fadeTimer: FadeTimer? = null
     private var writeStartNs = 0L
@@ -158,13 +165,14 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         Log.i(TAG, "fondu $durationMs ms vers : ${describe(settings)}${if (recreate) " (recréation, sortie silencieuse)" else ""}" +
             if (bypass) " [contourné]" else "")
         if (!enabled) return
+        if (outputChanged) stale = true
         val dp = global
         val alive = dp != null && healthy(dp)
         if (!needed()) {
             // D48: no correction here, so no effect on the sound. After an output change the previous device
             // is gone: released at once. Same output: fade to neutral, released by the last step.
             if (outputChanged || !alive || bypass) removeGlobal("aucune correction pour cette sortie")
-            else startFade(lastWritten ?: CrossfadePlan.neutralOf(effective()), effective(), durationMs)
+            else startFade(lastWritten ?: CrossfadePlan.neutralOf(effective()), effective(), durationMs, full = false)
             return
         }
         val target = effective()
@@ -178,11 +186,12 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             if (bypass) { create(target); return }
             // New neutral effect (with the target's split), then fade towards the target.
             val start = CrossfadePlan.neutralOf(target)
-            if (create(start)) startFade(start, target, durationMs)
+            if (create(start)) startFade(start, target, durationMs, full = false)
             return
         }
-        if (bypass) { push(); return }
-        startFade(lastWritten ?: CrossfadePlan.neutralOf(target), target, durationMs)
+        if (bypass) { push(full = outputChanged); return }
+        // Effect kept while the output changes: what it really holds after the move is not known, all is sent again.
+        startFade(lastWritten ?: CrossfadePlan.neutralOf(target), target, durationMs, full = outputChanged)
     }
 
     /** Creates the global effect (session 0) with the requested correction. No effect if it already exists. */
@@ -235,10 +244,9 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     }
 
     private fun buildConfig(s: DpEqSettings): DynamicsProcessing.Config {
-        val channels = 2
         val config = DynamicsProcessing.Config.Builder(
             DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION,
-            channels,
+            CHANNELS,
             /* preEqInUse = */ true, s.bands.size,
             /* mbcInUse = */ false, 0,
             /* postEqInUse = */ false, 0,
@@ -258,13 +266,16 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         return eq
     }
 
-    /** Sends [effective] to the global effect: in place if possible, otherwise (re)creation. */
-    private fun push() {
+    /**
+     * Sends [effective] to the global effect: in place if possible, otherwise (re)creation. [full]: send all
+     * the bands, when the effect may no longer hold [lastWritten].
+     */
+    private fun push(full: Boolean = false) {
         // D48: nothing to apply (no correction, not the test EQ): no effect at all, not a neutral one.
         if (!needed()) { removeGlobal("aucune correction pour cette sortie"); return }
         val s = effective()
-        if (writeInPlace(s)) {
-            Log.i(TAG, "réglage écrit en ${FadeTimer.ms(writeEndNs - writeStartNs)} ms (${s.bands.size} bandes)")
+        if (writeInPlace(s, full)) {
+            Log.i(TAG, "réglage écrit en ${FadeTimer.ms(writeEndNs - writeStartNs)} ms ($writeCount envois)")
             notifyChange()
             return
         }
@@ -272,14 +283,33 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         create(s)
     }
 
-    /** In-place update; false if impossible (no effect, different number of bands, dead effect). */
-    private fun writeInPlace(s: DpEqSettings): Boolean {
+    /**
+     * In-place update; false if impossible (no effect, different number of bands, dead effect). Each band sent
+     * is a blocking call to the audio server, so only what differs from [lastWritten] is sent (D63), unless [full].
+     */
+    private fun writeInPlace(s: DpEqSettings, full: Boolean): Boolean {
         val dp = global ?: return false
         if (globalBands != s.bands.size) return false
         return try {
             writeStartNs = SystemClock.elapsedRealtimeNanos()
-            dp.setPreEqAllChannelsTo(toEq(s))
-            dp.setInputGainAllChannelsTo(s.inputGainDb)
+            val prev = if (full || stale) null else lastWritten
+            val changed = prev?.let { CrossfadePlan.changedBands(it, s) }
+            writeCount = 0
+            if (changed == null) {
+                dp.setPreEqAllChannelsTo(toEq(s))
+                writeCount += CHANNELS * (1 + s.bands.size)
+            } else {
+                for (i in changed) {
+                    val b = s.bands[i]
+                    dp.setPreEqBandAllChannelsTo(i, DynamicsProcessing.EqBand(true, b.cutoffHz, b.gainDb))
+                }
+                writeCount += CHANNELS * changed.size
+            }
+            if (prev == null || prev.inputGainDb != s.inputGainDb) {
+                dp.setInputGainAllChannelsTo(s.inputGainDb)
+                writeCount += CHANNELS
+            }
+            stale = false
             writeEndNs = SystemClock.elapsedRealtimeNanos()
             lastWritten = s
             true
@@ -320,11 +350,12 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
                 Log.i(TAG, "session 0 : contrôle ${if (granted) "rendu" else "perdu (autre appli d'effets ?)"}")
                 ConnectionLog.shared.add("audio effect control ${if (granted) "back" else "lost"}")
                 // Control regained: our settings are written again (the other app may have changed them).
-                if (granted) main.post { synchronized(this) { if (enabled && global === created) push() } }
+                if (granted) main.post { synchronized(this) { if (enabled && global === created) push(full = true) } }
             }
             global = created
             globalBands = s.bands.size
             lastWritten = s
+            stale = false
             createRetries = 0
             val msg = "session 0 créée, effet id=${created.id} (${s.bands.size} bandes, bloc ${mapper.frameDurationMs} ms, " +
                 "${SystemClock.elapsedRealtime() - t0} ms), enabled=${created.enabled}, hasControl=${created.hasControl()}"
@@ -363,26 +394,28 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         fadeTimer = null
     }
 
-    private fun startFade(from: DpEqSettings, to: DpEqSettings, durationMs: Int) {
+    private fun startFade(from: DpEqSettings, to: DpEqSettings, durationMs: Int, full: Boolean) {
         val gen = ++fadeGen
-        val plan = CrossfadePlan.steps(from, to, max(1, durationMs / FADE_STEP_MS))
-        fadeTimer = FadeTimer(plan.size, FADE_STEP_MS)
+        fadeFull = full
+        val stepMs = CrossfadePlan.stepMs(to, mapper.frameDurationMs)
+        val plan = CrossfadePlan.steps(from, to, CrossfadePlan.stepCount(durationMs, stepMs))
+        fadeTimer = FadeTimer(plan.size, stepMs)
         plan.forEachIndexed { i, s ->
             val last = i == plan.lastIndex
             val run = Runnable { fadeStep(gen, s, last) }
-            if (i == 0) main.post(run) else main.postDelayed(run, i.toLong() * FADE_STEP_MS)
+            if (i == 0) main.post(run) else main.postDelayed(run, i.toLong() * stepMs)
         }
     }
 
     @Synchronized private fun fadeStep(gen: Int, s: DpEqSettings, last: Boolean) {
         if (gen != fadeGen || !enabled) return
-        if (!writeInPlace(s)) {
+        if (!writeInPlace(s, fadeFull)) {
             // Effect lost or incompatible split during the fade: go straight to the target.
             cancelFade()
             push()
             return
         }
-        fadeTimer?.step(writeStartNs, writeEndNs)
+        fadeTimer?.step(writeStartNs, writeEndNs, writeCount)
         if (!last) return
         logFade("terminé")
         // D48: a fade towards "no correction" ends with the release of the effect.
@@ -447,7 +480,7 @@ object GlobalEffectPolicy {
  *
  * Note: DynamicsProcessing only takes the new gains at each half FFT block (≈ 90 ms) and
  * the overlap-add already smooths each change; the steps mostly avoid a jump of
- * several dB from one block to the next.
+ * several dB from one block to the next. Hence one step per half block (D63): more would never be heard.
  */
 object CrossfadePlan {
     /** Cutoff difference (Hz) below which two bands are considered identical. */
@@ -458,6 +491,26 @@ object CrossfadePlan {
     fun sameLayout(a: DpEqSettings, b: DpEqSettings): Boolean =
         a.bands.size == b.bands.size &&
             a.bands.indices.all { abs(a.bands[it].cutoffHz - b.bands[it].cutoffHz) <= CUTOFF_TOLERANCE_HZ }
+
+    /**
+     * Interval between two steps (ms): half an FFT block of the effect at the mixer rate of [s] (its last band
+     * goes up to half that rate), for an effect created with [frameDurationMs].
+     */
+    fun stepMs(s: DpEqSettings, frameDurationMs: Float): Int {
+        val rate = s.bands.last().cutoffHz * 2.0
+        val fft = DynamicsProcessingMapper.fftSizeAt(rate.roundToInt(), frameDurationMs)
+        return ceil(1000.0 * fft / 2 / rate).toInt()
+    }
+
+    /** Number of steps of a fade of [durationMs]: the first one at once, then one every [stepMs]. */
+    fun stepCount(durationMs: Int, stepMs: Int): Int = 1 + max(0, durationMs) / stepMs
+
+    /** Bands of [to] whose gain differs from [from]; null if all must be written (any cutoff differs). */
+    fun changedBands(from: DpEqSettings, to: DpEqSettings): List<Int>? {
+        if (from.bands.size != to.bands.size) return null
+        if (to.bands.indices.any { from.bands[it].cutoffHz != to.bands[it].cutoffHz }) return null
+        return to.bands.indices.filter { from.bands[it].gainDb != to.bands[it].gainDb }
+    }
 
     /**
      * [count] steps (at least 1) leading from [from] (excluded) to [to] (included, exactly). If the
