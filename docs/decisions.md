@@ -751,3 +751,13 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - Sur le profil, pendant l'essai d'un autre son visé, l'app demande d'abord de choisir (enregistrer ou annuler), comme pour les autres boutons.
 - Corrigé en même temps : « Retour au profil », après une vérification, ramenait à l'écran des points.
 - Code : `ui/HomeButton.kt`, `MeasureSession.saved` ; écrans `ResultActivity`, `CorrectionActivity`, `VerificationActivity`.
+
+## D69 — Notification « Nouvel appareil » sans son (22/12/2026)
+
+- **Constat** : premier journal D62 d'un Pixel 8 Pro (1.0.0-rc2) : la notification « Nouvel appareil » part 42 ms après
+  l'arrivée de l'appareil Bluetooth. Son bruit peut donc s'ajouter au son de connexion des écouteurs.
+- **Choix** (accord de Mathias) : la notification s'affiche toujours, sans son (canal en importance basse). Sur une app déjà
+  installée, Android applique ce changement sauf si l'utilisateur a modifié lui-même les réglages de cette notification.
+- **Limite** : elle n'est envoyée qu'à la première connexion d'un appareil. Un double son à chaque connexion a une autre
+  cause, encore à chercher (essais avec et sans profil).
+- Code : `EqService.ensureChannels`.

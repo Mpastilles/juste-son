@@ -315,7 +315,9 @@ class EqService : Service() {
         if (locales == channelLocales) return
         val nm = notifyManager()
         nm.createNotificationChannel(NotificationChannel(CHANNEL_CORRECTION, getString(R.string.eng_channel_switch), NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel(CHANNEL_NEW, getString(R.string.eng_channel_new), NotificationManager.IMPORTANCE_DEFAULT))
+        // LOW = shown without a sound (D69): it lands on the connection sound of the device itself. Android also lowers the
+        // channel of an app already installed, unless the user has changed its settings.
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_NEW, getString(R.string.eng_channel_new), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(CHANNEL_TEST, getString(R.string.eq_channel), NotificationManager.IMPORTANCE_LOW))
         channelLocales = locales
     }
@@ -385,7 +387,7 @@ class EqService : Service() {
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()
-        ConnectionLog.shared.add("new device notification (plays a sound)")
+        ConnectionLog.shared.add("new device notification (silent)")
         notifyManager().notify(id, n)
     }
 
