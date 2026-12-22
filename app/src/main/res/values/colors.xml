@@ -42,39 +42,12 @@
     <color name="js_chart_grid">#1F000000</color>
     <color name="js_chart_zero">#66000000</color>
     <color name="js_chart_outband">#14000000</color>
-    <!-- Living room behind the measurement points (RoomScene). -->
-    <color name="js_room_wall">#9AA3A8</color>
-    <color name="js_room_floor">#E3CFB2</color>
-    <color name="js_room_floor_alt">#DBC4A3</color>
-    <color name="js_room_joint">#33704F2A</color>
-    <color name="js_room_rug">#C9D3D6</color>
-    <color name="js_room_rug_line">#F3F6F7</color>
-    <color name="js_room_seat">#5F7F8C</color>
-    <color name="js_room_seat_light">#86A5B1</color>
-    <color name="js_room_wood">#B98552</color>
-    <color name="js_room_wood_dark">#8E6137</color>
-    <color name="js_room_device">#22272A</color>
-    <color name="js_room_device_light">#566067</color>
-    <color name="js_room_cloth">#D9793F</color>
-    <color name="js_room_cloth_dark">#B25C28</color>
-    <color name="js_room_trousers">#3D4C66</color>
-    <color name="js_room_skin">#E3B08C</color>
-    <color name="js_room_hair">#5A3D2B</color>
-    <color name="js_room_leaf">#3E7D4C</color>
-    <color name="js_room_leaf_light">#69A871</color>
-    <color name="js_room_shadow">#38000000</color>
-    <!-- Car behind the measurement points (CarScene). -->
-    <color name="js_car_paint">#6E93AE</color>
-    <color name="js_car_paint_dark">#3F6079</color>
-    <color name="js_car_line">#40101820</color>
-    <color name="js_car_ground">#C3C8CB</color>
-    <color name="js_car_ground_line">#FFFFFF</color>
-    <color name="js_car_inside">#4A5054</color>
-    <color name="js_car_seat">#6B5B50</color>
-    <color name="js_car_seat_light">#94806F</color>
-    <color name="js_car_glass">#B5D3DDE6</color>
-    <color name="js_car_light">#FFF6D8</color>
-    <color name="js_car_rear">#B8322B</color>
-    <color name="js_car_screen">#4FC3D9</color>
-    <color name="js_car_text">#FFFFFF</color>
+    <!-- Drawings behind the measurement points (RoomScene, CarScene): colours of the level meter. -->
+    <color name="js_scene_low">#00B898</color>
+    <color name="js_scene_mid">#2E7BFF</color>
+    <color name="js_scene_high">#A100E0</color>
+    <color name="js_scene_box">#2A3035</color>
+    <color name="js_scene_edge">#8A969D</color>
+    <color name="js_scene_cone">#F1F4F5</color>
+    <color name="js_scene_grid">#12000000</color>
 </resources>

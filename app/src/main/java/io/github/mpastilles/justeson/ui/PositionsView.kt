@@ -13,7 +13,7 @@ import kotlin.math.hypot
 
 enum class PointState { TODO, OK, FAILED }
 
-/** Hand-drawn diagram of the measurement positions (top view): living room ([RoomScene]) or car ([CarScene]). */
+/** Hand-drawn diagram of the measurement positions (top view): room ([RoomScene]) or car ([CarScene]). */
 class PositionsView(context: Context) : View(context) {
     private var slots: List<PointSlot> = emptyList()
     private var states: List<PointState> = emptyList()
@@ -73,12 +73,12 @@ class PositionsView(context: Context) : View(context) {
         val u = unit
         val half = minOf(width / (2 * u), 0.9f)
         if (mode == MeasureMode.CAR) {
-            car.draw(c, width / 2f, headY, u, half)
-            p.color = context.col(io.github.mpastilles.justeson.R.color.js_car_text)
+            car.draw(c, width / 2f, headY, u, half, CarScene.TOP, CarScene.BOTTOM)
+            p.color = ink
             p.textAlign = Paint.Align.CENTER
             p.textSize = dp(12).toFloat()
             c.drawText("▲ " + context.getString(io.github.mpastilles.justeson.R.string.pos_car_front), width / 2f, headY + CarScene.LABEL_Y * u, p)
-        } else room.draw(c, width / 2f, headY, u, half)
+        } else room.draw(c, width / 2f, headY, u, half, RoomScene.TOP, RoomScene.BOTTOM)
         p.color = ink
         p.textSize = dp(12).toFloat()
         p.textAlign = Paint.Align.LEFT
