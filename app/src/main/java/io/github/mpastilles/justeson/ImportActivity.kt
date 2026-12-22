@@ -599,7 +599,7 @@ class ImportActivity : LocalizedActivity() {
         // Only once really saved: on failure, leaving the screen must still remove the preview.
         saved = true
         DeviceActions.requestRefresh(this)
-        startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, key, profile.id))
+        startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, key, profile.id).putExtra(CorrectionActivity.EXTRA_JUST_SAVED, true))
         finish()
     }
 

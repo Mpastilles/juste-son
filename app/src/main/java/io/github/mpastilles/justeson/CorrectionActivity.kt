@@ -105,6 +105,10 @@ class CorrectionActivity : LocalizedActivity() {
     private val targetRadios = LinkedHashMap<TargetKind, RadioButton>()
     private var builtTargets: List<TargetKind>? = null
 
+    /** Notification permission still to ask, and guide of this screen covering it on the first onResume (D70). */
+    private var askNotifications = false
+    private var guideOnTop = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
@@ -185,7 +189,11 @@ class CorrectionActivity : LocalizedActivity() {
         col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }.withIcon(R.drawable.ic_delete), 16)
         setContentView(sv)
         // Imported (headphones): already explained on the import screen, before saving; its own guide stays behind the "?".
-        if (savedInstanceState == null && Guide.forProfile(store.load()) == Guide.PROFILE) GuideActivity.showOnce(this, Guide.PROFILE)
+        if (savedInstanceState == null && Guide.forProfile(store.load()) == Guide.PROFILE && !GuideActivity.seen(this, Guide.PROFILE)) {
+            guideOnTop = true
+            GuideActivity.show(this, Guide.PROFILE)
+        }
+        askNotifications = savedInstanceState == null && intent.getBooleanExtra(EXTRA_JUST_SAVED, false)
     }
 
     private fun buildTargetCard(col: LinearLayout) {
@@ -213,6 +221,12 @@ class CorrectionActivity : LocalizedActivity() {
 
     override fun onResume() {
         super.onResume()
+        // D70: a profile has just been saved (measured or imported): notifications asked here, once its guide is closed.
+        if (askNotifications && !guideOnTop) {
+            askNotifications = false
+            io.github.mpastilles.justeson.ui.PermissionPrompts.requestNotifications(this, REQ_NOTIF)
+        }
+        guideOnTop = false
         val c = store.load()
         if (c == null) { finish(); return }
         saved = c
@@ -497,7 +511,10 @@ class CorrectionActivity : LocalizedActivity() {
         finish()
     }
 
-    private companion object {
-        const val REQ_EXPORT = 10
+    companion object {
+        /** The profile shown has just been saved by the previous screen. */
+        const val EXTRA_JUST_SAVED = "just_saved"
+        private const val REQ_NOTIF = 3
+        private const val REQ_EXPORT = 10
     }
 }

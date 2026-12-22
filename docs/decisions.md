@@ -761,3 +761,14 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Limite** : elle n'est envoyée qu'à la première connexion d'un appareil. Un double son à chaque connexion a une autre
   cause, encore à chercher (essais avec et sans profil).
 - Code : `EqService.ensureChannels`.
+
+## D70 — Autorisations demandées plus tôt (22/12/2026)
+
+- **Besoin** (Mathias) : l'autorisation Bluetooth n'était demandée que dans « Mes appareils », à l'import et dans le test du
+  micro. On pouvait mesurer sans la voir, alors qu'elle sert à reconnaître les appareils et à charger le bon profil.
+- **Bluetooth** : demandée une fois sur l'accueil, avec son explication, au retour de l'introduction (ou au premier passage
+  après la mise à jour). Tant qu'elle manque, un rappel avec le bouton « Autoriser » reste sur l'accueil. Après deux refus,
+  Android ne pose plus la question : ce bouton ouvre alors la page de l'app dans les réglages du téléphone.
+- **Notifications** : demandées après l'enregistrement d'un profil, mesuré **ou importé** (avant : mesuré seulement), une fois
+  la page d'aide du profil fermée.
+- Code : `ui/PermissionPrompts.kt` (testé), `MainActivity`, `CorrectionActivity`.

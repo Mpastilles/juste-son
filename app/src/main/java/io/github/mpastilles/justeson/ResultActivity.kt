@@ -260,14 +260,9 @@ class ResultActivity : LocalizedActivity() {
             Toast.makeText(this, R.string.result_unidentified, Toast.LENGTH_LONG).show()
             return
         }
-        if (android.os.Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 3)
-        }
         MeasureSession.saved = true
         DeviceActions.requestRefresh(this)
-        startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, added.first, added.second.id))
+        startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, added.first, added.second.id).putExtra(CorrectionActivity.EXTRA_JUST_SAVED, true))
     }
 
     @Deprecated("API classique, pas d'AndroidX")

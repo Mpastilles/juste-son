@@ -79,7 +79,7 @@ Seulement si vous avez un fichier qui décrit le micro de *votre* téléphone. U
 USB (UMIK…) ne s'applique pas : ignorez cette section.
 
 **L'app ne reconnaît pas mon enceinte ou mélange deux appareils.**
-Vérifiez que l'autorisation Bluetooth est accordée (Mes appareils, bouton « Autoriser »).
+Vérifiez que l'autorisation Bluetooth est accordée : sinon, un rappel avec le bouton « Autoriser » s'affiche sur l'accueil.
 
 **Je réinstalle l'app : comment garder mes profils ?**
 Avant : Réglages → « Exporter mes profils ». Après : Réglages → « Importer une sauvegarde » (ou « Importer

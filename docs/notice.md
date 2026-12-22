@@ -6,7 +6,8 @@ du téléphone, en déduit la réponse de l'enceinte dans votre pièce, puis cal
 d'une courbe cible. Cet égaliseur est appliqué à tout le son du téléphone.
 
 Au premier lancement, une courte introduction illustrée (5 pages) présente ce principe ; on peut la passer, et
-la revoir dans **Réglages › Revoir l'introduction**. Chaque écran de l'accueil et chaque étape de la mesure ont
+la revoir dans **Réglages › Revoir l'introduction**. L'app demande ensuite l'autorisation Bluetooth, qui sert à reconnaître vos appareils ;
+si vous répondez « Plus tard », un rappel avec le bouton **Autoriser** reste sur l'accueil. Chaque écran de l'accueil et chaque étape de la mesure ont
 aussi leur page animée, montrée au premier passage et revisible par l'icône **?** à droite du titre de l'écran.
 
 **Modes Normal et Expert.** En haut de l'accueil, choisissez **Normal** (par défaut : l'essentiel pour mesurer et
@@ -162,7 +163,7 @@ un texte utilisable sur un ordinateur avec Equalizer APO.
   une autre application de lecture.
 - **« Son trop faible / trop fort »** : ajustez le volume de l'enceinte et refaites le contrôle du niveau.
 - **Points refusés** : bruit ambiant ou mouvement ; faites le silence, rapprochez le téléphone, refaites.
-- **Appareil Bluetooth non reconnu** : accordez l'autorisation Bluetooth (Réglages Android > Applications).
+- **Appareil Bluetooth non reconnu** : touchez **Autoriser** sur l'accueil (ou Réglages Android > Applications).
 - **Clic au changement d'appareil Bluetooth** : normal, limite connue.
 - **Le profil ne se recharge pas au démarrage** : ouvrez l'app une fois ; évitez les « optimisations de
   batterie » qui bloquent les applications en arrière-plan.

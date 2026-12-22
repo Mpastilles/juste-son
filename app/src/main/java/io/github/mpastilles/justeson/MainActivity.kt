@@ -10,6 +10,9 @@ import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
+import io.github.mpastilles.justeson.ui.ChipKind
+import io.github.mpastilles.justeson.ui.PermissionPrompts
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.haptic
 import io.github.mpastilles.justeson.ui.mixColor
@@ -28,6 +31,11 @@ class MainActivity : LocalizedActivity() {
     private lateinit var mainSwitch: android.widget.Switch
     private lateinit var switchHint: TextView
     private var syncing = false
+    /** Reminder shown while the Bluetooth permission is missing (D70). */
+    private lateinit var btBox: android.widget.LinearLayout
+    /** The intro has just been started from onCreate: it covers this screen on the first onResume. */
+    private var introOnTop = false
+    private var btRequestedAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,6 +86,13 @@ class MainActivity : LocalizedActivity() {
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
         col.add(sw, 16)
+        btBox = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; visibility = android.view.View.GONE }
+        btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
+        btBox.addView(
+            button(R.string.bt_perm_ok) { btRequestedAt = PermissionPrompts.requestBluetooth(this, REQ_BT) }.also { glideSecondary += it },
+            android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
+        )
+        col.add(btBox, 16)
         // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
         col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
         col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary(); glidePrimary += it }.withIcon(R.drawable.ic_speaker), 8)
@@ -101,7 +116,7 @@ class MainActivity : LocalizedActivity() {
         }
         setContentView(sv)
         // D49: the intro, once (also after an update from a version without it); again from Settings.
-        if (savedInstanceState == null && !GuideActivity.seen(this)) GuideActivity.show(this)
+        if (savedInstanceState == null && !GuideActivity.seen(this)) { introOnTop = true; GuideActivity.show(this) }
     }
 
     override fun onResume() {
@@ -114,9 +129,32 @@ class MainActivity : LocalizedActivity() {
         refreshState()
         // A profile deleted from a screen that returns here (D58): "Undo" at the bottom.
         io.github.mpastilles.justeson.devices.DeviceActions.showPendingUndo(this, null) { refreshState() }
+        // D70: Bluetooth permission asked here, once, when the person comes back from the intro (or after an update).
+        if (PermissionPrompts.askAtHome(DeviceActions.needsBluetoothPermission(this), PermissionPrompts.bluetoothAsked(this), introOnTop)) {
+            PermissionPrompts.markBluetoothAsked(this)
+            DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { }
+        }
+        introOnTop = false
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        @Suppress("DEPRECATION")
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_BT) return
+        val granted = !DeviceActions.needsBluetoothPermission(this)
+        // Only after the button of the reminder: the first question never sends the person to the system settings.
+        val elapsed = if (btRequestedAt == 0L) Long.MAX_VALUE else android.os.SystemClock.elapsedRealtime() - btRequestedAt
+        btRequestedAt = 0L
+        if (PermissionPrompts.refusedSilently(granted, elapsed)) PermissionPrompts.openAppSettings(this)
+        if (granted) DeviceActions.requestRefresh(this)
+        refreshState()
+        // The engine merges the masked-address entry into the real device: state read again once done.
+        if (granted) output.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, 1_500)
     }
 
     private fun refreshState(paused: Boolean = io.github.mpastilles.justeson.eq.EqService.isPaused(this)) {
+        btBox.visibility = if (DeviceActions.needsBluetoothPermission(this)) android.view.View.VISIBLE else android.view.View.GONE
         val o = OutputGuard.current(this)
         val dev = DeviceActions.currentDevice(this)
         val profile = if (paused) getString(R.string.home_paused_line)
@@ -222,5 +260,9 @@ class MainActivity : LocalizedActivity() {
             addView(meter, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12); bottomMargin = dp(4) })
             addView(caption(if (expert) R.string.mode_expert_hint else R.string.mode_normal_hint))
         }
+    }
+
+    private companion object {
+        const val REQ_BT = 4
     }
 }
