@@ -559,8 +559,8 @@
     <string name="band_details_points">Traits fins : la marge de chaque point de mesure. La courbe épaisse suit, à chaque fréquence, le point le plus bruité.</string>
     <string name="band_quoted">« %1$s »</string>
     <string name="band_gap_range">%1$s à %2$s</string>
-    <string name="band_gap">De %1$s, le son creuse à une place de mesure (annulation due à la pièce) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
-    <string name="band_gap_seats">De %1$s, le son creuse au point %2$s (annulation due à la pièce à cette place) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation.</string>
+    <string name="band_gap">De %1$s, le son creuse à une place de mesure (annulation due à la pièce) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation. La courbe est la moyenne de toutes les places : elle peut même monter à cet endroit.</string>
+    <string name="band_gap_seats">De %1$s, le son creuse au point %2$s (annulation due à la pièce à cette place) sans que le bruit monte : la bande continue au-delà, mais ce creux n’est pas corrigé. Un égaliseur ne doit jamais remonter une annulation. La courbe est la moyenne de toutes les places : elle peut même monter à cet endroit.</string>
     <string name="point_room_dip">Creux de la pièce à cette place vers %1$s : c’est normal, refaire le point n’y changerait rien. Ce creux ne sera pas corrigé.</string>
     <!-- D55 : modes Normal et Expert -->
     <string name="mode_normal">Normal</string>
