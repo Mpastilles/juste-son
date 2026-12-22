@@ -306,11 +306,18 @@ class EqService : Service() {
 
     private fun notifyManager() = getSystemService(NotificationManager::class.java)
 
+    /** Languages in which the channels were last named; null: not created yet by this service. */
+    private var channelLocales: android.os.LocaleList? = null
+
+    /** Creates the channels once per service life, and again if the language changed: their names follow it. */
     private fun ensureChannels() {
+        val locales = resources.configuration.locales
+        if (locales == channelLocales) return
         val nm = notifyManager()
         nm.createNotificationChannel(NotificationChannel(CHANNEL_CORRECTION, getString(R.string.eng_channel_switch), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(CHANNEL_NEW, getString(R.string.eng_channel_new), NotificationManager.IMPORTANCE_DEFAULT))
         nm.createNotificationChannel(NotificationChannel(CHANNEL_TEST, getString(R.string.eq_channel), NotificationManager.IMPORTANCE_LOW))
+        channelLocales = locales
     }
 
     private val piFlags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
