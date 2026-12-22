@@ -41,6 +41,8 @@ jobs:
           cache: gradle
       - name: Unit tests and release APK
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease
+      - name: Lint
+        run: ./gradlew --no-daemon :app:lintDebug
       - name: APK size check (≤ 5 MB)
         run: |
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
@@ -70,3 +72,10 @@ jobs:
         with:
           name: rapport-tests-app
           path: app/build/reports/tests
+      - name: Lint report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-lint-app
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
