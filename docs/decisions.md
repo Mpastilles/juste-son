@@ -741,3 +741,13 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Contrepartie** : la liste est à compléter à chaque changement de version d'un outil ([outils-de-construction.md](outils-de-construction.md)).
 - **F-Droid** : recette inchangée ; la vérification s'applique aussi à sa construction. Non essayé : la CI et F-Droid, sous Linux.
 - Option écartée : vérifier aussi les signatures PGP, plus lourd à entretenir (clés à suivre une par une).
+
+## D68 — Revenir directement à l'accueil en fin de mesure (22/12/2026)
+
+- **Besoin** (Mathias) : après une mesure, il fallait jusqu'à quatre « Retour » (profil, résultat, points, préparation) pour revenir à l'accueil.
+- **Choix** : une icône « maison » à côté du titre et un bouton « Retour à l'accueil » en bas des écrans Résultat, Profil et Vérification.
+  Le geste ou le bouton « Retour » du téléphone ne change pas.
+- Sur le résultat, si rien n'a été enregistré, l'app demande confirmation : les points mesurés ne sont gardés qu'en mémoire.
+- Sur le profil, pendant l'essai d'un autre son visé, l'app demande d'abord de choisir (enregistrer ou annuler), comme pour les autres boutons.
+- Corrigé en même temps : « Retour au profil », après une vérification, ramenait à l'écran des points.
+- Code : `ui/HomeButton.kt`, `MeasureSession.saved` ; écrans `ResultActivity`, `CorrectionActivity`, `VerificationActivity`.

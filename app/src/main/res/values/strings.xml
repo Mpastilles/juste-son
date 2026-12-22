@@ -210,6 +210,9 @@
     <string name="verif_rms_predicted">Expected distance: %1$s dB</string>
     <string name="verif_rms_after">Measured distance with the correction: %1$s dB</string>
     <string name="verif_back">Back to the profile</string>
+    <string name="back_home">Back to home</string>
+    <string name="result_home_title">Leave without saving?</string>
+    <string name="result_home_text">The correction has not been saved. If you go back to the home screen, the measured points will be lost.</string>
 
     <!-- Sprint 4: per-device profiles -->
     <string name="profile_default_name">Profile %1$d</string>

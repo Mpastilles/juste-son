@@ -34,6 +34,7 @@ import io.github.mpastilles.justeson.ui.col
 import io.github.mpastilles.justeson.ui.Haptic
 import io.github.mpastilles.justeson.ui.haptic
 import io.github.mpastilles.justeson.ui.Curve
+import io.github.mpastilles.justeson.ui.HomeButton
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
@@ -108,7 +109,8 @@ class CorrectionActivity : LocalizedActivity() {
         super.onCreate(savedInstanceState)
         store = DeviceActions.storeFor(this, intent) ?: run { finish(); return }
         val (sv, col) = screen()
-        col.add(GuideActivity.withHelp(label(R.string.corr_title, 26f, bold = true)) { Guide.forProfile(store.load()) })
+        val goHome = { if (!busy()) HomeButton.go(this) }
+        col.add(HomeButton.beside(GuideActivity.withHelp(label(R.string.corr_title, 26f, bold = true)) { Guide.forProfile(store.load()) }, goHome))
         infoView = col.add(label(size = 14f)) as TextView
 
         statusView = col.add(label(size = 14f), 8) as TextView
@@ -179,6 +181,7 @@ class CorrectionActivity : LocalizedActivity() {
         verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
         col.add(button(R.string.corr_export) { if (!busy()) onExport() }.withIcon(R.drawable.ic_share).expertOnly(), 8)
         col.add(caption(R.string.corr_export_hint).expertOnly())
+        col.add(HomeButton.atEnd(this, goHome), 8)
         col.add(button(R.string.corr_delete) { if (!busy()) onDelete() }.also { it.asTextButton(); it.setTextColor(getColor(R.color.js_error)) }.withIcon(R.drawable.ic_delete), 16)
         setContentView(sv)
         // Imported (headphones): already explained on the import screen, before saving; its own guide stays behind the "?".

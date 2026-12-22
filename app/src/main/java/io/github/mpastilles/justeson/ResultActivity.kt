@@ -31,6 +31,7 @@ import io.github.mpastilles.justeson.measure.TargetKind
 import io.github.mpastilles.justeson.measure.WeightedPoint
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
+import io.github.mpastilles.justeson.ui.HomeButton
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.button
@@ -70,7 +71,7 @@ class ResultActivity : LocalizedActivity() {
         if (MeasureSession.lost) { MeasureSession.leaveLost(this); return }
         target = MeasureSession.target
         val (sv, col) = screen()
-        col.add(label(R.string.result_title, 26f, bold = true))
+        col.add(HomeButton.beside(label(R.string.result_title, 26f, bold = true)) { leaveHome() })
         if (MeasureSession.demo) {
             col.add(notice(ChipKind.WARN).also { it.setText(R.string.result_demo) }, 8)
         }
@@ -122,8 +123,20 @@ class ResultActivity : LocalizedActivity() {
         applyBtn.visibility = View.GONE
         copyBtn = col.add(button(R.string.result_copy) { copyProfile() }.withIcon(R.drawable.ic_share), 8)
         copyBtn.visibility = View.GONE
+        col.add(HomeButton.atEnd(this) { leaveHome() }, 8)
         setContentView(sv)
         compute()
+    }
+
+    /** Home screen; asks first if nothing was saved, as the measured points only live in memory. */
+    private fun leaveHome() {
+        if (MeasureSession.demo || MeasureSession.saved) { HomeButton.go(this); return }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.result_home_title)
+            .setMessage(R.string.result_home_text)
+            .setPositiveButton(R.string.back_home) { _, _ -> HomeButton.go(this) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun compute() {
@@ -252,6 +265,7 @@ class ResultActivity : LocalizedActivity() {
         ) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 3)
         }
+        MeasureSession.saved = true
         DeviceActions.requestRefresh(this)
         startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, added.first, added.second.id))
     }

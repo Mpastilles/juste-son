@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -22,6 +23,7 @@ import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.notice
+import io.github.mpastilles.justeson.ui.HomeButton
 import io.github.mpastilles.justeson.ui.screen
 import java.util.Locale
 import kotlin.concurrent.thread
@@ -43,7 +45,7 @@ class VerificationActivity : LocalizedActivity() {
         // Process killed by the system during the measurement: the session (memory only) is gone.
         if (MeasureSession.lost) { MeasureSession.leaveLost(this); return }
         val (sv, col) = screen()
-        col.add(label(R.string.verif_title, 26f, bold = true))
+        col.add(HomeButton.beside(label(R.string.verif_title, 26f, bold = true)) { HomeButton.go(this) })
         statusView = col.add(label(R.string.verif_computing), 4) as TextView
         headView = col.add(label(size = 18f, bold = true), 8) as TextView
         volumeView = col.add(notice(ChipKind.WARN), 8) as TextView
@@ -56,7 +58,11 @@ class VerificationActivity : LocalizedActivity() {
         infoView = label(size = 15f)
         infoCard.addView(infoView)
         col.add(infoCard, 16)
-        col.add(button(R.string.verif_back) { finish() }.also { it.asPrimary() }, 16)
+        // The profile screen the verification was started from, still open below the measurement screens.
+        col.add(button(R.string.verif_back) {
+            startActivity(Intent(this, CorrectionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }.also { it.asPrimary() }, 16)
+        col.add(HomeButton.atEnd(this) { HomeButton.go(this) }, 8)
         setContentView(sv)
         compute()
     }

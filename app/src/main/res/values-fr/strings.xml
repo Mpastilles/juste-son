@@ -210,6 +210,9 @@
     <string name="verif_rms_predicted">Écart attendu : %1$s dB</string>
     <string name="verif_rms_after">Écart mesuré avec la correction : %1$s dB</string>
     <string name="verif_back">Retour au profil</string>
+    <string name="back_home">Retour à l’accueil</string>
+    <string name="result_home_title">Quitter sans enregistrer ?</string>
+    <string name="result_home_text">La correction n’a pas été enregistrée. Si vous revenez à l’accueil, les points mesurés seront perdus.</string>
 
     <!-- Sprint 4: per-device profiles -->
     <string name="profile_default_name">Profil %1$d</string>

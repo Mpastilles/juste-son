@@ -43,6 +43,9 @@ object MeasureSession {
     var analyzer: RoomAnalyzer = DefaultRoomAnalyzer()
     var demo: Boolean = false
 
+    /** A profile was saved from the points of this session: leaving loses nothing. */
+    var saved: Boolean = false
+
     /** Correction being verified (sprint 3); null for a normal calibration measurement. */
     var verification: Correction? = null
 
@@ -53,6 +56,7 @@ object MeasureSession {
         lastSweepSnrDb = null
         analyzer = DefaultRoomAnalyzer()
         demo = false
+        saved = false
         verification = null
         entries = MeasurePlan.slots(mode, roomPoints).map { PointEntry(it) }
     }
