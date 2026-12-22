@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson.measure
 
 import android.content.Context
+import io.github.mpastilles.justeson.AtomicFiles
 import io.github.mpastilles.justeson.dsp.FrequencyResponse
 import io.github.mpastilles.justeson.dsp.ImportResult
 import io.github.mpastilles.justeson.dsp.MicCalibrationBand
@@ -61,10 +62,7 @@ object MicCalibrationStore {
                 append(String.format(Locale.ROOT, "%.4f %.4f", cal.response.freqs[i], cal.response.db[i])).append('\n')
             }
         }
-        val f = file(ctx)
-        val tmp = File(f.parentFile, "$FILE_NAME.tmp")
-        tmp.writeText(text, Charsets.UTF_8)
-        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        AtomicFiles.replace(file(ctx), text)
         cache = Entry(clean, cal.sensitivityDb, cal.response, cal.coverageLowHz, cal.coverageHighHz)
         loaded = true
     }

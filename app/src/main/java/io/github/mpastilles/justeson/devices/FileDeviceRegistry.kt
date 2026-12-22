@@ -2,6 +2,9 @@
 package io.github.mpastilles.justeson.devices
 
 import android.content.Context
+import android.util.Log
+import io.github.mpastilles.justeson.AppError
+import io.github.mpastilles.justeson.AtomicFiles
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.correction.FileCorrectionStore
 import java.io.File
@@ -12,9 +15,10 @@ import java.io.File
  * - A single instance per file in the app ([of]); all methods are synchronized, hence safe
  *   from the service and the interface at the same time. To chain read + write without interleaving:
  *   `synchronized(registry) { … }`.
- * - Atomic writing (temporary file then rename). Tolerant reading ([DeviceCodec.decodeChecked]): what is not
+ * - Atomic writing ([AtomicFiles.replace]). Tolerant reading ([DeviceCodec.decodeChecked]): what is not
  *   understood is skipped, an unreadable file gives an empty registry, without exception. In both cases the
- *   original file is first copied to `devices.txt.kept-<ms>`, so that the next save never destroys it.
+ *   original file is first copied to `devices.txt.kept-<ms>`, so that the next save never destroys it; the
+ *   [MAX_KEPT] most recent copies are kept. An empty file has nothing to copy: it is only reported.
  * - Sprint 3 migration: on first access, the old [legacyFile] (`correction.txt`) is read, stored in
  *   the registry (`legacy` field, see [RegistryData.legacy]) then deleted. It did not save the address of
  *   the measured device, only its name: [claimLegacy] attaches it on the first connection of a
@@ -25,6 +29,8 @@ class FileDeviceRegistry(
     private val legacyFile: File? = null,
     private val legacyProfileName: String = "Profil 1",
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Told about a file found empty or not fully readable (logged by the app, see [of]). */
+    private val onIncident: (String) -> Unit = {},
 ) : DeviceRegistry {
 
     private var data: RegistryData? = null
@@ -51,11 +57,30 @@ class FileDeviceRegistry(
     /** Copy of the file as it is, next to it (`devices.txt.kept-<ms>`); a failed copy is not fatal. */
     private fun keepOriginal() {
         try {
-            if (file.isFile && file.length() > 0) file.copyTo(File(file.parentFile, file.name + ".kept-" + clock()), overwrite = false)
+            if (!file.isFile) return
+            if (file.length() == 0L) {
+                onIncident("${file.name} is empty: devices and profiles lost, starting from an empty registry")
+                return
+            }
+            onIncident("${file.name} not fully readable, keeping a copy of the original")
+            val copies = keptCopies()
+            // The same damaged file is read again at each start until the next save: one copy is enough.
+            if (copies.firstOrNull()?.readBytes()?.contentEquals(file.readBytes()) == true) return
+            file.copyTo(File(file.parentFile, keptPrefix + clock()), overwrite = false)
+            // Purge among the older ones only, never the copy just made (even if the clock went back).
+            copies.drop(MAX_KEPT - 1).forEach { it.delete() }
         } catch (e: Exception) {
             // nothing more can be done; the registry stays usable
         }
     }
+
+    private val keptPrefix get() = file.name + ".kept-"
+
+    /** Copies already kept aside, most recent first. */
+    private fun keptCopies(): List<File> =
+        file.parentFile?.listFiles().orEmpty()
+            .filter { it.name.startsWith(keptPrefix) && it.name.removePrefix(keptPrefix).toLongOrNull() != null }
+            .sortedByDescending { it.name.removePrefix(keptPrefix).toLong() }
 
     private fun migrate(d: RegistryData): RegistryData {
         val lf = legacyFile?.takeIf { it.isFile } ?: return d
@@ -72,12 +97,7 @@ class FileDeviceRegistry(
     }
 
     @Synchronized private fun write(d: RegistryData) {
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(DeviceCodec.encode(d), Charsets.UTF_8)
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            if (!tmp.renameTo(file)) throw io.github.mpastilles.justeson.AppError(io.github.mpastilles.justeson.AppError.Reason.SAVE_FAILED)
-        }
+        if (!AtomicFiles.replace(file, DeviceCodec.encode(d))) throw AppError(AppError.Reason.SAVE_FAILED)
     }
 
     @Synchronized private fun commit(n: RegistryData) {
@@ -130,6 +150,11 @@ class FileDeviceRegistry(
     }
 
     companion object {
+        /** Number of copies kept aside: enough for several distinct incidents, without growing forever. */
+        const val MAX_KEPT = 5
+
+        private const val TAG = "JusteSon/Devices"
+
         private var instance: FileDeviceRegistry? = null
 
         @Synchronized fun of(context: Context): FileDeviceRegistry {
@@ -138,6 +163,7 @@ class FileDeviceRegistry(
             return FileDeviceRegistry(
                 File(app.filesDir, "devices.txt"), File(app.filesDir, "correction.txt"),
                 app.getString(R.string.profile_default_name, 1),
+                onIncident = { Log.w(TAG, it) },
             ).also { instance = it }
         }
     }

@@ -119,6 +119,54 @@ class FileDeviceRegistryTest {
         assertEquals("justeson-devices 9\ndevice=BLUETOOTH%7CAA\n", File(tmp.root, "devices.txt.kept-42").readText())
     }
 
+    @Test fun `leftover temporary file is never taken for the registry`() {
+        val (f, legacy) = files()
+        val leftover = File(tmp.root, "devices.txt.tmp")
+        leftover.writeText(DeviceCodec.encode(RegistryData(listOf(device("AA:BB:CC:DD:EE:07")))))
+        assertTrue(FileDeviceRegistry(f, legacy).all().isEmpty()) // no real file: empty registry
+        val a = device("AA:BB:CC:DD:EE:01")
+        f.writeText(DeviceCodec.encode(RegistryData(listOf(a))))
+        val reg = FileDeviceRegistry(f, legacy)
+        assertEquals(listOf(a.key), reg.all().map { it.key })
+        reg.save(a)
+        assertEquals(DeviceCodec.encode(RegistryData(listOf(a))), f.readText())
+        assertFalse(leftover.exists())
+    }
+
+    @Test fun `empty file is reported as an incident, absent or complete file is not`() {
+        val (f, legacy) = files()
+        val incidents = ArrayList<String>()
+        fun open() = FileDeviceRegistry(f, legacy, onIncident = { incidents += it })
+        assertTrue(open().all().isEmpty())
+        assertEquals(0, incidents.size)
+        f.writeText("")
+        val reg = open()
+        assertTrue(reg.all().isEmpty())
+        assertEquals(1, incidents.size)
+        assertTrue(incidents.single(), "empty" in incidents.single())
+        assertTrue(tmp.root.listFiles()!!.none { ".kept-" in it.name })
+        reg.save(device("AA:BB:CC:DD:EE:01"))
+        assertEquals(1, open().all().size)
+        assertEquals(1, incidents.size)
+    }
+
+    @Test fun `kept copies are limited to the most recent ones, without duplicates`() {
+        val (f, legacy) = files()
+        fun kept() = tmp.root.listFiles()!!.map { it.name }.filter { ".kept-" in it }.toSet()
+        for (t in 8L..15L) { // 8, 9, 10…: numeric order, not alphabetical
+            f.writeText("damaged $t")
+            FileDeviceRegistry(f, legacy, clock = { t }).all()
+        }
+        assertEquals((11L..15L).map { "devices.txt.kept-$it" }.toSet(), kept())
+        // same content read again at the next start: no new copy, nothing purged
+        FileDeviceRegistry(f, legacy, clock = { 16L }).all()
+        assertEquals((11L..15L).map { "devices.txt.kept-$it" }.toSet(), kept())
+        // clock gone back: the new copy is kept all the same
+        f.writeText("damaged later")
+        FileDeviceRegistry(f, legacy, clock = { 1L }).all()
+        assertEquals((listOf(1L) + (12L..15L)).map { "devices.txt.kept-$it" }.toSet(), kept())
+    }
+
     @Test fun `complete file leaves no copy`() {
         val (f, legacy) = files()
         f.writeText(DeviceCodec.encode(RegistryData(listOf(device("AA:BB:CC:DD:EE:01")))))
