@@ -668,6 +668,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   bandes dont le gain change, et le gain d'entrée seulement s'il change.
 - **Tout est renvoyé** quand le contenu réel de l'effet n'est pas certain : coupures des bandes différentes, effet conservé
   pendant un changement de sortie, contrôle de l'effet repris à une autre application.
-- **À vérifier** : nouveau relevé et écoute par Mathias sur téléphone. Si le curseur reste lent, l'étape suivante serait
-  d'écrire hors du fil principal ; non fait, plus risqué.
+- **Vérifié sur l'Armor** (22/12, connexion de la Bose, correction installée à chaque fois) : fondu de 235 à 371 ms sur
+  6 connexions (médiane 279), contre 519 à 670 ms sur 4 connexions avant (médiane 562). Écoute de Mathias : rien à signaler.
+  Réappliquer un réglage inchangé n'envoie plus rien (environ 1 ms d'écriture au lieu de 707).
+- **Curseur** : pas de gain attribuable à ce changement, car un cran modifie presque toutes les bandes (environ 130 envois,
+  comme avant). Écrire hors du fil principal n'est pas retenu : plus risqué, et Mathias ne sent aucune gêne.
 - Code : `eq/EqEngine.kt` (`writeInPlace`, `CrossfadePlan`), `eq/FadeTimer.kt` (durées dans le journal).
