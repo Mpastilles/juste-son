@@ -13,7 +13,7 @@
   <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-15A880?style=flat-square">
   <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-15A880?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-15A880?style=flat-square">
-  <img alt="660 KB APK" src="https://img.shields.io/badge/APK-660%20KB-15A880?style=flat-square">
+  <img alt="670 KB APK" src="https://img.shields.io/badge/APK-670%20KB-15A880?style=flat-square">
   <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-15A880?style=flat-square"></a>
 </p>
 
@@ -111,7 +111,7 @@ foreground service (keep the correction running), boot (restart it), audio setti
 ## Installation
 
 - **APK**: `.apk` file of the latest version in the repository's *Releases*, to open on the phone (allow
-  installs from that source). About 660 KB.
+  installs from that source). About 670 KB.
 - **F-Droid**: coming.
 
 SHA-256 fingerprint of the signing certificate, to check that the APK comes from the author:

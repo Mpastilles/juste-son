@@ -15,7 +15,7 @@ nouvelle version. Elle s'installe par-dessus l'APK reçue de Mathias, sans perdr
 
 **À la main** :
 
-1. Ouvrez sur votre téléphone l'APK `juste-son-….apk` (environ 660 Ko) fournie par Mathias ou téléchargée
+1. Ouvrez sur votre téléphone l'APK `juste-son-….apk` (environ 670 Ko) fournie par Mathias ou téléchargée
    depuis la page « Releases » du dépôt GitHub.
 2. Android demande d'autoriser l'installation depuis cette source (messagerie, gestionnaire de
    fichiers…) : acceptez, puis « Installer ».
