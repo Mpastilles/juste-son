@@ -71,6 +71,19 @@ object GuideMotion {
     fun activeIndex(phase: Float, n: Int): Int = min(n - 1, (phase * n).toInt())
 
     /**
+     * Equaliser of each device of the "one profile per device" page (speaker, car, headphones): slider positions,
+     * 0 (bottom) to 1 (top). Illustrative; shapes far enough apart to be told from each other without the colour.
+     */
+    val DEVICE_SLIDERS: List<FloatArray> = listOf(
+        floatArrayOf(0.15f, 0.35f, 0.55f, 0.72f, 0.88f),
+        floatArrayOf(0.9f, 0.5f, 0.15f, 0.5f, 0.9f),
+        floatArrayOf(0.2f, 0.85f, 0.3f, 0.75f, 0.1f),
+    )
+
+    /** Positions between [from] (t = 0) and [to] (t = 1). */
+    fun mix(from: FloatArray, to: FloatArray, t: Float): FloatArray = FloatArray(from.size) { from[it] + (to[it] - from[it]) * t }
+
+    /**
      * Progress of the correction over a loop: measured curve alone (0) for the first 20 %, smooth rise
      * to the corrected curve (1) by 50 %, held until 85 %, back to 0 at the end of the loop.
      */

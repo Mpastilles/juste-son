@@ -480,7 +480,7 @@
     <string name="intro_illus_0">Schéma : l’enceinte joue, le téléphone écoute, la courbe s’aplatit.</string>
     <string name="intro_illus_1">Schéma : une pièce avec deux enceintes et les points de mesure autour de la place d’écoute.</string>
     <string name="intro_illus_2">Schéma : la courbe mesurée devient plate dans la bande fiable et reste inchangée en dehors.</string>
-    <string name="intro_illus_3">Schéma : une enceinte, une voiture et un casque, chacun avec son profil sur le téléphone.</string>
+    <string name="intro_illus_3">Schéma : une enceinte, une voiture et un casque, chacun avec son propre réglage d’égaliseur ; le téléphone prend celui de l’appareil connecté.</string>
     <string name="intro_illus_4">Schéma : le téléphone protégé, sans connexion vers Internet.</string>
     <string name="set_intro_show">Revoir l’introduction</string>
     <!-- Guides des écrans (D50) -->

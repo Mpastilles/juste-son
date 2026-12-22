@@ -480,7 +480,7 @@
     <string name="intro_illus_0">Diagram: the speaker plays, the phone listens, the curve flattens.</string>
     <string name="intro_illus_1">Diagram: a room with two speakers and the measurement points around the listening position.</string>
     <string name="intro_illus_2">Diagram: the measured curve becomes flat inside the reliable band and stays unchanged outside it.</string>
-    <string name="intro_illus_3">Diagram: a speaker, a car and headphones, each with its own profile on the phone.</string>
+    <string name="intro_illus_3">Diagram: a speaker, a car and headphones, each with its own equaliser setting; the phone takes the setting of the connected device.</string>
     <string name="intro_illus_4">Diagram: the phone protected, with no connection to the Internet.</string>
     <string name="set_intro_show">Show the introduction again</string>
     <!-- Guides of the screens (D50) -->

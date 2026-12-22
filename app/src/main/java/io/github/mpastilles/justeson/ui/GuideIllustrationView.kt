@@ -68,7 +68,7 @@ class GuideIllustrationView(context: Context) : View(context) {
             Scene.APP -> drawApp(canvas, ph(2400, 0.3f))
             Scene.MEASURE -> drawMeasure(canvas, ph(7000, 0.99f))
             Scene.CORRECT -> drawCorrection(canvas, ph(6000, 0.6f))
-            Scene.DEVICES -> drawDevices(canvas, ph(6000, 0.1f))
+            Scene.DEVICES -> drawDevices(canvas, ph(7500, 0.1f))
             Scene.PRIVACY -> drawPrivacy(canvas, ph(3000, 0.25f))
             Scene.PLACEMENT_ROOM -> drawPlacementRoom(canvas, ph(6000, 0.9f))
             Scene.PLACEMENT_CAR -> drawPlacementCar(canvas, ph(6000, 0.9f))
@@ -303,31 +303,59 @@ class GuideIllustrationView(context: Context) : View(context) {
         }
     }
 
-    /** 3. One profile per device, applied on connection. */
+    /**
+     * 3. One profile per device, applied on connection. Each device keeps its own equaliser on show (sliders in
+     * different positions, and its own colour); the phone takes the one of the connected device.
+     */
     private fun drawDevices(cv: Canvas, phase: Float) {
-        val active = GuideMotion.activeIndex(phase, 3)
-        val topY = height * 0.32f
+        val n = GuideMotion.DEVICE_SLIDERS.size
+        val active = GuideMotion.activeIndex(phase, n)
+        val colors = intArrayOf(c(R.color.js_accent), c(R.color.js_meter_blue), c(R.color.js_accent_expert))
         val xs = floatArrayOf(width * 0.2f, width * 0.5f, width * 0.8f)
-        val size = min(width * 0.2f, height * 0.36f)
-        val phoneY = height * 0.78f
-        val phoneH = height * 0.36f
-        // Link (Bluetooth) to the active device.
-        val local = (phase * 3f) % 1f
-        stroke(c(R.color.js_accent), 2f); p.pathEffect = dash
-        cv.drawLine(width / 2f, phoneY - phoneH / 2, xs[active], topY + size * 0.55f, p)
-        for (i in 0..2) {
-            val col = if (i == active) c(R.color.js_accent) else alpha(c(R.color.js_text2), 0.45f)
+        val size = min(width * 0.18f, height * 0.25f)
+        val topY = height * 0.16f
+        val panelW = min(width * 0.23f, height * 0.36f)
+        val panelTop = height * 0.33f
+        val panelBottom = height * 0.52f
+        val phoneH = height * 0.4f
+        val phoneY = height * 0.79f
+        // Link (Bluetooth) from the phone to the active device.
+        stroke(colors[active], 2f); p.pathEffect = dash
+        cv.drawLine(width / 2f, phoneY - phoneH / 2, xs[active], panelBottom, p)
+        for (i in 0 until n) {
+            val a = if (i == active) 1f else 0.5f
+            val col = alpha(colors[i], a)
             when (i) {
                 0 -> speaker(cv, xs[i], topY, size, col)
-                1 -> car(cv, xs[i], topY + size * 0.45f, size * 1.3f, col)
+                1 -> car(cv, xs[i], topY + size * 0.4f, size * 1.3f, col)
                 else -> headphones(cv, xs[i], topY + size * 0.05f, size, col)
             }
+            rect.set(xs[i] - panelW / 2, panelTop, xs[i] + panelW / 2, panelBottom)
+            fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(6f), px(6f), p)
+            stroke(if (i == active) col else c(R.color.js_divider), if (i == active) 2f else 1f); cv.drawRoundRect(rect, px(6f), px(6f), p)
+            val box = RectF(rect).apply { inset(px(8f), px(8f)) }
+            sliders(cv, box, GuideMotion.DEVICE_SLIDERS[i], col)
         }
+        // On the phone: the sliders move from the previous device's setting to the connected one's.
         val screen = phone(cv, width / 2f, phoneY, phoneH)
-        // On the phone: the profile of the active device, applied in a short fade.
-        val appear = GuideMotion.smooth(local * 4f)
-        val shape = when (active) { 0 -> 1f; 1 -> 0.4f; else -> 0.7f }
-        curveGlyph(cv, screen, 1f - shape * appear, alpha(c(R.color.js_accent), appear))
+        val move = if (animated) GuideMotion.smooth(((phase * n) % 1f) * 3f) else 1f
+        val before = (active + n - 1) % n
+        sliders(cv, screen, GuideMotion.mix(GuideMotion.DEVICE_SLIDERS[before], GuideMotion.DEVICE_SLIDERS[active], move),
+            mixColor(colors[before], colors[active], move))
+    }
+
+    /** Equaliser sliders in [box]: one per value, 0 (bottom) to 1 (top). */
+    private fun sliders(cv: Canvas, box: RectF, values: FloatArray, color: Int) {
+        val step = box.width() / values.size
+        val knobW = min(step * 0.7f, px(12f))
+        values.forEachIndexed { i, v ->
+            val x = box.left + step * (i + 0.5f)
+            stroke(alpha(c(R.color.js_text2), 0.35f), 1.5f)
+            cv.drawLine(x, box.top, x, box.bottom, p)
+            val y = box.bottom - v * box.height()
+            fill(color)
+            cv.drawRoundRect(x - knobW / 2, y - px(2.5f), x + knobW / 2, y + px(2.5f), px(2.5f), px(2.5f), p)
+        }
     }
 
     /** 4. Private: everything stays on the phone (no Internet). */
