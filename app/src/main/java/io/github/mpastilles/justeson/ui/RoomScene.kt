@@ -4,10 +4,7 @@ package io.github.mpastilles.justeson.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.LinearGradient
-import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RadialGradient
-import android.graphics.RectF
 import android.graphics.Shader
 import io.github.mpastilles.justeson.R
 
@@ -17,7 +14,7 @@ import io.github.mpastilles.justeson.R
  * the listener's head; the armchair and the listener are to the scale of the points (50 cm = [HALF_METRE]), the front
  * wall is brought closer.
  */
-internal class RoomScene(context: Context) {
+internal class RoomScene(context: Context) : ScenePainter(context) {
     private val wall = context.col(R.color.js_room_wall)
     private val floor = context.col(R.color.js_room_floor)
     private val floorAlt = context.col(R.color.js_room_floor_alt)
@@ -28,20 +25,6 @@ internal class RoomScene(context: Context) {
     private val seatLight = context.col(R.color.js_room_seat_light)
     private val wood = context.col(R.color.js_room_wood)
     private val woodDark = context.col(R.color.js_room_wood_dark)
-    private val device = context.col(R.color.js_room_device)
-    private val deviceLight = context.col(R.color.js_room_device_light)
-    private val cloth = context.col(R.color.js_room_cloth)
-    private val clothDark = context.col(R.color.js_room_cloth_dark)
-    private val trousers = context.col(R.color.js_room_trousers)
-    private val skin = context.col(R.color.js_room_skin)
-    private val hair = context.col(R.color.js_room_hair)
-    private val leaf = context.col(R.color.js_room_leaf)
-    private val leafLight = context.col(R.color.js_room_leaf_light)
-    private val shadow = context.col(R.color.js_room_shadow)
-
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val path = Path()
-    private val r = RectF()
 
     /** Room of half-width [half] (in units: wider than the points in landscape), head at ([cx], [cy]), unit [u] in pixels. */
     fun draw(c: Canvas, cx: Float, cy: Float, u: Float, half: Float) {
@@ -56,39 +39,6 @@ internal class RoomScene(context: Context) {
         sideTable(c, -0.415f, 0.03f)
         plant(c, 0.4f, 0.26f)
         c.restore()
-    }
-
-    private fun fill(color: Int) {
-        p.shader = null
-        p.style = Paint.Style.FILL
-        p.color = color
-    }
-
-    private fun stroke(color: Int, width: Float) {
-        p.shader = null
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = width
-        p.strokeCap = Paint.Cap.ROUND
-        p.color = color
-    }
-
-    private fun box(c: Canvas, left: Float, top: Float, right: Float, bottom: Float, radius: Float) {
-        r.set(left, top, right, bottom)
-        c.drawRoundRect(r, radius, radius, p)
-    }
-
-    /** Box lit from the top left, with its shadow on the floor. */
-    private fun solid(c: Canvas, left: Float, top: Float, right: Float, bottom: Float, radius: Float, light: Int, dark: Int, drop: Float = 0.012f) {
-        fill(shadow)
-        box(c, left + drop * 0.6f, top + drop, right + drop * 0.6f, bottom + drop, radius)
-        lit(left, top, right, bottom, light, dark)
-        box(c, left, top, right, bottom, radius)
-        p.shader = null
-    }
-
-    private fun lit(left: Float, top: Float, right: Float, bottom: Float, light: Int, dark: Int) {
-        fill(light)
-        p.shader = LinearGradient(left, top, right, bottom, light, dark, Shader.TileMode.CLAMP)
     }
 
     /** Walls, then floorboards with staggered joints. */
@@ -219,22 +169,7 @@ internal class RoomScene(context: Context) {
         lit(-0.14f, -0.05f, 0.14f, 0.085f, cloth, clothDark)
         c.drawOval(-0.14f, -0.05f, 0.14f, 0.085f, p)
         p.shader = null
-        // Head: ears, nose, face at the front, hair.
-        fill(shadow)
-        c.drawOval(-0.062f, -0.064f, 0.074f, 0.088f, p)
-        fill(skin)
-        c.drawOval(-0.077f, -0.018f, -0.055f, 0.022f, p)
-        c.drawOval(0.055f, -0.018f, 0.077f, 0.022f, p)
-        path.reset()
-        path.moveTo(-0.014f, -0.07f)
-        path.quadTo(0f, -0.108f, 0.014f, -0.07f)
-        path.close()
-        c.drawPath(path, p)
-        c.drawOval(-0.064f, -0.08f, 0.064f, 0.07f, p)
-        fill(hair)
-        p.shader = RadialGradient(-0.02f, -0.02f, 0.1f, hair, device, Shader.TileMode.CLAMP)
-        c.drawOval(-0.066f, -0.062f, 0.066f, 0.078f, p)
-        p.shader = null
+        head(c)
     }
 
     /** Round side table with a cup. */

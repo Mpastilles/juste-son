@@ -58,4 +58,18 @@
     <color name="js_room_leaf">#2F6A3D</color>
     <color name="js_room_leaf_light">#4F9560</color>
     <color name="js_room_shadow">#70000000</color>
+    <!-- Car behind the measurement points (CarScene). -->
+    <color name="js_car_paint">#41627A</color>
+    <color name="js_car_paint_dark">#22394A</color>
+    <color name="js_car_line">#66000000</color>
+    <color name="js_car_ground">#25292C</color>
+    <color name="js_car_ground_line">#6B747A</color>
+    <color name="js_car_inside">#15181A</color>
+    <color name="js_car_seat">#4A3E36</color>
+    <color name="js_car_seat_light">#6E5D51</color>
+    <color name="js_car_glass">#8C9FC3D4</color>
+    <color name="js_car_light">#EBDDB0</color>
+    <color name="js_car_rear">#8F2A25</color>
+    <color name="js_car_screen">#3A9FB3</color>
+    <color name="js_car_text">#E8EEF2</color>
 </resources>
