@@ -696,3 +696,16 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Reste connu** : la fenêtre de `Smoothing` compte ou non ses deux points extrêmes selon l'arrondi (largeur variable
   d'une case ou deux). Non corrigé ici.
 - Code : `FrequencyResponse.fromImpulse` ; tests : `DenseSmoothingTest`.
+
+## D65 — Enjamber un creux du son jusqu'à 5/12 d'octave (22/12/2026)
+
+- **Besoin** : le 21 et le 22/12, le même creux de la pièce (vers 90–110 Hz, 6 à 12 dB sous ses bords) faisait refuser des
+  points pour « bruit trop fort » parce qu'il dépassait de peu la limite d'1/3 d'octave de D54. Sa largeur mesurée varie
+  de 0,29 à 0,40 octave d'un enregistrement à l'autre : le 22/12, 195514 a été refusé et 195620, au même endroit et de
+  même courbe (0,1 dB rms), accepté à 20,16 dB.
+- **Choix** (Mathias) : limite portée à 5/12 d'octave. Les autres conditions de D54 ne changent pas : le bruit ne monte
+  pas de plus de 3 dB, deux creux au plus de chaque côté de 1 kHz, creux jamais corrigé.
+- **Effet** sur 52 enregistrements réels : les 5 points refusés seulement pour ce creux sont acceptés (194947 et 195043
+  le 21/12 ; 192321, 192425 et 195514 le 22/12), aucun autre verdict ne change ; 184028, trop faible, reste refusé.
+- **Limite** : ces enregistrements viennent de très peu de lieux et d'enceintes. À surveiller avec les testeurs.
+- Code : `ReliableBand.MAX_GAP_OCTAVES` ; tests : `SoundDipTest`.

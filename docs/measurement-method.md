@@ -223,7 +223,7 @@ restriction in practice therefore concerns only the bass below 100 Hz and, with 
 above 5 kHz.
 
 **Crossed dips of the sound (D54).** Walking out from 1 kHz, when the SNR falls below 20 dB, the band carries
-on beyond if all three conditions hold (`ReliableBand.pointBand`): the gap is at most 1/3 octave between the
+on beyond if all three conditions hold (`ReliableBand.pointBand`): the gap is at most 5/12 octave (1/3 before D65) between the
 reliable frequencies on each side; the noise, smoothed to 1/3 octave (wider than the dip, so that the smoothing
 does not invent a rise), does not exceed its level at both edges by more than 3 dB; at most two dips on each side
 of 1 kHz. The SNR then falls because **the sound** dips (room cancellation at that seat), not because the noise

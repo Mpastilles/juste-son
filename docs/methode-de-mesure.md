@@ -226,7 +226,7 @@ accepté ; la restriction ne porte donc en pratique que sur le grave sous 100 Hz
 sur l'aigu au-dessus de 5 kHz.
 
 **Creux du son enjambés (D54).** En partant de 1 kHz, quand le RSB passe sous 20 dB, la bande continue au-delà
-si les trois conditions suivantes sont réunies (`ReliableBand.pointBand`) : le trou fait au plus 1/3 d'octave
+si les trois conditions suivantes sont réunies (`ReliableBand.pointBand`) : le trou fait au plus 5/12 d'octave (1/3 avant D65)
 entre les fréquences fiables de part et d'autre ; le bruit, lissé au 1/3 d'octave (plus large que le creux, pour
 que le lissage n'invente pas de montée), n'y dépasse pas de plus de 3 dB son niveau aux deux bords ; au plus
 deux creux de chaque côté de 1 kHz. Le RSB baisse alors parce que **le son** creuse (annulation de la pièce à

@@ -82,8 +82,11 @@ object ReliableBand {
         else -> base.copy(correctionLowHz = r.lowHz, correctionHighHz = r.highHz, excludedHz = r.gaps)
     }
 
-    /** Widest dip crossed (octaves between the reliable frequencies on each side). */
-    const val MAX_GAP_OCTAVES = 1.0 / 3.0
+    /**
+     * Widest dip crossed (octaves between the reliable frequencies on each side). 5/12 since D65 (1/3 before): the same
+     * room dip measures 0.29 to 0.40 octave from one recording to the next, and was refused or accepted by chance.
+     */
+    const val MAX_GAP_OCTAVES = 5.0 / 12.0
 
     /** Largest rise of the noise (1/3 octave) in a dip over its edges: beyond, the noise is the cause. */
     const val MAX_NOISE_RISE_DB = 3.0

@@ -39,6 +39,26 @@ class SoundDipTest {
     }
 
     @Test
+    fun `un creux de 0,4 octave est enjambe`() {
+        // Widths seen on the refused real recordings (0.375 to 0.396 octave between the reliable frequencies), D65.
+        val b = ReliableBand.pointBand(grid, margin(87.0 to 112.0), flatNoise, 20.0)
+        assertEquals(first(45.0), b.lowHz, 0.0)
+        assertEquals(1, b.gaps.size)
+    }
+
+    @Test
+    fun `mesures reelles refusees pour un creux de 0,4 octave`() {
+        // Recordings outside the repository (points/reel): skipped without them. Refused before D65.
+        for (name in listOf("point-20261221-194947", "point-20261221-195043")) {
+            val f = javaClass.getResource("/points/reel/$name.wav")?.let { File(it.toURI()) } ?: continue
+            val wav = Wav.read(f.readBytes())
+            val (plan, start) = SweepPlan.fromComment(wav.comment)!!
+            val a = PointAnalyzer(plan).analyse(wav.samples, start)
+            assertTrue(a.ok && a.reliableGapsHz.isNotEmpty(), "$name : ${a.summary()}")
+        }
+    }
+
+    @Test
     fun `un creux trop large ou sans bruit connu arrete la bande`() {
         // 80–110 Hz: about 0.46 octave between the reliable frequencies on each side.
         val wide = ReliableBand.pointBand(grid, margin(80.0 to 110.0), flatNoise, 20.0)
