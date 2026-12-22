@@ -152,7 +152,10 @@ about 0.6 s before it for the 2nd harmonic with a 6 s sweep. They stay outside t
   compared with the monotonic clock, by least squares, and referred to the nearest standard sample rate
   (the playback position may be counted at 44.1 kHz over A2DP). If these two rates are within a few ppm
   while the offset between sweeps is thousands of ppm, the offset comes from downstream of the phone
-  (Bluetooth link or speaker). Playback underruns are also recorded.
+  (Bluetooth link or speaker). Playback underruns are also recorded:
+  those between the start of the first sweep and the end of the last one give an `AVERTISSEMENT` line in the log,
+  with their number and the sweep hit (`UnderrunWatch`). They do not refuse the point by themselves; the
+  deviation between sweeps (3.3) remains the check.
 
 ### 2.6 Response computation
 

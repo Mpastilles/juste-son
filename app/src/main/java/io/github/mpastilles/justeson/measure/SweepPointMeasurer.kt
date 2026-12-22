@@ -12,6 +12,7 @@ import android.media.AudioTrack
 import android.media.audiofx.AudioEffect
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.util.Log
 import io.github.mpastilles.justeson.BuildConfig
 import io.github.mpastilles.justeson.R
@@ -88,6 +89,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
     private fun execute(run: Run, config: PointConfig) {
         var record: AudioRecord? = null
         val effects = mutableListOf<AudioEffect>()
+        // This thread reads the microphone and feeds the output: late, it would leave a hole in the sweep.
+        setPriority(Process.THREAD_PRIORITY_AUDIO)
         try {
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 fail(run, context.getString(R.string.rec_err_perm_measure))
@@ -102,7 +105,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             )
             // Inverse filter and FFT tables computed during the recording, at low priority.
             thread(name = "JusteSon-Prepare", isDaemon = true) {
-                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 runCatching { PointAnalyzer(plan).prepare() }
             }
             val am = context.getSystemService(AudioManager::class.java)
@@ -139,6 +142,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             val sweepFrom = plan.sweepStart(0)
             var chunks = 0
             val clocks = ClockProbe(SAMPLE_RATE, playedSize)
+            val underruns = UnderrunWatch(plan)
 
             record.startRecording()
             if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
@@ -177,6 +181,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                             if (w < 0) throw IllegalStateException("lecture du son : erreur $w")
                             written += w
                         }
+                        underruns.sample(t.playbackHeadPosition, t.underrunCount)
                         if (deviceName == null && t.playbackHeadPosition > 0) deviceName = describe(t.routedDevice)
                         if (chunks % 25 == 0) {
                             clocks.sample(t, capture.record)
@@ -201,6 +206,8 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             }
             record.stop()
             if (run.cancelled) return
+            // The analysis computes for about a second: not ahead of the display.
+            setPriority(Process.THREAD_PRIORITY_DEFAULT)
 
             step(run, PointMeasurer.Step.ANALYSING, 0.0)
             signal = null
@@ -229,6 +236,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                     "${plan.sweepPeakDbfs} dBFS playStart=$playStart échantillons=$recorded wav=${file?.absolutePath}",
             )
             Log.i(MeasureAudio.TAG, "point : RSB par fréquence (Hz:dB) ${analysis.snrSummary()} ; horloges du téléphone ${clocks.summary()}")
+            underruns.warning()?.let { Log.w(MeasureAudio.TAG, "point : $it") }
             if (analysis.ok) logCurve(analysis)
             val result = toResult(analysis, calibration, calBand)
             if (calibration != null) {
@@ -282,6 +290,12 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         // Dips crossed (D54), within the band allowed by a partial calibration.
         reliableGapsHz = a.reliableGapsHz.filter { g -> calBand == null || (g.second >= calBand.first && g.first <= calBand.second) },
     )
+
+    /** Priority of the current thread; the measurement goes on if the system refuses. */
+    private fun setPriority(priority: Int) {
+        runCatching { Process.setThreadPriority(priority) }
+            .onFailure { Log.w(MeasureAudio.TAG, "priorité $priority refusée : ${it.message}") }
+    }
 
     /** Cuts the sound right away; call under run.lock. */
     private fun releaseTrack(run: Run) {

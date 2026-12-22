@@ -154,7 +154,9 @@ quantifie pas.
   standard le plus proche (la position de lecture peut être comptée à 44,1 kHz en A2DP). Si ces deux
   cadences sont de quelques ppm alors que l'écart entre sweeps vaut des milliers de ppm, l'écart vient
   d'après le téléphone (lien ou enceinte Bluetooth). Les sous-alimentations de la lecture sont aussi
-  relevées.
+  relevées : celles qui tombent entre le début du premier sweep et la fin du dernier donnent une ligne
+  `AVERTISSEMENT` dans le journal, avec leur nombre et le sweep touché (`UnderrunWatch`). Elles ne refusent pas
+  le point par elles-mêmes ; l'écart entre sweeps (3.3) reste le contrôle.
 
 ### 2.6 Calcul de la réponse
 
