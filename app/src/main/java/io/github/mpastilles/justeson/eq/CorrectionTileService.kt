@@ -38,7 +38,7 @@ class CorrectionTileService : TileService() {
         val paused = EqService.isPaused(this)
         tile.state = if (paused) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.label = getString(R.string.tile_label)
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_tune)
+        tile.icon = Icon.createWithResource(this, R.drawable.ic_stat_eq)
         if (Build.VERSION.SDK_INT >= 29) {
             tile.subtitle = if (paused) getString(R.string.tile_paused)
             else runCatching { DeviceActions.currentDevice(this) }.getOrNull()
