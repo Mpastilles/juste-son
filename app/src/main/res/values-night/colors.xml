@@ -37,4 +37,25 @@
     <color name="js_chart_grid">#26FFFFFF</color>
     <color name="js_chart_zero">#80FFFFFF</color>
     <color name="js_chart_outband">#1FFFFFFF</color>
+    <!-- Living room behind the measurement points (RoomScene). -->
+    <color name="js_room_wall">#4A5258</color>
+    <color name="js_room_floor">#3A3029</color>
+    <color name="js_room_floor_alt">#40352D</color>
+    <color name="js_room_joint">#66000000</color>
+    <color name="js_room_rug">#2B3A40</color>
+    <color name="js_room_rug_line">#4C626B</color>
+    <color name="js_room_seat">#34505C</color>
+    <color name="js_room_seat_light">#4F7280</color>
+    <color name="js_room_wood">#7A5636</color>
+    <color name="js_room_wood_dark">#543A24</color>
+    <color name="js_room_device">#101315</color>
+    <color name="js_room_device_light">#4B555B</color>
+    <color name="js_room_cloth">#B8683A</color>
+    <color name="js_room_cloth_dark">#8E4B22</color>
+    <color name="js_room_trousers">#2C3850</color>
+    <color name="js_room_skin">#C99572</color>
+    <color name="js_room_hair">#5A3D2B</color>
+    <color name="js_room_leaf">#2F6A3D</color>
+    <color name="js_room_leaf_light">#4F9560</color>
+    <color name="js_room_shadow">#70000000</color>
 </resources>

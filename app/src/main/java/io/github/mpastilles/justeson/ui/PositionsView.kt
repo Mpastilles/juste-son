@@ -14,7 +14,7 @@ import kotlin.math.hypot
 
 enum class PointState { TODO, OK, FAILED }
 
-/** Hand-drawn diagram of the measurement positions (top view). */
+/** Hand-drawn diagram of the measurement positions (top view): living room ([RoomScene]) or car. */
 class PositionsView(context: Context) : View(context) {
     private var slots: List<PointSlot> = emptyList()
     private var states: List<PointState> = emptyList()
@@ -30,6 +30,7 @@ class PositionsView(context: Context) : View(context) {
     private val green = context.col(io.github.mpastilles.justeson.R.color.js_ok)
     private val red = context.col(io.github.mpastilles.justeson.R.color.js_error)
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val room = RoomScene(context)
     /** Radius of the points: smaller in the car, where three points crowd around each head. */
     private val dotR get() = dp(if (mode == MeasureMode.CAR) 10 else 15).toFloat()
 
@@ -43,7 +44,7 @@ class PositionsView(context: Context) : View(context) {
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
-        val h = if (mode == MeasureMode.CAR) (w * 0.95f).toInt() else (w * 0.85f).toInt()
+        val h = if (mode == MeasureMode.CAR) (w * 0.95f).toInt() else (w * ROOM_HEIGHT).toInt() + dp(CAPTION_DP)
         // Landscape: capped at 65 % of the screen height to keep the buttons reachable.
         val cap = (context.screenHeightPx() * 0.65f).toInt()
         setMeasuredDimension(w, minOf(h, cap).coerceAtLeast(minOf(context.dp(160), h)))
@@ -54,17 +55,28 @@ class PositionsView(context: Context) : View(context) {
         invalidate()
     }
 
+    /** Unit of the room drawing: the width of the view, less if the height is capped (landscape). */
+    private val roomUnit get() = minOf(width.toFloat(), (height - dp(CAPTION_DP)) / ROOM_HEIGHT)
+    /** Listener's head in the room: below the legend and the front wall. */
+    private val roomCentreY get() = dp(CAPTION_DP) - RoomScene.TOP * roomUnit
+
     private fun px(s: PointSlot): Pair<Float, Float> {
+        if (mode == MeasureMode.ROOM) {
+            // Points at 0.65 are 50 cm from the centre; same scale in both directions.
+            val k = roomUnit * RoomScene.HALF_METRE / 0.65f
+            return (width / 2f + s.x * k) to (roomCentreY - s.y * k)
+        }
         val cx = width / 2f
         val cy = height / 2f
         return (cx + s.x * width * 0.46f) to (cy - s.y * height * 0.46f)
     }
 
     override fun onDraw(c: Canvas) {
-        val cx = width / 2f
-        val cy = height / 2f
-        p.style = Paint.Style.FILL
-        if (mode == MeasureMode.ROOM) drawHead(c, cx, cy) else drawCar(c)
+        if (mode == MeasureMode.CAR) drawCar(c)
+        else {
+            val u = roomUnit
+            room.draw(c, width / 2f, roomCentreY, u, half = minOf(width / (2 * u), 0.9f))
+        }
         p.color = ink
         p.textSize = dp(12).toFloat()
         p.textAlign = Paint.Align.LEFT
@@ -72,23 +84,6 @@ class PositionsView(context: Context) : View(context) {
         // In the car, "▲ Front" on the bonnet replaces the legend (which would overlap the bodywork).
         if (mode != MeasureMode.CAR) c.drawText(caption, dp(8).toFloat(), dp(16).toFloat(), p)
         slots.forEachIndexed { i, s -> drawDot(c, i, s) }
-    }
-
-    private fun drawHead(c: Canvas, cx: Float, cy: Float) {
-        val r = minOf(width, height) * 0.14f
-        p.color = fill
-        c.drawCircle(cx, cy, r, p)
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = dp(2).toFloat()
-        p.color = ink
-        c.drawCircle(cx, cy, r, p)
-        // Nose (upwards) and ears
-        val nose = Path().apply {
-            moveTo(cx - r * 0.25f, cy - r * 0.97f); lineTo(cx, cy - r * 1.3f); lineTo(cx + r * 0.25f, cy - r * 0.97f)
-        }
-        c.drawPath(nose, p)
-        c.drawRoundRect(RectF(cx - r - dp(5), cy - r * 0.3f, cx - r + dp(1), cy + r * 0.3f), dp(3).toFloat(), dp(3).toFloat(), p)
-        c.drawRoundRect(RectF(cx + r - dp(1), cy - r * 0.3f, cx + r + dp(5), cy + r * 0.3f), dp(3).toFloat(), dp(3).toFloat(), p)
     }
 
     /**
@@ -183,6 +178,10 @@ class PositionsView(context: Context) : View(context) {
             c.drawCircle(x, y, dotR + dp(if (mode == MeasureMode.CAR) 3 else 5), p)
         }
         p.style = Paint.Style.FILL
+        if (mode == MeasureMode.ROOM) { // dark edge: keeps the point apart from the furniture
+            p.color = glyph
+            c.drawCircle(x, y, dotR + dp(2), p)
+        }
         p.color = when (st) { PointState.OK -> green; PointState.FAILED -> red; PointState.TODO -> if (isCurrent) accent else ink }
         c.drawCircle(x, y, dotR, p)
         p.color = glyph
@@ -215,6 +214,11 @@ class PositionsView(context: Context) : View(context) {
             if (s.elevation > 0) { t.moveTo(tx - h, y + h); t.lineTo(tx + h, y + h); t.lineTo(tx, y - h) }
             else { t.moveTo(tx - h, y - h); t.lineTo(tx + h, y - h); t.lineTo(tx, y + h) }
             t.close()
+            p.color = glyph
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = dp(4).toFloat()
+            p.strokeJoin = Paint.Join.ROUND
+            c.drawPath(t, p)
             p.style = Paint.Style.FILL
             p.color = ink
             c.drawPath(t, p)
@@ -240,4 +244,10 @@ class PositionsView(context: Context) : View(context) {
     override fun performClick(): Boolean = super.performClick()
 
     private fun dp(v: Int) = context.dp(v)
+
+    private companion object {
+        /** Height of the room for a width of 1, and space for the legend above it. */
+        const val ROOM_HEIGHT = RoomScene.BOTTOM - RoomScene.TOP
+        const val CAPTION_DP = 24
+    }
 }
