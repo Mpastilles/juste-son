@@ -38,7 +38,7 @@ class GuidePage(val title: Int, val text: Int, val scene: Scene)
 
 /**
  * The guides (D49, D50): the intro of the app (5 pages) and one page for each screen of the home and each
- * step of a measurement, shown the first time the screen opens and again from the "?" next to its title.
+ * step of a measurement, shown the first time the screen opens (except DEVICES, already in the intro) and again from the "?" next to its title.
  * Each guide remembers on its own that it has been seen.
  */
 enum class Guide(vararg val pages: GuidePage) {

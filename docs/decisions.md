@@ -401,7 +401,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   - import : tout à la fois. Le bouton de l'accueil devient « Importer un profil (casque, écouteurs) », un
     encadré « 🎧 Pour vos écouteurs et casques » est placé en tête de l'écran, et une page animée s'ouvre au
     premier passage.
-- Pages au premier passage : Mes appareils, Importer, Réglages (la sauvegarde des profils y est mise en
+- **Complément du 22/12/2026 (demande de Mathias)** : la page « Mes appareils » ne s'affiche plus toute seule, elle répète
+  la page 3 de l'introduction ; elle reste accessible par le « ? ».
+- Pages au premier passage : Mes appareils (jusqu'au 22/12/2026), Importer, Réglages (la sauvegarde des profils y est mise en
   avant, car une désinstallation les efface : `allowBackup=false`). « Nouvelle mesure » ouvre la page de
   placement. Le choix « Voiture » ouvre, la première fois, la page de placement en voiture.
 - Les textes reprennent les consignes déjà données par l'app (`setup_placement`, `pos_driver_center_hint`,

@@ -70,8 +70,7 @@ class DevicesActivity : LocalizedActivity() {
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.add(list, 8)
         setContentView(sv)
-        // D50: what this screen is for, the first time.
-        if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.DEVICES)
+        // No page shown by itself here: same drawing as page 3 of the intro (Mathias, 22/12/2026). Still behind the "?".
     }
 
     override fun onResume() {
