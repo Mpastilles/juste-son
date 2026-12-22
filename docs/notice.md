@@ -57,6 +57,8 @@ courbes ne changent pas : mesure en orange, correction (EQ) en rose framboise, r
 - Dans l'écran du profil : **Intensité** (100 % = correction entière, 0 % = aucun changement) ; **Maintenir
   pour écouter sans correction** pour comparer avant / après ; **Éditer les filtres** pour modifier fréquence,
   gain et Q à la main (*Rétablir le calcul d'origine* annule vos retouches) ; interrupteur **Correction active**.
+- **Retour à l'accueil** : icône maison à droite du titre, ou bouton en bas de page, sur les écrans Résultat, Profil et
+  Vérification. Si la correction n'est pas encore enregistrée, l'app demande confirmation : les points mesurés seraient perdus.
 
 ## 4. Vérification
 **Mesure de vérification** (écran du profil) refait une mesure correction active, avec le même nombre de

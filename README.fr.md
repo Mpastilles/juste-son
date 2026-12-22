@@ -9,11 +9,11 @@
 <p align="center">
   <a href="LICENSE"><img alt="Licence GPL v3 ou ultérieure" src="https://img.shields.io/badge/licence-GPL%20v3%2B-0E9F93?style=flat-square"></a>
   <img alt="Android 9 ou plus récent" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
-  <a href="CHANGELOG.md"><img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-0E9F93?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc2" src="https://img.shields.io/badge/version-1.0.0--rc2-0E9F93?style=flat-square"></a>
   <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-0E9F93?style=flat-square">
   <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-0E9F93?style=flat-square">
   <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-0E9F93?style=flat-square">
-  <img alt="APK de 474 Ko" src="https://img.shields.io/badge/APK-474%20Ko-0E9F93?style=flat-square">
+  <img alt="APK de 660 Ko" src="https://img.shields.io/badge/APK-660%20Ko-0E9F93?style=flat-square">
   <a href="README.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-0E9F93?style=flat-square"></a>
 </p>
 
@@ -112,7 +112,7 @@ premier plan (garder la correction active), démarrage du téléphone (la relanc
 ## Installation
 
 - **APK** : fichier `.apk` de la dernière version dans les *Releases* du dépôt, à ouvrir sur le téléphone
-  (autoriser l'installation depuis cette source). Environ 500 Ko.
+  (autoriser l'installation depuis cette source). Environ 660 Ko.
 - **F-Droid** : à venir.
 
 Empreinte SHA-256 du certificat de signature, pour vérifier que l'APK vient bien de l'auteur :

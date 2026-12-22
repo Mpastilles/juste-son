@@ -4,7 +4,7 @@ Version anglaise : [measurement-method.md](measurement-method.md).
 
 Document destiné aux ingénieurs du son et aux acousticiens qui veulent juger ce que mesure Juste son,
 avec quelle fiabilité, et ce que la correction peut ou ne peut pas obtenir. Tous les chiffres viennent
-du code de la version 1 (branche `sprint-7/v1`) ou de mesures relevées sur un appareil de test ; la
+du code de la version 1.0.0-rc2 ou de mesures relevées sur un appareil de test ; la
 section « Sources dans le code » indique où les vérifier. Notation : virgule décimale, dBFS = niveau
 numérique par rapport à la pleine échelle, « 1/N oct » = lissage par fenêtre de 1/N d'octave.
 

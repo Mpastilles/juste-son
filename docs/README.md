@@ -5,6 +5,10 @@ début du code, puis valide le livrable à la fin du sprint.
 
 | Document | Contenu |
 | --- | --- |
+| [methode-de-mesure.md](methode-de-mesure.md) ([English](measurement-method.md)) | La description technique de la mesure et de la correction |
+| [notice.md](notice.md) | Le mode d'emploi de l'app |
+| [testeurs.md](testeurs.md) | Le guide des testeurs |
+| [signature.md](signature.md) | Construction, contrôle et signature des versions publiées |
 | [roadmap.md](roadmap.md) | Les sprints jusqu'à la V1 et leur objectif |
 | [backlog.md](backlog.md) | Les user stories, avec leurs critères d'acceptation |
 | [risques.md](risques.md) | Les risques connus et comment on les traite |
