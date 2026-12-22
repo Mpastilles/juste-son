@@ -7,14 +7,14 @@
 <p align="center">Mesurez votre enceinte avec le micro de votre téléphone.<br>Corrigez le son partout, sans traceur.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Licence GPL v3 ou ultérieure" src="https://img.shields.io/badge/licence-GPL%20v3%2B-0E9F93?style=flat-square"></a>
-  <img alt="Android 9 ou plus récent" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
-  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc2" src="https://img.shields.io/badge/version-1.0.0--rc2-0E9F93?style=flat-square"></a>
-  <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-0E9F93?style=flat-square">
-  <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-0E9F93?style=flat-square">
-  <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-0E9F93?style=flat-square">
-  <img alt="APK de 660 Ko" src="https://img.shields.io/badge/APK-660%20Ko-0E9F93?style=flat-square">
-  <a href="README.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-0E9F93?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Licence GPL v3 ou ultérieure" src="https://img.shields.io/badge/licence-GPL%20v3%2B-15A880?style=flat-square"></a>
+  <img alt="Android 9 ou plus récent" src="https://img.shields.io/badge/Android-9%2B-15A880?style=flat-square">
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc2" src="https://img.shields.io/badge/version-1.0.0--rc2-15A880?style=flat-square"></a>
+  <img alt="Aucun traceur" src="https://img.shields.io/badge/traceurs-aucun-15A880?style=flat-square">
+  <img alt="Aucune permission Internet" src="https://img.shields.io/badge/Internet-aucune%20permission-15A880?style=flat-square">
+  <img alt="Aucune dépendance" src="https://img.shields.io/badge/d%C3%A9pendances-aucune-15A880?style=flat-square">
+  <img alt="APK de 660 Ko" src="https://img.shields.io/badge/APK-660%20Ko-15A880?style=flat-square">
+  <a href="README.md"><img alt="Français et anglais" src="https://img.shields.io/badge/langues-fran%C3%A7ais%20%7C%20anglais-15A880?style=flat-square"></a>
 </p>
 
 Juste son est une application Android libre qui mesure une enceinte Bluetooth, une chaîne ou l'autoradio de

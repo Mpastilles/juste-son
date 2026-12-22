@@ -7,14 +7,14 @@
 <p align="center">Measure your speaker with your phone's microphone.<br>Correct the sound everywhere, with no tracker.</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License GPL v3 or later" src="https://img.shields.io/badge/license-GPL%20v3%2B-0E9F93?style=flat-square"></a>
-  <img alt="Android 9 or newer" src="https://img.shields.io/badge/Android-9%2B-0E9F93?style=flat-square">
-  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc2" src="https://img.shields.io/badge/version-1.0.0--rc2-0E9F93?style=flat-square"></a>
-  <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-0E9F93?style=flat-square">
-  <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-0E9F93?style=flat-square">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-0E9F93?style=flat-square">
-  <img alt="660 KB APK" src="https://img.shields.io/badge/APK-660%20KB-0E9F93?style=flat-square">
-  <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-0E9F93?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License GPL v3 or later" src="https://img.shields.io/badge/license-GPL%20v3%2B-15A880?style=flat-square"></a>
+  <img alt="Android 9 or newer" src="https://img.shields.io/badge/Android-9%2B-15A880?style=flat-square">
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc2" src="https://img.shields.io/badge/version-1.0.0--rc2-15A880?style=flat-square"></a>
+  <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-15A880?style=flat-square">
+  <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-15A880?style=flat-square">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-15A880?style=flat-square">
+  <img alt="660 KB APK" src="https://img.shields.io/badge/APK-660%20KB-15A880?style=flat-square">
+  <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-15A880?style=flat-square"></a>
 </p>
 
 Juste son is a free Android app that measures a Bluetooth speaker, a hi-fi system or your car stereo
