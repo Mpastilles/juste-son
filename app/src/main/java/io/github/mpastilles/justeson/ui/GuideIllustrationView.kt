@@ -4,20 +4,26 @@ package io.github.mpastilles.justeson.ui
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.SystemClock
 import android.view.View
 import io.github.mpastilles.justeson.R
+import io.github.mpastilles.justeson.flow.MeasurePlan
+import io.github.mpastilles.justeson.flow.PointSlot
+import io.github.mpastilles.justeson.measure.MeasureMode
 import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Animated diagrams of the guides (one per page), drawn in code with the palette of the theme (D31).
+ * Animated diagrams of the guides (one per page), drawn in code with the palette of the theme (D31), in the style of
+ * the measurement points ([RoomScene], [CarScene]): luminous lines in the colours of the level meter.
  * The motion comes from [GuideMotion]; with animations disabled in the system, a fixed frame is drawn.
  * The redraw loop only runs while the view is drawn (visible screen).
  */
@@ -54,6 +60,14 @@ class GuideIllustrationView(context: Context) : View(context) {
     private fun c(res: Int) = context.getColor(res)
     private fun alpha(color: Int, a: Float) = (color and 0x00FFFFFF) or ((a.coerceIn(0f, 1f) * 255).toInt() shl 24)
     private fun px(v: Float) = v * resources.displayMetrics.density
+
+    private val low = c(R.color.js_scene_low)
+    private val mid = c(R.color.js_scene_mid)
+    private val high = c(R.color.js_scene_high)
+    /** Same halo as [ScenePainter]: lighter on a light background, where it would look like a stain. */
+    private val glow = if (Color.luminance(c(R.color.js_surface)) > 0.5f) 0.66f else 1.2f
+    private val room by lazy { RoomScene(context) }
+    private val carAbove by lazy { CarScene(context) }
 
     init { scene = Scene.APP }
 
@@ -101,13 +115,55 @@ class GuideIllustrationView(context: Context) : View(context) {
         p.strokeCap = Paint.Cap.ROUND
         p.strokeJoin = Paint.Join.ROUND
         p.pathEffect = null
+        p.shader = null
         p.color = color
     }
 
     private fun fill(color: Int) {
         p.style = Paint.Style.FILL
         p.pathEffect = null
+        p.shader = null
         p.color = color
+    }
+
+    /** Colours of the level meter between two abscissas; [from] and [to] replace them for a drawing with its own colour. */
+    private fun tint(x0: Float, x1: Float, from: Int = low, to: Int = high): Shader =
+        if (from == low && to == high) LinearGradient(x0, 0f, x1, 0f, intArrayOf(low, mid, high), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        else LinearGradient(x0, 0f, x1, 0f, from, to, Shader.TileMode.CLAMP)
+
+    /** Luminous line along [path], of opacity [a]: two wide faint strokes, then the bright one. */
+    private fun neon(cv: Canvas, shader: Shader, widthDp: Float = 2f, a: Float = 1f) {
+        for ((extra, opacity) in HALO) glowStroke(cv, shader, widthDp + extra, a * opacity * glow)
+        glowStroke(cv, shader, widthDp, a)
+    }
+
+    private fun glowStroke(cv: Canvas, shader: Shader, widthDp: Float, a: Float) {
+        stroke(alpha(Color.BLACK, a), widthDp)
+        p.shader = shader
+        cv.drawPath(path, p)
+        p.shader = null
+    }
+
+    private fun roundRectPath(r: RectF, radius: Float) {
+        path.reset()
+        path.addRoundRect(r, radius, radius, Path.Direction.CW)
+    }
+
+    private fun linePath(x0: Float, y0: Float, x1: Float, y1: Float) {
+        path.reset()
+        path.moveTo(x0, y0)
+        path.lineTo(x1, y1)
+    }
+
+    /** Sound waves going right from (x, y): [count] arcs up to the radius [reach], starting at [from]. */
+    private fun waves(cv: Canvas, x: Float, y: Float, from: Float, reach: Float, phase: Float, count: Int, halfAngle: Float) {
+        val colours = tint(x + from, x + reach)
+        for ((r, a) in GuideMotion.ripples(phase, count)) {
+            val rad = from + r * (reach - from)
+            path.reset()
+            path.addArc(x - rad, y - rad, x + rad, y + rad, -halfAngle, 2 * halfAngle)
+            neon(cv, colours, 2.2f, a)
+        }
     }
 
     /**
@@ -118,7 +174,8 @@ class GuideIllustrationView(context: Context) : View(context) {
         val w = h * 0.52f
         rect.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         fill(c(R.color.js_surface)); cv.drawRoundRect(rect, w * 0.16f, w * 0.16f, p)
-        stroke(c(R.color.js_text2)); cv.drawRoundRect(rect, w * 0.16f, w * 0.16f, p)
+        roundRectPath(rect, w * 0.16f)
+        neon(cv, tint(rect.left, rect.right))
         fill(c(if (micTop) R.color.js_accent else R.color.js_text2))
         if (micTop) {
             cv.drawCircle(cx, rect.top + w * 0.1f, px(3f), p)
@@ -129,19 +186,27 @@ class GuideIllustrationView(context: Context) : View(context) {
         return RectF(rect.left + w * 0.12f, rect.top + w * 0.2f, rect.right - w * 0.12f, rect.bottom - w * 0.25f)
     }
 
-    /** Speaker of height [h] centred on (cx, cy). */
-    private fun speaker(cv: Canvas, cx: Float, cy: Float, h: Float, color: Int = c(R.color.js_text2)) {
-        val w = h * 0.62f
+    /** Speaker of the logo, of height [h], centred on (cx, cy): cabinet in the colours [from] and [to], white cones. */
+    private fun speaker(cv: Canvas, cx: Float, cy: Float, h: Float, from: Int = low, to: Int = mid, a: Float = 1f) {
+        val w = h * 0.7f
         rect.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, w * 0.12f, w * 0.12f, p)
-        stroke(color); cv.drawRoundRect(rect, w * 0.12f, w * 0.12f, p)
-        cv.drawCircle(cx, cy - h * 0.25f, w * 0.13f, p)
-        cv.drawCircle(cx, cy + h * 0.13f, w * 0.3f, p)
-        fill(color); cv.drawCircle(cx, cy + h * 0.13f, w * 0.08f, p)
+        val colours = LinearGradient(rect.left, rect.top, rect.right, rect.bottom, from, to, Shader.TileMode.CLAMP)
+        roundRectPath(rect, w * 0.14f)
+        neon(cv, colours, 2f, a)
+        fill(alpha(Color.BLACK, a))
+        p.shader = colours
+        cv.drawPath(path, p)
+        fun disc(y: Float, radius: Float, res: Int) { fill(alpha(c(res), a)); cv.drawCircle(cx, y, radius * w, p) }
+        disc(cy - h * 0.3f, 0.155f, R.color.js_scene_box)
+        disc(cy - h * 0.3f, 0.086f, R.color.js_scene_cone)
+        disc(cy + h * 0.13f, 0.39f, R.color.js_scene_box)
+        disc(cy + h * 0.13f, 0.31f, R.color.js_scene_cone)
+        disc(cy + h * 0.13f, 0.11f, R.color.js_scene_edge)
     }
 
     /** Car seen from the side, width [w], bottom of the wheels at [baseY]. */
-    private fun car(cv: Canvas, cx: Float, baseY: Float, w: Float, color: Int) {
+    private fun car(cv: Canvas, cx: Float, baseY: Float, w: Float, from: Int, to: Int, a: Float) {
+        val colours = tint(cx - w / 2, cx + w / 2, from, to)
         val r = w * 0.11f
         val body = baseY - r
         path.reset()
@@ -155,28 +220,33 @@ class GuideIllustrationView(context: Context) : View(context) {
         path.lineTo(cx + w / 2, body)
         path.close()
         fill(c(R.color.js_surface)); cv.drawPath(path, p)
-        stroke(color); cv.drawPath(path, p)
+        neon(cv, colours, 2f, a)
         fill(c(R.color.js_surface))
         cv.drawCircle(cx - w * 0.28f, body, r, p); cv.drawCircle(cx + w * 0.28f, body, r, p)
-        stroke(color)
-        cv.drawCircle(cx - w * 0.28f, body, r, p); cv.drawCircle(cx + w * 0.28f, body, r, p)
+        path.reset()
+        path.addCircle(cx - w * 0.28f, body, r, Path.Direction.CW)
+        path.addCircle(cx + w * 0.28f, body, r, Path.Direction.CW)
+        neon(cv, colours, 2f, a)
     }
 
-    /** Headphones of size [s] centred on (cx, cy). */
-    private fun headphones(cv: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
-        stroke(color, 2.5f)
+    /** Headphones of size [s] centred on (cx, cy): grey, coloured from [from] to [to] as [on] goes from 0 to 1. */
+    private fun headphones(cv: Canvas, cx: Float, cy: Float, s: Float, from: Int = low, to: Int = high, on: Float = 1f, a: Float = 1f) {
+        val off = c(R.color.js_text2)
+        val left = if (on >= 1f) from else mixColor(off, from, on)
+        val right = if (on >= 1f) to else mixColor(off, to, on)
         rect.set(cx - s * 0.4f, cy - s * 0.5f, cx + s * 0.4f, cy + s * 0.3f)
-        cv.drawArc(rect, 180f, 180f, false, p)
-        for (side in floatArrayOf(-1f, 1f)) {
+        path.reset()
+        path.addArc(rect, 180f, 180f)
+        neon(cv, tint(rect.left, rect.right, left, right), 3.5f, a)
+        for ((side, color) in listOf(-1f to left, 1f to right)) {
             val x = cx + side * s * 0.4f
             rect.set(x - s * 0.11f, cy - s * 0.05f, x + s * 0.11f, cy + s * 0.32f)
-            fill(c(R.color.js_surface)); cv.drawRoundRect(rect, s * 0.06f, s * 0.06f, p)
-            stroke(color, 2.5f); cv.drawRoundRect(rect, s * 0.06f, s * 0.06f, p)
+            fill(alpha(color, a)); cv.drawRoundRect(rect, s * 0.07f, s * 0.07f, p)
         }
     }
 
-    /** Small curve glyph (a profile) in [box]: bumpy, or flattened when [corrected]. */
-    private fun curveGlyph(cv: Canvas, box: RectF, progress: Float, color: Int) {
+    /** Small curve glyph (a profile) in [box], flattened as [progress] goes to 1: luminous, or in the plain [color] of its legend. */
+    private fun curveGlyph(cv: Canvas, box: RectF, progress: Float, color: Int? = null) {
         path.reset()
         val n = 40
         for (i in 0..n) {
@@ -186,7 +256,8 @@ class GuideIllustrationView(context: Context) : View(context) {
             val gy = box.centerY() - (db / 12.0).toFloat() * box.height() / 2
             if (i == 0) path.moveTo(gx, gy) else path.lineTo(gx, gy)
         }
-        stroke(color, 2f); cv.drawPath(path, p)
+        if (color == null) neon(cv, tint(box.left, box.right), 2.4f)
+        else { stroke(color, 2f); cv.drawPath(path, p) }
     }
 
     // ---------------------------------------------------------------- pages
@@ -198,51 +269,37 @@ class GuideIllustrationView(context: Context) : View(context) {
         val phoneX = width * 0.72f
         val cy = height / 2f
         // Waves from the speaker towards the phone.
-        val from = h * 0.36f
-        val travel = (phoneX - sx) - from - h * 0.2f
-        for ((r, a) in GuideMotion.ripples(phase, 3)) {
-            stroke(alpha(c(R.color.js_accent), a * 0.9f), 2.5f)
-            val rad = from + r * travel
-            rect.set(sx - rad, cy - rad, sx + rad, cy + rad)
-            cv.drawArc(rect, -35f, 70f, false, p)
-        }
-        speaker(cv, sx, cy, h)
+        waves(cv, sx, cy, h * 0.33f, phoneX - sx - h * 0.2f, phase, 3, 35f)
+        speaker(cv, sx, cy, h * 0.82f)
         val screen = phone(cv, phoneX, cy, h)
         // On the phone: the measured curve becomes flat, in a loop.
         val progress = GuideMotion.correctionProgress(phase * 0.5f + 0.25f)
-        curveGlyph(cv, screen, progress, c(R.color.js_accent))
+        curveGlyph(cv, screen, progress)
+    }
+
+    /** Room of the measurement points ([RoomScene]) filling the view; returns the points, at their real places. */
+    private fun roomPoints(cv: Canvas): List<Pair<Float, Float>> {
+        val u = min(width.toFloat(), height / (RoomScene.BOTTOM - RoomScene.TOP))
+        val cx = width / 2f
+        val cy = (height - (RoomScene.TOP + RoomScene.BOTTOM) * u) / 2f
+        room.draw(cv, cx, cy, u, min(width / (2 * u), 0.62f), RoomScene.TOP, RoomScene.BOTTOM)
+        val slots = MeasurePlan.slots(MeasureMode.ROOM, MeasurePlan.ROOM_DEFAULT_POINTS)
+        val k = u * RoomScene.HALF_METRE / slots.maxOf { it.x }
+        return slots.map { s: PointSlot -> (cx + s.x * k) to (cy - s.y * k) }
     }
 
     /** 1. The measurement: guided points around the listening position. */
     private fun drawMeasure(cv: Canvas, phase: Float) {
-        val s = min(width.toFloat(), height * 1.5f)
-        val room = RectF(width / 2f - s * 0.42f, height * 0.06f, width / 2f + s * 0.42f, height * 0.94f)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(room, px(8f), px(8f), p)
-        stroke(c(R.color.js_outline)); cv.drawRoundRect(room, px(8f), px(8f), p)
-        val sh = room.height() * 0.22f
-        val sp = listOf(room.left + room.width() * 0.2f, room.right - room.width() * 0.2f)
-        for (x in sp) speaker(cv, x, room.top + sh * 0.7f, sh)
-        // Points: the listening position first, then around it.
-        val cx = room.centerX()
-        val cy = room.top + room.height() * 0.66f
-        val rx = room.width() * 0.2f
-        val ry = room.height() * 0.17f
-        val pts = mutableListOf(cx to cy)
-        for (k in 0 until 6) {
-            val ang = -PI / 2 + k * 2 * PI / 6
-            pts += (cx + (rx * cos(ang)).toFloat()) to (cy + (ry * sin(ang)).toFloat())
-        }
+        val pts = roomPoints(cv)
         val shown = GuideMotion.visiblePoints(phase, pts.size)
         val active = shown - 1
         val (ax, ay) = pts[active]
-        // Sound from both speakers to the current point.
-        stroke(alpha(c(R.color.js_accent), 0.6f), 1.5f); p.pathEffect = dash
-        for (x in sp) cv.drawLine(x, room.top + sh * 1.2f, ax, ay, p)
-        val dot = px(7f)
-        p.textAlign = Paint.Align.CENTER
-        p.textSize = px(10f)
+        val dot = px(9f)
         for (i in 0 until shown) {
             val (x, y) = pts[i]
+            fill(c(R.color.js_bg)); cv.drawCircle(x, y, dot + px(2f), p)
+            p.textAlign = Paint.Align.CENTER
+            p.textSize = px(11f)
             fill(c(if (i == active) R.color.js_accent else R.color.js_accent_soft)); cv.drawCircle(x, y, dot, p)
             stroke(c(R.color.js_accent), 1.5f); cv.drawCircle(x, y, dot, p)
             fill(c(if (i == active) R.color.js_on_accent else R.color.js_accent))
@@ -277,7 +334,8 @@ class GuideIllustrationView(context: Context) : View(context) {
                 val y = yOf(GuideMotion.correctedDb(x, progress))
                 if (i == 0) path.moveTo(xOf(x), y) else path.lineTo(xOf(x), y)
             }
-            stroke(color, w); cv.drawPath(path, p)
+            if (progress > 0f) neon(cv, tint(plot.left, plot.right, color, color), w)
+            else { stroke(color, w); cv.drawPath(path, p) }
         }
         val progress = GuideMotion.correctionProgress(phase)
         curve(0f, alpha(c(R.color.js_curve_before), 0.55f + 0.45f * (1f - progress)), 2f)
@@ -332,9 +390,9 @@ class GuideIllustrationView(context: Context) : View(context) {
             val a = if (i == active) 1f else 0.5f
             val col = alpha(colors[i], a)
             when (i) {
-                0 -> speaker(cv, xs[i], topY, size, col)
-                1 -> car(cv, xs[i], topY + size * 0.4f, size * 1.3f, col)
-                else -> headphones(cv, xs[i], topY + size * 0.05f, size, col)
+                0 -> speaker(cv, xs[i], topY, size, colors[i], colors[i], a)
+                1 -> car(cv, xs[i], topY + size * 0.4f, size * 1.3f, colors[i], colors[i], a)
+                else -> headphones(cv, xs[i], topY + size * 0.05f, size, colors[i], colors[i], a = a)
             }
             rect.set(xs[i] - panelW / 2, panelTop, xs[i] + panelW / 2, panelBottom)
             fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(6f), px(6f), p)
@@ -381,13 +439,14 @@ class GuideIllustrationView(context: Context) : View(context) {
         path.quadTo(cx + sw / 2, top + sh * 0.75f, cx, top + sh)
         path.quadTo(cx - sw / 2, top + sh * 0.75f, cx - sw / 2, top + sh * 0.18f)
         path.close()
+        val colours = tint(cx - sw / 2, cx + sw / 2)
         fill(c(R.color.js_accent_soft)); cv.drawPath(path, p)
-        stroke(c(R.color.js_accent), 2f); cv.drawPath(path, p)
+        neon(cv, colours, 2.2f)
         path.reset()
         path.moveTo(cx - sw * 0.2f, top + sh * 0.5f)
         path.lineTo(cx - sw * 0.03f, top + sh * 0.66f)
         path.lineTo(cx + sw * 0.22f, top + sh * 0.36f)
-        stroke(c(R.color.js_accent), 3f); cv.drawPath(path, p)
+        neon(cv, colours, 3f)
         // Crossed-out cloud: nothing leaves the phone.
         val ccx = width * 0.72f
         val ccy = cy - h * 0.1f
@@ -418,27 +477,32 @@ class GuideIllustrationView(context: Context) : View(context) {
 
     /** Upward arrow (the microphone points to the ceiling) above (x, y), with its label. */
     private fun micArrow(cv: Canvas, x: Float, y: Float, len: Float, a: Float) {
-        stroke(alpha(c(R.color.js_accent), a), 2.5f)
-        cv.drawLine(x, y, x, y - len, p)
-        cv.drawLine(x, y - len, x - len * 0.22f, y - len * 0.75f, p)
-        cv.drawLine(x, y - len, x + len * 0.22f, y - len * 0.75f, p)
+        linePath(x, y, x, y - len)
+        path.moveTo(x - len * 0.22f, y - len * 0.75f)
+        path.lineTo(x, y - len)
+        path.lineTo(x + len * 0.22f, y - len * 0.75f)
+        neon(cv, tint(x - len, x + len, c(R.color.js_accent), c(R.color.js_accent)), 2.5f, a)
         caption(cv, R.string.guide_label_mic, x + len * 0.35f, y - len * 0.45f, alpha(c(R.color.js_accent), a), Paint.Align.LEFT)
     }
 
-    /** Small person seen from the side, feet at [baseY], height [h]. */
-    private fun person(cv: Canvas, cx: Float, baseY: Float, h: Float, color: Int) {
-        stroke(color, 2.5f)
+    /** Small person standing, feet at [baseY], height [h]. */
+    private fun person(cv: Canvas, cx: Float, baseY: Float, h: Float) {
         val head = h * 0.12f
-        cv.drawCircle(cx, baseY - h + head, head, p)
-        cv.drawLine(cx, baseY - h + 2 * head, cx, baseY - h * 0.45f, p)
-        cv.drawLine(cx, baseY - h * 0.45f, cx - h * 0.15f, baseY, p)
-        cv.drawLine(cx, baseY - h * 0.45f, cx + h * 0.15f, baseY, p)
-        cv.drawLine(cx, baseY - h * 0.75f, cx - h * 0.18f, baseY - h * 0.55f, p)
-        cv.drawLine(cx, baseY - h * 0.75f, cx + h * 0.18f, baseY - h * 0.55f, p)
+        path.reset()
+        path.addCircle(cx, baseY - h + head, head, Path.Direction.CW)
+        path.moveTo(cx, baseY - h + 2 * head)
+        path.lineTo(cx, baseY - h * 0.45f)
+        path.moveTo(cx - h * 0.15f, baseY)
+        path.lineTo(cx, baseY - h * 0.45f)
+        path.lineTo(cx + h * 0.15f, baseY)
+        path.moveTo(cx - h * 0.18f, baseY - h * 0.55f)
+        path.lineTo(cx, baseY - h * 0.75f)
+        path.lineTo(cx + h * 0.18f, baseY - h * 0.55f)
+        neon(cv, tint(cx - h * 0.18f, cx + h * 0.18f), 2.8f)
     }
 
     /** Text file icon of height [h] centred on (cx, cy). */
-    private fun file(cv: Canvas, cx: Float, cy: Float, h: Float, color: Int) {
+    private fun file(cv: Canvas, cx: Float, cy: Float, h: Float) {
         val w = h * 0.78f
         val fold = w * 0.3f
         path.reset()
@@ -449,11 +513,12 @@ class GuideIllustrationView(context: Context) : View(context) {
         path.lineTo(cx - w / 2, cy + h / 2)
         path.close()
         fill(c(R.color.js_surface)); cv.drawPath(path, p)
-        stroke(color, 2f); cv.drawPath(path, p)
         for (k in 1..3) {
             val y = cy - h / 2 + fold + k * h * 0.17f
-            cv.drawLine(cx - w * 0.3f, y, cx + w * 0.3f, y, p)
+            path.moveTo(cx - w * 0.3f, y)
+            path.lineTo(cx + w * 0.3f, y)
         }
+        neon(cv, tint(cx - w / 2, cx + w / 2))
     }
 
     /** Placing the phone in a room: on books on a table, at ear height, microphone to the ceiling. */
@@ -464,21 +529,22 @@ class GuideIllustrationView(context: Context) : View(context) {
         val cx = width * 0.4f
         // Table, then books up to the phone.
         val tableY = height * 0.7f
-        stroke(c(R.color.js_text2), 2.5f)
-        cv.drawLine(cx - width * 0.16f, tableY, cx + width * 0.16f, tableY, p)
-        cv.drawLine(cx - width * 0.13f, tableY, cx - width * 0.13f, floor, p)
-        cv.drawLine(cx + width * 0.13f, tableY, cx + width * 0.13f, floor, p)
+        linePath(cx - width * 0.16f, tableY, cx + width * 0.16f, tableY)
+        path.moveTo(cx - width * 0.13f, tableY); path.lineTo(cx - width * 0.13f, floor)
+        path.moveTo(cx + width * 0.13f, tableY); path.lineTo(cx + width * 0.13f, floor)
+        neon(cv, tint(cx - width * 0.16f, cx + width * 0.16f), 2.5f)
         stroke(c(R.color.js_divider), 1.5f)
         cv.drawLine(0f, floor, width.toFloat(), floor, p)
         val booksTop = earY + ph / 2
         val n = 3
         val bh = (tableY - booksTop) / n
         val widths = floatArrayOf(0.13f, 0.11f, 0.12f)
+        val covers = intArrayOf(high, mid, low)
         for (k in 0 until n) {
             val bw = width * widths[k]
             rect.set(cx - bw / 2 + (k - 1) * px(3f), tableY - (k + 1) * bh, cx + bw / 2 + (k - 1) * px(3f), tableY - k * bh)
-            fill(c(R.color.js_surface2)); cv.drawRect(rect, p)
-            stroke(c(R.color.js_text2), 1.5f); cv.drawRect(rect, p)
+            rect.inset(0f, px(1f))
+            fill(covers[k]); cv.drawRoundRect(rect, px(2.5f), px(2.5f), p)
         }
         // Ear height.
         stroke(alpha(c(R.color.js_text2), 0.7f), 1.5f); p.pathEffect = dash
@@ -492,38 +558,39 @@ class GuideIllustrationView(context: Context) : View(context) {
         if (arrow > 0f) micArrow(cv, cx, y - ph / 2 - px(4f), height * 0.13f, arrow)
         // The person steps away and stays still.
         val away = GuideMotion.segment(phase, 0.5f, 0.8f)
-        person(cv, width * (0.64f + 0.24f * away), floor, height * 0.42f, c(R.color.js_text2))
+        person(cv, width * (0.64f + 0.24f * away), floor, height * 0.42f)
     }
 
     /** Placing the phone in a car: where the driver's head is, at ear height, microphone to the ceiling. */
     private fun drawPlacementCar(cv: Canvas, phase: Float) {
         val seatX = width * 0.58f
         val cushionY = height * 0.8f
-        val col = c(R.color.js_text2)
+        val colours = tint(width * 0.04f, width * 0.78f)
         // Seat seen from the side (facing left): cushion, backrest, headrest.
         rect.set(seatX - width * 0.2f, cushionY - height * 0.07f, seatX + width * 0.04f, cushionY + height * 0.03f)
-        fill(c(R.color.js_surface2)); cv.drawRoundRect(rect, px(8f), px(8f), p)
-        stroke(col); cv.drawRoundRect(rect, px(8f), px(8f), p)
+        roundRectPath(rect, px(8f))
+        neon(cv, colours)
         path.reset()
         path.moveTo(seatX - width * 0.01f, cushionY - height * 0.06f)
         path.lineTo(seatX + width * 0.08f, height * 0.38f)
         path.lineTo(seatX + width * 0.15f, height * 0.38f)
         path.lineTo(seatX + width * 0.07f, cushionY - height * 0.04f)
         path.close()
-        fill(c(R.color.js_surface2)); cv.drawPath(path, p)
-        stroke(col); cv.drawPath(path, p)
+        fill(c(R.color.js_bg)); cv.drawPath(path, p)
+        neon(cv, colours)
         rect.set(seatX + width * 0.07f, height * 0.2f, seatX + width * 0.17f, height * 0.36f)
-        fill(c(R.color.js_surface2)); cv.drawRoundRect(rect, px(6f), px(6f), p)
-        stroke(col); cv.drawRoundRect(rect, px(6f), px(6f), p)
+        roundRectPath(rect, px(6f))
+        neon(cv, colours)
         // Cabin: roof, windscreen, dashboard, steering wheel on its column.
-        stroke(alpha(col, 0.6f), 2f)
-        cv.drawLine(width * 0.22f, height * 0.06f, width * 0.94f, height * 0.06f, p)
-        cv.drawLine(width * 0.22f, height * 0.06f, width * 0.04f, height * 0.44f, p)
-        stroke(col, 2.5f)
-        cv.drawLine(width * 0.04f, height * 0.44f, width * 0.2f, height * 0.44f, p)
-        cv.drawLine(width * 0.14f, height * 0.46f, width * 0.27f, height * 0.56f, p)
-        rect.set(width * 0.25f, height * 0.42f, width * 0.3f, height * 0.7f)
-        cv.drawOval(rect, p)
+        path.reset()
+        path.moveTo(width * 0.94f, height * 0.06f)
+        path.lineTo(width * 0.22f, height * 0.06f)
+        path.lineTo(width * 0.04f, height * 0.44f)
+        path.lineTo(width * 0.2f, height * 0.44f)
+        neon(cv, colours, 2.2f)
+        linePath(width * 0.14f, height * 0.46f, width * 0.27f, height * 0.56f)
+        path.addOval(width * 0.25f, height * 0.42f, width * 0.3f, height * 0.7f, Path.Direction.CW)
+        neon(cv, colours, 2.2f)
         // Where the driver's head is: ghost outline, then the phone takes its place.
         val headX = seatX + width * 0.02f
         val headY = height * 0.3f
@@ -560,7 +627,7 @@ class GuideIllustrationView(context: Context) : View(context) {
             val y = cy + amp * sin((i / 16f - phase * 2f) * 2 * PI).toFloat()
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        stroke(c(R.color.js_accent), 2f); cv.drawPath(path, p)
+        neon(cv, tint(x0, x1), 2.4f)
         // Gauge: too low, good, too high.
         val gy = height * 0.85f
         val gl = width * 0.12f
@@ -580,13 +647,12 @@ class GuideIllustrationView(context: Context) : View(context) {
     }
 
     /** Phone (seen from above) moved from point to point, with the countdown ring while it waits. */
-    private fun tour(cv: Canvas, pts: List<Pair<Float, Float>>, phase: Float) {
+    private fun tour(cv: Canvas, pts: List<Pair<Float, Float>>, phase: Float, dot: Float) {
         val step = GuideMotion.tour(phase, pts.size)
-        val dot = px(7f)
-        p.textSize = px(10f)
         for (i in pts.indices) {
             val (x, y) = pts[i]
             val done = i < step.index
+            p.textSize = dot * 1.3f
             fill(c(if (done) R.color.js_accent else R.color.js_surface)); cv.drawCircle(x, y, dot, p)
             stroke(c(R.color.js_accent), 1.5f); cv.drawCircle(x, y, dot, p)
             fill(c(if (done) R.color.js_on_accent else R.color.js_accent))
@@ -601,8 +667,9 @@ class GuideIllustrationView(context: Context) : View(context) {
         val w = px(18f)
         val h = px(32f)
         rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(4f), px(4f), p)
-        stroke(c(R.color.js_text), 2f); cv.drawRoundRect(rect, px(4f), px(4f), p)
+        fill(c(R.color.js_text)); cv.drawRoundRect(rect, px(4f), px(4f), p)
+        rect.inset(px(2f), px(2f))
+        fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(2.5f), px(2.5f), p)
         if (step.move == 0f) {
             // Countdown, then the sweeps: a ring that closes.
             stroke(c(R.color.js_accent), 2.5f)
@@ -614,53 +681,19 @@ class GuideIllustrationView(context: Context) : View(context) {
 
     /** Points in a room: the phone goes from point to point around the listening position. */
     private fun drawPointsRoom(cv: Canvas, phase: Float) {
-        val s = min(width.toFloat(), height * 1.5f)
-        val room = RectF(width / 2f - s * 0.42f, height * 0.04f, width / 2f + s * 0.42f, height * 0.96f)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(room, px(8f), px(8f), p)
-        stroke(c(R.color.js_outline)); cv.drawRoundRect(room, px(8f), px(8f), p)
-        val sh = room.height() * 0.2f
-        for (x in listOf(room.left + room.width() * 0.2f, room.right - room.width() * 0.2f)) speaker(cv, x, room.top + sh * 0.7f, sh)
-        val cx = room.centerX()
-        val cy = room.top + room.height() * 0.64f
-        val rx = room.width() * 0.2f
-        val ry = room.height() * 0.2f
-        val pts = mutableListOf(cx to cy)
-        for (k in 0 until 6) {
-            val ang = -PI / 2 + k * 2 * PI / 6
-            pts += (cx + (rx * cos(ang)).toFloat()) to (cy + (ry * sin(ang)).toFloat())
-        }
-        tour(cv, pts, phase)
+        tour(cv, roomPoints(cv), phase, px(9f))
     }
 
     /** Points in a car (seen from above): driver's seat, then passenger's seat. */
     private fun drawPointsCar(cv: Canvas, phase: Float) {
-        val bw = min(width * 0.5f, height * 0.75f)
-        val body = RectF(width / 2f - bw / 2, height * 0.02f, width / 2f + bw / 2, height * 0.98f)
-        fill(c(R.color.js_surface)); cv.drawRoundRect(body, bw * 0.25f, bw * 0.25f, p)
-        stroke(c(R.color.js_outline)); cv.drawRoundRect(body, bw * 0.25f, bw * 0.25f, p)
-        // Windscreen and dashboard at the front (top).
-        val dashY = body.top + body.height() * 0.22f
-        cv.drawLine(body.left + bw * 0.1f, dashY, body.right - bw * 0.1f, dashY, p)
-        val seatW = bw * 0.32f
-        val seatTop = body.top + body.height() * 0.42f
-        val seatXs = floatArrayOf(body.centerX() - bw * 0.21f, body.centerX() + bw * 0.21f)
-        for (sx in seatXs) {
-            rect.set(sx - seatW / 2, seatTop, sx + seatW / 2, seatTop + body.height() * 0.24f)
-            fill(c(R.color.js_surface2)); cv.drawRoundRect(rect, px(6f), px(6f), p)
-            stroke(c(R.color.js_text2), 1.5f); cv.drawRoundRect(rect, px(6f), px(6f), p)
-        }
-        // Steering wheel in front of the driver (left).
-        stroke(c(R.color.js_text2), 2f)
-        rect.set(seatXs[0] - seatW * 0.35f, dashY + px(4f), seatXs[0] + seatW * 0.35f, dashY + px(14f))
-        cv.drawOval(rect, p)
-        val headY = seatTop + body.height() * 0.03f
-        val pts = mutableListOf<Pair<Float, Float>>()
-        for (sx in seatXs) {
-            pts += sx to headY
-            pts += (sx - seatW * 0.45f) to headY
-            pts += (sx + seatW * 0.45f) to headY
-        }
-        tour(cv, pts, phase)
+        // The front half of the car only: larger, the rear plays no part here.
+        val bottom = 0.2f
+        val u = min(width.toFloat(), height / (bottom - CarScene.TOP))
+        val cx = width / 2f
+        val cy = -CarScene.TOP * u + (height - (bottom - CarScene.TOP) * u) / 2f
+        carAbove.draw(cv, cx, cy, u, min(width / (2 * u), 0.62f), CarScene.TOP, bottom)
+        val pts = MeasurePlan.slots(MeasureMode.CAR, 0).map { (cx + it.x * u * CarScene.POINT_SCALE) to cy }
+        tour(cv, pts, phase, min(px(9f), u * 0.033f))
     }
 
     /** Import for headphones: the downloaded measurement comes into the phone, which corrects the headphones. */
@@ -670,8 +703,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         val phx = width * 0.72f
         val ph = height * 0.6f
         val linked = GuideMotion.segment(phase, 0.75f, 0.85f)
-        headphones(cv, hx, cy, min(width * 0.26f, height * 0.5f),
-            if (linked > 0f) c(R.color.js_accent) else alpha(c(R.color.js_text2), 0.6f))
+        headphones(cv, hx, cy, min(width * 0.26f, height * 0.5f), on = linked, a = 0.6f + 0.4f * linked)
         val screen = phone(cv, phx, cy, ph)
         // The file arrives from AutoEq (top) into the phone.
         val srcX = width * 0.46f
@@ -681,11 +713,11 @@ class GuideIllustrationView(context: Context) : View(context) {
         if (travel < 1f) {
             val fx = srcX + (phx - srcX) * travel
             val fy = srcY + height * 0.1f + (cy - srcY - height * 0.1f) * travel
-            file(cv, fx, fy, height * 0.16f * (1f - 0.4f * travel), c(R.color.js_accent))
+            file(cv, fx, fy, height * 0.16f * (1f - 0.4f * travel))
         }
         // Then the correction is computed and applied.
         val progress = GuideMotion.segment(phase, 0.45f, 0.75f)
-        if (travel >= 1f) curveGlyph(cv, screen, progress, c(R.color.js_accent))
+        if (travel >= 1f) curveGlyph(cv, screen, progress)
         if (linked > 0f) {
             stroke(alpha(c(R.color.js_accent), linked), 2f); p.pathEffect = dash
             cv.drawLine(phx - ph * 0.3f, cy, hx + width * 0.14f, cy, p)
@@ -711,7 +743,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         path.lineTo(fx - fw / 2, cy + fh / 2)
         path.close()
         fill(c(R.color.js_accent_soft)); cv.drawPath(path, p)
-        stroke(c(R.color.js_accent), 2f); cv.drawPath(path, p)
+        neon(cv, tint(fx - fw / 2, fx + fw / 2))
         // Out (export) then back (import).
         val out = GuideMotion.segment(phase, 0.05f, 0.4f)
         val back = GuideMotion.segment(phase, 0.55f, 0.9f)
@@ -723,7 +755,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         stroke(alpha(c(R.color.js_text2), 0.6f), 1.5f); p.pathEffect = dash
         cv.drawLine(a, cy, b, cy, p)
         val active = (phase in 0.05f..0.4f) || (phase in 0.55f..0.9f)
-        if (active) file(cv, x, cy, height * 0.2f, c(R.color.js_accent))
+        if (active) file(cv, x, cy, height * 0.2f)
     }
 
     // ---------------------------------------------------------------- device and profile screens
@@ -804,7 +836,9 @@ class GuideIllustrationView(context: Context) : View(context) {
             val gy = plot.centerY() - (db(x) / spanDb).toFloat() * plot.height() / 2
             if (i == 0) path.moveTo(gx, gy) else path.lineTo(gx, gy)
         }
-        stroke(color, w); p.pathEffect = effect; cv.drawPath(path, p)
+        // The solid curve (what is heard) glows; the others keep to their dashes.
+        if (effect == null) neon(cv, tint(plot.left, plot.right, color, color), w)
+        else { stroke(color, w); p.pathEffect = effect; cv.drawPath(path, p) }
         p.pathEffect = null
     }
 
@@ -819,7 +853,10 @@ class GuideIllustrationView(context: Context) : View(context) {
             p.pathEffect = null
             fill(if (i == highlight) c(R.color.js_text) else c(R.color.js_text2))
             p.textSize = px(12f); p.textAlign = Paint.Align.LEFT
-            cv.drawText(context.getString(res), x + px(26f), y + px(4f), p)
+            // A long name is reduced to stay in its column.
+            val label = context.getString(res)
+            p.textSize *= min(1f, (width / 2f - px(42f)) / p.measureText(label))
+            cv.drawText(label, x + px(26f), y + px(4f), p)
         }
     }
 
@@ -968,16 +1005,10 @@ class GuideIllustrationView(context: Context) : View(context) {
         val tick = GuideMotion.segment(phase, 0.8f, 0.9f)
         val cy = height * 0.4f
         val sx = width * 0.16f
-        speaker(cv, sx, cy, height * 0.42f)
+        speaker(cv, sx, cy, height * 0.34f)
         val phx = width * 0.42f
         phone(cv, phx, cy, height * 0.36f, micTop = true)
-        if (listen > 0f && listen < 1f) {
-            for ((r, a) in GuideMotion.ripples(listen, 3)) {
-                stroke(alpha(c(R.color.js_accent), a), 2f)
-                rect.set(sx - r * width * 0.25f, cy - r * width * 0.25f, sx + r * width * 0.25f, cy + r * width * 0.25f)
-                cv.drawArc(rect, -30f, 60f, false, p)
-            }
-        }
+        if (listen > 0f && listen < 1f) waves(cv, sx, cy, height * 0.17f, phx - sx - height * 0.1f, listen, 3, 30f)
         caption(cv, R.string.guide_label_eq_on, (sx + phx) / 2f, cy + height * 0.3f, c(R.color.js_accent))
         // Gap to the target: before and after.
         val base = height * 0.82f
@@ -1007,7 +1038,7 @@ class GuideIllustrationView(context: Context) : View(context) {
     /** Headphone curves: the measurement of the file, the target, then the expected result. */
     private fun drawHeadphoneCurves(cv: Canvas, phase: Float) {
         val plot = plotBox(cv, 8f, 52f)
-        headphones(cv, plot.left + px(30f), plot.top + px(26f), px(40f), c(R.color.js_accent))
+        headphones(cv, plot.left + px(30f), plot.top + px(26f), px(40f))
         cv.save(); cv.clipRect(plot) // the target falls out of the chart in the last octave
         val steps = (0 until 3).map { k -> GuideMotion.segment(phase, 0.04f + k * 0.25f, 0.24f + k * 0.25f) }
         plotCurve(cv, plot, steps[1], 14.0, c(R.color.js_curve_target), 2.5f, dotted) { GuideMotion.headphoneTargetDb(it, 1f) - hpMid }
@@ -1059,7 +1090,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         val hx = width * 0.84f
         val read = GuideMotion.segment(phase, 0.08f, 0.45f)
         val sent = GuideMotion.segment(phase, 0.55f, 0.75f)
-        file(cv, fx, cy, height * 0.3f, c(R.color.js_accent))
+        file(cv, fx, cy, height * 0.3f)
         rect.set(width * 0.34f, height * 0.24f, width * 0.64f, height * 0.76f)
         fill(c(R.color.js_surface)); cv.drawRoundRect(rect, px(8f), px(8f), p)
         stroke(c(R.color.js_divider), 1.5f); cv.drawRoundRect(rect, px(8f), px(8f), p)
@@ -1070,7 +1101,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         cv.drawLine(fx + height * 0.14f, cy, width * 0.33f, cy, p)
         val size = min(width * 0.2f, height * 0.36f)
         if (sent > 0f) { stroke(alpha(c(R.color.js_accent), sent), 2f); p.pathEffect = dash; cv.drawLine(width * 0.65f, cy, hx - size * 0.55f, cy, p) }
-        headphones(cv, hx, cy, size, mixColor(c(R.color.js_text2), c(R.color.js_accent), sent))
+        headphones(cv, hx, cy, size, on = sent)
     }
 
     /** Live listening on the connected headphones, then the profile is saved. */
@@ -1087,7 +1118,7 @@ class GuideIllustrationView(context: Context) : View(context) {
         sliders(cv, screen, GuideMotion.DEVICE_SLIDERS[2], c(R.color.js_accent))
         stroke(alpha(c(R.color.js_accent), live), 2f); p.pathEffect = dash
         cv.drawLine(phx + ph * 0.3f, cy, hx - size * 0.62f, cy, p)
-        headphones(cv, hx, cy, size, mixColor(c(R.color.js_text2), c(R.color.js_accent), live))
+        headphones(cv, hx, cy, size, on = live)
         // Music in the headphones, already corrected.
         if (live >= 1f) for ((r, a) in GuideMotion.ripples((phase * 5f) % 1f, 2)) {
             stroke(alpha(c(R.color.js_accent), a * 0.8f), 2f)
@@ -1110,5 +1141,10 @@ class GuideIllustrationView(context: Context) : View(context) {
             cv.drawLine(x - px(7f), by, x - px(2f), by + px(6f), p)
             cv.drawLine(x - px(2f), by + px(6f), x + px(8f), by - px(7f), p)
         }
+    }
+
+    private companion object {
+        /** Extra width (dp) of the faint strokes of a luminous line, and their opacity. */
+        val HALO = listOf(8f to 0.10f, 3.5f to 0.20f)
     }
 }

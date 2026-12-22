@@ -403,6 +403,9 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
     premier passage.
 - **Complément du 22/12/2026 (demande de Mathias)** : la page « Mes appareils » ne s'affiche plus toute seule, elle répète
   la page 3 de l'introduction ; elle reste accessible par le « ? ».
+- **Complément du 22/12/2026 (demande de Mathias)** : toutes les animations passent au style des points de mesure (traits
+  lumineux aux couleurs du vu-mètre, enceinte du logo) ; les pages des points reprennent `RoomScene` et `CarScene`, avec les
+  emplacements réels de `MeasurePlan`. Les courbes gardent les couleurs de leur légende.
 - Pages au premier passage : Mes appareils (jusqu'au 22/12/2026), Importer, Réglages (la sauvegarde des profils y est mise en
   avant, car une désinstallation les efface : `allowBackup=false`). « Nouvelle mesure » ouvre la page de
   placement. Le choix « Voiture » ouvre, la première fois, la page de placement en voiture.
