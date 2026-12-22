@@ -91,6 +91,10 @@ En cas de problème : passez en mode Expert (en haut de l’accueil), puis Régl
 message. Il contient le modèle du téléphone et l'état de l'app, sans nom ni adresse d'appareil. Une
 capture d'écran aide beaucoup.
 
+**Coupure ou double son de connexion en Bluetooth ?** Copiez ces infos peu après, sans fermer l'app ni redémarrer le
+téléphone : elles contiennent l'heure des dernières connexions (appareils numérotés BT1, BT2…), gardée en mémoire
+seulement. Notez aussi l'heure à laquelle vous l'avez entendu, et si l'appareil avait un profil actif.
+
 Remplissez la fiche ci-dessous et envoyez-la à Mathias (message ou courriel), ou ouvrez un ticket sur
 GitHub.
 
