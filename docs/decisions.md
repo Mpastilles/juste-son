@@ -726,3 +726,15 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   celui de 20 h 38 change.
 - **Contrepartie** : moins de grave profond que l'ancien calcul dans ces cas-là. C'est voulu : l'enceinte n'y descend pas.
 - Les profils enregistrés gardent leurs filtres. Code : `EqDesigner.cutoffBelow` ; tests : `EqDesignerTest`.
+
+## D67 — Vérifier l'empreinte des outils de construction (22/12/2026)
+
+- **Besoin** : Gradle était vérifié par empreinte, mais pas les greffons (AGP, Kotlin, JUnit) ni les actions GitHub, désignées par une
+  étiquette que leur auteur peut déplacer. Un outil modifié aurait pu entrer dans la construction sans être vu.
+- **Choix** (Mathias) : liste d'empreintes SHA-256 (`gradle/verification-metadata.xml`) et actions désignées par leur commit.
+- **Contrôles** : l'APK release non signée est identique avant et après (`b240a632…167455`), avec le JDK 25 comme avec un JDK 17 et
+  des téléchargements neufs ; une empreinte fausse arrête la construction. `aapt2` pour Linux et macOS ajouté à la main, conforme
+  aux empreintes publiées par Google.
+- **Contrepartie** : la liste est à compléter à chaque changement de version d'un outil ([outils-de-construction.md](outils-de-construction.md)).
+- **F-Droid** : recette inchangée ; la vérification s'applique aussi à sa construction. Non essayé : la CI et F-Droid, sous Linux.
+- Option écartée : vérifier aussi les signatures PGP, plus lourd à entretenir (clés à suivre une par une).

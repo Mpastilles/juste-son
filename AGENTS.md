@@ -53,6 +53,8 @@ export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"   # Git Bash, PC 
 - `:app:lintDebug` passe sans erreur (les 3 faux positifs connus sont neutralisés avec leur raison en commentaire) : ne pas en ajouter.
 - La version publiée (`:app:assembleRelease`) est construite non signée et reproductible ; la signature se
   fait à part (docs/signature.md).
+- Les outils téléchargés sont vérifiés par empreinte (`gradle/verification-metadata.xml`, D67) : changer une version demande de
+  suivre [docs/outils-de-construction.md](docs/outils-de-construction.md) ; ne jamais désactiver cette vérification.
 
 ## Règles d'écriture
 

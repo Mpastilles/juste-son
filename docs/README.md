@@ -10,6 +10,7 @@ début du code, puis valide le livrable à la fin du sprint.
 | [risques.md](risques.md) | Les risques connus et comment on les traite |
 | [definition-de-termine.md](definition-de-termine.md) | Ce qu'il faut pour qu'une story ou un sprint soit « terminé » |
 | [decisions.md](decisions.md) | Le journal des décisions |
+| [outils-de-construction.md](outils-de-construction.md) | Vérification des outils téléchargés pendant la construction, marche à suivre pour les mettre à jour |
 | [sprints/](sprints/) | Plan et revue de chaque sprint |
 
 ## Cycle d'un sprint
