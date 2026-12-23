@@ -779,5 +779,6 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   changeaient rien. Elles chassaient les événements de connexion plus anciens, les seuls utiles.
 - **Choix** (accord de Mathias) : une relecture n'est notée que si l'appareil, le profil ou l'intensité a changé. Le son n'est
   pas concerné : le profil enregistré est toujours réappliqué.
-- **Double son de connexion** (D62, D69) : cause toujours pas établie. Le 23/12, 5 connexions de suite sans double son.
+- **Double son de connexion** (D62, D69) : cause toujours pas établie. Le 23/12, 5 connexions de suite sans double son, app
+  active sur le Pixel et arrêtée sur l'Ulefone : l'app seule ne le provoque pas à chaque connexion.
 - Code : `EqService.applySelection`.
