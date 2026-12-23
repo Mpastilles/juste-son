@@ -272,7 +272,9 @@ class EqService : Service() {
         val same = !force && !keyChanged && sel.fingerprint == appliedFingerprint
         if (!same) {
             val music = runCatching { getSystemService(AudioManager::class.java).isMusicActive }.getOrDefault(false)
-            ConnectionLog.shared.add("correction: ${if (sel.settings != null) "on" else "none"}${if (force) " (refresh)" else ""}, music ${if (music) "playing" else "silent"}")
+            // A refresh that changes nothing (each return to the home screen) is not noted: it would push the connection
+            // events out of the history (D71).
+            if (keyChanged || sel.fingerprint != appliedFingerprint) ConnectionLog.shared.add("correction: ${if (sel.settings != null) "on" else "none"}${if (force) " (refresh)" else ""}, music ${if (music) "playing" else "silent"}")
             if (keyChanged) {
                 // Fade in place; recreation only if requested (RECREATE_ON_OUTPUT_CHANGE) AND nothing is playing.
                 val silent = RECREATE_ON_OUTPUT_CHANGE &&

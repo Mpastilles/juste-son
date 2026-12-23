@@ -772,3 +772,12 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Notifications** : demandées après l'enregistrement d'un profil, mesuré **ou importé** (avant : mesuré seulement), une fois
   la page d'aide du profil fermée.
 - Code : `ui/PermissionPrompts.kt` (testé), `MainActivity`, `CorrectionActivity`.
+
+## D71 — Historique des connexions sans les relectures inutiles (23/12/2026)
+
+- **Constat** : dans un journal D62 du Pixel 8 Pro (1.0.0-rc2), environ 80 des 200 lignes étaient des « refresh » qui ne
+  changeaient rien. Elles chassaient les événements de connexion plus anciens, les seuls utiles.
+- **Choix** (accord de Mathias) : une relecture n'est notée que si l'appareil, le profil ou l'intensité a changé. Le son n'est
+  pas concerné : le profil enregistré est toujours réappliqué.
+- **Double son de connexion** (D62, D69) : cause toujours pas établie. Le 23/12, 5 connexions de suite sans double son.
+- Code : `EqService.applySelection`.
