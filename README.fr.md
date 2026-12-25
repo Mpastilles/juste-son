@@ -123,7 +123,7 @@ Empreinte SHA-256 du certificat de signature, pour vérifier que l'APK vient bie
 
 ## Utilisation rapide
 
-1. Connectez l'enceinte, ouvrez l'app, touchez **Enceinte, chaîne ou voiture**.
+1. Connectez l'enceinte, ouvrez l'app, touchez **Mesurer cet appareil**.
 2. Posez le téléphone sur un support stable à la place d'écoute, suivez les emplacements proposés, restez
    silencieux et gardez le même volume.
 3. Consultez le résultat, puis **Appliquer cette correction**.

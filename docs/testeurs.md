@@ -32,7 +32,7 @@ L'empreinte du fichier lui-même change à chaque version : elle est donnée ave
 
 ## À tester en 15 minutes
 
-1. **Mesure** : connectez l'enceinte, touchez « Enceinte, chaîne ou voiture » et suivez les consignes. Le téléphone
+1. **Mesure** : connectez l'enceinte, touchez « Mesurer cet appareil » et suivez les consignes. Le téléphone
    est posé sur un support stable (pile de livres…), pas tenu en main. Restez silencieux pendant les
    sweeps et ne touchez pas au volume entre les points. 5 points suffisent.
 2. **Résultat** : la mesure aboutit-elle ? Les courbes vous semblent-elles cohérentes ? Puis « Appliquer
@@ -46,7 +46,7 @@ L'empreinte du fichier lui-même change à chaque version : elle est donnée ave
    revient-il tout seul ?
 6. **Mes appareils** : renommez un appareil, choisissez son type ; ouvrez un profil et changez son « Son
    visé ».
-7. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : « Casque ou écouteurs ».
+7. Si vous avez un fichier de mesure ou un profil AutoEq pour vos écouteurs : connectez-les, puis « Importer un profil ».
 8. Fermez l'app, relancez de la musique : la correction doit rester active.
 9. **Raccourcis** : appui long sur l'icône de l'app ; tuile « Juste son » dans les
    réglages rapides (pause et reprise). Supprimez un profil puis touchez « Annuler » : revient-il ?
@@ -82,8 +82,7 @@ USB (UMIK…) ne s'applique pas : ignorez cette section.
 Vérifiez que l'autorisation Bluetooth est accordée : sinon, un rappel avec le bouton « Autoriser » s'affiche sur l'accueil.
 
 **Je réinstalle l'app : comment garder mes profils ?**
-Avant : Réglages → « Exporter mes profils ». Après : Réglages → « Importer une sauvegarde » (ou « Importer
-un profil » depuis l'accueil, qui reconnaît aussi ce fichier).
+Avant : Réglages → « Exporter mes profils ». Après : Réglages → « Importer une sauvegarde ».
 
 ## Envoyer vos retours
 

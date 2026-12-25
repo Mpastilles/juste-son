@@ -18,6 +18,7 @@ Première version publique. Pré-versions de test publiées sur GitHub avant ell
   introduction illustrée au premier lancement et page animée par écran, revisible par l'icône « ? ».
 - Tuile des réglages rapides (pause de la correction), raccourcis depuis l'icône, « Annuler » après la
   suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
+- Accueil guidé : une carte montre l'appareil connecté et propose l'étape suivante (type, mesure ou import, écoute) (D76).
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
   être réglé comme enceinte et mesuré (D73).
 - L'app ne reste en arrière-plan que si un appareil corrigé est connecté ; une connexion Bluetooth la relance (D74).

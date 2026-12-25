@@ -10,10 +10,12 @@ import io.github.mpastilles.justeson.devices.DeviceActions
 import io.github.mpastilles.justeson.devices.DeviceCategory
 import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.devices.FileDeviceRegistry
+import io.github.mpastilles.justeson.devices.HomeStep
 import io.github.mpastilles.justeson.devices.KnownDevice
 import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
+import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.DeviceTypePrompts
@@ -34,7 +36,6 @@ import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
 
 class MainActivity : LocalizedActivity() {
-    private lateinit var output: TextView
     private lateinit var mainSwitch: android.widget.Switch
     private lateinit var switchHint: TextView
     private var syncing = false
@@ -43,8 +44,10 @@ class MainActivity : LocalizedActivity() {
     /** The intro has just been started from onCreate: it covers this screen on the first onResume. */
     private var introOnTop = false
     private var btRequestedAt = 0L
-    /** Output just connected and not known yet: its type is confirmed or chosen here (D73). */
-    private lateinit var newBox: android.widget.LinearLayout
+    /** The connected device and its next step (D76); a new device's type is confirmed or chosen here (D73). */
+    private lateinit var deviceBox: android.widget.LinearLayout
+    /** What [deviceBox] shows: rebuilt only when it changes, never under the finger. */
+    private var shownDevice: List<Any?>? = null
 
     // Output connected or disconnected while this screen is shown. Read twice, as in DevicesActivity: the engine needs
     // a moment to settle on the new output and save a new device.
@@ -86,8 +89,7 @@ class MainActivity : LocalizedActivity() {
         }
         val expert = AppMode.expert(this)
         col.add(modeSelector(expert), 12)
-        // One state card: the main switch (sprint 7: pauses the whole correction, without restart),
-        // then one line with the current output and its profile.
+        // The main switch (sprint 7): pauses the whole correction, without restart.
         val sw = card()
         mainSwitch = android.widget.Switch(this).apply {
             setText(R.string.home_switch)
@@ -98,19 +100,14 @@ class MainActivity : LocalizedActivity() {
                 if (on) io.github.mpastilles.justeson.eq.EqService.resume(this@MainActivity)
                 else io.github.mpastilles.justeson.eq.EqService.shutdown(this@MainActivity)
                 // The service applies the pause asynchronously: refresh after a short delay.
-                output.postDelayed({ refreshState() }, 400)
+                mainSwitch.postDelayed({ refreshState() }, 400)
                 refreshState(paused = !on)
             }
         }
         sw.addView(mainSwitch)
-        output = label(size = 15f) as TextView
-        sw.addView(output)
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
         col.add(sw, 16)
-        newBox = card()
-        newBox.visibility = android.view.View.GONE
-        col.add(newBox, 16)
         btBox = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; visibility = android.view.View.GONE }
         btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
         btBox.addView(
@@ -118,12 +115,8 @@ class MainActivity : LocalizedActivity() {
             android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
         )
         col.add(btBox, 16)
-        // D55: what the person wants to correct, then what is saved; the tools only in Expert mode.
-        col.add(label(R.string.home_fix_title, 18f, bold = true), 24)
-        col.add(button(R.string.home_fix_speaker) { startActivity(Intent(this, MeasureSetupActivity::class.java)) }.also { it.asPrimary(); glidePrimary += it }.withIcon(R.drawable.ic_speaker), 8)
-        col.add(caption(R.string.home_fix_speaker_hint))
-        col.add(button(R.string.home_fix_headphones) { startActivity(Intent(this, ImportActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_headphones), 8)
-        col.add(caption(R.string.home_fix_headphones_hint))
+        deviceBox = card()
+        col.add(deviceBox, 16)
         col.add(label(R.string.home_devices, 18f, bold = true), 24)
         col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_format_list_bulleted), 8)
         if (expert) {
@@ -183,61 +176,146 @@ class MainActivity : LocalizedActivity() {
         if (granted) DeviceActions.requestRefresh(this)
         refreshState()
         // The engine merges the masked-address entry into the real device: state read again once done.
-        if (granted) output.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, 1_500)
+        if (granted) mainSwitch.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, 1_500)
     }
 
     private fun refreshState(paused: Boolean = io.github.mpastilles.justeson.eq.EqService.isPaused(this)) {
         btBox.visibility = if (DeviceActions.needsBluetoothPermission(this)) android.view.View.VISIBLE else android.view.View.GONE
-        val o = OutputGuard.current(this)
-        // Paused, the engine does not save new devices: done here, so that the type can be chosen all the same.
-        val dev = DeviceActions.currentDevice(this) ?: if (!paused) null else DeviceActions.currentOutput(this)?.let {
+        // A new device is saved here if the engine has not done it yet (or is paused): its type can be asked at once.
+        val dev = DeviceActions.currentDevice(this) ?: DeviceActions.currentOutput(this)?.let {
             DeviceLogic.discover(it, FileDeviceRegistry.of(this), System.currentTimeMillis())
             DeviceActions.currentDevice(this)
         }
-        showNewDevice(dev?.takeIf { it.category == null && DeviceLogic.lockedCategory(it) == null })
-        val profile = if (paused) getString(R.string.home_paused_line)
-        else dev?.takeIf { it.enabled }?.activeProfile?.name ?: getString(R.string.home_profile_none)
-        // The saved device name (renamed by the person, "Phone speaker" for the built-in one) reads better than
-        // the product name Android gives the built-in speaker (the phone model).
-        val name = dev?.name ?: o.name
-        // Non-breaking spaces: the profile name wraps as one block, never "Profile" / "1".
-        output.text = getString(R.string.home_output, name, profile.replace(' ', '\u00A0'))
+        showDevice(dev, OutputGuard.current(this), paused)
         syncing = true
         mainSwitch.isChecked = !paused
         syncing = false
-        // Only when paused, and only in Normal mode: Expert shows no text under the switch (pause is in the line).
         switchHint.setText(R.string.home_switch_off)
-        switchHint.visibility = if (paused && !AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
+        switchHint.visibility = if (paused) android.view.View.VISIBLE else android.view.View.GONE
     }
 
-    /** Card of a device whose type is not chosen yet (D73): confirm the declared type, or choose another one. */
-    private fun showNewDevice(d: KnownDevice?) {
-        newBox.visibility = if (d == null) android.view.View.GONE else android.view.View.VISIBLE
-        newBox.removeAllViews()
-        if (d == null) return
-        val btClass = if (d.key.kind == OutputKind.BLUETOOTH) OutputGuard.bluetoothClass(this, d.key.address) else null
+    /** D76: the connected device, its state, and one main button: the next step ([HomeStep]). */
+    private fun showDevice(d: KnownDevice?, out: OutputGuard.OutputInfo, paused: Boolean) {
+        val canMeasure = !out.blocked
+        val step = HomeStep.of(d, OutputGuard.isPhoneSpeakerType(out.type), canMeasure, paused)
+        val btClass = if (step == HomeStep.CHOOSE_TYPE && d?.key?.kind == OutputKind.BLUETOOTH) OutputGuard.bluetoothClass(this, d.key.address) else null
+        val profile = d?.activeProfile
+        val state = listOf(step, d?.key, d?.name ?: out.name, d?.category, profile?.id, profile?.name, canMeasure, btClass)
+        if (state == shownDevice) return
+        shownDevice = state
+        deviceBox.removeAllViews()
+        glideCardPrimary.clear()
+        glideCardSecondary.clear()
+
+        fun add(v: android.view.View) = deviceBox.addView(v, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        fun title(text: String) = deviceBox.addView(label(size = 18f, bold = true).also { it.text = text })
+        fun line(text: String) = add(label(size = 14f).also { it.text = text })
+        fun primary(res: Int, icon: Int? = null, onClick: () -> Unit) =
+            add(button(res, onClick).also { it.asPrimary(); glideCardPrimary += it; if (icon != null) it.withIcon(icon) })
+        fun secondary(res: Int, icon: Int? = null, onClick: () -> Unit) =
+            add(button(res, onClick).also { glideCardSecondary += it; if (icon != null) it.withIcon(icon) })
+        // A correction exists: another measurement, or another import, whichever this output allows.
+        fun redo() = if (canMeasure) secondary(R.string.home_measure, R.drawable.ic_speaker) { measure(d) }
+        else secondary(R.string.home_import, R.drawable.ic_headphones) { import(d) }
+
+        when (step) {
+            HomeStep.CONNECT -> title(getString(R.string.home_connect_title))
+            HomeStep.CHOOSE_TYPE -> title(getString(R.string.home_new_title, d!!.name))
+            else -> title(d?.name ?: out.name)
+        }
+        when (step) {
+            HomeStep.CONNECT -> {
+                line(getString(R.string.home_connect_text))
+                primary(R.string.home_connect) { runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) } }
+            }
+            HomeStep.CHOOSE_TYPE -> typeChoice(d!!, btClass, ::line, { res, f -> primary(res, null, f) }, { res, f -> secondary(res, null, f) })
+            HomeStep.MEASURE -> {
+                line(getString(R.string.home_measure_text))
+                primary(R.string.home_measure_do, R.drawable.ic_speaker) { measure(d) }
+            }
+            HomeStep.IMPORT -> {
+                line(getString(R.string.home_import_text))
+                primary(R.string.home_import, R.drawable.ic_headphones) { import(d) }
+            }
+            HomeStep.MEASURE_OR_IMPORT -> {
+                line(getString(R.string.home_either_text))
+                primary(R.string.home_measure_do, R.drawable.ic_speaker) { measure(d) }
+                secondary(R.string.home_import, R.drawable.ic_headphones) { import(d) }
+            }
+            HomeStep.LISTEN -> {
+                line(getString(R.string.home_state_on, profile!!.name))
+                primary(R.string.home_listen, R.drawable.ic_hearing) { startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, d.key, profile.id)) }
+                if (canMeasure && profile.correction.mode != MeasureMode.IMPORT) secondary(R.string.corr_verify, R.drawable.ic_verified) { verify(d, profile.id) }
+                redo()
+            }
+            HomeStep.RESUME -> {
+                line(getString(R.string.home_state_paused, profile!!.name))
+                primary(R.string.home_resume) { mainSwitch.isChecked = true }
+            }
+            HomeStep.TURN_ON -> {
+                line(getString(R.string.home_state_off, profile!!.name))
+                primary(R.string.home_turn_on) { change(d) { it.copy(enabled = true) } }
+                redo()
+            }
+            HomeStep.CHOOSE_PROFILE -> {
+                line(getString(R.string.home_state_none))
+                primary(R.string.home_choose_profile, R.drawable.ic_format_list_bulleted) {
+                    startActivity(Intent(this, DeviceActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(d!!.key)))
+                }
+                redo()
+            }
+        }
+    }
+
+    /** Device whose type is not chosen yet (D73): confirm the declared type, or choose another one. */
+    private fun typeChoice(
+        d: KnownDevice, btClass: Int?, line: (String) -> Unit,
+        primary: (Int, () -> Unit) -> Unit, secondary: (Int, () -> Unit) -> Unit,
+    ) {
         val declared = DeviceLogic.declaredCategory(btClass)
-        fun add(v: android.view.View) = newBox.addView(v, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        newBox.addView(label(size = 18f, bold = true).apply { text = getString(R.string.home_new_title, d.name) })
-        add(label(size = 14f).apply {
-            text = if (declared == null) getString(R.string.home_new_unknown)
-            else getString(R.string.home_new_declared, getString(declared.labelRes()))
-        })
-        if (declared != null) add(button(R.string.home_new_choose) { saveType(d, declared) }.also {
-            it.text = getString(R.string.device_category_confirm, getString(declared.labelRes()))
-            it.asPrimary()
-        })
-        add(button(if (declared == null) R.string.home_new_choose else R.string.home_new_other) {
-            DeviceTypePrompts.choose(this, d.name, btClass) { saveType(d, it) }
-        }.also { if (declared == null) it.asPrimary() })
+        val choose = { DeviceTypePrompts.choose(this, d.name, btClass) { saveType(d, it) } }
+        if (declared == null) {
+            line(getString(R.string.home_new_unknown))
+            primary(R.string.home_new_choose, choose)
+        } else {
+            line(getString(R.string.home_new_declared, getString(declared.labelRes())))
+            primary(R.string.home_new_choose) { saveType(d, declared) }
+            glideCardPrimary.last().text = getString(R.string.device_category_confirm, getString(declared.labelRes()))
+            secondary(R.string.home_new_other, choose)
+        }
+    }
+
+    /** Measurement of the connected device: its type sets the place (car or room) and the target sound. */
+    private fun measure(d: KnownDevice?) = startActivity(
+        Intent(this, MeasureSetupActivity::class.java).putExtra(DeviceActions.EXTRA_TARGET, DeviceLogic.defaultTarget(d?.category).name),
+    )
+
+    private fun import(d: KnownDevice?) = startActivity(Intent(this, ImportActivity::class.java).also { i ->
+        if (d != null) i.putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(d.key))
+    })
+
+    /** Opened over the profile screen: the end of the verification returns to it. */
+    private fun verify(d: KnownDevice, profileId: String) {
+        if (!DeviceActions.isLive(this, d.key, profileId)) {
+            android.widget.Toast.makeText(this, R.string.corr_verify_need_active, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        startActivities(arrayOf(
+            DeviceActions.profileIntent(this, CorrectionActivity::class.java, d.key, profileId),
+            DeviceActions.profileIntent(this, MeasureSetupActivity::class.java, d.key, profileId).putExtra(MeasureSetupActivity.EXTRA_VERIFY, true),
+        ))
     }
 
     private fun saveType(d: KnownDevice, category: DeviceCategory) {
+        change(d) { it.copy(category = category) }
+        io.github.mpastilles.justeson.eq.EqService.cancelNewDevice(this, d.key)
+    }
+
+    private fun change(d: KnownDevice, f: (KnownDevice) -> KnownDevice) {
         try {
             val reg = FileDeviceRegistry.of(this)
             // Read again: the engine may have saved the device since the card was drawn.
-            synchronized(reg) { reg.get(d.key)?.let { reg.save(it.copy(category = category)) } }
-            io.github.mpastilles.justeson.eq.EqService.cancelNewDevice(this, d.key)
+            synchronized(reg) { reg.get(d.key)?.let { reg.save(f(it)) } }
         } catch (e: Exception) {
             android.widget.Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), android.widget.Toast.LENGTH_LONG).show()
         }
@@ -269,8 +347,10 @@ class MainActivity : LocalizedActivity() {
     }
 
     /** Home buttons whose colour glides with the meter on a mode change (D57). */
-    private val glidePrimary = mutableListOf<android.widget.Button>()
     private val glideSecondary = mutableListOf<android.widget.Button>()
+    /** Same, for the buttons of the device card, replaced each time it is rebuilt. */
+    private val glideCardPrimary = mutableListOf<android.widget.Button>()
+    private val glideCardSecondary = mutableListOf<android.widget.Button>()
 
     /** Colours of a mode, raw palette (whatever the mode shown): fill and text on it, readable accent. */
     private class ModeColors(val fill: Int, val onFill: Int, val accent: Int)
@@ -293,8 +373,8 @@ class MainActivity : LocalizedActivity() {
         val fill = mixColor(from.fill, to.fill, t)
         val onFill = mixColor(from.onFill, to.onFill, t)
         val accent = mixColor(from.accent, to.accent, t)
-        glidePrimary.forEach { it.asPrimary(fill, onFill) }
-        glideSecondary.forEach { it.asSecondary(accent) }  // their icons are drawn in the text colour: they follow
+        glideCardPrimary.forEach { it.asPrimary(fill, onFill) }
+        (glideSecondary + glideCardSecondary).forEach { it.asSecondary(accent) }  // their icons are drawn in the text colour: they follow
         if (mainSwitch.isChecked) {
             mainSwitch.thumbTintList = android.content.res.ColorStateList.valueOf(accent)
             mainSwitch.trackTintList = android.content.res.ColorStateList.valueOf(mixColor(accent and 0x00FFFFFF, accent, 0.35f))

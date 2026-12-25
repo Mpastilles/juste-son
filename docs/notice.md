@@ -21,7 +21,8 @@ courbes ne changent pas : mesure en orange, correction (EQ) en rose framboise, r
 
 ## 2. Mesurer une enceinte
 1. Connectez l'enceinte au téléphone (Bluetooth) et envoyez-lui le son. Réglez son volume à un niveau moyen.
-2. Touchez **Enceinte, chaîne ou voiture** (section « Corriger un appareil »). Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
+2. Sur l'accueil, la carte de l'appareil connecté propose l'étape suivante : confirmez son type si l'app le demande, puis
+   touchez **Mesurer cet appareil** (**Nouvelle mesure** s'il a déjà une correction). Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
    *Plate*, *Voiture*) et le nombre de points (5 à 9).
 3. **Un avertissement** annonce un son fort : prévenez votre entourage, éloignez les animaux. Entre 22 h et 7 h,
    l'app le rappelle. Le test ne joue jamais sur un casque, des écouteurs ou le haut-parleur du téléphone (son
@@ -62,7 +63,7 @@ courbes ne changent pas : mesure en orange, correction (EQ) en rose framboise, r
   Vérification. Si la correction n'est pas encore enregistrée, l'app demande confirmation : les points mesurés seraient perdus.
 
 ## 4. Vérification
-**Mesure de vérification** (écran du profil) refait une mesure correction active, avec le même nombre de
+**Mesure de vérification** (accueil ou écran du profil) refait une mesure correction active, avec le même nombre de
 points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doit être celui de l'appareil connecté.
 
 ## 5. Mes appareils et profils
@@ -86,7 +87,7 @@ réglages rapides d'Android (volet déroulant, crayon pour modifier), ajoutez la
 ou met en pause la correction automatique, comme l'interrupteur de l'accueil, et affiche le profil en cours.
 
 ## 6. Importer des écouteurs ou un casque
-**Casque ou écouteurs** (écran « Importer un profil ») accepte :
+**Importer un profil** (sur l'accueil quand le casque est connecté, ou dans la fiche de l'appareil) accepte :
 - une **mesure** de casque ou d'écouteurs (CSV, TXT, export REW, FRD) téléchargée par vos soins : l'app calcule
   l'EQ vers une cible Harman (intra 2019 pour écouteurs, casque 2018 pour casques ; variantes sans renfort de
   grave, champ diffus ou plate pour les connaisseurs) ;
@@ -128,7 +129,7 @@ Sur la page du fichier, touchez le bouton **« Download raw file »** (icône de
 Le fichier arrive dans le dossier **Téléchargements** du téléphone.
 
 **3. L'importer dans Juste son**
-1. Accueil → **Casque ou écouteurs** (ou, depuis la fiche de l'appareil, **Importer un profil pour cet
+1. Connectez le casque, puis Accueil → **Importer un profil** (ou, depuis la fiche de l'appareil, **Importer un profil pour cet
    appareil**) → choisissez le fichier dans Téléchargements.
 2. Gardez le son visé proposé (Harman intra 2019 pour des écouteurs, Harman casque 2018 pour un casque)
    ou essayez les autres avec de la musique dans le casque : l'écoute en direct fait entendre la

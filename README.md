@@ -122,7 +122,7 @@ SHA-256 fingerprint of the signing certificate, to check that the APK comes from
 
 ## Quick start
 
-1. Connect the speaker, open the app, tap **Speaker, hi-fi or car**.
+1. Connect the speaker, open the app, tap **Measure this device**.
 2. Put the phone on a stable stand at the listening position, follow the suggested spots, stay quiet and
    keep the same volume.
 3. Look at the result, then **Apply this correction**.

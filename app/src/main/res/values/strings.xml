@@ -2,7 +2,6 @@
     <string name="app_name">Juste son</string>
     <string name="home_eq">Global EQ test</string>
     <string name="home_mic">Microphone test</string>
-    <string name="home_output">Output: %1$s · %2$s</string>
     <string name="home_version">Version %1$s</string>
     <string name="out_type_unknown">unknown</string>
     <string name="out_type_speaker">phone speaker</string>
@@ -152,7 +151,6 @@
 
     <!-- Sprint 3: apply and tune the correction -->
     <string name="home_devices">My devices</string>
-    <string name="home_profile_none">no correction</string>
     <string name="result_apply">Apply this correction</string>
     <string name="result_apply_replace">For: %1$s</string>
     <string name="result_apply_error">Could not save the correction: %1$s</string>
@@ -398,7 +396,6 @@
     <string name="imp_help_body">The phone microphone cannot measure headphones. The free AutoEq project collects measurements of thousands of models; download yours from the phone’s browser:\n\n1. Open the list of models:\ngithub.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Look for your model (browser menu → “Find in page”). If it has several measurements, prefer oratory1990, then crinacle.\n\n3. Recommended: download the raw measurement from the AutoEq repository: measurements → measurer → data → in-ear (earbuds) or over-ear (headphones) → your model’s .csv file, “Download raw file” button. You will be able to choose and change the target sound.\nSimpler: the “ParametricEQ.txt” file in your model’s folder (link from the list); its target sound cannot be changed.\n\n4. Tap “Choose a file” above and pick the file in Downloads.\n\nBefore listening: turn off the equaliser in the headphone maker’s app, keep your usual noise-cancelling mode and fit the ear tips well.</string>
     <string name="home_switch">Automatic correction</string>
     <string name="home_switch_off">Nothing is corrected, even after a restart.</string>
-    <string name="home_paused_line">paused</string>
     <string name="set_backup_title">Profile backup</string>
     <string name="set_backup_intro">Save your devices and their profiles to a file (Downloads, cloud…), to change phones or reinstall the app without measuring again. Importing adds what is missing and never deletes anything.</string>
     <string name="set_backup_export">Export my profiles</string>
@@ -582,11 +579,22 @@
     <string name="mode_choose">Switch to %1$s mode</string>
     <string name="mode_normal_hint">The essentials to measure and correct.</string>
     <string name="mode_expert_hint">All functions and the technical explanations.</string>
-    <string name="home_fix_title">Correct a device</string>
-    <string name="home_fix_speaker">Speaker, hi-fi or car</string>
-    <string name="home_fix_speaker_hint">Measured with the phone’s microphone.</string>
-    <string name="home_fix_headphones">Headphones or earphones</string>
-    <string name="home_fix_headphones_hint">Import the measurement of your model.</string>
+    <string name="home_connect_title">No device to correct is connected</string>
+    <string name="home_connect_text">Connect your speaker, car, headphones or earphones.</string>
+    <string name="home_connect">Open Bluetooth settings</string>
+    <string name="home_measure_text">No correction yet. Next step: a measurement with the phone’s microphone.</string>
+    <string name="home_measure_do">Measure this device</string>
+    <string name="home_import_text">No correction yet. Next step: import the measurement or the profile of your model.</string>
+    <string name="home_import">Import a profile</string>
+    <string name="home_either_text">No correction yet. Next step: a measurement with the phone’s microphone, or the import of a profile.</string>
+    <string name="home_state_on">Correction on: %1$s</string>
+    <string name="home_state_paused">Correction paused: %1$s</string>
+    <string name="home_state_off">Correction off for this device: %1$s</string>
+    <string name="home_state_none">No profile is chosen for this device.</string>
+    <string name="home_listen">Listen and adjust</string>
+    <string name="home_resume">Resume the correction</string>
+    <string name="home_turn_on">Turn the correction on</string>
+    <string name="home_choose_profile">Choose a profile</string>
     <string name="home_devices_open">Devices and saved profiles</string>
     <string name="home_tools">Tools</string>
     <string name="home_mic_calibration">Microphone calibration</string>

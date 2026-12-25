@@ -831,3 +831,18 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   écrit. Cette relecture dit ce que l'effet a enregistré, pas ce qu'il fait au son : seule la mesure le montre.
 - **Vie privée** : ni son (D29), ni nom d'appareil, ni adresse. Le journal reste en mémoire et se perd à l'arrêt de l'app.
 - Code : `measure/MeasureJournal.kt`, `eq/EffectReadback.kt` (testé), `EqEngine.diagnostics`, `ui/JournalButton.kt`.
+
+## D76 — Accueil guidé : l'appareil connecté et son étape suivante (25/12/2026)
+
+- **Demande** (Mathias) : organiser les fonctions selon un processus logique (connexion, type d'appareil, mesure…).
+- **Constat** : l'accueil de D55 demandait quoi corriger alors que l'appareil connecté est souvent déjà connu. Une voiture mesurée
+  depuis l'accueil partait en mode Pièce, et un casque n'était refusé qu'à la fin de la préparation.
+- **Choix** (accord de Mathias) : une carte montre l'appareil connecté, son état et un bouton principal, l'étape suivante :
+  connecter, choisir le type, mesurer ou importer, puis écouter et régler. Elle remplace la section « Corriger un appareil »
+  (D55), la ligne « Sortie » et la carte du nouvel appareil (D73).
+- **Règles** : la mesure n'est proposée que si les sons de test sont permis sur la sortie (D45, D56, D73). Le type « autre » et une
+  sortie non identifiée laissent les deux choix. Sans autorisation Bluetooth, le rappel de D70 reste et rien n'est bloqué.
+- **Inchangé** : la mesure, le calcul et les profils enregistrés.
+- **Suite prévue** : préparation et import qui reprennent l'appareil et son type sans les redemander, puis rangement du profil, de
+  « Mes appareils » et des outils.
+- Code : `devices/HomeStep.kt` (testé), `MainActivity.showDevice`.
