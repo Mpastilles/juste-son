@@ -9,11 +9,11 @@
 <p align="center">
   <a href="LICENSE"><img alt="License GPL v3 or later" src="https://img.shields.io/badge/license-GPL%20v3%2B-15A880?style=flat-square"></a>
   <img alt="Android 9 or newer" src="https://img.shields.io/badge/Android-9%2B-15A880?style=flat-square">
-  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc3" src="https://img.shields.io/badge/version-1.0.0--rc3-15A880?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.0.0-rc4" src="https://img.shields.io/badge/version-1.0.0--rc4-15A880?style=flat-square"></a>
   <img alt="No trackers" src="https://img.shields.io/badge/trackers-none-15A880?style=flat-square">
   <img alt="No Internet permission" src="https://img.shields.io/badge/Internet-no%20permission-15A880?style=flat-square">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-15A880?style=flat-square">
-  <img alt="680 KB APK" src="https://img.shields.io/badge/APK-680%20KB-15A880?style=flat-square">
+  <img alt="700 KB APK" src="https://img.shields.io/badge/APK-700%20KB-15A880?style=flat-square">
   <a href="README.fr.md"><img alt="English and French" src="https://img.shields.io/badge/languages-English%20%7C%20French-15A880?style=flat-square"></a>
 </p>
 
@@ -111,7 +111,7 @@ foreground service (keep the correction running), boot (restart it), audio setti
 ## Installation
 
 - **APK**: `.apk` file of the latest version in the repository's *Releases*, to open on the phone (allow
-  installs from that source). About 680 KB.
+  installs from that source). About 700 KB.
 - **F-Droid**: coming.
 
 SHA-256 fingerprint of the signing certificate, to check that the APK comes from the author:

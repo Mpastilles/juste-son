@@ -73,6 +73,7 @@ Contrôles faits :
 | `e3ffb05` (21/12/2026, 1.0.0-rc1) | `4187dd05…7df8c` | `4187dd05…7df8c` (artefact CI, Ubuntu, JDK Temurin 17) | identiques |
 | `1a38814` (22/12/2026, 1.0.0-rc2) | `b0eb3954…5c8338` | `b0eb3954…5c8338` (artefact CI, Ubuntu, JDK Temurin 17) | identiques |
 | `8555516` (25/12/2026, 1.0.0-rc3) | `fc637e27…5e61ef` | `fc637e27…5e61ef` (artefact CI, Ubuntu, JDK Temurin 17) | identiques |
+| `af12acc` (25/12/2026, 1.0.0-rc4) | `150dd7fc…fa79d5` | `150dd7fc…fa79d5` (artefact CI, Ubuntu, JDK Temurin 17) | identiques |
 
 Depuis `5ba1c26`, Gradle n'impose plus de JDK 25 et tourne sur le JDK installé : la ligne `b40b3d1` montre
 que la construction reste identique entre le JDK 25 (Windows) et le JDK 17 (Linux). À refaire pour tout
