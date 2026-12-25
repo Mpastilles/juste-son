@@ -20,6 +20,7 @@ journal de mesure (D75) et l'accueil guidé (D76), pas publiée.
 - Tuile des réglages rapides (pause de la correction), raccourcis depuis l'icône, « Annuler » après la
   suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
 - Accueil guidé : une carte montre l'appareil connecté et propose l'étape suivante (type, mesure ou import, écoute) (D76).
+- Préparation et import sans questions en double : le type de l'appareil donne le lieu de mesure (D77).
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
   être réglé comme enceinte et mesuré (D73).
 - L'app ne reste en arrière-plan que si un appareil corrigé est connecté ; une connexion Bluetooth la relance (D74).

@@ -5,7 +5,12 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -16,6 +21,9 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import io.github.mpastilles.justeson.correction.Correction
 import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.devices.DeviceCategory
+import io.github.mpastilles.justeson.devices.DeviceKey
+import io.github.mpastilles.justeson.devices.DeviceLogic
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.measure.MeasureMode
@@ -32,6 +40,7 @@ import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
+import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.screen
 
 /** Preparation of a measurement: mode, target, number of points, instructions, safeguards. */
@@ -42,6 +51,29 @@ class MeasureSetupActivity : LocalizedActivity() {
     private var verifying: Correction? = null
     /** onCreate is over: a mode change now comes from the user. */
     private var ready = false
+
+    /** Connected device (D77): named at the top, its type gives the place, a blocked output is said at once. */
+    private lateinit var deviceView: TextView
+    private lateinit var blockedView: TextView
+    private lateinit var continueBtn: Button
+    private lateinit var modeGroup: RadioGroup
+    private lateinit var modeViews: List<View>
+    private var roomId = 0
+    private var carId = 0
+    /** Device and type last taken into account: the choices made since are kept as long as they do not change. */
+    private var applied: Pair<DeviceKey, DeviceCategory?>? = null
+
+    // Output connected or disconnected while this screen is shown: same delays as the home screen.
+    private val main = Handler(Looper.getMainLooper())
+    private val devicesChanged = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = outputChanged()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = outputChanged()
+    }
+
+    private fun outputChanged() {
+        main.removeCallbacksAndMessages(null)
+        for (delay in longArrayOf(700, 2_200)) main.postDelayed({ if (!isFinishing && !isDestroyed) refreshOutput() }, delay)
+    }
 
     private lateinit var targetGroup: RadioGroup
     private lateinit var pointsRow: LinearLayout
@@ -61,15 +93,21 @@ class MeasureSetupActivity : LocalizedActivity() {
         val choices = ArrayList<View>()
         col.add(label(if (verify) R.string.verif_setup_title else R.string.setup_title, 26f, bold = true))
         if (verify) col.add(label(AppMode.text(this, R.string.verif_setup_intro_short, R.string.verif_setup_intro)))
+        deviceView = col.add(label(size = 16f, bold = true), 8) as TextView
+        blockedView = col.add(notice(ChipKind.ERROR), 8) as TextView
+        blockedView.visibility = View.GONE
 
-        choices.add(col.add(label(R.string.setup_mode, 18f, bold = true), 16))
-        val modeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        val modeTitle = col.add(label(R.string.setup_mode, 18f, bold = true), 16)
+        modeGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         val roomRb = RadioButton(this).apply { setText(R.string.mode_room); id = View.generateViewId() }
         val carRb = RadioButton(this).apply { setText(R.string.mode_car); id = View.generateViewId() }
         modeGroup.addView(roomRb)
         modeGroup.addView(carRb)
         roomRb.isChecked = true
-        choices.add(col.add(card().also { it.addView(modeGroup) }, 8))
+        roomId = roomRb.id
+        carId = carRb.id
+        modeViews = listOf(modeTitle, col.add(card().also { it.addView(modeGroup) }, 8))
+        choices.addAll(modeViews)
 
         choices.add(col.add(label(R.string.setup_target, 18f, bold = true), 16))
         targetGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
@@ -132,7 +170,7 @@ class MeasureSetupActivity : LocalizedActivity() {
         warnView.visibility = View.GONE
         errorView = col.add(notice(ChipKind.ERROR), 8) as TextView
         errorView.visibility = View.GONE
-        col.add(button(R.string.setup_continue) { onContinue() }.also { it.asPrimary() }, 16)
+        continueBtn = col.add(button(R.string.setup_continue) { onContinue() }.also { it.asPrimary() }, 16) as Button
         if (verified != null) {
             // Verification: same mode, same target and same number of points as the original measurement.
             if (verified.mode == MeasureMode.CAR) carRb.isChecked = true
@@ -140,15 +178,50 @@ class MeasureSetupActivity : LocalizedActivity() {
             if (verified.pointCount > 0) setPoints(verified.pointCount)
             choices.forEach { it.visibility = View.GONE }
         }
-        // New measurement for a device: the category sets the target (car: car mode).
+        // Type not chosen yet: the target proposed by the screen that opened this one.
         if (verified == null) {
             val t = runCatching { TargetKind.valueOf(intent.getStringExtra(DeviceActions.EXTRA_TARGET) ?: "") }.getOrNull()
             if (t == TargetKind.CAR) carRb.isChecked = true else if (t != null) targetGroup.check(ids.getValue(t))
         }
+        refreshOutput()
         setContentView(sv)
         // D50: how to place the phone (room or car), the first time.
         if (savedInstanceState == null) GuideActivity.showOnce(this, placementGuide())
         ready = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshOutput()
+        getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devicesChanged)
+        main.removeCallbacksAndMessages(null)
+    }
+
+    /**
+     * D77: names the connected device, and says at once if it cannot be measured. A speaker is measured in a room, a car
+     * in a car: the place is asked only when the type does not say it. A verification keeps the original choices.
+     */
+    private fun refreshOutput() {
+        val out = OutputGuard.current(this)
+        val d = DeviceActions.currentDevice(this)
+        val category = d?.let { it.category ?: DeviceLogic.lockedCategory(it) }
+        val name = d?.name ?: out.name
+        deviceView.text = getString(R.string.setup_device, if (category == null) name else name + " · " + getString(category.labelRes()))
+        blockedView.text = if (out.blocked) UiMessages.outputBlocked(this, out) else ""
+        blockedView.visibility = if (out.blocked) View.VISIBLE else View.GONE
+        continueBtn.isEnabled = !out.blocked
+        if (verifying != null) return
+        val place = DeviceLogic.measureMode(category)
+        modeViews.forEach { it.visibility = if (place == null) View.VISIBLE else View.GONE }
+        val now = d?.let { it.key to category }
+        if (now == applied) return
+        applied = now
+        if (place != null) modeGroup.check(if (place == MeasureMode.CAR) carId else roomId)
     }
 
     private fun placementGuide() = if (mode == MeasureMode.CAR) Guide.PLACEMENT_CAR else Guide.PLACEMENT_ROOM

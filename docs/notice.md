@@ -22,7 +22,8 @@ courbes ne changent pas : mesure en orange, correction (EQ) en rose framboise, r
 ## 2. Mesurer une enceinte
 1. Connectez l'enceinte au téléphone (Bluetooth) et envoyez-lui le son. Réglez son volume à un niveau moyen.
 2. Sur l'accueil, la carte de l'appareil connecté propose l'étape suivante : confirmez son type si l'app le demande, puis
-   touchez **Mesurer cet appareil** (**Nouvelle mesure** s'il a déjà une correction). Choisissez *Pièce* ou *Voiture*, la courbe cible (*Pièce* par défaut,
+   touchez **Mesurer cet appareil** (**Nouvelle mesure** s'il a déjà une correction). Le type de
+   l'appareil donne le lieu (pièce ou voiture) ; l'app ne le demande que pour un autre type. Choisissez la courbe cible (*Pièce* par défaut,
    *Plate*, *Voiture*) et le nombre de points (5 à 9).
 3. **Un avertissement** annonce un son fort : prévenez votre entourage, éloignez les animaux. Entre 22 h et 7 h,
    l'app le rappelle. Le test ne joue jamais sur un casque, des écouteurs ou le haut-parleur du téléphone (son
@@ -134,7 +135,7 @@ Le fichier arrive dans le dossier **Téléchargements** du téléphone.
 2. Gardez le son visé proposé (Harman intra 2019 pour des écouteurs, Harman casque 2018 pour un casque)
    ou essayez les autres avec de la musique dans le casque : l'écoute en direct fait entendre la
    différence tout de suite.
-3. Choisissez votre casque dans la liste des appareils (il n'y est pas ? Connectez-le en Bluetooth : la liste se met
+3. Vérifiez l'appareil affiché, ou touchez **Changer d'appareil** pour choisir votre casque dans la liste (il n'y est pas ? Connectez-le en Bluetooth : la liste se met
    à jour, sinon touchez **Actualiser la liste** ; puis choisissez son type, écouteurs ou casque), puis **Enregistrer le profil**. Il s'appliquera
    tout seul à chaque connexion.
 

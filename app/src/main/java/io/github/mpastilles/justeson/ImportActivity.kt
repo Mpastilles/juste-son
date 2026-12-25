@@ -85,6 +85,8 @@ class ImportActivity : LocalizedActivity() {
     private var currentNew: DeviceKey? = null
     private var chosenCategory: DeviceCategory? = null
     private var shownRows: List<Any?>? = null
+    /** Opened for a device (D77): only its name is shown, the list on request. */
+    private var listOpen = false
 
     // Headphones connected or disconnected while the screen is shown: device list read again, once the output has
     // settled, then once more after the engine has saved a new device (same delays as DevicesActivity).
@@ -112,6 +114,9 @@ class ImportActivity : LocalizedActivity() {
     private lateinit var filtersView: TextView
     private lateinit var saveBox: LinearLayout
     private lateinit var connectNotice: TextView
+    private lateinit var chosenBox: LinearLayout
+    private lateinit var chosenName: TextView
+    private lateinit var listBox: LinearLayout
     private lateinit var devicesBox: LinearLayout
     private lateinit var categoryBox: LinearLayout
     private lateinit var nameInput: EditText
@@ -127,6 +132,7 @@ class ImportActivity : LocalizedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         selectedKey = DeviceActions.keyOf(intent)
+        listOpen = selectedKey == null
         selectedKey?.let { k -> target = ImportLogic.defaultTarget(registry.get(k)?.category) }
 
         val (sv, col) = screen()
@@ -192,11 +198,18 @@ class ImportActivity : LocalizedActivity() {
         // Saving as a profile
         saveBox = card()
         saveBox.addView(label(R.string.imp_save_title, 18f, bold = true))
+        chosenBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        chosenName = label(size = 16f, bold = true)
+        chosenBox.addView(chosenName)
+        chosenBox.addView(button(R.string.imp_save_change) { listOpen = true; showDeviceChoice() }.also { it.asTextButton() }, matchWrap(4))
+        saveBox.addView(chosenBox, matchWrap(8))
+        listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        saveBox.addView(listBox, matchWrap(8))
         connectNotice = notice(ChipKind.WARN)
-        saveBox.addView(connectNotice, matchWrap(8))
-        saveBox.addView(button(R.string.dev_refresh) { refreshDevices() }.withIcon(R.drawable.ic_refresh), matchWrap(8))
+        listBox.addView(connectNotice, matchWrap(0))
+        listBox.addView(button(R.string.dev_refresh) { refreshDevices() }.withIcon(R.drawable.ic_refresh), matchWrap(8))
         devicesBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        saveBox.addView(devicesBox, matchWrap(4))
+        listBox.addView(devicesBox, matchWrap(4))
         categoryBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         categoryBox.addView(label(R.string.imp_save_category, 14f))
         for (c in listOf(DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES)) {
@@ -538,9 +551,19 @@ class ImportActivity : LocalizedActivity() {
 
     private fun deviceText(d: KnownDevice): String = d.name + (d.category?.let { " · " + getString(it.labelRes()) } ?: "")
 
+    /** One device, given by the screen that opened this one, or the whole list. */
+    private fun showDeviceChoice() {
+        val d = selectedKey?.let { registry.get(it) }
+        if (d == null) listOpen = true
+        chosenName.text = d?.let { deviceText(it) } ?: ""
+        chosenBox.visibility = if (listOpen) View.GONE else View.VISIBLE
+        listBox.visibility = if (listOpen) View.VISIBLE else View.GONE
+    }
+
     /** After a device choice: default target according to its category (if the user has not chosen), category to offer. */
     private fun onDeviceChosen(initial: Boolean = false, keep: Boolean = false) {
         for ((k, rb) in deviceRadios) rb.isChecked = k == selectedKey
+        showDeviceChoice()
         val noCategory = selectedKey != null && selectedKey?.let { registry.get(it)?.category } == null
         if (!keep || !noCategory) chosenCategory = null
         followCategory()

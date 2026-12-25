@@ -846,3 +846,14 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Suite prévue** : préparation et import qui reprennent l'appareil et son type sans les redemander, puis rangement du profil, de
   « Mes appareils » et des outils.
 - Code : `devices/HomeStep.kt` (testé), `MainActivity.showDevice`.
+
+## D77 — La préparation et l'import reprennent l'appareil déjà connu (25/12/2026)
+
+- **Besoin** : deuxième étape du parcours guidé (D76). L'app redemandait le lieu de mesure et l'appareil, déjà connus.
+- **Mesure** : la préparation nomme l'appareil connecté. Une enceinte se mesure en Pièce, une voiture en Voiture ; la question ne
+  reste que pour le type « autre » ou inconnu. La courbe cible, choisie d'avance selon le lieu, reste modifiable. Une sortie non
+  mesurable (casque, haut-parleur du téléphone) est annoncée dès l'ouverture et « Continuer » est désactivé ; l'écran suit un
+  changement de sortie. Le contrôle d'avant le son de test est conservé.
+- **Import** : ouvert pour un appareil, l'écran n'affiche que lui ; « Changer d'appareil » rouvre la liste.
+- **Vérification** : garde toujours le lieu, la cible et le nombre de points d'origine.
+- Code : `DeviceLogic.measureMode` (testé), `MeasureSetupActivity.refreshOutput`, `ImportActivity.showDeviceChoice`.

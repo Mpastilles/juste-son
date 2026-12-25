@@ -34,6 +34,13 @@ object DeviceLogic {
         DeviceCategory.SPEAKER, DeviceCategory.OTHER, null -> TargetKind.ROOM
     }
 
+    /** Place of a measurement given by the device type (D77); null: the type says nothing, the person chooses. */
+    fun measureMode(category: DeviceCategory?): MeasureMode? = when (category) {
+        DeviceCategory.SPEAKER -> MeasureMode.ROOM
+        DeviceCategory.CAR -> MeasureMode.CAR
+        else -> null
+    }
+
     /**
      * Device type proposed from the class a Bluetooth device declares ([BluetoothClass.Device], D45), to be
      * confirmed by the user. Bluetooth does not tell headphones from earbuds: "headphones" for both. Hands-free

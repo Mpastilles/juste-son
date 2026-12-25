@@ -64,4 +64,10 @@ class HomeStepTest {
         assertEquals(HomeStep.TURN_ON, step(dev(s, profile(), enabled = false)))
         assertEquals(HomeStep.CHOOSE_PROFILE, step(dev(s, profile(), chosen = false)))
     }
+
+    @Test fun `the type gives the place of the measurement, otherwise it is asked`() {
+        assertEquals(MeasureMode.ROOM, DeviceLogic.measureMode(DeviceCategory.SPEAKER))
+        assertEquals(MeasureMode.CAR, DeviceLogic.measureMode(DeviceCategory.CAR))
+        for (c in listOf(DeviceCategory.OTHER, DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES, null)) assertEquals(null, DeviceLogic.measureMode(c))
+    }
 }
