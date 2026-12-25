@@ -798,3 +798,20 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   un choix. La notification « Nouvel appareil » ouvre maintenant l'accueil.
 - Code : `safety/OutputGuard.kt` (`overridesHeadsetClass`, testé), `ui/DeviceTypePrompts.kt`, `MainActivity.showNewDevice`,
   `DeviceActivity`, `EqService`.
+
+## D74 — Le service s'arrête quand il n'y a rien à corriger (25/12/2026)
+
+- **Demande** (Mathias) : l'app reste en arrière-plan en permanence ; elle ne devrait y rester que si c'est nécessaire.
+- **Contrainte** : l'effet audio disparaît dès que le processus de l'app s'arrête. Le service doit donc tourner tant qu'une
+  correction s'applique.
+- **Mesure** (Armor, 16 h sur batterie, estimation d'Android) : environ 0,007 mAh de calcul pour le service, sur 353 mAh pour le
+  téléphone. Le calcul de l'effet pendant la musique est compté ailleurs (système audio). Gain attendu faible : le but est
+  surtout de ne pas rester actif, ni garder une notification, sans raison.
+- **Choix** (accord de Mathias, à essayer) : 20 s après le dernier événement, le service s'arrête si aucun écran de l'app n'est
+  affiché, si aucune mesure n'est en cours et si aucun appareil connecté n'a de correction active. L'interrupteur général n'est
+  pas modifié. Une connexion Bluetooth le relance : appareil corrigé, ou appareil sonore inconnu (pour le signaler).
+- **Il reste actif** si l'autorisation Bluetooth manque, ou si une correction est active sur le haut-parleur, le filaire ou l'USB :
+  Android ne réveille pas l'app dans ces cas.
+- **Limites** : l'historique des connexions (D62), gardé en mémoire seulement, peut être perdu entre deux connexions. Certains
+  téléphones peuvent bloquer ce réveil. Un appareil Bluetooth LE Audio inconnu peut n'être signalé qu'à l'ouverture de l'app.
+- Code : `devices/SleepPolicy.kt` (testé), `devices/BluetoothWakeReceiver.kt`, `EqService.sleepIfIdle`, `JusteSonApp`.

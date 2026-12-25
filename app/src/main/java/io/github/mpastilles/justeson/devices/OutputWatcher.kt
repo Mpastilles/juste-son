@@ -234,6 +234,11 @@ class OutputWatcher(
             Log.i(TAG, "adresse Bluetooth masquée résolue par les appareils appairés (${key.address})")
             return key.copy(address = real)
         }
+        /** Identity of every connected output, whether the sound goes to it or not. */
+        fun connected(ctx: Context): Set<DeviceKey> =
+            ctx.getSystemService(AudioManager::class.java).getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                .map { resolveAnonymized(ctx, keyFor(it.type, it.address), it.productName?.toString().orEmpty()) }.toSet()
+
         private const val ACTION_A2DP_CONNECTION = "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED"
         /** Non-public broadcast (hidden in the SDK): useful if two A2DP devices are connected; without it, nothing breaks. */
         private const val ACTION_A2DP_ACTIVE_DEVICE = "android.bluetooth.a2dp.profile.action.ACTIVE_DEVICE_CHANGED"

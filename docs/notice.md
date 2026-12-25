@@ -169,5 +169,7 @@ un texte utilisable sur un ordinateur avec Equalizer APO.
 - **Clic au changement d'appareil Bluetooth** : normal, limite connue.
 - **Le profil ne se recharge pas au démarrage** : ouvrez l'app une fois ; évitez les « optimisations de
   batterie » qui bloquent les applications en arrière-plan.
+- **La notification de Juste son a disparu** : normal quand aucun appareil corrigé n'est connecté. L'app s'arrête alors
+  toute seule au bout de 20 secondes environ, et repart à la connexion de l'appareil Bluetooth.
 - **Mesure instable / fausse** : lancez l'écran de contrôle du niveau ; certains téléphones compressent le
   micro (limiteur), l'app le signale.

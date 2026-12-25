@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.os.Build
@@ -22,6 +24,7 @@ import android.os.SystemClock
 import android.util.Log
 import io.github.mpastilles.justeson.DeviceActivity
 import io.github.mpastilles.justeson.EqTestActivity
+import io.github.mpastilles.justeson.JusteSonApp
 import io.github.mpastilles.justeson.MainActivity
 import io.github.mpastilles.justeson.R
 import io.github.mpastilles.justeson.correction.CorrectionHub
@@ -35,10 +38,13 @@ import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.devices.KnownDevice
 import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.devices.OutputWatcher
+import io.github.mpastilles.justeson.devices.SleepPolicy
+import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.dsp.DpEqSettings
 
 /**
- * Permanent switching service (sprint 4), in the foreground (specialUse type).
+ * Switching service (sprint 4), in the foreground (specialUse type). It stops when no connected device has a
+ * correction and no screen of the app is shown; a Bluetooth connection wakes it (D74, `devices/SleepPolicy`).
  *
  * - Monitors the music output ([OutputWatcher], without polling), chooses the device's profile
  *   ([DefaultProfileSelector] on the registry), translates it at the mixer rate of this
@@ -86,6 +92,15 @@ class EqService : Service() {
     private var workerThread: HandlerThread? = null
     private var worker: Handler? = null
 
+    /** Latest start request: the service only sleeps if no newer one is on its way. */
+    private var lastStartId = 0
+    private val sleepCheck = Runnable { sleepIfIdle() }
+    /** A connection or disconnection may make the service useless, even if the output that plays does not change. */
+    private val devicesChanged = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = scheduleSleepCheck()
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = scheduleSleepCheck()
+    }
+
     /** Number of the latest selection request (main thread): only the most recent ones apply. */
     private var seq = 0
     private var lastOutput: CurrentOutput? = null
@@ -102,6 +117,7 @@ class EqService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         val action = intent?.action
         Log.i(EqEngine.TAG, "service : ${action ?: if (intent == null) "relance par le système" else "EQ de test"}")
         when {
@@ -155,20 +171,50 @@ class EqService : Service() {
         if (!startForegroundCompat(switchingNotification())) return
         val wasTest = mode == Mode.TEST
         mode = Mode.SWITCHING
+        running = true
+        instance = this
         EqEngine.enable()
         if (wasTest) { appliedKey = null; appliedFingerprint = null; appliedOnce = false }
         val w = watcher
         if (w == null) {
             journal = ConnectionJournal(this).also { it.start() }
             watcher = OutputWatcher(this) { out, eventMs -> onOutput(out, eventMs, force = false) }.also { it.start() }
+            getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
         } else {
             // Profile or registry modified: everything is read again, even if the output is the same.
             onOutput(w.read(), SystemClock.elapsedRealtime(), force = true)
         }
     }
 
+    /** Checks again in [IDLE_MS] whether the service is still useful; a new event starts the delay again. */
+    private fun scheduleSleepCheck() {
+        main.removeCallbacks(sleepCheck)
+        if (mode == Mode.SWITCHING) main.postDelayed(sleepCheck, IDLE_MS)
+    }
+
+    /** D74: nothing to correct and no screen shown: stops everything, without touching the main switch. */
+    private fun sleepIfIdle() {
+        if (mode != Mode.SWITCHING || JusteSonApp.visibleScreens > 0) return  // checked again when the last screen closes
+        if (EqEngine.bypassed) { scheduleSleepCheck(); return }  // measurement in progress
+        ensureWorker().post {
+            val idle = runCatching {
+                SleepPolicy.canSleep(DeviceHub.registry(this).all(), OutputWatcher.connected(this), OutputGuard.hasBluetoothPermission(this))
+            }.getOrDefault(false)
+            main.post {
+                // stopSelfResult: false if a start request came in the meantime; it is then handled normally.
+                if (!idle || mode != Mode.SWITCHING || JusteSonApp.visibleScreens > 0 || !stopSelfResult(lastStartId)) return@post
+                Log.i(EqEngine.TAG, "service : rien à corriger, arrêt jusqu'à la prochaine connexion")
+                ConnectionLog.shared.add("asleep: nothing to correct")
+                EqEngine.apply(null)  // nothing left over for the next start
+                status = Status(null, null, null)
+                stopAll()
+            }
+        }
+    }
+
     private fun stopAll() {
         mode = Mode.NONE
+        release()
         journal?.stop()
         journal = null
         watcher?.stop()
@@ -178,7 +224,15 @@ class EqService : Service() {
         stopSelf()
     }
 
+    /** No longer switching: sleep check and device callback removed. */
+    private fun release() {
+        main.removeCallbacks(sleepCheck)
+        runCatching { getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devicesChanged) }
+        if (instance === this) { instance = null; running = false }
+    }
+
     override fun onDestroy() {
+        release()
         if (sessionsRegistered) { runCatching { unregisterReceiver(sessionReceiver) }; sessionsRegistered = false }
         journal?.stop()
         journal = null
@@ -302,6 +356,7 @@ class EqService : Service() {
         status = Status(sel.output, sel.device, sel.profile)
         notifyManager().notify(NOTIF_ID, switchingNotification())
         if (sel.isNew && sel.output != null && sel.output.key.kind != OutputKind.BUILTIN_SPEAKER) postNewDevice(sel.output)
+        if (sel.settings == null) scheduleSleepCheck()
     }
 
     // ------------------------------------------------------------------ notifications
@@ -425,6 +480,17 @@ class EqService : Service() {
         const val EXTRA_DEVICE_KEY = "device_key"
 
         const val FADE_MS = 200
+        /** Time without any event before the service checks whether it can stop: a Bluetooth connection settles in a few seconds. */
+        private const val IDLE_MS = 20_000L
+
+        /** Automatic switching running in this process (main thread writes). */
+        @Volatile var running = false
+            private set
+        private var instance: EqService? = null
+
+        /** The last screen of the app has closed: the service stops soon if there is nothing to correct (main thread). */
+        fun sleepSoon() { instance?.scheduleSleepCheck() }
+
         /**
          * Recreate the session 0 effect on each device change (silent output only).
          * Disabled: the effect follows the music from one output to another (AOSP, selectOutputForMusicEffects).

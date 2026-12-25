@@ -114,4 +114,28 @@ class JusteSonApp : Application() {
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(AppLanguage.wrap(base))
     }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(activity: Activity) {
+                // The screens (live preview, measurement) rely on the engine: running while one of them is shown (D74).
+                if (visibleScreens++ == 0 && !io.github.mpastilles.justeson.eq.EqService.running) io.github.mpastilles.justeson.eq.EqService.start(activity)
+            }
+            override fun onActivityStopped(activity: Activity) {
+                if (--visibleScreens == 0) io.github.mpastilles.justeson.eq.EqService.sleepSoon()
+            }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: android.os.Bundle?) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: android.os.Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+    }
+
+    companion object {
+        /** Number of the app's screens currently started (main thread). */
+        var visibleScreens = 0
+            private set
+    }
 }
