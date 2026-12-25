@@ -92,6 +92,7 @@ class MicTestActivity : LocalizedActivity(), MicLinearityRunner.Listener {
             out.decision == OutputGuard.Decision.ALLOWED_UNVERIFIED || out.btPermissionMissing ->
                 getString(R.string.mic_warn_unverified, out.name)
             out.decision == OutputGuard.Decision.ALLOWED_HANDSFREE -> getString(R.string.mic_warn_handsfree, out.name)
+            out.decision == OutputGuard.Decision.ALLOWED_USER_CHOICE -> getString(R.string.mic_warn_user_choice, out.name)
             else -> ""
         }
         NoiseWarning.confirm(this) { beginTest() }

@@ -303,7 +303,7 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   casque »). Casque et casque porté restent refusés, comme les types filaires, USB et BLE casque.
 - **Type choisi dans l'app** : un appareil réglé comme écouteurs ou casque refuse toute mesure, quelle
   que soit sa déclaration. Le choix ne peut qu'interdire davantage : un appareil qui se déclare casque
-  reste refusé même réglé comme enceinte.
+  reste refusé même réglé comme enceinte. *(Remplacé par D73.)*
 - **Fiche de l'appareil** : pour des écouteurs ou un casque (choisis ou déclarés), le bouton « Nouvelle
   mesure » est remplacé par l'explication, et « Importer un profil » devient le bouton principal.
 - **Nouvel appareil** : le type est proposé d'après sa déclaration (enceinte, portable ou hi-fi →
@@ -782,3 +782,19 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Double son de connexion** (D62, D69) : cause toujours pas établie. Le 23/12, 5 connexions de suite sans double son, app
   active sur le Pixel et arrêtée sur l'Ulefone : l'app seule ne le provoque pas à chaque connexion.
 - Code : `EqService.applySelection`.
+
+## D73 — Type d'un nouvel appareil confirmé sur l'accueil ; le choix de l'utilisateur l'emporte (25/12/2026)
+
+(D72 est réservé aux langues, sur la branche `i18n/rc3-languages`, en pause.)
+
+- **Constat** (Mathias) : un lecteur Bluetooth relié à une enceinte se déclare « casque ». Le régler comme enceinte dans sa
+  fiche ne servait à rien : la mesure restait refusée (règle D45, la déclaration l'emportait).
+- **Choix** (demande de Mathias) : le type choisi l'emporte sur la déclaration Bluetooth. Un appareil déclaré casque et réglé
+  comme **enceinte** ou **voiture** peut être mesuré. « Autre » ou aucun choix : toujours refusé.
+- **Sécurité** : ce choix demande une confirmation (sons forts, dangereux dans les oreilles), et un avertissement reste affiché
+  avant la mesure. Les sorties qu'Android lui-même donne comme casque (filaire, USB, BLE, prothèse auditive) restent refusées.
+- **Accueil** : à la connexion d'un appareil au type inconnu, une carte propose de confirmer le type déclaré ou d'en choisir un
+  autre. Elle remplace le rappel et le bouton « Confirmer » de la fiche de l'appareil, où la liste des types reste pour corriger
+  un choix. La notification « Nouvel appareil » ouvre maintenant l'accueil.
+- Code : `safety/OutputGuard.kt` (`overridesHeadsetClass`, testé), `ui/DeviceTypePrompts.kt`, `MainActivity.showNewDevice`,
+  `DeviceActivity`, `EqService`.

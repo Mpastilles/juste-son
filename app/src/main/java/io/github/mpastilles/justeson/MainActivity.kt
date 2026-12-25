@@ -7,10 +7,17 @@ import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.widget.TextView
 import io.github.mpastilles.justeson.devices.DeviceActions
+import io.github.mpastilles.justeson.devices.DeviceCategory
+import io.github.mpastilles.justeson.devices.DeviceLogic
+import io.github.mpastilles.justeson.devices.FileDeviceRegistry
+import io.github.mpastilles.justeson.devices.KnownDevice
+import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.ChipKind
+import io.github.mpastilles.justeson.ui.DeviceTypePrompts
+import io.github.mpastilles.justeson.ui.labelRes
 import io.github.mpastilles.justeson.ui.PermissionPrompts
 import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.withIcon
@@ -36,6 +43,21 @@ class MainActivity : LocalizedActivity() {
     /** The intro has just been started from onCreate: it covers this screen on the first onResume. */
     private var introOnTop = false
     private var btRequestedAt = 0L
+    /** Output just connected and not known yet: its type is confirmed or chosen here (D73). */
+    private lateinit var newBox: android.widget.LinearLayout
+
+    // Output connected or disconnected while this screen is shown. Read twice, as in DevicesActivity: the engine needs
+    // a moment to settle on the new output and save a new device.
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val devicesChanged = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out android.media.AudioDeviceInfo>) = outputChanged()
+        override fun onAudioDevicesRemoved(removed: Array<out android.media.AudioDeviceInfo>) = outputChanged()
+    }
+
+    private fun outputChanged() {
+        main.removeCallbacksAndMessages(null)
+        for (delay in longArrayOf(700, 2_200)) main.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, delay)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,6 +108,9 @@ class MainActivity : LocalizedActivity() {
         switchHint = label(size = 13f) as TextView
         sw.addView(switchHint)
         col.add(sw, 16)
+        newBox = card()
+        newBox.visibility = android.view.View.GONE
+        col.add(newBox, 16)
         btBox = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; visibility = android.view.View.GONE }
         btBox.addView(notice(ChipKind.WARN).also { it.setText(R.string.bt_perm_banner) })
         btBox.addView(
@@ -135,6 +160,14 @@ class MainActivity : LocalizedActivity() {
             DeviceActions.explainAndRequestBluetooth(this, REQ_BT) { }
         }
         introOnTop = false
+        // Registering calls onAudioDevicesAdded at once with the current devices: one extra reading, harmless.
+        getSystemService(android.media.AudioManager::class.java).registerAudioDeviceCallback(devicesChanged, main)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        getSystemService(android.media.AudioManager::class.java).unregisterAudioDeviceCallback(devicesChanged)
+        main.removeCallbacksAndMessages(null)
     }
 
     @Deprecated("API classique, pas d'AndroidX")
@@ -156,7 +189,12 @@ class MainActivity : LocalizedActivity() {
     private fun refreshState(paused: Boolean = io.github.mpastilles.justeson.eq.EqService.isPaused(this)) {
         btBox.visibility = if (DeviceActions.needsBluetoothPermission(this)) android.view.View.VISIBLE else android.view.View.GONE
         val o = OutputGuard.current(this)
-        val dev = DeviceActions.currentDevice(this)
+        // Paused, the engine does not save new devices: done here, so that the type can be chosen all the same.
+        val dev = DeviceActions.currentDevice(this) ?: if (!paused) null else DeviceActions.currentOutput(this)?.let {
+            DeviceLogic.discover(it, FileDeviceRegistry.of(this), System.currentTimeMillis())
+            DeviceActions.currentDevice(this)
+        }
+        showNewDevice(dev?.takeIf { it.category == null && DeviceLogic.lockedCategory(it) == null })
         val profile = if (paused) getString(R.string.home_paused_line)
         else dev?.takeIf { it.enabled }?.activeProfile?.name ?: getString(R.string.home_profile_none)
         // The saved device name (renamed by the person, "Phone speaker" for the built-in one) reads better than
@@ -170,6 +208,41 @@ class MainActivity : LocalizedActivity() {
         // Only when paused, and only in Normal mode: Expert shows no text under the switch (pause is in the line).
         switchHint.setText(R.string.home_switch_off)
         switchHint.visibility = if (paused && !AppMode.expert(this)) android.view.View.VISIBLE else android.view.View.GONE
+    }
+
+    /** Card of a device whose type is not chosen yet (D73): confirm the declared type, or choose another one. */
+    private fun showNewDevice(d: KnownDevice?) {
+        newBox.visibility = if (d == null) android.view.View.GONE else android.view.View.VISIBLE
+        newBox.removeAllViews()
+        if (d == null) return
+        val btClass = if (d.key.kind == OutputKind.BLUETOOTH) OutputGuard.bluetoothClass(this, d.key.address) else null
+        val declared = DeviceLogic.declaredCategory(btClass)
+        fun add(v: android.view.View) = newBox.addView(v, android.widget.LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        newBox.addView(label(size = 18f, bold = true).apply { text = getString(R.string.home_new_title, d.name) })
+        add(label(size = 14f).apply {
+            text = if (declared == null) getString(R.string.home_new_unknown)
+            else getString(R.string.home_new_declared, getString(declared.labelRes()))
+        })
+        if (declared != null) add(button(R.string.home_new_choose) { saveType(d, declared) }.also {
+            it.text = getString(R.string.device_category_confirm, getString(declared.labelRes()))
+            it.asPrimary()
+        })
+        add(button(if (declared == null) R.string.home_new_choose else R.string.home_new_other) {
+            DeviceTypePrompts.choose(this, d.name, btClass) { saveType(d, it) }
+        }.also { if (declared == null) it.asPrimary() })
+    }
+
+    private fun saveType(d: KnownDevice, category: DeviceCategory) {
+        try {
+            val reg = FileDeviceRegistry.of(this)
+            // Read again: the engine may have saved the device since the card was drawn.
+            synchronized(reg) { reg.get(d.key)?.let { reg.save(it.copy(category = category)) } }
+            io.github.mpastilles.justeson.eq.EqService.cancelNewDevice(this, d.key)
+        } catch (e: Exception) {
+            android.widget.Toast.makeText(this, getString(R.string.result_apply_error, UiMessages.error(this, e)), android.widget.Toast.LENGTH_LONG).show()
+        }
+        DeviceActions.requestRefresh(this)
+        refreshState()
     }
 
     /**

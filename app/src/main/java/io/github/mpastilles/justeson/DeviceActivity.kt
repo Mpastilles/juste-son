@@ -20,14 +20,13 @@ import io.github.mpastilles.justeson.devices.FileDeviceRegistry
 import io.github.mpastilles.justeson.devices.KnownDevice
 import io.github.mpastilles.justeson.devices.OutputKind
 import io.github.mpastilles.justeson.safety.OutputGuard
-import io.github.mpastilles.justeson.ui.ChipKind
+import io.github.mpastilles.justeson.ui.DeviceTypePrompts
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.UndoBar
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asSecondary
 import io.github.mpastilles.justeson.ui.asTextButton
 import io.github.mpastilles.justeson.ui.card
-import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.button
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
@@ -49,9 +48,7 @@ class DeviceActivity : LocalizedActivity() {
     private lateinit var nameView: TextView
     private lateinit var keyView: TextView
     private lateinit var categoryBox: LinearLayout
-    private lateinit var categoryNote: TextView
     private lateinit var categoryHint: TextView
-    private lateinit var confirmBtn: Button
     private lateinit var measureBtn: Button
     private lateinit var measureNote: TextView
     private lateinit var importBtn: Button
@@ -67,12 +64,6 @@ class DeviceActivity : LocalizedActivity() {
         nameView = col.add(label(size = 26f, bold = true)) as TextView
         keyView = col.add(label(size = 12f).expertOnly()) as TextView
         col.add(button(R.string.device_rename) { rename() }, 8)
-        // Device still "new": reminder at the top, the type choice is further down (after the profiles).
-        categoryNote = col.add(notice(ChipKind.WARN).also { it.setText(R.string.device_category_unset) }, 8) as TextView
-        // Type declared by the Bluetooth device (D45): proposed, the user confirms it.
-        confirmBtn = col.add(button(R.string.device_category_unset) {
-            declaredCategory()?.let { c -> change { it.copy(category = c) } }
-        }.also { it.visibility = View.GONE }, 8) as Button
 
         enabledSwitch = Switch(this).apply {
             setText(R.string.device_enabled)
@@ -161,7 +152,7 @@ class DeviceActivity : LocalizedActivity() {
                 setText(c.labelRes())
                 isChecked = d.category == c
                 isEnabled = locked == null
-                if (locked == null) setOnClickListener { change { it.copy(category = c) } }
+                if (locked == null) setOnClickListener { chooseType(d.name, c) }
             })
         }
         categoryHint.setText(if (locked != null) R.string.device_category_locked else R.string.device_category_hint)
@@ -169,19 +160,10 @@ class DeviceActivity : LocalizedActivity() {
         categoryHint.visibility = if (locked != null || AppMode.expert(this)) View.VISIBLE else View.GONE
         val btClass = declaredClass()
         val declared = DeviceLogic.declaredCategory(btClass)
-        if (d.category == null && declared != null) {
-            val name = getString(declared.labelRes())
-            categoryNote.text = getString(R.string.device_category_declared, name)
-            confirmBtn.text = getString(R.string.device_category_confirm, name)
-            confirmBtn.visibility = View.VISIBLE
-        } else {
-            categoryNote.setText(R.string.device_category_unset)
-            confirmBtn.visibility = View.GONE
-        }
-        categoryNote.visibility = if (d.category == null) View.VISIBLE else View.GONE
 
-        // Same rule as the measurement (OutputGuard, D45): the chosen type or the declared class forbids the measurement.
-        val headset = OutputGuard.isHeadsetCategory(d.category ?: declared) || (btClass != null && OutputGuard.isHeadsetClass(btClass))
+        // Same rule as the measurement (OutputGuard, D45): the chosen type decides, otherwise the declared class.
+        val headset = OutputGuard.isHeadsetCategory(d.category ?: declared) ||
+            (btClass != null && OutputGuard.isHeadsetClass(btClass) && !OutputGuard.overridesHeadsetClass(btClass, d.category))
         // D56: neither can the phone measure its own loudspeaker.
         val phone = key.kind == io.github.mpastilles.justeson.devices.OutputKind.BUILTIN_SPEAKER
         val noMeasure = headset || phone
@@ -231,6 +213,13 @@ class DeviceActivity : LocalizedActivity() {
             profilesBox.add(box, 8)
         }
     }
+
+    /** Type chosen here: confirmed first if the device declares itself as headphones (D73). */
+    private fun chooseType(name: String, c: DeviceCategory) =
+        DeviceTypePrompts.confirm(this, name, declaredClass(), c, onCancel = { refresh() }) {
+            change { it.copy(category = c) }
+            io.github.mpastilles.justeson.eq.EqService.cancelNewDevice(this, key)
+        }
 
     private fun rename() {
         val d = device() ?: return

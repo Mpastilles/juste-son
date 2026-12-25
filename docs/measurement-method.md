@@ -791,7 +791,9 @@ The phone's microphone cannot measure a headphone (a coupler or an artificial ea
 refuses to play the sweep if the output is headphones or earphones recognized as such (wired, USB, BLE
 headset and hearing-aid types; Bluetooth headset or headphones class), or if the device has been set as
 headphones or earbuds in the app. The "hands-free" class, also declared by many car radios, is let
-through with a warning (D45; `safety/OutputGuard.kt`). Likewise, the app refuses to play the sweep on the
+through with a warning (D45; `safety/OutputGuard.kt`). A Bluetooth device
+of the headset or headphones class that the user has set as a speaker or a car, after a confirmation, is also let
+through with a warning (Bluetooth receiver plugged into a speaker, D73): the app cannot check this choice. Likewise, the app refuses to play the sweep on the
 **phone's own loudspeaker** (D56): the microphone sits in the same body a few centimetres away and hears the
 sound close to the phone rather than what reaches the ear; moving the phone between points moves both, and the
 measured response mixes the loudspeaker's and the uncalibrated microphone's. The refusal also prevents

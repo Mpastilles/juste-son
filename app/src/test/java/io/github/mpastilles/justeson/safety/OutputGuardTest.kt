@@ -50,7 +50,7 @@ class OutputGuardTest {
     @Test fun `hands-free allowed with a warning`() =
         assertEquals(Decision.ALLOWED_HANDSFREE, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE))
 
-    // D45: the type chosen by the user can only forbid more.
+    // D45: the type chosen by the user can forbid more.
     @Test fun `earbuds or headphones chosen by the user are refused`() {
         for (c in listOf(DeviceCategory.EARBUDS, DeviceCategory.HEADPHONES)) {
             assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE, c))
@@ -59,8 +59,30 @@ class OutputGuardTest {
         }
     }
 
-    @Test fun `a declared headset stays refused even if set as a speaker`() =
-        assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET, DeviceCategory.SPEAKER))
+    // D73 (expectation changed, was "stays refused"): a Bluetooth receiver plugged into a speaker declares itself as
+    // headphones; the type confirmed by the user now wins over the declared class.
+    @Test fun `a declared headset set as a speaker or a car is allowed with a warning`() {
+        for (cls in listOf(BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES, BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET))
+            for (c in listOf(DeviceCategory.SPEAKER, DeviceCategory.CAR))
+                assertEquals(Decision.ALLOWED_USER_CHOICE, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, cls, c))
+    }
+
+    @Test fun `a declared headset set as other stays refused`() =
+        assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES, DeviceCategory.OTHER))
+
+    @Test fun `a wired, USB or BLE headset stays refused even if set as a speaker`() {
+        for (t in listOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID))
+            assertEquals(Decision.BLOCKED_HEADPHONES, OutputGuard.decide(t, null, DeviceCategory.SPEAKER))
+    }
+
+    @Test fun `confirmation asked only when a declared headset is set as a speaker or a car`() {
+        val headset = BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES
+        assertEquals(listOf(DeviceCategory.SPEAKER, DeviceCategory.CAR), DeviceCategory.values().filter { OutputGuard.overridesHeadsetClass(headset, it) })
+        for (c in DeviceCategory.values()) {
+            assertEquals(false, OutputGuard.overridesHeadsetClass(BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER, c))
+            assertEquals(false, OutputGuard.overridesHeadsetClass(null, c))
+        }
+    }
 
     @Test fun `a hands-free set as a car is allowed with the warning`() =
         assertEquals(Decision.ALLOWED_HANDSFREE, OutputGuard.decide(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE, DeviceCategory.CAR))

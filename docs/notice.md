@@ -74,7 +74,9 @@ points, et compare l'écart à la cible avant / attendu / mesuré. Le profil doi
   partir de la mesure enregistrée, sans nouvelle mesure, avec écoute en direct. Un profil importé tout fait
   (ParametricEQ.txt) n'a pas de mesure : son son visé ne peut pas être changé.
 - Le profil coché est chargé automatiquement à chaque connexion de l'appareil. Un appareil nouveau est signalé
-  par une notification et le badge NOUVEAU : choisissez son type.
+  par une notification et par une carte sur l'accueil : confirmez le type qu'il déclare ou choisissez-en un autre.
+  Un récepteur Bluetooth branché sur une enceinte peut se déclarer comme casque : choisissez **Enceinte** et confirmez,
+  la mesure est alors permise. Le type reste modifiable dans la fiche de l'appareil tant qu'il n'a pas de profil mesuré.
 - Vous pouvez renommer, supprimer un profil ou « oublier » un appareil. La suppression est immédiate, sans
   question : un bandeau en bas de l'écran propose **Annuler** pendant quelques secondes. Autorisez Bluetooth pour
   que les appareils soient reconnus.

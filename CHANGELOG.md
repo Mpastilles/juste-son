@@ -18,6 +18,8 @@ Première version publique. Pré-versions de test publiées sur GitHub avant ell
   introduction illustrée au premier lancement et page animée par écran, revisible par l'icône « ? ».
 - Tuile des réglages rapides (pause de la correction), raccourcis depuis l'icône, « Annuler » après la
   suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
+- Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
+  être réglé comme enceinte et mesuré (D73).
 - Bouton « Retour à l'accueil » sur les écrans de fin de mesure (résultat, profil, vérification).
 - Mesure au micro refusée sur le haut-parleur du téléphone (D56) et sur les casques et écouteurs.
 - Nouvelle charte : afficheur de niveau menthe → violet selon le mode, fond noir en thème sombre, nouveau logo.

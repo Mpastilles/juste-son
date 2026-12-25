@@ -45,7 +45,7 @@ import io.github.mpastilles.justeson.dsp.DpEqSettings
  *   output (`CorrectionHub.mapperFor`, off the main thread) and applies it with a fade
  *   (in place, without recreating the effect: see [EqEngine.switchOutput]).
  * - Unknown device: no correction, saved in the registry (category to choose; enabled
- *   by default for Bluetooth only) and a "New device" notification that opens DeviceActivity.
+ *   by default for Bluetooth only) and a "New device" notification that opens the home screen, where its type is chosen (D73).
  *   The pending sprint 3 correction is attached first if the name matches (`claimLegacy`).
  * - Permanent notification: "Correction: device · profile" or "No correction for …",
  *   actions Disable (disables the current device) and Change profile (opens DeviceActivity).
@@ -380,8 +380,10 @@ class EqService : Service() {
 
     private fun postNewDevice(output: CurrentOutput) {
         ensureChannels()
-        val id = NOTIF_NEW_BASE + (OutputWatcher.encodeKey(output.key).hashCode() and 0xffff)
-        val pi = PendingIntent.getActivity(this, id, deviceIntent(output.key), piFlags)
+        val id = newDeviceNotifId(output.key)
+        val home = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val pi = PendingIntent.getActivity(this, id, home, piFlags)
         val n = Notification.Builder(this, CHANNEL_NEW)
             .setSmallIcon(R.drawable.ic_stat_eq)
             .setContentTitle(getString(R.string.eng_new_title, output.name))
@@ -431,6 +433,13 @@ class EqService : Service() {
         const val RECREATE_ON_OUTPUT_CHANGE = false
         private const val NOTIF_ID = 1
         private const val NOTIF_NEW_BASE = 1000
+
+        private fun newDeviceNotifId(key: DeviceKey): Int = NOTIF_NEW_BASE + (OutputWatcher.encodeKey(key).hashCode() and 0xffff)
+
+        /** The type of this new device has been chosen: its notification has nothing left to say. */
+        fun cancelNewDevice(context: Context, key: DeviceKey) =
+            context.getSystemService(NotificationManager::class.java).cancel(newDeviceNotifId(key))
+
         private const val CHANNEL_TEST = "eq"
         private const val CHANNEL_CORRECTION = "correction"
         private const val CHANNEL_NEW = "new_device"

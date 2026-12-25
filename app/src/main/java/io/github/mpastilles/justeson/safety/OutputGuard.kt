@@ -35,6 +35,11 @@ object OutputGuard {
          * Allowed with a warning, unless the user has set it as earbuds or headphones.
          */
         ALLOWED_HANDSFREE,
+        /**
+         * Bluetooth device declared as headphones, but set by the user as a speaker or a car (D73): a Bluetooth receiver
+         * plugged into a speaker may declare itself so. Allowed with a warning.
+         */
+        ALLOWED_USER_CHOICE,
     }
 
     private val HEADSET_TYPES = setOf(
@@ -63,10 +68,16 @@ object OutputGuard {
     fun isHeadsetCategory(category: DeviceCategory?): Boolean =
         category == DeviceCategory.EARBUDS || category == DeviceCategory.HEADPHONES
 
+    /** Declared as headphones, but the user says it is a speaker or a car (D73): the user is right, after a confirmation. */
+    fun overridesHeadsetClass(btDeviceClass: Int?, category: DeviceCategory?): Boolean =
+        btDeviceClass != null && isHeadsetClass(btDeviceClass) &&
+            (category == DeviceCategory.SPEAKER || category == DeviceCategory.CAR)
+
     /**
      * Pure function. [type] = AudioDeviceInfo.TYPE_*, [btDeviceClass] = BluetoothClass.Device.* or null if unknown,
-     * [category] = device type chosen by the user (null if not chosen). The user's choice can only forbid more:
-     * a device declared as headphones stays blocked even if set as a speaker.
+     * [category] = device type chosen by the user (null if not chosen). For a Bluetooth A2DP device the chosen type
+     * wins over the declared class (D73); "other" or no choice leaves declared headphones blocked. The output types
+     * that Android itself reports as headsets (wired, USB, BLE, hearing aid) always stay blocked.
      */
     fun decide(type: Int, btDeviceClass: Int?, category: DeviceCategory? = null): Decision = when {
         isHeadsetType(type) -> Decision.BLOCKED_HEADPHONES
@@ -75,6 +86,7 @@ object OutputGuard {
         type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ->
             when {
                 btDeviceClass == null -> Decision.ALLOWED_UNVERIFIED
+                overridesHeadsetClass(btDeviceClass, category) -> Decision.ALLOWED_USER_CHOICE
                 isHeadsetClass(btDeviceClass) -> Decision.BLOCKED_HEADPHONES
                 btDeviceClass == BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE -> Decision.ALLOWED_HANDSFREE
                 else -> Decision.ALLOWED
