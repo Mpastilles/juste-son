@@ -171,6 +171,10 @@ class CorrectionActivity : LocalizedActivity() {
         band = io.github.mpastilles.justeson.ui.BandCard(this)
         col.add(band.view.expertOnly(), 16)
 
+        // Next step of the path (D78): check the result, before the technical part.
+        verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }.withIcon(R.drawable.ic_verified), 16) as Button
+        verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
+
         // Filters, export and technical notes in Expert mode only (D55); the filters stay editable in both.
         col.add(label(R.string.corr_filters_title, 18f, bold = true).expertOnly(), 16)
         val filtersCard = card()
@@ -181,8 +185,6 @@ class CorrectionActivity : LocalizedActivity() {
         weightsView = col.add(label(size = 13f)) as TextView
 
         col.add(button(R.string.corr_edit) { if (!busy()) startActivity(withProfile(Intent(this, FilterEditActivity::class.java))) }.withIcon(R.drawable.ic_tune), 16)
-        verifyBtn = col.add(button(R.string.corr_verify) { if (!busy()) onVerify() }.withIcon(R.drawable.ic_verified), 8) as Button
-        verifyNote = col.add(label(R.string.corr_import_no_verify, 13f)) as TextView
         col.add(button(R.string.corr_export) { if (!busy()) onExport() }.withIcon(R.drawable.ic_share).expertOnly(), 8)
         col.add(caption(R.string.corr_export_hint).expertOnly())
         col.add(HomeButton.atEnd(this, goHome), 8)

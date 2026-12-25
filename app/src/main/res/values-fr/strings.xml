@@ -258,7 +258,8 @@
     <string name="device_name">Nom</string>
     <string name="device_rename">Renommer</string>
     <string name="device_rename_title">Nom de l’appareil</string>
-    <string name="device_category">Type d’appareil</string>
+    <string name="device_category_current">Type d’appareil : %1$s</string>
+    <string name="device_category_change">Changer le type</string>
     <string name="device_category_hint">Le type d’appareil choisit les sons visés proposés et le son visé par défaut des nouvelles mesures. Il ne modifie pas les profils existants : pour changer le son d’un profil, ouvrez-le.</string>
     <string name="device_category_locked">Le type est fixé par la mesure ou l’import qui a créé les profils de cet appareil : il ne peut plus être changé. Pour changer le son d’un profil, ouvrez-le et choisissez son « Son visé ».</string>
     <string name="device_category_confirm">Confirmer : %1$s</string>
@@ -610,7 +611,7 @@
     <string name="verif_setup_intro_short">Correction active : mêmes endroits et même volume que la mesure d’origine.</string>
     <string name="level_intro_short">Téléphone à votre place d’écoute principale. Un son vérifie que le micro capte bien l’enceinte.</string>
     <string name="edit_intro_short">Chaque filtre : où il agit (fréquence), de combien (gain) et sur quelle largeur (Q).</string>
-    <string name="imp_mic_elsewhere">C’est une calibration de micro : chargez-la depuis Accueil → Outils → Calibration du micro (mode Expert).</string>
+    <string name="imp_mic_elsewhere">C’est une calibration de micro : chargez-la depuis Réglages → Outils → Calibration du micro (mode Expert).</string>
     <string name="imp_help_body_short">Le projet libre AutoEq propose gratuitement les mesures de milliers de modèles :\n\n1. Ouvrez github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Cherchez votre modèle et ouvrez son dossier.\n\n3. Ouvrez le fichier « ParametricEQ.txt », puis le bouton « Download raw file ».\n\n4. Touchez « Choisir un fichier » ci-dessus et prenez-le dans Téléchargements.\n\nDésactivez l’égaliseur de l’application du fabricant du casque.</string>
     <string name="intro_text_0">Juste son mesure votre enceinte ou votre voiture au micro du téléphone et corrige le son de tout le téléphone.</string>
     <string name="intro_text_1">Téléphone posé à votre place d’écoute, l’application joue des sons et vous guide de point en point.</string>

@@ -4,8 +4,7 @@
 
 Première version publique. Pré-versions de test publiées sur GitHub avant elle : `1.0.0-rc1` (versionCode
 101, 21/12/2026), `1.0.0-rc2` (versionCode 102, 22/12/2026),
-`1.0.0-rc3` (versionCode 103, 25/12/2026)… (D60). `1.0.0-rc4` (versionCode 104) : version de diagnostic avec le
-journal de mesure (D75) et l'accueil guidé (D76), pas publiée.
+`1.0.0-rc3` (versionCode 103, 25/12/2026), `1.0.0-rc4` (versionCode 104, 26/12/2026)… (D60).
 
 - Mesure d'une enceinte, d'une chaîne ou d'une voiture avec le micro du téléphone (sweep, 5 à 9 points
   guidés, compte à rebours avant chaque son et mélodie de fin, contrôles du niveau, du bruit et de la
@@ -21,6 +20,7 @@ journal de mesure (D75) et l'accueil guidé (D76), pas publiée.
   suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
 - Accueil guidé : une carte montre l'appareil connecté et propose l'étape suivante (type, mesure ou import, écoute) (D76).
 - Préparation et import sans questions en double : le type de l'appareil donne le lieu de mesure (D77).
+- Fiche d'appareil, profil et outils rangés dans l'ordre du parcours (D78).
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
   être réglé comme enceinte et mesuré (D73).
 - L'app ne reste en arrière-plan que si un appareil corrigé est connecté ; une connexion Bluetooth la relance (D74).

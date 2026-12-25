@@ -93,7 +93,7 @@ ou met en pause la correction automatique, comme l'interrupteur de l'accueil, et
   l'EQ vers une cible Harman (intra 2019 pour écouteurs, casque 2018 pour casques ; variantes sans renfort de
   grave, champ diffus ou plate pour les connaisseurs) ;
 - un **profil déjà calculé** (ParametricEQ.txt d'AutoEq, Equalizer APO) enregistré tel quel ;
-- une **calibration de micro** est reconnue, mais elle se charge dans Accueil → Outils (section 7).
+- une **calibration de micro** est reconnue, mais elle se charge dans Réglages → Outils (section 7).
 Choisissez l'appareil, le nom du profil, puis **Enregistrer le profil**. L'écoute en direct est possible quand
 l'appareil choisi est celui qui joue la musique. Une mesure d'écouteurs n'a pas de mesure de vérification.
 
@@ -153,7 +153,7 @@ Le fichier arrive dans le dossier **Téléchargements** du téléphone.
   même marque, avec une intensité réduite.
 
 ## 7. Calibration du micro *(Expert)*
-Accueil → **Outils** → **Calibration du micro** (le seul endroit où elle se charge) : importez un fichier de calibration décrivant **le micro de ce téléphone** : la correction peut
+Réglages → **Outils** → **Calibration du micro** (le seul endroit où elle se charge) : importez un fichier de calibration décrivant **le micro de ce téléphone** : la correction peut
 alors couvrir 20 Hz–20 kHz. Un fichier de micro de mesure USB (UMIK…) ne s'applique pas : la mesure utilise
 le micro du téléphone. *Retirer la calibration* ramène la correction à la bande limitée (40 Hz–5 kHz).
 

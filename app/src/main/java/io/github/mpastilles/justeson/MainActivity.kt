@@ -119,14 +119,6 @@ class MainActivity : LocalizedActivity() {
         col.add(deviceBox, 16)
         col.add(label(R.string.home_devices, 18f, bold = true), 24)
         col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_format_list_bulleted), 8)
-        if (expert) {
-            // D55 (replaces D32): the technical tools, also in the published version, in Expert mode only.
-            col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
-            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }.also { glideSecondary += it }, 8)
-            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }.also { glideSecondary += it }, 8)
-            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { glideSecondary += it }, 8)
-            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { glideSecondary += it }, 8)
-        }
         col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_settings), 24)
         if (expert) {
             val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"

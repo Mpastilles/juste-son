@@ -47,7 +47,8 @@ class DeviceActivity : LocalizedActivity() {
 
     private lateinit var nameView: TextView
     private lateinit var keyView: TextView
-    private lateinit var categoryBox: LinearLayout
+    private lateinit var typeView: TextView
+    private lateinit var typeBtn: Button
     private lateinit var categoryHint: TextView
     private lateinit var measureBtn: Button
     private lateinit var measureNote: TextView
@@ -65,6 +66,16 @@ class DeviceActivity : LocalizedActivity() {
         keyView = col.add(label(size = 12f).expertOnly()) as TextView
         col.add(button(R.string.device_rename) { rename() }, 8)
 
+        // Device type (D35): it decides between measuring and importing, so it comes first (D78). Does not touch the profiles.
+        val typeCard = card()
+        typeView = label(size = 16f)
+        typeCard.addView(typeView)
+        typeBtn = button(R.string.device_category_change) { changeType() }
+        typeCard.addView(typeBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        categoryHint = label(R.string.device_category_hint, 13f)
+        typeCard.addView(categoryHint)
+        col.add(typeCard, 16)
+
         enabledSwitch = Switch(this).apply {
             setText(R.string.device_enabled)
             textSize = 16f
@@ -75,7 +86,7 @@ class DeviceActivity : LocalizedActivity() {
         }
         val enabledCard = card()
         enabledCard.addView(enabledSwitch)
-        col.add(enabledCard, 24)
+        col.add(enabledCard, 16)
         col.add(label(R.string.device_enabled_hint, 13f).expertOnly(), 4)
 
         col.add(GuideActivity.withHelp(label(R.string.device_profiles, 18f, bold = true)) { Guide.DEVICE }, 24)
@@ -89,12 +100,6 @@ class DeviceActivity : LocalizedActivity() {
         importBtn = col.add(button(R.string.device_import) {
             startActivity(Intent(this, ImportActivity::class.java).putExtra(DeviceActions.EXTRA_DEVICE_KEY, DeviceLogic.keyString(key)))
         }, 8) as Button
-
-        // Device type (D35): target sounds offered and default target sound of new measurements; does not touch the profiles.
-        col.add(label(R.string.device_category, 18f, bold = true), 24)
-        categoryBox = card()
-        col.add(categoryBox, 8)
-        categoryHint = col.add(label(R.string.device_category_hint, 13f).expertOnly(), 4) as TextView
 
         col.add(button(R.string.device_forget) { forget() }.also { it.asTextButton() }, 16)
         setContentView(sv)
@@ -146,15 +151,8 @@ class DeviceActivity : LocalizedActivity() {
             try { change { it.copy(category = locked) } } finally { fixingType = false }
             return
         }
-        categoryBox.removeAllViews()
-        for (c in DeviceCategory.values()) {
-            categoryBox.addView(RadioButton(this).apply {
-                setText(c.labelRes())
-                isChecked = d.category == c
-                isEnabled = locked == null
-                if (locked == null) setOnClickListener { chooseType(d.name, c) }
-            })
-        }
+        typeView.text = getString(R.string.device_category_current, getString(d.category?.labelRes() ?: R.string.dev_category_unset))
+        typeBtn.visibility = if (locked == null) View.VISIBLE else View.GONE
         categoryHint.setText(if (locked != null) R.string.device_category_locked else R.string.device_category_hint)
         // Normal mode (D55): only the reason why the type can no longer be changed.
         categoryHint.visibility = if (locked != null || AppMode.expert(this)) View.VISIBLE else View.GONE
@@ -215,11 +213,13 @@ class DeviceActivity : LocalizedActivity() {
     }
 
     /** Type chosen here: confirmed first if the device declares itself as headphones (D73). */
-    private fun chooseType(name: String, c: DeviceCategory) =
-        DeviceTypePrompts.confirm(this, name, declaredClass(), c, onCancel = { refresh() }) {
+    private fun changeType() {
+        val d = device() ?: return
+        DeviceTypePrompts.choose(this, d.name, declaredClass()) { c ->
             change { it.copy(category = c) }
             io.github.mpastilles.justeson.eq.EqService.cancelNewDevice(this, key)
         }
+    }
 
     private fun rename() {
         val d = device() ?: return

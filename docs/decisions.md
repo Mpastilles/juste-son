@@ -857,3 +857,12 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Import** : ouvert pour un appareil, l'écran n'affiche que lui ; « Changer d'appareil » rouvre la liste.
 - **Vérification** : garde toujours le lieu, la cible et le nombre de points d'origine.
 - Code : `DeviceLogic.measureMode` (testé), `MeasureSetupActivity.refreshOutput`, `ImportActivity.showDeviceChoice`.
+
+## D78 — Rangement du profil, de la fiche d'appareil et des outils (25/12/2026)
+
+- **Besoin** : troisième étape du parcours guidé (D76).
+- **Fiche d'appareil** : le type vient en premier, car il décide entre mesurer et importer. Il tient sur une ligne avec « Changer le
+  type », qui ouvre la même liste que l'accueil (D73). Dès qu'il est fixé par une mesure, le bouton disparaît.
+- **Profil** : la mesure de vérification passe avant les filtres et l'export. L'écoute et l'intensité restent en haut, supprimer en bas.
+- **Outils** (mode Expert) : dans les Réglages, plus sur l'accueil (remplace ce point de D55).
+- Code : `DeviceActivity`, `CorrectionActivity`, `SettingsActivity`.

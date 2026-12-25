@@ -24,9 +24,10 @@ import io.github.mpastilles.justeson.ui.card
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
+import io.github.mpastilles.justeson.ui.withIcon
 import kotlin.concurrent.thread
 
-/** Settings: language, backup of the profiles, expert option (Expert mode, D55) and "About" (licences, version). */
+/** Settings: language, backup of the profiles, technical tools (Expert mode, D78) and "About" (licences, version). */
 class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var langView: TextView
@@ -46,7 +47,6 @@ class SettingsActivity : LocalizedActivity() {
         langCard.addView(langView, LinearLayout.LayoutParams(-1, -2).apply { if (expert) topMargin = dp(8) })
         col.add(langCard, 8)
         col.add(button(R.string.set_lang_change) { chooseLanguage() }, 8)
-        // The microphone calibration has its own screen, from the tools of the home screen (D55).
 
         // Backup of devices and profiles (sprint 7): export to a file, import by merging.
         col.add(label(R.string.set_backup_title, 18f, bold = true), 24)
@@ -55,6 +55,15 @@ class SettingsActivity : LocalizedActivity() {
         col.add(backupCard, 8)
         col.add(button(R.string.set_backup_export) { startActivityForResult(BackupFiles.createIntent(), REQ_EXPORT) }, 8)
         col.add(button(R.string.set_backup_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_RESTORE) }, 8)
+
+        if (expert) {
+            // The technical tools, in Expert mode only (D55), here since D78.
+            col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
+            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }, 8)
+            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }, 8)
+            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
+            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 8)
+        }
 
         col.add(label(R.string.set_about_title, 18f, bold = true), 24)
         val aboutCard = card()
