@@ -211,6 +211,9 @@
     <string name="verif_rms_predicted">Expected distance: %1$s dB</string>
     <string name="verif_rms_after">Measured distance with the correction: %1$s dB</string>
     <string name="verif_back">Back to the profile</string>
+    <string name="journal_save">Save the measurement log</string>
+    <string name="journal_saved">Log saved. It contains no sound, no device name and no address.</string>
+    <string name="journal_error">The log could not be saved.</string>
     <string name="back_home">Back to home</string>
     <string name="result_home_title">Leave without saving?</string>
     <string name="result_home_text">The correction has not been saved. If you go back to the home screen, the measured points will be lost.</string>

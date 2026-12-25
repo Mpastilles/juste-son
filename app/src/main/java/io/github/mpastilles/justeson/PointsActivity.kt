@@ -21,6 +21,7 @@ import io.github.mpastilles.justeson.dsp.LevelConsistency
 import io.github.mpastilles.justeson.flow.MeasurePlan
 import io.github.mpastilles.justeson.flow.MeasureSession
 import io.github.mpastilles.justeson.flow.PositionId
+import io.github.mpastilles.justeson.measure.MeasureJournal
 import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.PointMeasurer
 import io.github.mpastilles.justeson.measure.PointResult
@@ -30,6 +31,7 @@ import io.github.mpastilles.justeson.safety.OutputGuard
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.Haptic
 import io.github.mpastilles.justeson.ui.haptic
+import io.github.mpastilles.justeson.ui.JournalButton
 import io.github.mpastilles.justeson.ui.PointState
 import io.github.mpastilles.justeson.ui.PositionsView
 import io.github.mpastilles.justeson.ui.add
@@ -71,6 +73,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     private lateinit var redoBtn: Button
     private lateinit var nextBtn: Button
     private lateinit var resultBtn: Button
+    private lateinit var journalBtn: View
     private lateinit var errorView: TextView
 
     private var current = 0
@@ -145,6 +148,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         row.addView(nextBtn, LinearLayout.LayoutParams(0, -2, 1f))
         col.add(row, 8)
         resultBtn = col.add(button(R.string.point_see_result) { stopMeasure(false); openResult() }, 16) as Button
+        journalBtn = col.add(JournalButton.create(this), 8)
         setContentView(sv)
         // D50: how to measure point by point, the first time.
         if (savedInstanceState == null) GuideActivity.showOnce(this, pointsGuide())
@@ -206,6 +210,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         val levelWarn = LevelConsistency.warns(deviation) && entries.getOrNull(current)?.volumeConfirmed != true
         levelView.text = if (levelWarn) UiMessages.pointLevel(this, deviation) else ""
         levelOkBtn.visibility = if (levelWarn) View.VISIBLE else View.GONE
+        journalBtn.visibility = if (!measuring && !MeasureJournal.isEmpty) View.VISIBLE else View.GONE
         resultBtn.isEnabled = !measuring && MeasurePlan.canViewResult(MeasureSession.mode, MeasureSession.validCount)
         resultBtn.text = getString(R.string.point_see_result_n, MeasureSession.validCount, MeasurePlan.minValidPoints(MeasureSession.mode))
     }
@@ -282,7 +287,9 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         stepView.setText(R.string.step_preparing)
         refresh()
         CorrectionHub.beginMeasure(MeasureSession.verification != null)
-        measurer.start(MeasureSession.pointConfig(), this)
+        val config = MeasureSession.pointConfig()
+        MeasureJournal.pointStarts(this, MeasureSession.verification != null, entries[current].slot.id.name, entries[current].weight, config)
+        measurer.start(config, this)
         // Output changed while the sound plays (earphones taking over…): stopped at once, point to redo.
         outputWatch.start(out) { now ->
             stopMeasure(false)
@@ -302,6 +309,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
         CorrectionHub.endMeasure()
         measurer.stop()
         if (measuring) {
+            MeasureJournal.add("point stopped")
             endMeasuring()
             refresh()
             if (user) statusView.setText(R.string.mic_stopped)
@@ -321,6 +329,7 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     }
 
     override fun onResult(result: PointResult) {
+        MeasureJournal.effect("after the sound")
         CorrectionHub.endMeasure()
         endMeasuring()
         entries[current].result = result
@@ -349,6 +358,13 @@ class PointsActivity : LocalizedActivity(), PointMeasurer.Listener {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (nightBits(newConfig) != shownNight && !measuring) recreate()
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        JournalButton.onActivityResult(this, requestCode, resultCode, data)
     }
 
     override fun onPause() {

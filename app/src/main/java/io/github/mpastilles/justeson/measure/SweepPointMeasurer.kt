@@ -139,6 +139,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             var playStart = -1
             var written = 0
             var deviceName: String? = null
+            var routedType: Int? = null
             val sweepFrom = plan.sweepStart(0)
             var chunks = 0
             val clocks = ClockProbe(SAMPLE_RATE, playedSize)
@@ -182,7 +183,10 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
                             written += w
                         }
                         underruns.sample(t.playbackHeadPosition, t.underrunCount)
-                        if (deviceName == null && t.playbackHeadPosition > 0) deviceName = describe(t.routedDevice)
+                        if (deviceName == null && t.playbackHeadPosition > 0) {
+                            deviceName = describe(t.routedDevice)
+                            routedType = t.routedDevice?.type
+                        }
                         if (chunks % 25 == 0) {
                             clocks.sample(t, capture.record)
                             // Count stopped before the end of the data (the end of the sound counts as an underrun).
@@ -237,6 +241,10 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             )
             Log.i(MeasureAudio.TAG, "point : RSB par fréquence (Hz:dB) ${analysis.snrSummary()} ; horloges du téléphone ${clocks.summary()}")
             underruns.warning()?.let { Log.w(MeasureAudio.TAG, "point : $it") }
+            // Same data without the name of the output (D75).
+            MeasureJournal.add("analysis: ${analysis.summary()} source=${capture.sourceName} format=${if (capture.isFloat) "float" else "pcm16"} " +
+                "effectsOff=$disabled outputType=${routedType ?: "?"} calibration=${calibration != null}")
+            MeasureJournal.add("margin (Hz:dB) ${analysis.snrSummary()} ; clocks ${clocks.summary()}${underruns.warning()?.let { " ; $it" } ?: ""}")
             if (analysis.ok) logCurve(analysis)
             val result = toResult(analysis, calibration, calBand)
             if (calibration != null) {
@@ -247,6 +255,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
             post(run, terminal = true) { onResult(result) }
         } catch (e: Exception) {
             Log.e(MeasureAudio.TAG, "échec de la mesure", e)
+            MeasureJournal.add("point failed: ${e.javaClass.simpleName}")
             fail(run, context.getString(R.string.rec_err_measure_failed, io.github.mpastilles.justeson.UiMessages.error(context, e)))
         } catch (e: OutOfMemoryError) {
             // Not an Exception: uncaught, it would close the app. The big arrays were local to the block above, so
@@ -324,7 +333,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         }.onFailure { Log.w(MeasureAudio.TAG, "WAV non enregistré : ${it.message}") }.getOrNull()
     }
 
-    /** Curve smoothed to 1/6 octave at a few frequencies, to read the result through ADB. */
+    /** Curve smoothed to 1/6 octave at a few frequencies, to read the result through ADB and in the log. */
     private fun logCurve(a: PointAnalysis) {
         val s = io.github.mpastilles.justeson.dsp.Smoothing.forDisplay(
             io.github.mpastilles.justeson.dsp.FrequencyResponse(a.freqs, a.levelDb),
@@ -332,6 +341,7 @@ class SweepPointMeasurer(private val context: Context) : PointMeasurer {
         val text = listOf(40.0, 63.0, 100.0, 160.0, 250.0, 500.0, 1_000.0, 2_000.0, 4_000.0, 8_000.0, 16_000.0)
             .joinToString(" ") { String.format(Locale.ROOT, "%.0f:%.1f", it, s.valueAt(it)) }
         Log.i(MeasureAudio.TAG, "courbe 1/6 oct (Hz:dB) $text")
+        MeasureJournal.add("curve 1/6 oct (Hz:dB) ${MeasureJournal.curve(s.freqs, s.db)}")
     }
 
     /**

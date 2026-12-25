@@ -211,6 +211,9 @@
     <string name="verif_rms_predicted">Écart attendu : %1$s dB</string>
     <string name="verif_rms_after">Écart mesuré avec la correction : %1$s dB</string>
     <string name="verif_back">Retour au profil</string>
+    <string name="journal_save">Enregistrer le journal de mesure</string>
+    <string name="journal_saved">Journal enregistré. Il ne contient ni son, ni nom d’appareil, ni adresse.</string>
+    <string name="journal_error">Le journal n’a pas pu être enregistré.</string>
     <string name="back_home">Retour à l’accueil</string>
     <string name="result_home_title">Quitter sans enregistrer ?</string>
     <string name="result_home_text">La correction n’a pas été enregistrée. Si vous revenez à l’accueil, les points mesurés seront perdus.</string>

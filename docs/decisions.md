@@ -818,3 +818,16 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   après le lien radio, profil appliqué en 1,9 s, 20 s avant la musique. Pas de clic entendu, correction maintenue (Mathias).
   Pas encore essayé sur le Pixel, ni après plusieurs heures d'arrêt.
 - Code : `devices/SleepPolicy.kt` (testé), `devices/BluetoothWakeReceiver.kt`, `EqService.sleepIfIdle`, `JusteSonApp`.
+
+## D75 — Journal de mesure à enregistrer (25/12/2026)
+
+- **Constat** (Mathias, Pixel) : une vérification montre une correction appliquée en partie seulement (rien vers 84 Hz pour −11 dB
+  demandés). Le même lecteur et la même enceinte sont corrigés avec l'Armor. Cause encore inconnue.
+- **Demande** (Mathias) : lire le journal d'une mesure ou d'une vérification sans activer le débogage USB.
+- **Choix** : un bouton « Enregistrer le journal de mesure », sur l'écran des points, le résultat et la vérification, dans les deux
+  modes. L'utilisateur choisit où va le fichier ; rien n'est envoyé.
+- **Contenu** : infos de signalement et connexions (D62), volume, fréquence du mélangeur, audio spatial, analyse et courbe de chaque
+  point, filtres, courbes de la vérification. Avant et après chaque point, l'app **relit l'égaliseur** et le compare à ce qu'elle a
+  écrit. Cette relecture dit ce que l'effet a enregistré, pas ce qu'il fait au son : seule la mesure le montre.
+- **Vie privée** : ni son (D29), ni nom d'appareil, ni adresse. Le journal reste en mémoire et se perd à l'arrêt de l'app.
+- Code : `measure/MeasureJournal.kt`, `eq/EffectReadback.kt` (testé), `EqEngine.diagnostics`, `ui/JournalButton.kt`.

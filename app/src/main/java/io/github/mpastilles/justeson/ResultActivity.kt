@@ -4,6 +4,7 @@ package io.github.mpastilles.justeson
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -28,7 +29,9 @@ import io.github.mpastilles.justeson.ui.curveLegend
 import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.measure.RoomResult
 import io.github.mpastilles.justeson.measure.TargetKind
+import io.github.mpastilles.justeson.measure.MeasureJournal
 import io.github.mpastilles.justeson.measure.WeightedPoint
+import io.github.mpastilles.justeson.ui.JournalButton
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
 import io.github.mpastilles.justeson.ui.HomeButton
@@ -123,6 +126,7 @@ class ResultActivity : LocalizedActivity() {
         applyBtn.visibility = View.GONE
         copyBtn = col.add(button(R.string.result_copy) { copyProfile() }.withIcon(R.drawable.ic_share), 8)
         copyBtn.visibility = View.GONE
+        if (!MeasureJournal.isEmpty) col.add(JournalButton.create(this), 8)
         col.add(HomeButton.atEnd(this) { leaveHome() }, 8)
         setContentView(sv)
         compute()
@@ -171,6 +175,7 @@ class ResultActivity : LocalizedActivity() {
     }
 
     private fun show(r: RoomResult) {
+        if (!MeasureSession.demo) MeasureJournal.result(r)
         result = r
         statusView.text = ""
         // Volume check between points (DefaultRoomAnalyzer.levelCheck): informs only; hidden once the user has
@@ -276,6 +281,13 @@ class ResultActivity : LocalizedActivity() {
         val r = result ?: return
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Equalizer APO", r.equalizerApoText))
         Toast.makeText(this, R.string.result_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        JournalButton.onActivityResult(this, requestCode, resultCode, data)
     }
 
     override fun onDestroy() {

@@ -12,7 +12,9 @@ import android.widget.TextView
 import io.github.mpastilles.justeson.correction.CorrectionHub
 import io.github.mpastilles.justeson.correction.VerificationResult
 import io.github.mpastilles.justeson.flow.MeasureSession
+import io.github.mpastilles.justeson.measure.MeasureJournal
 import io.github.mpastilles.justeson.measure.WeightedPoint
+import io.github.mpastilles.justeson.ui.JournalButton
 import io.github.mpastilles.justeson.ui.ChipKind
 import io.github.mpastilles.justeson.ui.Curve
 import io.github.mpastilles.justeson.ui.CurveChartView
@@ -62,6 +64,7 @@ class VerificationActivity : LocalizedActivity() {
         col.add(button(R.string.verif_back) {
             startActivity(Intent(this, CorrectionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }.also { it.asPrimary() }, 16)
+        if (!MeasureJournal.isEmpty) col.add(JournalButton.create(this), 8)
         col.add(HomeButton.atEnd(this) { HomeButton.go(this) }, 8)
         setContentView(sv)
         compute()
@@ -86,6 +89,7 @@ class VerificationActivity : LocalizedActivity() {
     }
 
     private fun show(r: VerificationResult) {
+        MeasureSession.verification?.let { MeasureJournal.verification(r, it.profile.filters, it.intensity) }
         statusView.text = ""
         headView.setText(if (r.improved) R.string.verif_head_ok else R.string.verif_head_ko)
         headView.setTextColor(if (r.improved) getColor(R.color.js_ok) else getColor(R.color.js_warn))
@@ -106,6 +110,13 @@ class VerificationActivity : LocalizedActivity() {
             "",
             UiMessages.verification(this, r, c?.correctionLowHz ?: 0.0, c?.correctionHighHz ?: 0.0),
         ).joinToString("\n")
+    }
+
+    @Deprecated("API classique, pas d'AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        JournalButton.onActivityResult(this, requestCode, resultCode, data)
     }
 
     override fun onDestroy() {

@@ -21,6 +21,7 @@ Première version publique. Pré-versions de test publiées sur GitHub avant ell
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
   être réglé comme enceinte et mesuré (D73).
 - L'app ne reste en arrière-plan que si un appareil corrigé est connecté ; une connexion Bluetooth la relance (D74).
+- Journal de mesure à enregistrer dans un fichier, sans son, nom d'appareil ni adresse, pour comprendre un problème (D75).
 - Bouton « Retour à l'accueil » sur les écrans de fin de mesure (résultat, profil, vérification).
 - Mesure au micro refusée sur le haut-parleur du téléphone (D56) et sur les casques et écouteurs.
 - Nouvelle charte : afficheur de niveau menthe → violet selon le mode, fond noir en thème sombre, nouveau logo.

@@ -422,6 +422,30 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         if (!needed()) removeGlobal("aucune correction pour cette sortie (après le fondu)") else notifyChange()
     }
 
+    /**
+     * State of the global effect for the measurement log (D75): what was last written, and what the effect gives back.
+     * Two calls to the audio server per band: not while a sweep plays.
+     */
+    @Synchronized fun diagnostics(): List<String> {
+        val dp = global ?: return listOf("none (service ${if (enabled) "on" else "off"}, correction ${if (requested != null) "requested" else "none"}, bypass $bypass)")
+        val out = ArrayList<String>()
+        out += runCatching {
+            "id ${dp.id}, on ${dp.enabled}, control ${dp.hasControl()}, bypass $bypass, test EQ $testMode, fade running ${fadeTimer != null}, " +
+                "made by ${dp.descriptor.implementor}, asked block ${mapper.frameDurationMs} ms, held block ${dp.config.preferredFrameDuration} ms"
+        }.getOrElse { "state not readable: ${it.javaClass.simpleName}" }
+        val w = lastWritten ?: return out + "nothing written"
+        out += "written: input ${w.inputGainDb} dB, bands ${EffectReadback.bands(w)}"
+        val t0 = SystemClock.elapsedRealtime()
+        for (ch in 0 until CHANNELS) out += runCatching {
+            val eq = dp.getPreEqByChannelIndex(ch)
+            val read = w.bands.indices.map { i ->
+                dp.getPreEqBandByChannelIndex(ch, i).let { EffectReadback.Band(it.isEnabled, it.cutoffFrequency, it.gain) }
+            }
+            EffectReadback.compare(ch, w, read) + ", input ${dp.getInputGainByChannelIndex(ch)} dB, EQ stage ${if (eq.isEnabled) "on" else "OFF"}"
+        }.getOrElse { "channel $ch not readable: ${it.javaClass.simpleName}" }
+        return out + "read in ${SystemClock.elapsedRealtime() - t0} ms"
+    }
+
     private fun describe(s: DpEqSettings?) = s?.let { "${it.bands.size} bandes, entrée ${it.inputGainDb} dB" } ?: "aucune"
 
     // ------------------------------------------------------------------ sessions (test mode only)
