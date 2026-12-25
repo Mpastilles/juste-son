@@ -4,7 +4,7 @@ This is the English version of [methode-de-mesure.md](methode-de-mesure.md) (Fre
 
 This document is intended for sound engineers and acousticians who want to judge what Juste son measures,
 how reliably, and what the correction can and cannot achieve. All figures come from the code of
-version 1.0.0-rc2 or from measurements taken on a test device; the "Sources in the code" section
+version 1.0.0-rc3 or from measurements taken on a test device; the "Sources in the code" section
 indicates where to check them. Notation: decimal point, dBFS = digital level relative to full scale,
 "1/N oct" = smoothing with a window of 1/N octave.
 

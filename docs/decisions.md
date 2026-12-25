@@ -807,11 +807,14 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Mesure** (Armor, 16 h sur batterie, estimation d'Android) : environ 0,007 mAh de calcul pour le service, sur 353 mAh pour le
   téléphone. Le calcul de l'effet pendant la musique est compté ailleurs (système audio). Gain attendu faible : le but est
   surtout de ne pas rester actif, ni garder une notification, sans raison.
-- **Choix** (accord de Mathias, à essayer) : 20 s après le dernier événement, le service s'arrête si aucun écran de l'app n'est
+- **Choix** (accord de Mathias) : 20 s après le dernier événement, le service s'arrête si aucun écran de l'app n'est
   affiché, si aucune mesure n'est en cours et si aucun appareil connecté n'a de correction active. L'interrupteur général n'est
   pas modifié. Une connexion Bluetooth le relance : appareil corrigé, ou appareil sonore inconnu (pour le signaler).
 - **Il reste actif** si l'autorisation Bluetooth manque, ou si une correction est active sur le haut-parleur, le filaire ou l'USB :
   Android ne réveille pas l'app dans ces cas.
 - **Limites** : l'historique des connexions (D62), gardé en mémoire seulement, peut être perdu entre deux connexions. Certains
   téléphones peuvent bloquer ce réveil. Un appareil Bluetooth LE Audio inconnu peut n'être signalé qu'à l'ouverture de l'app.
+- **Essai** (Armor, écouteurs WF-1000XM5, 25/12) : arrêt 20 s après la déconnexion ; au retour des écouteurs, service relancé 0,1 s
+  après le lien radio, profil appliqué en 1,9 s, 20 s avant la musique. Pas de clic entendu, correction maintenue (Mathias).
+  Pas encore essayé sur le Pixel, ni après plusieurs heures d'arrêt.
 - Code : `devices/SleepPolicy.kt` (testé), `devices/BluetoothWakeReceiver.kt`, `EqService.sleepIfIdle`, `JusteSonApp`.
