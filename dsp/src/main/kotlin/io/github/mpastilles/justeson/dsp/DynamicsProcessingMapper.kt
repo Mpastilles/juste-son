@@ -385,7 +385,11 @@ class DynamicsProcessingMapper(
 
     companion object {
         const val DEFAULT_FFT_SIZE = 8_192
-        const val DEFAULT_BAND_COUNT = 64
+        /**
+         * 32, not 64 (D79): on a Pixel 8 Pro (Android 17), an effect asked for 64 bands kept 32 of them and the default
+         * 10 ms block. Cost of 32 on two measured rooms: 0.31 dB rms of fit error (40 Hz–5 kHz) instead of 0.17.
+         */
+        const val DEFAULT_BAND_COUNT = 32
         const val KERNEL_HALF_WIDTH = 8
         private const val MAX_ITERATIONS = 25
         private const val REGULARIZATION = 1e-4

@@ -24,10 +24,9 @@ import io.github.mpastilles.justeson.ui.card
 import io.github.mpastilles.justeson.ui.dp
 import io.github.mpastilles.justeson.ui.label
 import io.github.mpastilles.justeson.ui.screen
-import io.github.mpastilles.justeson.ui.withIcon
 import kotlin.concurrent.thread
 
-/** Settings: language, backup of the profiles, technical tools (Expert mode, D78) and "About" (licences, version). */
+/** Settings: language, backup of the profiles, report to copy (Expert mode) and "About" (licences, version). */
 class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var langView: TextView
@@ -55,15 +54,6 @@ class SettingsActivity : LocalizedActivity() {
         col.add(backupCard, 8)
         col.add(button(R.string.set_backup_export) { startActivityForResult(BackupFiles.createIntent(), REQ_EXPORT) }, 8)
         col.add(button(R.string.set_backup_import) { startActivityForResult(ImportFiles.pickIntent(), REQ_RESTORE) }, 8)
-
-        if (expert) {
-            // The technical tools, in Expert mode only (D55), here since D78.
-            col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
-            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }, 8)
-            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }, 8)
-            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }, 8)
-            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }, 8)
-        }
 
         col.add(label(R.string.set_about_title, 18f, bold = true), 24)
         val aboutCard = card()

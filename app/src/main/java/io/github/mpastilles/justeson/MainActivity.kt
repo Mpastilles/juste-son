@@ -59,7 +59,7 @@ class MainActivity : LocalizedActivity() {
 
     private fun outputChanged() {
         main.removeCallbacksAndMessages(null)
-        for (delay in longArrayOf(700, 2_200)) main.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, delay)
+        for (delay in longArrayOf(700, 2_200, 4_500)) main.postDelayed({ if (!isFinishing && !isDestroyed) refreshState() }, delay)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,6 +119,14 @@ class MainActivity : LocalizedActivity() {
         col.add(deviceBox, 16)
         col.add(label(R.string.home_devices, 18f, bold = true), 24)
         col.add(button(R.string.home_devices_open) { startActivity(Intent(this, DevicesActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_format_list_bulleted), 8)
+        if (expert) {
+            // D80 (as in D55): the technical tools, in Expert mode only.
+            col.add(label(R.string.home_tools, 18f, bold = true).withIcon(R.drawable.ic_build), 24)
+            col.add(button(R.string.home_mic_calibration) { startActivity(Intent(this, MicCalibrationActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_method) { startActivity(Intent(this, MethodActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_mic) { startActivity(Intent(this, MicTestActivity::class.java)) }.also { glideSecondary += it }, 8)
+            col.add(button(R.string.home_eq) { startActivity(Intent(this, EqTestActivity::class.java)) }.also { glideSecondary += it }, 8)
+        }
         col.add(button(R.string.home_settings) { startActivity(Intent(this, SettingsActivity::class.java)) }.also { glideSecondary += it }.withIcon(R.drawable.ic_settings), 24)
         if (expert) {
             val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
@@ -192,7 +200,8 @@ class MainActivity : LocalizedActivity() {
         val step = HomeStep.of(d, OutputGuard.isPhoneSpeakerType(out.type), canMeasure, paused)
         val btClass = if (step == HomeStep.CHOOSE_TYPE && d?.key?.kind == OutputKind.BLUETOOTH) OutputGuard.bluetoothClass(this, d.key.address) else null
         val profile = d?.activeProfile
-        val state = listOf(step, d?.key, d?.name ?: out.name, d?.category, profile?.id, profile?.name, canMeasure, btClass)
+        val partly = step == HomeStep.LISTEN && EqEngine.partlyApplied
+        val state = listOf(step, d?.key, d?.name ?: out.name, d?.category, profile?.id, profile?.name, canMeasure, btClass, partly)
         if (state == shownDevice) return
         shownDevice = state
         deviceBox.removeAllViews()
@@ -236,6 +245,7 @@ class MainActivity : LocalizedActivity() {
             }
             HomeStep.LISTEN -> {
                 line(getString(R.string.home_state_on, profile!!.name))
+                if (partly) add(notice(ChipKind.WARN).also { it.setText(R.string.eq_partly_applied) })  // D79
                 primary(R.string.home_listen, R.drawable.ic_hearing) { startActivity(DeviceActions.profileIntent(this, CorrectionActivity::class.java, d.key, profile.id)) }
                 if (canMeasure && profile.correction.mode != MeasureMode.IMPORT) secondary(R.string.corr_verify, R.drawable.ic_verified) { verify(d, profile.id) }
                 redo()

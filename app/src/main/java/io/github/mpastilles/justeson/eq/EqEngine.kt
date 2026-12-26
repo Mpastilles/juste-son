@@ -64,6 +64,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private const val CHANNELS = 2
     private const val MAX_CREATE_RETRIES = 3
     private const val CREATE_RETRY_MS = 700L
+    private const val CHECK_MS = 500L
 
     /** State of a method: null = not tried. */
     data class MethodState(val ok: Boolean, val message: String)
@@ -104,6 +105,10 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     @Volatile var globalState: MethodState? = null
         private set
     @Volatile var lastSessionError: String? = null
+        private set
+
+    /** The phone did not keep the settings of the current effect (D79): the correction is only partly applied. */
+    @Volatile var partlyApplied = false
         private set
 
     /** Called back (main thread) on each state change. */
@@ -338,7 +343,41 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         global = null
         globalBands = -1
         lastWritten = null
+        partlyApplied = false
     }
+
+    /**
+     * D79: reads back a new effect once its first fade is over, since a phone may silently keep other settings than
+     * those asked. About one call to the audio server per band. Put off while a measurement bypasses the correction, or
+     * while the content of the effect is not certain.
+     */
+    private fun scheduleCheck(created: DynamicsProcessing) {
+        main.postDelayed({ checkApplied(created) }, CHECK_MS)
+    }
+
+    @Synchronized private fun checkApplied(dp: DynamicsProcessing) {
+        if (global !== dp) return  // released or replaced meanwhile: the new one has its own check
+        val w = lastWritten ?: return
+        if (bypass || stale || fadeTimer != null) { scheduleCheck(dp); return }
+        val result = runCatching {
+            val read = w.bands.indices.map { i -> readBand(dp, 0, i) }
+            EffectReadback.problem(w, mapper.frameDurationMs, dp.config.preferredFrameDuration, read)
+        }
+        // Not readable: nothing is known, so no warning.
+        val problem = result.getOrNull()
+        partlyApplied = problem != null
+        val msg = when {
+            result.isFailure -> "not readable (${result.exceptionOrNull()?.javaClass?.simpleName})"
+            problem != null -> "NOT as asked: $problem"
+            else -> "as asked"
+        }
+        ConnectionLog.shared.add("audio effect check: $msg")
+        if (problem != null) Log.w(TAG, "relecture de l'effet : $msg") else Log.i(TAG, "relecture de l'effet : $msg")
+        notifyChange()
+    }
+
+    private fun readBand(dp: DynamicsProcessing, channel: Int, band: Int): EffectReadback.Band =
+        dp.getPreEqBandByChannelIndex(channel, band).let { EffectReadback.Band(it.isEnabled, it.cutoffFrequency, it.gain) }
 
     /** Creates the global effect with [s]; on failure (audio server busy during a switch), retries a little later. */
     private fun create(s: DpEqSettings): Boolean {
@@ -362,6 +401,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             globalState = MethodState(created.enabled, msg)
             ConnectionLog.shared.add("audio effect created (${SystemClock.elapsedRealtime() - t0} ms)")
             Log.i(TAG, msg)
+            scheduleCheck(created)
             notifyChange()
             return true
         } catch (t: Throwable) {
@@ -438,9 +478,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         val t0 = SystemClock.elapsedRealtime()
         for (ch in 0 until CHANNELS) out += runCatching {
             val eq = dp.getPreEqByChannelIndex(ch)
-            val read = w.bands.indices.map { i ->
-                dp.getPreEqBandByChannelIndex(ch, i).let { EffectReadback.Band(it.isEnabled, it.cutoffFrequency, it.gain) }
-            }
+            val read = w.bands.indices.map { i -> readBand(dp, ch, i) }
             EffectReadback.compare(ch, w, read) + ", input ${dp.getInputGainByChannelIndex(ch)} dB, EQ stage ${if (eq.isEnabled) "on" else "OFF"}"
         }.getOrElse { "channel $ch not readable: ${it.javaClass.simpleName}" }
         return out + "read in ${SystemClock.elapsedRealtime() - t0} ms"

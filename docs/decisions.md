@@ -864,5 +864,27 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Fiche d'appareil** : le type vient en premier, car il décide entre mesurer et importer. Il tient sur une ligne avec « Changer le
   type », qui ouvre la même liste que l'accueil (D73). Dès qu'il est fixé par une mesure, le bouton disparaît.
 - **Profil** : la mesure de vérification passe avant les filtres et l'export. L'écoute et l'intensité restent en haut, supprimer en bas.
-- **Outils** (mode Expert) : dans les Réglages, plus sur l'accueil (remplace ce point de D55).
+- **Outils** (mode Expert) : dans les Réglages, plus sur l'accueil (remplace ce point de D55). Annulé par D80.
 - Code : `DeviceActivity`, `CorrectionActivity`, `SettingsActivity`.
+## D79 — 32 bandes au lieu de 64, et relecture de l'égaliseur (26/12/2026)
+
+- **Constat** (journaux D75, même lecteur et même enceinte) : le Pixel 8 Pro (Android 17) garde un bloc de 10 ms au lieu de
+  153,6 et 32 bandes sur 64, sans signaler d'erreur. Vérification : 3,6 dB d'écart avant, 1,15 attendu, 2,7 mesuré. L'Armor
+  (Android 14) garde tout : 5,9 dB avant, 2,6 attendu, 2,6 mesuré.
+- **Contrôle** : le modèle de l'app avec 512 points de FFT et ces 32 bandes retrouve la courbe mesurée sur le Pixel à 0,58 dB
+  rms (40 Hz–5 kHz), contre 2,84 dB avec les réglages demandés.
+- **Supposition, à vérifier sur le Pixel** : 64 bandes dépassent une limite de 32 et font refuser toute la configuration, durée
+  de bloc comprise.
+- **Choix** (accord de Mathias) : 32 bandes sur tous les téléphones. Erreur de conversion sur ces deux pièces : 0,31 dB au lieu
+  de 0,16–0,17 (40 Hz–5 kHz).
+- **Relecture** : après la création de l'effet, l'app compare ce qu'il a gardé à ce qu'elle a demandé. En cas d'écart, un
+  avertissement s'affiche sur l'accueil, le profil et la vérification ; la correction partielle reste active. Le résultat est
+  noté dans l'historique des connexions (D62). Si la relecture échoue, l'app n'affiche rien.
+- **Tests** : le seuil de deux tests de conversion entre 300 Hz et 5 kHz passe de 0,1 à 0,2 dB (0,17 et 0,12 dB avec 32 bandes).
+- Code : `DynamicsProcessingMapper.DEFAULT_BAND_COUNT`, `EffectReadback.problem` (testé), `EqEngine.checkApplied`.
+
+## D80 — Outils du mode Expert de retour sur l'accueil (26/12/2026)
+
+- **Demande** (Mathias) : depuis D78, passer en mode Expert ne changeait presque rien sur l'accueil.
+- **Choix** : la section Outils revient sur l'accueil, comme dans D55, et quitte les Réglages (remplace ce point de D78).
+- Code : `MainActivity`, `SettingsActivity`.

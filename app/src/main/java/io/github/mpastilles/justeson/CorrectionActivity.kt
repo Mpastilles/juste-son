@@ -28,6 +28,8 @@ import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.measure.MeasureMode
 import io.github.mpastilles.justeson.measure.TargetKind
+import io.github.mpastilles.justeson.ui.ChipKind
+import io.github.mpastilles.justeson.ui.notice
 import io.github.mpastilles.justeson.ui.withIcon
 import io.github.mpastilles.justeson.ui.caption
 import io.github.mpastilles.justeson.ui.col
@@ -81,6 +83,9 @@ class CorrectionActivity : LocalizedActivity() {
 
     private lateinit var infoView: TextView
     private lateinit var statusView: TextView
+    /** The phone only applies part of the correction (D79). */
+    private lateinit var partlyView: TextView
+    private val partlyCheck = Runnable { if (!destroyed) refreshPartly() }
     private lateinit var intensityView: TextView
     private lateinit var seek: SeekBar
     private lateinit var holdBtn: Button
@@ -118,6 +123,7 @@ class CorrectionActivity : LocalizedActivity() {
         infoView = col.add(label(size = 14f)) as TextView
 
         statusView = col.add(label(size = 14f), 8) as TextView
+        partlyView = col.add(notice(ChipKind.WARN).also { it.setText(R.string.eq_partly_applied) }, 8) as TextView
 
         val intensityCard = card()
         intensityView = label(size = 18f, bold = true).also { it.asValue(18f) }
@@ -238,9 +244,16 @@ class CorrectionActivity : LocalizedActivity() {
         category = DeviceActions.keyOf(intent)?.let { FileDeviceRegistry.of(this).get(it) }?.category
         buildTargets()
         refresh()
+        // A profile just saved: the effect is created, then read back, a moment later.
+        for (delay in longArrayOf(1_000, 2_500, 4_500)) main.postDelayed(partlyCheck, delay)
+    }
+
+    private fun refreshPartly() {
+        partlyView.visibility = if (live && EqEngine.partlyApplied) View.VISIBLE else View.GONE
     }
 
     override fun onPause() {
+        main.removeCallbacks(partlyCheck)
         // Never leave the correction bypassed when leaving the screen.
         if (live && EqEngine.enabled) CorrectionHub.player.setBypass(false)
         super.onPause()
@@ -282,6 +295,7 @@ class CorrectionActivity : LocalizedActivity() {
         infoView.text = getString(R.string.corr_header, dev?.name ?: "?", profileName,
             if (imported) getString(R.string.corr_header_imported, date) else date)
         statusView.setText(if (live) R.string.corr_live else R.string.corr_idle)
+        refreshPartly()
         seek.progress = Math.round(c.intensity * 100).toInt()
         holdBtn.isEnabled = live
         intensityView.text = getString(R.string.corr_intensity, seek.progress)

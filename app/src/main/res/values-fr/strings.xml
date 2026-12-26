@@ -611,7 +611,7 @@
     <string name="verif_setup_intro_short">Correction active : mêmes endroits et même volume que la mesure d’origine.</string>
     <string name="level_intro_short">Téléphone à votre place d’écoute principale. Un son vérifie que le micro capte bien l’enceinte.</string>
     <string name="edit_intro_short">Chaque filtre : où il agit (fréquence), de combien (gain) et sur quelle largeur (Q).</string>
-    <string name="imp_mic_elsewhere">C’est une calibration de micro : chargez-la depuis Réglages → Outils → Calibration du micro (mode Expert).</string>
+    <string name="imp_mic_elsewhere">C’est une calibration de micro : chargez-la depuis Accueil → Outils → Calibration du micro (mode Expert).</string>
     <string name="imp_help_body_short">Le projet libre AutoEq propose gratuitement les mesures de milliers de modèles :\n\n1. Ouvrez github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Cherchez votre modèle et ouvrez son dossier.\n\n3. Ouvrez le fichier « ParametricEQ.txt », puis le bouton « Download raw file ».\n\n4. Touchez « Choisir un fichier » ci-dessus et prenez-le dans Téléchargements.\n\nDésactivez l’égaliseur de l’application du fabricant du casque.</string>
     <string name="intro_text_0">Juste son mesure votre enceinte ou votre voiture au micro du téléphone et corrige le son de tout le téléphone.</string>
     <string name="intro_text_1">Téléphone posé à votre place d’écoute, l’application joue des sons et vous guide de point en point.</string>
@@ -682,4 +682,5 @@
     <string name="guide_illus_hp_target">Schéma : la cible Harman avec, puis sans renfort de grave ; seule la partie grave de la courbe change.</string>
     <string name="guide_illus_hp_ready">Schéma : le fichier place les curseurs de l’égaliseur, qui s’appliquent au casque.</string>
     <string name="guide_illus_hp_save">Schéma : le téléphone envoie le son corrigé au casque, puis le bouton « Enregistrer le profil » est touché.</string>
+    <string name="eq_partly_applied">Ce téléphone n’applique qu’une partie de la correction : son égaliseur n’a pas gardé tous les réglages demandés. Le son peut être loin du résultat attendu.</string>
 </resources>

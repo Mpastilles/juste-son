@@ -4,7 +4,7 @@
 
 Première version publique. Pré-versions de test publiées sur GitHub avant elle : `1.0.0-rc1` (versionCode
 101, 21/12/2026), `1.0.0-rc2` (versionCode 102, 22/12/2026),
-`1.0.0-rc3` (versionCode 103, 25/12/2026), `1.0.0-rc4` (versionCode 104, 25/12/2026)… (D60).
+`1.0.0-rc3` (versionCode 103, 25/12/2026), `1.0.0-rc4` (versionCode 104, 25/12/2026), `1.0.0-rc5` (versionCode 105, à venir)… (D60).
 
 - Mesure d'une enceinte, d'une chaîne ou d'une voiture avec le micro du téléphone (sweep, 5 à 9 points
   guidés, compte à rebours avant chaque son et mélodie de fin, contrôles du niveau, du bruit et de la
@@ -20,7 +20,10 @@ Première version publique. Pré-versions de test publiées sur GitHub avant ell
   suppression d'un profil ou l'oubli d'un appareil, retour prédictif, vibrations légères.
 - Accueil guidé : une carte montre l'appareil connecté et propose l'étape suivante (type, mesure ou import, écoute) (D76).
 - Préparation et import sans questions en double : le type de l'appareil donne le lieu de mesure (D77).
-- Fiche d'appareil, profil et outils rangés dans l'ordre du parcours (D78).
+- Fiche d'appareil et profil rangés dans l'ordre du parcours (D78) ; outils du mode Expert sur l'accueil (D80).
+- Égaliseur en 32 bandes au lieu de 64, car un Pixel 8 Pro n'appliquait la correction qu'en partie ; l'app relit l'égaliseur
+  et avertit si le téléphone n'a pas gardé les réglages (D79).
+- Le profil enregistre le nombre de points réellement mesurés, repris par la vérification.
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut
   être réglé comme enceinte et mesuré (D73).
 - L'app ne reste en arrière-plan que si un appareil corrigé est connecté ; une connexion Bluetooth la relance (D74).

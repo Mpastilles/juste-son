@@ -4,7 +4,7 @@ This is the English version of [methode-de-mesure.md](methode-de-mesure.md) (Fre
 
 This document is intended for sound engineers and acousticians who want to judge what Juste son measures,
 how reliably, and what the correction can and cannot achieve. All figures come from the code of
-version 1.0.0-rc4 or from measurements taken on a test device; the "Sources in the code" section
+version 1.0.0-rc5 or from measurements taken on a test device; the "Sources in the code" section
 indicates where to check them. Notation: decimal point, dBFS = digital level relative to full scale,
 "1/N oct" = smoothing with a window of 1/N octave.
 
@@ -22,7 +22,7 @@ indicates where to check them. Notation: decimal point, dBFS = digital level rel
   In both cases, it is reduced to the frequencies where **all** points have a signal-to-noise ratio (SNR)
   of at least 20 dB (reliable band, sections 3.2 and 5.3).
 - The correction is applied to all the phone's sound through the Android `DynamicsProcessing` effect on
-  session 0: 64 constant-gain bands in an 8,192-point FFT, about 170 to 186 ms of latency.
+  session 0: 32 constant-gain bands in an 8,192-point FFT, about 170 to 186 ms of latency.
 - It does not correct phase, timing, or off-axis response; it does not fill room cancellations; it does
   not know the absolute level (no dB SPL); and it does not measure headphones or earphones (a measurement
   made on a coupler is imported instead).
@@ -511,7 +511,10 @@ recordings, not versioned; the example above is the `EqDesignerTest` test).
 - Configuration: variant `VARIANT_FAVOR_FREQUENCY_RESOLUTION`, 2 channels, pre-EQ only (multiband
   compressor, post-EQ and limiter disabled), **same EQ on both channels** (no separate left/right
   correction).
-- **64 bands** (fixed number, so that the effect can be updated in place without recreating it).
+- **32 bands** (fixed number, so that the effect can be updated in place without recreating it). There were 64 up to
+  1.0.0-rc4; a Pixel 8 Pro (Android 17) kept only 32 of them, with the default block duration (D79).
+- After creating it, the app **reads the effect back** (block duration and bands of the first channel) and warns if the
+  phone did not keep the requested settings (`EffectReadback.problem`, `EqEngine.checkApplied`).
 - Imposed block duration: 153.6 ms, hence an FFT of **8,192 points at 44.1 and 48 kHz**, and 16,384
   points at 88.2 and 96 kHz. The API's default duration (10 ms) would give 512 points, i.e. 94 Hz per
   bin at 48 kHz, unusable in the bass.
@@ -535,7 +538,7 @@ computed biquads (section 9.4).
 
 1. Fine partition: one bin per segment up to 500 Hz, then segments of 1/48 octave.
 2. Merging of the neighboring segments that cost the least to join (Ward's criterion, weighted by the
-   logarithmic width and by the importance: 1 over 35 Hz–6 kHz, 0.05 elsewhere), down to 64 bands. The
+   logarithmic width and by the importance: 1 over 35 Hz–6 kHz, 0.05 elsewhere), down to 32 bands. The
    bands concentrate where the correction varies.
 3. Optimization of the band gains (Levenberg–Marquardt, in dB, bounds −40 / +24 dB, at most 25
    iterations) so that the modeled response matches that of the filters on a 1/48-octave grid from 10 Hz
@@ -557,6 +560,9 @@ profile at 44.1 kHz, the RMS error of the model over 40–300 Hz as a function o
 | 46 ms | 0.97 dB |
 | 93 ms | 0.61 dB |
 | 186 ms (chosen) | 0.46 dB |
+
+This table was computed with 64 bands. On two rooms measured on 2026-12-26, 32 bands instead of 64 raise the error over
+40 Hz–5 kHz from 0.16–0.17 to 0.31 dB, and over 40–300 Hz from 0.21–0.23 to 0.33–0.34 dB (D79).
 
 This model ignores spurious components (time aliasing, modulation at the block rate), assumed to be small
 as long as the gains vary smoothly from one bin to the next. It also assumes that the manufacturer has
@@ -809,7 +815,7 @@ imported measurement and on the difference between the measured unit and the use
 
 ### 9.10 Gap between DynamicsProcessing and the computed filters
 
-- Conversion error of the 64 bands (6.4), especially in the bass.
+- Conversion error of the 32 bands (6.4), especially in the bass.
 - The effect model assumes the AOSP implementation; a manufacturer may have replaced it. Only the
   verification measurement reveals this.
 - Some applications or phones may bypass or refuse the global effect; the app may also lose control of

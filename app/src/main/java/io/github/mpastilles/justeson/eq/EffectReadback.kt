@@ -2,8 +2,10 @@
 package io.github.mpastilles.justeson.eq
 
 import io.github.mpastilles.justeson.dsp.DpEqSettings
+import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * Compares what the app wrote to the audio effect with what the effect gives back (D75). It tells what the effect
@@ -32,6 +34,25 @@ object EffectReadback {
             val w = written.bands[i]
             "#$i ${pair(w.cutoffHz, w.gainDb)}>${pair(read[i].cutoffHz, read[i].gainDb)}${if (read[i].enabled) "" else "(off)"}"
         }
+    }
+
+    /**
+     * Whether the effect kept what it was asked (D79): null if so, else what differs. Some phones silently keep other
+     * settings. The block duration only matters through the FFT size it gives at the mixer rate, which is twice the
+     * upper edge of the last band [written].
+     */
+    fun problem(written: DpEqSettings, askedBlockMs: Float, heldBlockMs: Float, read: List<Band>): String? {
+        val rate = (written.bands.last().cutoffHz * 2.0).roundToInt()
+        val asked = DynamicsProcessingMapper.fftSizeAt(rate, askedBlockMs)
+        val held = DynamicsProcessingMapper.fftSizeAt(rate, heldBlockMs)
+        val bad = written.bands.indices.count { i ->
+            val w = written.bands[i]
+            read.getOrNull(i)?.let { matches(w.cutoffHz, w.gainDb, it) } != true
+        }
+        val out = ArrayList<String>()
+        if (held != asked) out += String.format(Locale.ROOT, "block %.1f ms instead of %.1f", heldBlockMs, askedBlockMs)
+        if (bad > 0) out += "$bad of ${written.bands.size} bands differ"
+        return out.joinToString(", ").ifEmpty { null }
     }
 
     private fun pair(hz: Float, db: Float) = String.format(Locale.ROOT, "%.1f:%.1f", hz, db)

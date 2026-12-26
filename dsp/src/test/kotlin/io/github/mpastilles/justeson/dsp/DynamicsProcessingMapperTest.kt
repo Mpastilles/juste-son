@@ -50,7 +50,8 @@ class DynamicsProcessingMapperTest {
         assertWellFormed(s)
         val err = mapper.fitErrorDb(roomProfile, s)
         assertTrue(err < 0.5, "erreur rms 40 Hz–5 kHz : $err dB")
-        assertTrue(mapper.fitErrorDb(roomProfile, s, 300.0, 5_000.0) < 0.1)
+        // 0.1 with 64 bands; 32 since D79 (0.17 here): fewer steps above 300 Hz, the bass is unchanged.
+        assertTrue(mapper.fitErrorDb(roomProfile, s, 300.0, 5_000.0) < 0.2)
     }
 
     @Test fun margeAntiEcretage() {
@@ -96,9 +97,16 @@ class DynamicsProcessingMapperTest {
         val s = mapper.map(extreme)
         assertWellFormed(s)
         assertTrue(realizedMax(s) <= 1e-6)
-        // In the bass, the resolution (5.9 Hz per bin) limits the precision; above, almost exact.
+        // In the bass, the resolution (5.9 Hz per bin) limits the precision; above, almost exact
+        // (0.1 dB with 64 bands, 0.12 with the 32 of D79).
         assertTrue(mapper.fitErrorDb(extreme, s) < 1.0)
-        assertTrue(mapper.fitErrorDb(extreme, s, 300.0, 5_000.0) < 0.1)
+        assertTrue(mapper.fitErrorDb(extreme, s, 300.0, 5_000.0) < 0.2)
+    }
+
+    /** D79: a phone seen in the field keeps no more than 32 bands. */
+    @Test fun pasPlusDeTrenteDeuxBandes() {
+        assertTrue(mapper.bandCount <= 32)
+        for (rate in intArrayOf(44_100, 48_000, 96_000)) assertTrue(DynamicsProcessingMapper.forOutput(rate).bandCount <= 32)
     }
 
     @Test fun qEleveDansLeGrave() {

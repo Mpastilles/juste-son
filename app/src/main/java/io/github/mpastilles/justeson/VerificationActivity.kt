@@ -51,6 +51,8 @@ class VerificationActivity : LocalizedActivity() {
         statusView = col.add(label(R.string.verif_computing), 4) as TextView
         headView = col.add(label(size = 18f, bold = true), 8) as TextView
         volumeView = col.add(notice(ChipKind.WARN), 8) as TextView
+        // D79: read now, while the effect that was measured still exists.
+        if (io.github.mpastilles.justeson.eq.EqEngine.partlyApplied) col.add(notice(ChipKind.WARN).also { it.setText(R.string.eq_partly_applied) }, 8)
         chart = CurveChartView(this)
         col.add(chart, 4)
         legend = curveLegend(listOf(Curve.AVERAGE to R.string.curve_before, Curve.TARGET to R.string.curve_target, Curve.AFTER to R.string.curve_after))

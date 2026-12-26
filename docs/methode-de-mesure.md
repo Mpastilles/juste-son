@@ -4,7 +4,7 @@ Version anglaise : [measurement-method.md](measurement-method.md).
 
 Document destiné aux ingénieurs du son et aux acousticiens qui veulent juger ce que mesure Juste son,
 avec quelle fiabilité, et ce que la correction peut ou ne peut pas obtenir. Tous les chiffres viennent
-du code de la version 1.0.0-rc4 ou de mesures relevées sur un appareil de test ; la
+du code de la version 1.0.0-rc5 ou de mesures relevées sur un appareil de test ; la
 section « Sources dans le code » indique où les vérifier. Notation : virgule décimale, dBFS = niveau
 numérique par rapport à la pleine échelle, « 1/N oct » = lissage par fenêtre de 1/N d'octave.
 
@@ -20,7 +20,7 @@ numérique par rapport à la pleine échelle, « 1/N oct » = lissage par fenêt
   Dans les deux cas, elle est réduite aux fréquences où **tous** les points ont un rapport signal/bruit
   d'au moins 20 dB (bande fiable, sections 3.2 et 5.3).
 - La correction est appliquée à tout le son du téléphone par l'effet Android `DynamicsProcessing` sur la
-  session 0 : 64 bandes à gain constant dans une FFT de 8192 points, environ 170 à 186 ms de latence.
+  session 0 : 32 bandes à gain constant dans une FFT de 8192 points, environ 170 à 186 ms de latence.
 - Elle ne corrige ni la phase, ni le temps, ni la réponse hors de l'axe ; elle ne comble pas les
   annulations de pièce ; elle ne connaît pas le niveau absolu (pas de dB SPL) ; elle ne mesure pas
   les casques ni les écouteurs (on importe alors une mesure faite sur coupleur).
@@ -514,7 +514,10 @@ enregistrements de développement, non versionnés ; l'exemple ci-dessus est le 
 - Configuration : variante `VARIANT_FAVOR_FREQUENCY_RESOLUTION`, 2 canaux, pré-EQ seul (compresseur
   multibande, post-EQ et limiteur désactivés), **même EQ sur les deux canaux** (pas de correction
   gauche/droite séparée).
-- **64 bandes** (nombre fixe, pour mettre l'effet à jour en place sans le recréer).
+- **32 bandes** (nombre fixe, pour mettre l'effet à jour en place sans le recréer). Il y en avait 64 jusqu'à la
+  1.0.0-rc4 ; un Pixel 8 Pro (Android 17) n'en gardait que 32, avec la durée de bloc par défaut (D79).
+- Après sa création, l'app **relit l'effet** (durée de bloc et bandes du premier canal) et avertit si le téléphone
+  n'a pas gardé les réglages demandés (`EffectReadback.problem`, `EqEngine.checkApplied`).
 - Durée de bloc imposée : 153,6 ms, d'où une FFT de **8192 points à 44,1 et 48 kHz**, et de 16 384
   points à 88,2 et 96 kHz. La durée par défaut de l'API (10 ms) donnerait 512 points, soit 94 Hz par
   case à 48 kHz, inutilisable dans le grave.
@@ -538,7 +541,7 @@ minimale**, contrairement aux biquads calculés (section 9.4).
 
 1. Partition fine : une case par segment jusqu'à 500 Hz, puis des segments de 1/48 d'octave.
 2. Fusion des segments voisins qui coûtent le moins à réunir (critère de Ward, pondéré par la largeur
-   logarithmique et par l'importance : 1 sur 35 Hz–6 kHz, 0,05 ailleurs), jusqu'à 64 bandes. Les bandes
+   logarithmique et par l'importance : 1 sur 35 Hz–6 kHz, 0,05 ailleurs), jusqu'à 32 bandes. Les bandes
    se concentrent là où la correction varie.
 3. Optimisation des gains de bandes (Levenberg–Marquardt, en dB, bornes −40 / +24 dB, 25 itérations
    au plus) pour que la réponse modélisée colle à celle des filtres sur une grille 1/48 d'octave de
@@ -561,6 +564,9 @@ de bloc :
 | 46 ms | 0,97 dB |
 | 93 ms | 0,61 dB |
 | 186 ms (retenu) | 0,46 dB |
+
+Ce tableau a été calculé avec 64 bandes. Sur deux pièces mesurées le 26/12/2026, 32 bandes au lieu de 64 font passer
+l'erreur sur 40 Hz–5 kHz de 0,16–0,17 à 0,31 dB, et sur 40–300 Hz de 0,21–0,23 à 0,33–0,34 dB (D79).
 
 Ce modèle ignore les composantes parasites (repliement temporel, modulation au rythme des blocs),
 supposées faibles tant que les gains varient doucement d'une case à l'autre. Il suppose aussi que le
@@ -818,7 +824,7 @@ l'utilisateur.
 
 ### 9.10 Écart entre DynamicsProcessing et les filtres calculés
 
-- Erreur de conversion des 64 bandes (6.4), surtout dans le grave.
+- Erreur de conversion des 32 bandes (6.4), surtout dans le grave.
 - Le modèle de l'effet suppose l'implémentation AOSP ; un constructeur peut l'avoir remplacée. Seule la
   mesure de vérification le révèle.
 - Certaines applications ou certains téléphones peuvent contourner ou refuser l'effet global ; l'app

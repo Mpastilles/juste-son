@@ -611,7 +611,7 @@
     <string name="verif_setup_intro_short">Correction on: same places and same volume as the original measurement.</string>
     <string name="level_intro_short">Phone at your main listening seat. A tone checks that the microphone hears the speaker well.</string>
     <string name="edit_intro_short">Each filter: where it acts (frequency), how much (gain) and how wide (Q).</string>
-    <string name="imp_mic_elsewhere">This is a microphone calibration: load it from Settings → Tools → Microphone calibration (Expert mode).</string>
+    <string name="imp_mic_elsewhere">This is a microphone calibration: load it from Home → Tools → Microphone calibration (Expert mode).</string>
     <string name="imp_help_body_short">The free AutoEq project offers the measurements of thousands of models:\n\n1. Open github.com/jaakkopasanen/AutoEq/blob/master/results/INDEX.md\n\n2. Find your model and open its folder.\n\n3. Open the file “ParametricEQ.txt”, then the “Download raw file” button.\n\n4. Touch “Choose a file” above and pick it in Downloads.\n\nTurn off the equalizer of the headphone maker’s app.</string>
     <string name="intro_text_0">Juste son measures your speaker or your car with the phone’s microphone and corrects the sound of the whole phone.</string>
     <string name="intro_text_1">With the phone at your listening seat, the app plays sounds and guides you from point to point.</string>
@@ -682,4 +682,5 @@
     <string name="guide_illus_hp_target">Diagram: the Harman target with, then without the bass boost; only the bass part of the curve changes.</string>
     <string name="guide_illus_hp_ready">Diagram: the file sets the equaliser sliders, which are applied to the headphones.</string>
     <string name="guide_illus_hp_save">Diagram: the phone sends the corrected sound to the headphones, then the “Save the profile” button is tapped.</string>
+    <string name="eq_partly_applied">This phone applies only part of the correction: its equalizer did not keep all the settings requested. The sound may be far from the expected result.</string>
 </resources>
