@@ -923,5 +923,19 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   (parasites à −37 dB). Le compromis retenu coûte environ 2 dB de volume.
 - **Limite** : le bloc court seul peut être plus proche de la cible quand les creux demandés sont larges ; il reste écarté pour ses
   fréquences parasites.
-- **À vérifier au micro sur le Pixel** : le modèle vient du code public d'Android, et le téléphone peut avoir sa propre version.
+- **Vérification au micro sur le Pixel** (rc7, 26/12/2026) : 3,6 dB d'écart avant, 2,4 attendu, 2,75 mesuré (2,9 avec la rc5). Seulement
+  3 emplacements valides, contre 5 pour la rc5 ; sur les 3 communs, 2,9 → 2,6 dB. À gauche et à droite, le changement suit le
+  modèle à environ 1 dB près dans le grave ; au centre, non (près de 3 dB), sans doute à cause du placement du téléphone.
+  L'égaliseur classique agit donc bien. Restent deux bosses, vers 85 et 285 Hz.
+- **Écoute** (Mathias) : les fréquences parasites entendues avec la rc5 ont disparu.
+- **Cause** : sur le Pixel, `DynamicsProcessing` est une façade (`EffectProxy`) qui réunit la version logicielle d'Android (1 à 1000 ms,
+  128 bandes) et une version pour la puce audio. Android 17 n'autorise que la plage commune aux deux et y ramène les réglages
+  sans erreur (code lu : `EffectProxy.cpp`, `EffectsFactoryHalAidl.cpp`, `aidl_effects_utils.h`). Un rapport de bug du Pixel, lu
+  dans une autre session, donne une plage de 1 à 10 ms et 32 bandes, avec la version logicielle active et celle de la puce
+  inactive. Que la limite vienne de la version puce est déduit : sa propre plage n'a pas été relevée.
+- **Contournements écartés** : demander directement la version logicielle (Android ne la propose pas aux applications) ; cumuler les
+  étages (même FFT) ; root.
+- **Capture du son écartée** (Mathias) : elle ne marcherait pas avec Spotify ni SoundCloud.
+- **Retenu** (Mathias) : la rc7 pour les téléphones limités. Si Google lève la limite, l'app reprend seule la correction complète,
+  puisqu'elle teste le téléphone à chaque démarrage.
 - Code : `dsp/SplitEqMapper.kt`, `eq/EffectLimits.kt`, `EqEngine` (`createClassic`, `writeClassic`), `EffectReadback.classicProblem`.
