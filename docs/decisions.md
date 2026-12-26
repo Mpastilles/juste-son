@@ -875,6 +875,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   rms (40 Hz–5 kHz), contre 2,84 dB avec les réglages demandés.
 - **Supposition, à vérifier sur le Pixel** : 64 bandes dépassent une limite de 32 et font refuser toute la configuration, durée
   de bloc comprise.
+- **Émulateur Android 17** (audio AOSP) : 64 et 32 bandes y sont gardées telles quelles, bloc de 153,6 ms compris. La limite ne
+  vient donc pas d'Android 17 en général, plutôt de l'égaliseur propre au Pixel.
 - **Choix** (accord de Mathias) : 32 bandes sur tous les téléphones. Erreur de conversion sur ces deux pièces : 0,31 dB au lieu
   de 0,16–0,17 (40 Hz–5 kHz).
 - **Relecture** : après la création de l'effet, l'app compare ce qu'il a gardé à ce qu'elle a demandé. En cas d'écart, un
