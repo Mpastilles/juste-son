@@ -930,8 +930,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Écoute** (Mathias) : les fréquences parasites entendues avec la rc5 ont disparu.
 - **Cause** : sur le Pixel, `DynamicsProcessing` est une façade (`EffectProxy`) qui réunit la version logicielle d'Android (1 à 1000 ms,
   128 bandes) et une version pour la puce audio. Android 17 n'autorise que la plage commune aux deux et y ramène les réglages
-  sans erreur (code lu : `EffectProxy.cpp`, `EffectsFactoryHalAidl.cpp`, `aidl_effects_utils.h`). Un rapport de bug du Pixel, lu
-  dans une autre session, donne une plage de 1 à 10 ms et 32 bandes, avec la version logicielle active et celle de la puce
+  sans erreur (code lu : `EffectProxy.cpp`, `EffectsFactoryHalAidl.cpp`, `aidl_effects_utils.h`). Un rapport de bug du Pixel
+  (extrait relu) donne une plage de 1 à 10 ms et 32 bandes par étage, avec la version logicielle active et celle de la puce
   inactive. Que la limite vienne de la version puce est déduit : sa propre plage n'a pas été relevée.
 - **Contournements écartés** : demander directement la version logicielle (Android ne la propose pas aux applications) ; cumuler les
   étages (même FFT) ; root.
