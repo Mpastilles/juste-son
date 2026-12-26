@@ -85,6 +85,7 @@ class CorrectionActivity : LocalizedActivity() {
     private lateinit var statusView: TextView
     /** The phone only applies part of the correction (D79). */
     private lateinit var partlyView: TextView
+    private lateinit var bassView: TextView
     private val partlyCheck = Runnable { if (!destroyed) refreshPartly() }
     private lateinit var intensityView: TextView
     private lateinit var seek: SeekBar
@@ -124,6 +125,7 @@ class CorrectionActivity : LocalizedActivity() {
 
         statusView = col.add(label(size = 14f), 8) as TextView
         partlyView = col.add(notice(ChipKind.WARN).also { it.setText(R.string.eq_partly_applied) }, 8) as TextView
+        bassView = col.add(notice(ChipKind.NEUTRAL).also { it.visibility = View.GONE }, 8) as TextView
 
         val intensityCard = card()
         intensityView = label(size = 18f, bold = true).also { it.asValue(18f) }
@@ -250,6 +252,9 @@ class CorrectionActivity : LocalizedActivity() {
 
     private fun refreshPartly() {
         partlyView.visibility = if (live && EqEngine.partlyApplied) View.VISIBLE else View.GONE
+        val bass = if (live) UiMessages.bassLimit() else null
+        bass?.let { bassView.setText(it) }
+        bassView.visibility = if (bass != null) View.VISIBLE else View.GONE
     }
 
     override fun onPause() {

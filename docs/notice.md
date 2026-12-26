@@ -162,6 +162,8 @@ Dans l'écran du profil (ou du résultat), **Exporter (Equalizer APO)** / **Copi
 un texte utilisable sur un ordinateur avec Equalizer APO.
 
 ## 9. Dépannage
+- **« L’égaliseur de ce téléphone est moins précis dans les graves »** : Android limite l'égaliseur de ce modèle. Les graves sont
+  corrigés par larges zones, et les bosses étroites restent. Ce n'est pas une erreur de mesure. Le volume peut aussi baisser un peu.
 - **« Ce téléphone n’applique qu’une partie de la correction »** : l'égaliseur d'Android n'a pas gardé tous les réglages
   demandés par l'app. Le son peut être loin du résultat attendu. Signalez-le avec le journal de mesure.
 - **La correction ne s'entend pas** : vérifiez *Correction active* et que l'appareil est activé dans *Mes

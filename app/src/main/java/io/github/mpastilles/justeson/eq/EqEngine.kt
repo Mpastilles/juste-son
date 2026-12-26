@@ -2,6 +2,7 @@
 package io.github.mpastilles.justeson.eq
 
 import android.media.audiofx.DynamicsProcessing
+import android.media.audiofx.Equalizer
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -50,6 +51,9 @@ import kotlin.math.roundToInt
  *   at once; on the same output (correction removed), after a fade to neutral. Coming back to a corrected
  *   output, it is created neutral then faded in. The click of sprint 4 can therefore come back, but only
  *   when going between a corrected output and another one.
+ * - D82: on phones that refuse the long block, the settings also carry levels for the classic Equalizer
+ *   ([DpEqSettings.classicDb]), a second effect on session 0. It lives and dies with the first one, follows the same
+ *   fades and bypass, and its failure never stops the other: it is only reported ([partlyApplied]).
  * - [enableTest]: test EQ of sprint 1 (EqTestActivity screen), the only mode where the sessions announced
  *   by players also get their own effect (otherwise the correction would apply twice).
  *
@@ -58,7 +62,7 @@ import kotlin.math.roundToInt
 object EqEngine : CorrectionPlayer, CrossfadePlayer {
     const val TAG = "JusteSon/EQ"
 
-    /** Profile → bands translation at 48 kHz; used here for the block duration and the neutral split. */
+    /** Profile → bands translation at 48 kHz; used here for the pace of the fades and the neutral split. */
     val mapper = DynamicsProcessingMapper()
 
     private const val CHANNELS = 2
@@ -73,6 +77,10 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private val sessions = LinkedHashMap<Int, DynamicsProcessing>()
     private val sessionApps = LinkedHashMap<Int, String>()
     private var global: DynamicsProcessing? = null
+    /** Classic equalizer of the bass (D82), only with settings that carry levels for it; null if it failed. */
+    private var classic: Equalizer? = null
+    /** Block duration asked for: the longest the phone keeps (D82). */
+    private val blockMs: Float get() = EffectLimits.current.blockMs
     /** Number of bands of the current global effect (to decide between in-place update and recreation). */
     private var globalBands = -1
     /** Last settings actually written to the global effect (starting point of a fade). */
@@ -261,7 +269,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             /* limiterInUse = */ false,
         )
             // Essential: the default duration (10 ms) gives a 512-point FFT, 94 Hz per bin.
-            .setPreferredFrameDuration(mapper.frameDurationMs)
+            .setPreferredFrameDuration(blockMs)
             .build()
         config.setPreEqAllChannelsTo(toEq(s))
         config.setInputGainAllChannelsTo(s.inputGainDb)
@@ -298,6 +306,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private fun writeInPlace(s: DpEqSettings, full: Boolean): Boolean {
         val dp = global ?: return false
         if (globalBands != s.bands.size) return false
+        if (lastWritten?.classicDb?.size != s.classicDb.size) return false  // test EQ ↔ correction
         return try {
             writeStartNs = SystemClock.elapsedRealtimeNanos()
             val prev = if (full || stale) null else lastWritten
@@ -317,6 +326,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
                 dp.setInputGainAllChannelsTo(s.inputGainDb)
                 writeCount += CHANNELS
             }
+            writeClassic(s, prev)
             stale = false
             writeEndNs = SystemClock.elapsedRealtimeNanos()
             lastWritten = s
@@ -325,6 +335,45 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             Log.w(TAG, "mise à jour en place impossible, recréation : ${t.javaClass.simpleName}: ${t.message}")
             false
         }
+    }
+
+    /** D82: levels of the classic equalizer that differ from [prev] (all if null). Never throws: see [checkApplied]. */
+    private fun writeClassic(s: DpEqSettings, prev: DpEqSettings?) {
+        val eq = classic ?: return
+        try {
+            for (i in s.classicDb.indices) if (prev == null || prev.classicDb[i] != s.classicDb[i]) {
+                eq.setBandLevel(i.toShort(), (s.classicDb[i] * 100).toShort())
+                writeCount++
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "égaliseur classique : écriture impossible, ${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    /** Creates the classic equalizer for [s] if it carries levels; without it, the correction goes on, reported as partial. */
+    private fun createClassic(s: DpEqSettings) {
+        if (s.classicDb.isEmpty()) return
+        var made: Equalizer? = null
+        try {
+            made = Equalizer(0, 0)
+            s.classicDb.forEachIndexed { i, db -> made.setBandLevel(i.toShort(), (db * 100).toShort()) }
+            made.enabled = true
+            made.setControlStatusListener { _, granted ->
+                ConnectionLog.shared.add("classic equalizer control ${if (granted) "back" else "lost"}")
+                if (granted) main.post { synchronized(this) { if (enabled && classic === made) push(full = true) } }
+            }
+            classic = made
+            Log.i(TAG, "égaliseur classique créé, effet id=${made.id}, enabled=${made.enabled}, hasControl=${made.hasControl()}")
+        } catch (t: Throwable) {
+            runCatching { made?.release() }
+            Log.w(TAG, "égaliseur classique : échec ${t.javaClass.simpleName}: ${t.message}")
+            ConnectionLog.shared.add("classic equalizer FAILED (${t.javaClass.simpleName})")
+        }
+    }
+
+    /** What the classic equalizer holds: null if it is not there, off, or not ours. */
+    private fun readClassic(): List<Int>? = classic?.let { eq ->
+        runCatching { if (eq.enabled && eq.hasControl()) (0 until eq.numberOfBands).map { eq.getBandLevel(it.toShort()).toInt() } else null }.getOrNull()
     }
 
     /** Is the effect still alive and in control of the setting? (a dead effect throws an exception) */
@@ -343,7 +392,9 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     private fun releaseGlobal() {
         if (global != null) ConnectionLog.shared.add("audio effect removed")
         runCatching { global?.release() }
+        runCatching { classic?.release() }
         global = null
+        classic = null
         globalBands = -1
         lastWritten = null
         partlyApplied = false
@@ -364,7 +415,10 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         if (bypass || stale || fadeTimer != null) { scheduleCheck(dp); return }
         val result = runCatching {
             val read = w.bands.indices.map { i -> readBand(dp, 0, i) }
-            EffectReadback.problem(w, mapper.frameDurationMs, dp.config.preferredFrameDuration, read)
+            listOfNotNull(
+                EffectReadback.problem(w, blockMs, dp.config.preferredFrameDuration, read),
+                EffectReadback.classicProblem(w, readClassic()),
+            ).joinToString(", ").ifEmpty { null }
         }
         // Not readable: nothing is known, so no warning.
         val problem = result.getOrNull()
@@ -388,6 +442,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         val t0 = SystemClock.elapsedRealtime()
         try {
             val created = DynamicsProcessing(0, 0, buildConfig(s))
+            createClassic(s)
             created.enabled = true
             created.setControlStatusListener { _, granted ->
                 Log.i(TAG, "session 0 : contrôle ${if (granted) "rendu" else "perdu (autre appli d'effets ?)"}")
@@ -400,7 +455,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             lastWritten = s
             stale = false
             createRetries = 0
-            val msg = "session 0 créée, effet id=${created.id} (${s.bands.size} bandes, bloc ${mapper.frameDurationMs} ms, " +
+            val msg = "session 0 créée, effet id=${created.id} (${s.bands.size} bandes, bloc $blockMs ms, " +
                 "${SystemClock.elapsedRealtime() - t0} ms), enabled=${created.enabled}, hasControl=${created.hasControl()}"
             globalState = MethodState(created.enabled, msg)
             ConnectionLog.shared.add("audio effect created (${SystemClock.elapsedRealtime() - t0} ms)")
@@ -492,10 +547,11 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         val out = ArrayList<String>()
         out += runCatching {
             "id ${dp.id}, on ${dp.enabled}, control ${dp.hasControl()}, bypass $bypass, test EQ $testMode, fade running ${fadeTimer != null}, " +
-                "made by ${dp.descriptor.implementor}, asked block ${mapper.frameDurationMs} ms, held block ${dp.config.preferredFrameDuration} ms"
+                "made by ${dp.descriptor.implementor}, asked block $blockMs ms, held block ${dp.config.preferredFrameDuration} ms"
         }.getOrElse { "state not readable: ${it.javaClass.simpleName}" }
         val w = lastWritten ?: return out + "nothing written"
         out += "written: input ${w.inputGainDb} dB, bands ${EffectReadback.bands(w)}"
+        if (w.classicDb.isNotEmpty()) out += "classic equalizer: written ${w.classicDb} dB, read ${readClassic() ?: "NOTHING"} mB"
         val t0 = SystemClock.elapsedRealtime()
         for (ch in 0 until CHANNELS) out += runCatching {
             val eq = dp.getPreEqByChannelIndex(ch)
@@ -505,7 +561,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
         return out + "read in ${SystemClock.elapsedRealtime() - t0} ms"
     }
 
-    private fun describe(s: DpEqSettings?) = s?.let { "${it.bands.size} bandes, entrée ${it.inputGainDb} dB" } ?: "aucune"
+    private fun describe(s: DpEqSettings?) = s?.let { "${it.bands.size} bandes, entrée ${it.inputGainDb} dB" + if (it.classicDb.isEmpty()) "" else ", classique ${it.classicDb}" } ?: "aucune"
 
     // ------------------------------------------------------------------ sessions (test mode only)
 
@@ -569,7 +625,7 @@ object CrossfadePlan {
     /** Cutoff difference (Hz) below which two bands are considered identical. */
     private const val CUTOFF_TOLERANCE_HZ = 0.01f
 
-    fun neutralOf(s: DpEqSettings): DpEqSettings = DpEqSettings(0f, s.bands.map { it.copy(gainDb = 0f) })
+    fun neutralOf(s: DpEqSettings): DpEqSettings = DpEqSettings(0f, s.bands.map { it.copy(gainDb = 0f) }, s.classicDb.map { 0 })
 
     fun sameLayout(a: DpEqSettings, b: DpEqSettings): Boolean =
         a.bands.size == b.bands.size &&
@@ -617,5 +673,6 @@ object CrossfadePlan {
     private fun lerp(a: DpEqSettings, b: DpEqSettings, t: Float): DpEqSettings = DpEqSettings(
         a.inputGainDb + (b.inputGainDb - a.inputGainDb) * t,
         b.bands.indices.map { i -> DpBand(b.bands[i].cutoffHz, a.bands[i].gainDb + (b.bands[i].gainDb - a.bands[i].gainDb) * t) },
+        b.classicDb.indices.map { i -> val from = a.classicDb.getOrElse(i) { 0 }; from + ((b.classicDb[i] - from) * t).roundToInt() },
     )
 }

@@ -55,5 +55,13 @@ object EffectReadback {
         return out.joinToString(", ").ifEmpty { null }
     }
 
+    /** Same question for the classic equalizer (D82): [readMb] in millibels, null if it could not be read. */
+    fun classicProblem(written: DpEqSettings, readMb: List<Int>?): String? = when {
+        written.classicDb.isEmpty() -> null
+        readMb == null -> "classic equalizer missing"
+        readMb != written.classicDb.map { it * 100 } -> "classic equalizer holds $readMb mB instead of ${written.classicDb} dB"
+        else -> null
+    }
+
     private fun pair(hz: Float, db: Float) = String.format(Locale.ROOT, "%.1f:%.1f", hz, db)
 }

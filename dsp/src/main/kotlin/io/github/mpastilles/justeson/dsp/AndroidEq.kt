@@ -15,6 +15,8 @@ data class DpEqSettings(
     /** Input gain (dB, ≤ 0): headroom against clipping, taken from the profile's preamp. */
     val inputGainDb: Float,
     val bands: List<DpBand>,
+    /** Levels (whole dB) of the classic Android equalizer used along with it (D82, [SplitEqMapper]); empty = not used. */
+    val classicDb: List<Int> = emptyList(),
 )
 
 /** Profile → DynamicsProcessing translation and model of the response actually obtained. */

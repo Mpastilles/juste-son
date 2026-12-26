@@ -19,6 +19,13 @@ import kotlin.math.roundToInt
  */
 object UiMessages {
 
+    /** D82: what this phone's equalizer cannot do in the bass; null if it does everything. */
+    fun bassLimit(): Int? = when (io.github.mpastilles.justeson.eq.EffectLimits.current.mode) {
+        io.github.mpastilles.justeson.eq.EffectLimits.Mode.FULL -> null
+        io.github.mpastilles.justeson.eq.EffectLimits.Mode.CLASSIC_BASS -> R.string.eq_bass_broad
+        io.github.mpastilles.justeson.eq.EffectLimits.Mode.NO_BASS -> R.string.eq_bass_none
+    }
+
     /** Why no test sound is played on [out]: headphones, or the phone's own loudspeaker (D56). */
     fun outputBlocked(ctx: Context, out: io.github.mpastilles.justeson.safety.OutputGuard.OutputInfo): String =
         if (out.decision == io.github.mpastilles.justeson.safety.OutputGuard.Decision.BLOCKED_PHONE_SPEAKER)

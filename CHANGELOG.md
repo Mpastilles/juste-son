@@ -4,7 +4,7 @@
 
 Première version publique. Pré-versions de test publiées sur GitHub avant elle : `1.0.0-rc1` (versionCode
 101, 21/12/2026), `1.0.0-rc2` (versionCode 102, 22/12/2026),
-`1.0.0-rc3` (versionCode 103, 25/12/2026), `1.0.0-rc4` (versionCode 104, 25/12/2026), `1.0.0-rc5` et `1.0.0-rc6` (versionCode 105 et 106, essais non publiés)… (D60).
+`1.0.0-rc3` (versionCode 103, 25/12/2026), `1.0.0-rc4` (versionCode 104, 25/12/2026), `1.0.0-rc5` à `1.0.0-rc7` (versionCode 105 à 107, essais non publiés)… (D60).
 
 - Mesure d'une enceinte, d'une chaîne ou d'une voiture avec le micro du téléphone (sweep, 5 à 9 points
   guidés, compte à rebours avant chaque son et mélodie de fin, contrôles du niveau, du bruit et de la
@@ -23,6 +23,8 @@ Première version publique. Pré-versions de test publiées sur GitHub avant ell
 - Fiche d'appareil et profil rangés dans l'ordre du parcours (D78) ; outils du mode Expert sur l'accueil (D80).
 - Égaliseur en 32 bandes au lieu de 64, car un Pixel 8 Pro n'appliquait la correction qu'en partie ; l'app relit l'égaliseur
   et avertit si le téléphone n'a pas gardé les réglages (D79).
+- Téléphones dont l'égaliseur refuse le réglage précis, comme le Pixel 8 Pro : le grave est corrigé par larges zones avec
+  l'égaliseur classique d'Android, et l'app le signale (D82).
 - Mode Expert, Réglages : test de l'égaliseur du téléphone, sans son, enregistré avec le journal de mesure (D81).
 - Le profil enregistre le nombre de points réellement mesurés, repris par la vérification.
 - Nouvel appareil : son type se confirme ou se change sur l'accueil ; un récepteur Bluetooth qui se déclare casque peut

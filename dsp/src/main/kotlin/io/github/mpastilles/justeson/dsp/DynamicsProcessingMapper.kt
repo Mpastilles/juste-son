@@ -210,14 +210,32 @@ class DynamicsProcessingMapper(
         if (p.filters.all { abs(it.gainDb) < 1e-9 }) {
             return neutral().copy(inputGainDb = min(0.0, p.preampDb).toFloat())
         }
-        val stops = placeBands(p)
-        val gains = fitGains(stops, target, p)
+        return settings(p.preampDb, placeBands(p.sampleRate, p::filtersResponseDb), target, p.sampleRate, p::filtersResponseDb)
+    }
+
+    /**
+     * D82 ([SplitEqMapper]): bands that follow [response] above [splitHz], and a single band held at [lowGainDb] below, so
+     * that a short block has no difference of gain between the bins of the bass. From one to the other over an octave: a step
+     * would make false tones (up to −37 dB in simulation, against −50 or less).
+     */
+    internal fun mapAbove(preampDb: Double, splitHz: Double, lowGainDb: Double, response: (Double) -> Double): DpEqSettings {
+        val lowStop = max(1, (splitHz / binHz).roundToInt())
+        val edge = (lowStop + 0.5) * binHz
+        val whole = { f: Double -> lowGainDb + log2(f / edge).coerceIn(0.0, 1.0) * (response(max(f, edge)) - lowGainDb) }
+        val target = DoubleArray(grid.size) { whole(grid[it]) }
+        return settings(preampDb, placeBands(sampleRate, whole, lowStop), target, sampleRate, whole, holdFirst = true)
+    }
+
+    private fun settings(
+        preampDb: Double, stops: IntArray, target: DoubleArray, rate: Int, response: (Double) -> Double, holdFirst: Boolean = false,
+    ): DpEqSettings {
+        val gains = fitGains(stops, target, rate, response, holdFirst)
         val bands = stops.indices.map { DpBand(cutoffFor(stops[it]), gains[it].toFloat()) }
         val bandsOnly = DpEqSettings(0f, bands)
         val peak = maxRealizedDb(binFactors(bandsOnly))
         // 0.05 dB margin: the maximum is only searched at bins and half-bins.
         val headroom = if (peak <= 0.0) 0.0 else -ceil((peak + 0.05) * 10.0) / 10.0
-        val input = minOf(0.0, p.preampDb, headroom)
+        val input = minOf(0.0, preampDb, headroom)
         return DpEqSettings(input.toFloat(), bands)
     }
 
@@ -233,18 +251,22 @@ class DynamicsProcessingMapper(
     private fun cutoffFor(stop: Int): Float =
         if (stop >= half) (sampleRate / 2.0).toFloat() else ((stop + 0.25) * binHz).toFloat()
 
-    /** Placement: fine partition then Ward merges down to [bandCount] segments. Returns the last bin of each band. */
-    private fun placeBands(p: EqProfile): IntArray {
+    /**
+     * Placement: fine partition then Ward merges down to [bandCount] segments. Returns the last bin of each band.
+     * [lowStop] ≥ 0: the bins up to it make one band, never split.
+     */
+    private fun placeBands(rate: Int, response: (Double) -> Double, lowStop: Int = -1): IntArray {
+        val wanted = if (lowStop >= 0) bandCount - 1 else bandCount
         val segStop = ArrayList<Int>()
         val segW = ArrayList<Double>()
         val segV = ArrayList<Double>()
         val perBinTop = min(half - 1, floor(500.0 / binHz).toInt())
-        for (k in 0..perBinTop) {
+        for (k in lowStop + 1..perBinTop) {
             val kk = max(k, 1).toDouble()
             val f = k * binHz
             segStop += k
             segW += ln((kk + 0.5) / (kk - 0.5)) * importance(f)
-            segV += p.filtersResponseDb(max(f, 1.0))
+            segV += response(max(f, 1.0))
         }
         var k = perBinTop + 1
         while (k <= half) {
@@ -253,14 +275,14 @@ class DynamicsProcessingMapper(
             while (e + 1 <= half && floor(48.0 * log2((e + 1) * binHz / 500.0)).toInt() == group) e++
             val fLo = (k - 0.5) * binHz
             val fHi = (e + 0.5) * binHz
-            val fc = sqrt(fLo * fHi).coerceAtMost(0.49 * p.sampleRate)
+            val fc = sqrt(fLo * fHi).coerceAtMost(0.49 * rate)
             segStop += e
             segW += ln(fHi / fLo) * importance(fc)
-            segV += p.filtersResponseDb(fc)
+            segV += response(fc)
             k = e + 1
         }
         // Ward merges: at each step, merge the two neighbours whose merging adds the least error.
-        while (segStop.size > bandCount) {
+        while (segStop.size > wanted) {
             var best = 0
             var bestCost = Double.MAX_VALUE
             for (i in 0 until segStop.size - 1) {
@@ -275,14 +297,16 @@ class DynamicsProcessingMapper(
             segStop[best] = segStop[best + 1]
             segStop.removeAt(best + 1); segW.removeAt(best + 1); segV.removeAt(best + 1)
         }
-        return segStop.toIntArray()
+        return if (lowStop >= 0) intArrayOf(lowStop) + segStop.toIntArray() else segStop.toIntArray()
     }
 
     /** Importance of a frequency for placement: the corrected band counts, the rest much less. */
     private fun importance(f: Double) = if (f in 35.0..6_000.0) 1.0 else 0.05
 
-    /** Damped Gauss–Newton (Levenberg–Marquardt) on the band gains, in dB. */
-    private fun fitGains(stops: IntArray, target: DoubleArray, p: EqProfile): DoubleArray {
+    /** Damped Gauss–Newton (Levenberg–Marquardt) on the band gains, in dB. [holdFirst]: the first band keeps its value. */
+    private fun fitGains(
+        stops: IntArray, target: DoubleArray, rate: Int, response: (Double) -> Double, holdFirst: Boolean,
+    ): DoubleArray {
         val nb = stops.size
         // Bin → band.
         val bandOf = IntArray(half + 1) { -1 }
@@ -298,13 +322,14 @@ class DynamicsProcessingMapper(
         for (b in 0 until nb) {
             val fLo = max(start * binHz, 1.0)
             val fHi = max(stops[b] * binHz, fLo)
-            x[b] = p.filtersResponseDb(sqrt(fLo * fHi).coerceAtMost(0.49 * p.sampleRate))
+            x[b] = response(sqrt(fLo * fHi).coerceAtMost(0.49 * rate))
             // Bands outside the useful range (below 25 Hz, above 10 kHz): weakly constrained by the grid,
             // they are held close to the profile to avoid aberrant gains that would cost headroom.
             val centre = sqrt(fLo * fHi)
             reg[b] = if (centre < 25.0 || centre > 10_000.0) 0.05 else REGULARIZATION
             start = stops[b] + 1
         }
+        if (holdFirst) reg[0] = 1e6
         val x0 = x.copyOf()
 
         // Grid kernels grouped by band (the Nyquist bin, fixed, is apart).

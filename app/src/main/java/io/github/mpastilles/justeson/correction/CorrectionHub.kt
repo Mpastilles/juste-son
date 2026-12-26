@@ -7,7 +7,7 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.util.Log
 import io.github.mpastilles.justeson.dsp.AndroidEqMapper
-import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
+import io.github.mpastilles.justeson.eq.EffectLimits
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
 
@@ -27,7 +27,10 @@ object CorrectionHub {
 
     private val mappers = HashMap<Int, AndroidEqMapper>()
 
-    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) { DynamicsProcessingMapper.forOutput(rate) /* 16384-point FFT at 88.2/96 kHz (sprint 4, engine) */ }
+    @Synchronized fun mapperFor(rate: Int): AndroidEqMapper = mappers.getOrPut(rate) {
+        // The FFT size follows the rate (16384 points at 88.2/96 kHz); the kind of translation, what the phone accepts (D82).
+        EffectLimits.mapperFor(EffectLimits.current, rate)
+    }
 
     /** Rate of the mixer of the current music output (48 kHz if unknown). */
     fun outputSampleRate(): Int =

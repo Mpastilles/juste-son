@@ -908,3 +908,20 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Suite, selon le résultat** : un bloc plus long s'il est accepté ; sinon l'égaliseur classique pour le grave et
   `DynamicsProcessing` au-dessus de 400 Hz.
 - Code : `eq/EffectProbe.kt` (liste et texte testés), `EqEngine.suspendForProbe`, `SettingsActivity`.
+
+## D82 — Correction partagée entre deux égaliseurs sur les téléphones limités (26/12/2026)
+
+- **Résultat du test D81 sur le Pixel 8 Pro** : toute durée de bloc de 11 à 500 ms est ramenée à 10 ms, quels que soient le nombre de
+  bandes, l'étage, le mode ou la session. L'égaliseur classique est disponible sur la session 0 et garde ses niveaux.
+- **Choix** (accord de Mathias) : ne pas exclure ces téléphones. L'égaliseur classique baisse le grave (60 et 230 Hz) ;
+  `DynamicsProcessing` applique un seul gain sous 400 Hz, puis la correction fine après une octave de transition.
+- **Choix automatique** : l'app demande un bloc long à un effet jamais allumé, sur sa propre session, à chaque démarrage. Si le
+  téléphone le garde, rien ne change. Aucune liste de modèles.
+- **Simulation** (pièces du Pixel et de l'Armor, 41 Hz–5 kHz) : 3,45 → 2,1 dB et 6,0 → 4,1 dB. Avec le bloc de 10 ms seul : 2,6 et
+  4,7 dB, avec des fréquences parasites jusqu'à −32 dB ; elles passent sous −50 dB.
+- **Réglages écartés** : bande de 910 Hz (0,1 dB de mieux dans le grave pour environ 10 dB de volume perdu) ; coupure nette à 400 Hz
+  (parasites à −37 dB). Le compromis retenu coûte environ 2 dB de volume.
+- **Limite** : le bloc court seul peut être plus proche de la cible quand les creux demandés sont larges ; il reste écarté pour ses
+  fréquences parasites.
+- **À vérifier au micro sur le Pixel** : le modèle vient du code public d'Android, et le téléphone peut avoir sa propre version.
+- Code : `dsp/SplitEqMapper.kt`, `eq/EffectLimits.kt`, `EqEngine` (`createClassic`, `writeClassic`), `EffectReadback.classicProblem`.

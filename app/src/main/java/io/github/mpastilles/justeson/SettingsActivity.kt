@@ -124,11 +124,10 @@ class SettingsActivity : LocalizedActivity() {
         if (!EqEngine.suspendForProbe()) return  // already running, started before this screen was rebuilt
         probeBtn?.isEnabled = false
         probeBtn?.setText(R.string.set_probe_running)
-        val app = applicationContext
         thread(name = "effect-probe") {
             // Whatever happens (screen closed, effect refused), the correction is put back.
             try {
-                EffectProbe.run(app) { MeasureJournal.add(it) }
+                EffectProbe.run { MeasureJournal.add(it) }
             } catch (t: Throwable) {
                 MeasureJournal.add("probe stopped: ${t.javaClass.simpleName}: ${t.message}")
             } finally {

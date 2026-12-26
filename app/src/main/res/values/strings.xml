@@ -686,4 +686,6 @@
     <string name="set_probe">Test this phone’s equalizer</string>
     <string name="set_probe_running">Testing…</string>
     <string name="set_probe_hint">Without any sound, in a few seconds: which settings Android’s equalizer really accepts on this phone. The correction stops during the test. The result is saved to a file, with the measurement log.</string>
+    <string name="eq_bass_broad">This phone’s equalizer is less precise in the bass: below about 400 Hz, the sound is corrected in wide zones, not bump by bump.</string>
+    <string name="eq_bass_none">This phone’s equalizer is not precise enough for the bass: below about 400 Hz, only the overall level is corrected.</string>
 </resources>

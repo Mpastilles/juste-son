@@ -686,4 +686,6 @@
     <string name="set_probe">Tester l’égaliseur du téléphone</string>
     <string name="set_probe_running">Test en cours…</string>
     <string name="set_probe_hint">Sans aucun son, en quelques secondes : quels réglages l’égaliseur d’Android accepte vraiment sur ce téléphone. La correction s’arrête pendant le test. Le résultat est enregistré dans un fichier, avec le journal de mesure.</string>
+    <string name="eq_bass_broad">L’égaliseur de ce téléphone est moins précis dans les graves : sous 400 Hz environ, le son est corrigé par larges zones, pas bosse par bosse.</string>
+    <string name="eq_bass_none">L’égaliseur de ce téléphone n’est pas assez précis pour les graves : sous 400 Hz environ, seul le niveau d’ensemble est corrigé.</string>
 </resources>

@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.mpastilles.justeson.eq
 
-import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioTrack
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.BassBoost
 import android.media.audiofx.DynamicsProcessing
@@ -61,13 +56,13 @@ object EffectProbe {
     fun edges(n: Int): List<Float> = (1..n).map { (40.0 * Math.pow(500.0, it / n.toDouble())).toFloat() }
 
     /** Runs everything (a few seconds, off the main thread) and gives the lines of the report to [out]. */
-    fun run(ctx: Context, out: (String) -> Unit) {
+    fun run(out: (String) -> Unit) {
         out("=== EFFECT PROBE, no sound")
         effects().forEach(out)
         for (c in cases) out(tryCase("session 0", 0, c))
         equalizer("session 0", 0).forEach(out)
         // A player's own session: a silent track, never started.
-        val track = runCatching { silentTrack(ctx) }.getOrElse { out("own session: no track (${error(it)})"); null } ?: return
+        val track = runCatching { EffectLimits.silentTrack() }.getOrElse { out("own session: no track (${error(it)})"); null } ?: return
         try {
             for (c in sessionCases) out(tryCase("own session", track.audioSessionId, c))
             equalizer("own session", track.audioSessionId).forEach(out)
@@ -143,17 +138,6 @@ object EffectProbe {
             try { "$where BassBoost \"${bb.descriptor.name}\", strength adjustable: ${bb.strengthSupported}" } finally { bb.release() }
         }.getOrElse { "$where BassBoost: REFUSED (${error(it)})" }
         return out
-    }
-
-    private fun silentTrack(ctx: Context): AudioTrack {
-        val rate = 48_000
-        val size = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
-        return AudioTrack.Builder()
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            .setAudioFormat(AudioFormat.Builder().setSampleRate(rate).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-            .setBufferSizeInBytes(size)
-            .setSessionId(ctx.getSystemService(AudioManager::class.java).generateAudioSessionId())
-            .build()
     }
 
     private fun error(t: Throwable) = "${t.javaClass.simpleName}: ${t.message}"
