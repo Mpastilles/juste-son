@@ -252,7 +252,7 @@ class ResultActivity : LocalizedActivity() {
         }
         val added = try {
             val c = FilterConversion.correctionOf(
-                r, MeasureSession.mode, target, MeasureSession.entries.size,
+                r, MeasureSession.mode, target, MeasureSession.validCount,  // points measured, not planned
                 MeasureSession.measuredName() ?: OutputGuard.current(this).name, System.currentTimeMillis(),
                 io.github.mpastilles.justeson.flow.PointWeights.of(MeasureSession.entries),
             )
