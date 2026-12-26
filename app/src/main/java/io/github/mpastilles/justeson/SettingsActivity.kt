@@ -12,10 +12,14 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.mpastilles.justeson.dsp.ImportFormat
 import io.github.mpastilles.justeson.dsp.ImportResult
+import io.github.mpastilles.justeson.eq.EffectProbe
+import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.imports.ImportFiles
 import io.github.mpastilles.justeson.imports.ImportHub
 import io.github.mpastilles.justeson.imports.ImportLogic
 import io.github.mpastilles.justeson.imports.decodeImportedText
+import io.github.mpastilles.justeson.measure.MeasureJournal
+import io.github.mpastilles.justeson.ui.JournalButton
 import io.github.mpastilles.justeson.ui.add
 import io.github.mpastilles.justeson.ui.asPrimary
 import io.github.mpastilles.justeson.ui.asTextButton
@@ -30,6 +34,7 @@ import kotlin.concurrent.thread
 class SettingsActivity : LocalizedActivity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var langView: TextView
+    private var probeBtn: android.widget.Button? = null
     private var destroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,7 +71,12 @@ class SettingsActivity : LocalizedActivity() {
         col.add(button(R.string.set_intro_show) { GuideActivity.show(this) }, 8)
         col.add(button(R.string.set_about_mit_show) { showLicense(R.raw.autoeq_license, R.string.set_about_mit_title) }, 8)
         col.add(button(R.string.set_about_apache_show) { showLicense(R.raw.apache_license, R.string.set_about_apache_title) }, 8)
-        if (expert) col.add(button(R.string.set_report_copy) { copyReport() }, 8)
+        if (expert) {
+            col.add(button(R.string.set_report_copy) { copyReport() }, 8)
+            // D81: what the equalizer of this phone accepts, saved with the measurement log.
+            probeBtn = col.add(button(R.string.set_probe) { probeEffects() }, 8) as android.widget.Button
+            col.add(label(R.string.set_probe_hint, 13f))
+        }
         setContentView(sv)
         // D50: what this screen is for (backing up the profiles above all), the first time.
         if (savedInstanceState == null) GuideActivity.showOnce(this, Guide.SETTINGS)
@@ -110,6 +120,30 @@ class SettingsActivity : LocalizedActivity() {
     }
 
     /** Copies the technical info (without personal data) for a bug report. */
+    private fun probeEffects() {
+        if (!EqEngine.suspendForProbe()) return  // already running, started before this screen was rebuilt
+        probeBtn?.isEnabled = false
+        probeBtn?.setText(R.string.set_probe_running)
+        val app = applicationContext
+        thread(name = "effect-probe") {
+            // Whatever happens (screen closed, effect refused), the correction is put back.
+            try {
+                EffectProbe.run(app) { MeasureJournal.add(it) }
+            } catch (t: Throwable) {
+                MeasureJournal.add("probe stopped: ${t.javaClass.simpleName}: ${t.message}")
+            } finally {
+                main.post {
+                    EqEngine.resumeAfterProbe()
+                    if (!destroyed) {
+                        probeBtn?.isEnabled = true
+                        probeBtn?.setText(R.string.set_probe)
+                        JournalButton.ask(this)
+                    }
+                }
+            }
+        }
+    }
+
     private fun copyReport() {
         val text = ReportInfo.build(this)
         getSystemService(android.content.ClipboardManager::class.java)
@@ -130,6 +164,7 @@ class SettingsActivity : LocalizedActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        JournalButton.onActivityResult(this, requestCode, resultCode, data)
         val uri = data?.data ?: return
         if (resultCode != RESULT_OK) return
         if (requestCode == REQ_EXPORT) { exportTo(uri); return }

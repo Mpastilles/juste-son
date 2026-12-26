@@ -877,6 +877,11 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
   de bloc comprise.
 - **Émulateur Android 17** (audio AOSP) : 64 et 32 bandes y sont gardées telles quelles, bloc de 153,6 ms compris. La limite ne
   vient donc pas d'Android 17 en général, plutôt de l'égaliseur propre au Pixel.
+- **Essai de la rc5 sur le Pixel : supposition fausse.** Les 32 bandes sont gardées, mais le bloc reste à 10 ms : 3,6 dB d'écart
+  avant, 1,2 attendu, 2,9 mesuré. Ce sont deux limites séparées. Celle des 32 bandes est connue de Google (issuetracker 404174132).
+- **Faux sons** : Mathias entend d'autres fréquences au début des sweeps, seulement avec la correction. En simulation, un bloc de
+  10 ms avec des gains différents dans le grave en crée (−32 dB au pire sur ce profil, entre 25 et 300 Hz) ; sans filtre sous
+  400 Hz, ils passent sous −60 dB.
 - **Choix** (accord de Mathias) : 32 bandes sur tous les téléphones. Erreur de conversion sur ces deux pièces : 0,31 dB au lieu
   de 0,16–0,17 (40 Hz–5 kHz).
 - **Relecture** : après la création de l'effet, l'app compare ce qu'il a gardé à ce qu'elle a demandé. En cas d'écart, un
@@ -890,3 +895,16 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Demande** (Mathias) : depuis D78, passer en mode Expert ne changeait presque rien sur l'accueil.
 - **Choix** : la section Outils revient sur l'accueil, comme dans D55, et quitte les Réglages (remplace ce point de D78).
 - Code : `MainActivity`, `SettingsActivity`.
+
+## D81 — Test silencieux de l'égaliseur du téléphone (26/12/2026)
+
+- **Besoin** (Mathias) : corriger aussi les téléphones comme le Pixel 8 Pro, au lieu de les écarter. Il faut d'abord savoir ce que
+  leurs effets audio acceptent, car ils ne signalent pas ce qu'ils refusent (D79).
+- **Choix** (accord de Mathias) : une rc6 de diagnostic. En mode Expert, un bouton des Réglages essaie, sans aucun son, plusieurs
+  durées de bloc, nombres de bandes et modes de `DynamicsProcessing`, sur tout le téléphone puis sur une session de lecteur, ainsi
+  que l'égaliseur classique d'Android. Il note ce que chaque effet garde, avec la liste des effets du téléphone.
+- **Pendant le test**, la correction est retirée, car Android partage un même effet sur la session 0 ; elle est ensuite remise.
+- **Limite** : la relecture dit ce que l'effet garde, pas ce qu'il fait au son. Une solution retenue devra être mesurée.
+- **Suite, selon le résultat** : un bloc plus long s'il est accepté ; sinon l'égaliseur classique pour le grave et
+  `DynamicsProcessing` au-dessus de 400 Hz.
+- Code : `eq/EffectProbe.kt` (liste et texte testés), `EqEngine.suspendForProbe`, `SettingsActivity`.

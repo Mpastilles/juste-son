@@ -111,6 +111,9 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
     @Volatile var partlyApplied = false
         private set
 
+    /** The effects of the phone are being tried ([EffectProbe]): the correction is taken off and not put back. */
+    private var suspended = false
+
     /** Called back (main thread) on each state change. */
     @Volatile var onChange: (() -> Unit)? = null
 
@@ -381,6 +384,7 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
 
     /** Creates the global effect with [s]; on failure (audio server busy during a switch), retries a little later. */
     private fun create(s: DpEqSettings): Boolean {
+        if (suspended) return false  // put back by [resumeAfterProbe]
         val t0 = SystemClock.elapsedRealtime()
         try {
             val created = DynamicsProcessing(0, 0, buildConfig(s))
@@ -419,6 +423,23 @@ object EqEngine : CorrectionPlayer, CrossfadePlayer {
             notifyChange()
             return false
         }
+    }
+
+    /** D81: takes the correction off while [EffectProbe] tries effects on the same session; false if already so. */
+    @Synchronized fun suspendForProbe(): Boolean {
+        if (suspended) return false
+        cancelFade()
+        suspended = true
+        releaseGlobal()
+        notifyChange()
+        return true
+    }
+
+    /** Puts the correction back, if there is one. */
+    @Synchronized fun resumeAfterProbe() {
+        if (!suspended) return
+        suspended = false
+        if (enabled) push()
     }
 
     // ------------------------------------------------------------------ fade

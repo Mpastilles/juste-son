@@ -26,8 +26,8 @@ android {
         applicationId = "io.github.mpastilles.justeson"
         minSdk = 28
         targetSdk = 37
-        versionCode = 105
-        versionName = "1.0.0-rc5"
+        versionCode = 106
+        versionName = "1.0.0-rc6"
     }
 
     buildFeatures {

@@ -683,4 +683,7 @@
     <string name="guide_illus_hp_ready">Diagram: the file sets the equaliser sliders, which are applied to the headphones.</string>
     <string name="guide_illus_hp_save">Diagram: the phone sends the corrected sound to the headphones, then the “Save the profile” button is tapped.</string>
     <string name="eq_partly_applied">This phone applies only part of the correction: its equalizer did not keep all the settings requested. The sound may be far from the expected result.</string>
+    <string name="set_probe">Test this phone’s equalizer</string>
+    <string name="set_probe_running">Testing…</string>
+    <string name="set_probe_hint">Without any sound, in a few seconds: which settings Android’s equalizer really accepts on this phone. The correction stops during the test. The result is saved to a file, with the measurement log.</string>
 </resources>

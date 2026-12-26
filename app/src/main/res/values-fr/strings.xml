@@ -683,4 +683,7 @@
     <string name="guide_illus_hp_ready">Schéma : le fichier place les curseurs de l’égaliseur, qui s’appliquent au casque.</string>
     <string name="guide_illus_hp_save">Schéma : le téléphone envoie le son corrigé au casque, puis le bouton « Enregistrer le profil » est touché.</string>
     <string name="eq_partly_applied">Ce téléphone n’applique qu’une partie de la correction : son égaliseur n’a pas gardé tous les réglages demandés. Le son peut être loin du résultat attendu.</string>
+    <string name="set_probe">Tester l’égaliseur du téléphone</string>
+    <string name="set_probe_running">Test en cours…</string>
+    <string name="set_probe_hint">Sans aucun son, en quelques secondes : quels réglages l’égaliseur d’Android accepte vraiment sur ce téléphone. La correction s’arrête pendant le test. Le résultat est enregistré dans un fichier, avec le journal de mesure.</string>
 </resources>

@@ -18,7 +18,8 @@ object JournalButton {
 
     fun create(activity: Activity): View = activity.button(R.string.journal_save) { ask(activity) }.also { it.asTextButton() }
 
-    private fun ask(activity: Activity) {
+    /** Asks where to save the log; the activity passes the answer to [onActivityResult]. */
+    fun ask(activity: Activity) {
         val name = "juste-son-journal-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date()) + ".txt"
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain").putExtra(Intent.EXTRA_TITLE, name)
