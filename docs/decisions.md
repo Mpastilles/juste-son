@@ -936,6 +936,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Contournements écartés** : demander directement la version logicielle (Android ne la propose pas aux applications) ; cumuler les
   étages (même FFT) ; root.
 - **Capture du son écartée** (Mathias) : elle ne marcherait pas avec Spotify ni SoundCloud.
+- **Fréquence de bande** : le Pixel n'accepte pas plus de 24 000 Hz. À 88,2 kHz et plus, les dernières bandes montent plus haut et y
+  sont ramenées ; la relecture (D79) ne compte plus cet écart, inaudible, comme une erreur. Déduit du code, pas observé.
 - **Retenu** (Mathias) : la rc7 pour les téléphones limités. Si Google lève la limite, l'app reprend seule la correction complète,
   puisqu'elle teste le téléphone à chaque démarrage.
 - Code : `dsp/SplitEqMapper.kt`, `eq/EffectLimits.kt`, `EqEngine` (`createClassic`, `writeClassic`), `EffectReadback.classicProblem`.

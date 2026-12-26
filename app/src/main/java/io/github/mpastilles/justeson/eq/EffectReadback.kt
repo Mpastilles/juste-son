@@ -18,9 +18,15 @@ object EffectReadback {
     private const val GAIN_TOLERANCE_DB = 0.05f
     private const val CUTOFF_TOLERANCE = 0.001f
 
+    /**
+     * Highest cutoff a Pixel 8 Pro lets through (D82). At 88.2 kHz and above, the last bands go higher and are brought down
+     * to it: only sounds nobody hears differ, so this is no difference.
+     */
+    private const val INAUDIBLE_HZ = 24_000f
+
     fun matches(cutoffHz: Float, gainDb: Float, read: Band): Boolean =
         read.enabled && abs(read.gainDb - gainDb) <= GAIN_TOLERANCE_DB &&
-            abs(read.cutoffHz - cutoffHz) <= CUTOFF_TOLERANCE * cutoffHz
+            (abs(read.cutoffHz - cutoffHz) <= CUTOFF_TOLERANCE * cutoffHz || (cutoffHz >= INAUDIBLE_HZ && read.cutoffHz >= INAUDIBLE_HZ))
 
     /** Bands as "upper edge Hz:gain dB". */
     fun bands(s: DpEqSettings): String = s.bands.joinToString(" ") { pair(it.cutoffHz, it.gainDb) }

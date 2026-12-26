@@ -55,4 +55,17 @@ class EffectReadbackTest {
 
     @Test fun missingBands() =
         assertEquals("channel 0: 2 bands read, 3 written", EffectReadback.compare(0, written, read().take(2)))
+
+    /** Pixel 8 Pro at 96 kHz (D82): cutoffs brought down to 24 kHz are not heard; any other difference still counts. */
+    @Test fun cutoffsAbove24kHzBroughtDown() {
+        val w = DpEqSettings(0f, listOf(DpBand(400f, -3f), DpBand(12_000f, 1f), DpBand(30_000f, 0f), DpBand(48_000f, 0f)))
+        fun read(second: Float, last: Float, lastGain: Float = 0f) = listOf(
+            EffectReadback.Band(true, 400f, -3f), EffectReadback.Band(true, second, 1f),
+            EffectReadback.Band(true, 24_000f, 0f), EffectReadback.Band(true, last, lastGain),
+        )
+        assertNull(EffectReadback.problem(w, 10f, 10f, read(12_000f, 24_000f)))
+        assertEquals("1 of 4 bands differ", EffectReadback.problem(w, 10f, 10f, read(11_000f, 24_000f)))
+        assertEquals("1 of 4 bands differ", EffectReadback.problem(w, 10f, 10f, read(12_000f, 20_000f)))
+        assertEquals("1 of 4 bands differ", EffectReadback.problem(w, 10f, 10f, read(12_000f, 24_000f, lastGain = 2f)))
+    }
 }
