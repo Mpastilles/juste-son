@@ -938,6 +938,8 @@ recommandations en attente sont appliquées ; chacune reste réversible si Mathi
 - **Capture du son écartée** (Mathias) : elle ne marcherait pas avec Spotify ni SoundCloud.
 - **Fréquence de bande** : le Pixel n'accepte pas plus de 24 000 Hz. À 88,2 kHz et plus, les dernières bandes montent plus haut et y
   sont ramenées ; la relecture (D79) ne compte plus cet écart, inaudible, comme une erreur. Déduit du code, pas observé.
+- **Signalé à Google** par Mathias (26/12/2026), en commentaire du bug
+  [404174132](https://issuetracker.google.com/issues/404174132) : cause probable et corrections proposées.
 - **Retenu** (Mathias) : la rc7 pour les téléphones limités. Si Google lève la limite, l'app reprend seule la correction complète,
   puisqu'elle teste le téléphone à chaque démarrage.
 - Code : `dsp/SplitEqMapper.kt`, `eq/EffectLimits.kt`, `EqEngine` (`createClassic`, `writeClassic`), `EffectReadback.classicProblem`.
