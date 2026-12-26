@@ -4,6 +4,7 @@ Juste son measures your Bluetooth speaker, hi-fi or car with your phone's microp
 The goal: the sound as faithful as possible to what the author intended, i.e. how neutral speakers sound in a good room. For speakers and cars the target is a "room" curve (slight downward tilt); for earbuds and headphones, the Harman targets from AutoEq.
 
 <b>Features</b>
+• Guided home screen: the connected device and the next step
 • Guided measurement: 5 to 9 points around the listening spot (room) or driver and passenger (car), with sweep, level and noise checks
 • Automatic equalizer calculation, before / after / target curves, spread between points
 • Adjustable intensity from 0 to 100%, one-touch before / after comparison
@@ -22,6 +23,7 @@ No ads, no trackers, no telemetry, no Internet permission. Nothing leaves your p
 
 <b>Known limits</b>
 • The correction is an Android global effect (DynamicsProcessing): some apps or phones may bypass or refuse it.
+• Some phones, such as the Pixel 8 Pro, limit this effect: bass is then corrected in broad zones, and the app says so.
 • Without calibration, a phone microphone is only reliable from about 40 Hz to 5 kHz: the correction is limited to that band.
 • The phone's own loudspeaker cannot be measured: its microphone, in the same case, does not hear what reaches your ears.
 • A slight click may occur when the Bluetooth device changes.

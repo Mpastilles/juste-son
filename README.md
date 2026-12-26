@@ -26,7 +26,7 @@ A verification measurement shows, with numbers, what the correction actually cha
 [Measurement method (technical document)](docs/measurement-method.md) · [License GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home in Normal mode: automatic correction, current output and its profile, correct a speaker or headphones">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="30%" alt="Home in Normal mode: automatic correction, connected device and next step">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_expert.png" width="30%" alt="Home in Expert mode: the level meter goes up to violet, technical tools">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_room_points.png" width="30%" alt="Measurement: map of the spots around the listening position">
 </p>
@@ -45,6 +45,7 @@ everything on the phone, for any speaker.
 
 ## What the app does
 
+- **Guided home screen**: a card shows the connected device and offers the next step: measure, import, listen.
 - **Guided measurement**: 5 to 9 spots around the listening position, or driver and passenger in a car.
   Sine sweeps, with level, noise and consistency checks on every point.
 - **Correction**: parametric equalizer (up to 2 shelves and 10 peaking filters) that brings the average of
@@ -83,6 +84,7 @@ The app would rather correct less than correct wrongly:
   (signal-to-noise ratio below 20 dB on any single point), and below the speaker's low-frequency cutoff,
   which is never pushed.
 - **Warnings** when the volume changed between two points or since the original measurement.
+- **Some phones limit Android's equalizer.** On a Pixel 8 Pro, the app can only correct bass in broad zones, and it says so.
 - **Magnitude only**: neither phase, nor time, nor the room's cancellation dips, which no equalizer can
   fill.
 - All known biases are described in the [measurement method](docs/measurement-method.md), with the sources

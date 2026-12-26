@@ -26,7 +26,7 @@ connexion. Une mesure de vérification montre, chiffres à l'appui, ce que la co
 [Méthode de mesure (document technique)](docs/methode-de-mesure.md) · [Licence GPL-3.0-or-later](LICENSE)
 
 <p align="center">
-  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Accueil en mode Normal : correction automatique, sortie actuelle et son profil, corriger une enceinte ou un casque">
+  <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/1_accueil.png" width="30%" alt="Accueil en mode Normal : correction automatique, appareil connecté et étape suivante">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/2_expert.png" width="30%" alt="Accueil en mode Expert : l’afficheur de niveau monte jusqu’au violet, outils techniques">
   <img src="fastlane/metadata/android/fr-FR/images/phoneScreenshots/3_points.png" width="30%" alt="Mesure : plan des emplacements autour de la place d’écoute">
 </p>
@@ -46,6 +46,7 @@ n'importe quelle enceinte.
 
 ## Ce que fait l'app
 
+- **Accueil guidé** : une carte montre l'appareil connecté et propose l'étape suivante : mesurer, importer, écouter.
 - **Mesure guidée** : 5 à 9 emplacements autour de la place d'écoute, ou conducteur et passager en voiture.
   Sweeps sinusoïdaux, contrôle du niveau, du bruit et de la cohérence de chaque point.
 - **Correction** : égaliseur paramétrique (jusqu'à 2 plateaux et 10 cloches) qui rapproche la moyenne des
@@ -84,6 +85,8 @@ L'app préfère corriger moins que corriger à tort :
   dans le bruit (rapport signal/bruit sous 20 dB sur un seul des points), et sous la coupure basse de
   l'enceinte, qu'on ne pousse jamais.
 - **Avertissements** quand le volume a changé entre deux points ou depuis la mesure d'origine.
+- **Certains téléphones limitent l'égaliseur d'Android.** Sur un Pixel 8 Pro, l'app ne peut corriger le grave que par
+  larges zones, et elle le signale.
 - **Amplitude seulement** : ni la phase, ni le temps, ni les creux d'annulation de la pièce, qu'aucun
   égaliseur ne peut combler.
 - Tous les biais connus sont décrits dans la [méthode de mesure](docs/methode-de-mesure.md)

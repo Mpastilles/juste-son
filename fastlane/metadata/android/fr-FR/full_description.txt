@@ -4,6 +4,7 @@ Juste son mesure votre enceinte Bluetooth, votre chaîne ou votre voiture avec l
 Le but : le son le plus fidèle à ce que l'auteur a voulu faire, c'est-à-dire le rendu d'enceintes neutres dans une bonne pièce. Pour les enceintes et la voiture, la cible est une courbe « pièce » (légère pente descendante) ; pour les écouteurs et casques, ce sont les cibles Harman d'AutoEq.
 
 <b>Fonctions</b>
+• Accueil guidé : l'appareil connecté et l'étape suivante
 • Mesure guidée : 5 à 9 points autour de la place d'écoute (pièce) ou conducteur et passager (voiture), avec sweep, contrôle du niveau et du bruit
 • Calcul automatique de l'égaliseur, courbes avant / après / cible, zone d'écart entre les points
 • Intensité réglable de 0 à 100 %, écoute comparée avant / après d'un appui
@@ -22,6 +23,7 @@ Aucune publicité, aucun traceur, aucune télémétrie, aucune permission Intern
 
 <b>Limites à connaître</b>
 • La correction est un effet global d'Android (DynamicsProcessing) : certaines applications ou certains téléphones peuvent le contourner ou le refuser.
+• Certains téléphones, comme le Pixel 8 Pro, limitent cet effet : le grave y est corrigé par larges zones, et l'app le signale.
 • Sans calibration, le micro d'un téléphone n'est fiable que de 40 Hz à 5 kHz environ : la correction est limitée à cette bande.
 • Le haut-parleur du téléphone ne se mesure pas : son micro, dans le même boîtier, n'entend pas ce qui arrive à vos oreilles.
 • Un léger clic peut se produire au changement d'appareil Bluetooth.
