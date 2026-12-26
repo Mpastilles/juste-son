@@ -10,6 +10,7 @@ import android.util.Log
 import io.github.mpastilles.justeson.dsp.AndroidEqMapper
 import io.github.mpastilles.justeson.dsp.ClassicEq
 import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
+import io.github.mpastilles.justeson.dsp.EqProfile
 import io.github.mpastilles.justeson.dsp.SplitEqMapper
 import kotlin.math.abs
 
@@ -58,6 +59,10 @@ object EffectLimits {
         Mode.FULL -> DynamicsProcessingMapper.forOutput(rate)
         else -> SplitEqMapper(rate, DynamicsProcessingMapper.fftSizeAt(rate, limits.blockMs).coerceAtLeast(64), limits.mode == Mode.CLASSIC_BASS)
     }
+
+    /** What [mapper] really does with [profile], without the global gain. */
+    fun realizedDb(mapper: AndroidEqMapper, profile: EqProfile, freqsHz: DoubleArray): DoubleArray =
+        mapper.realizedDb(mapper.map(profile).copy(inputGainDb = 0f), freqsHz)
 
     /** The model only holds for the five bands of AOSP, able to cut as deep as it may ask. */
     fun classicMatches(centresHz: List<Int>, minLevelMb: Int): Boolean =

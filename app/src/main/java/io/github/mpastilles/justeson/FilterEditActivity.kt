@@ -118,7 +118,8 @@ class FilterEditActivity : LocalizedActivity() {
         val filters = activeFilters()
         val profile = FilterEditing.profileOf(filters, corr.profile.sampleRate)
         val shown = profile.filtersResponseDb(corr.freqsHz)
-        val predicted = DoubleArray(shown.size) { corr.measuredDb[it] + shown[it] }
+        val real = CorrectionHub.expectedDb(profile, corr.freqsHz)
+        val predicted = DoubleArray(real.size) { corr.measuredDb[it] + real[it] }
         chart.setCurves(
             corr.freqsHz,
             mapOf(Curve.AVERAGE to corr.measuredDb, Curve.TARGET to corr.targetDb, Curve.CORRECTION to shown, Curve.PREDICTED to predicted),

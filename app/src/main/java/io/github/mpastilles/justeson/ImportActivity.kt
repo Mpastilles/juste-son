@@ -172,6 +172,7 @@ class ImportActivity : LocalizedActivity() {
         curvesBox.addView(label(R.string.imp_result_title, 18f, bold = true))
         chart = CurveChartView(this)
         curvesBox.addView(chart, matchWrap(4))
+        UiMessages.bassLimit()?.let { id -> curvesBox.addView(notice(ChipKind.NEUTRAL).also { it.setText(id) }, matchWrap(8)) }  // D82
         curvesBox.addView(curveLegend(
             listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,
                 Curve.CORRECTION to R.string.curve_correction, Curve.PREDICTED to R.string.curve_predicted),

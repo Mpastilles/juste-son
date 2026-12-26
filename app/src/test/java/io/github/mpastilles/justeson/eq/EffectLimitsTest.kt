@@ -4,6 +4,9 @@ package io.github.mpastilles.justeson.eq
 import io.github.mpastilles.justeson.dsp.DpBand
 import io.github.mpastilles.justeson.dsp.DpEqSettings
 import io.github.mpastilles.justeson.dsp.DynamicsProcessingMapper
+import io.github.mpastilles.justeson.dsp.EqFilter
+import io.github.mpastilles.justeson.dsp.EqProfile
+import io.github.mpastilles.justeson.dsp.FilterType
 import io.github.mpastilles.justeson.dsp.SplitEqMapper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,6 +49,15 @@ class EffectLimitsTest {
         assertNull(EffectReadback.classicProblem(s.copy(classicDb = emptyList()), null))
         assertEquals("classic equalizer missing", EffectReadback.classicProblem(s, null))
         assertTrue(EffectReadback.classicProblem(s, listOf(-200, 0, 0, 0, 0))!!.contains("instead of"))
+    }
+
+    /** The expected curve does not promise the narrow bumps of the bass, but follows the filters above. */
+    @Test fun expectedCurveIsHonest() {
+        val p = EqProfile(-1.0, listOf(EqFilter(FilterType.PEAKING, 86.0, -10.0, 8.0), EqFilter(FilterType.PEAKING, 2_500.0, -4.0, 1.5)))
+        val m = EffectLimits.mapperFor(EffectLimits.decide(10f, true), 48_000)
+        val r = EffectLimits.realizedDb(m, p, doubleArrayOf(86.0, 2_500.0))
+        assertTrue("${r[0]} dB", r[0] > -6.0)
+        assertEquals(-4.0, r[1], 0.3)
     }
 
     /** Bypass and fades cover the classic equalizer too. */

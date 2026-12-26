@@ -21,7 +21,7 @@ numérique par rapport à la pleine échelle, « 1/N oct » = lissage par fenêt
   d'au moins 20 dB (bande fiable, sections 3.2 et 5.3).
 - La correction est appliquée à tout le son du téléphone par l'effet Android `DynamicsProcessing` sur la
   session 0 : 32 bandes à gain constant dans une FFT de 8192 points, environ 170 à 186 ms de latence.
-  Certains téléphones refusent cette FFT : la correction y est moins précise sous 400 Hz (section 6.5).
+  Certains téléphones refusent cette FFT : la correction y est moins précise sous 400 Hz (section 6.6).
 - Elle ne corrige ni la phase, ni le temps, ni la réponse hors de l'axe ; elle ne comble pas les
   annulations de pièce ; elle ne connaît pas le niveau absolu (pas de dB SPL) ; elle ne mesure pas
   les casques ni les écouteurs (on importe alors une mesure faite sur coupleur).
@@ -592,7 +592,7 @@ constructeur n'a pas remplacé l'implémentation AOSP de l'effet.
   relectures différées corrigent ce cas. Un changement de codec sans reconnexion n'est vu qu'au
   prochain événement (incertitude documentée dans `OutputWatcher`).
 
-### 6.5 Téléphones limités à un bloc court (D82)
+### 6.6 Téléphones limités à un bloc court (D82)
 
 Un Pixel 8 Pro (Android 17) ramène toute durée de bloc à 10 ms, soit 94 Hz par case à 48 kHz. Des gains différents d'une case à
 l'autre n'y corrigent presque pas le grave et créent des fréquences parasites. L'app interroge le téléphone à son démarrage
@@ -603,7 +603,8 @@ l'autre n'y corrigent presque pas le grave et créent des fréquences parasites.
 - **Sous 400 Hz environ**, `DynamicsProcessing` n'applique qu'un seul gain. Il rejoint la correction fine en une octave, puis la suit.
 - **Résultat simulé** sur deux pièces mesurées (41 Hz–5 kHz) : 3,45 → 2,1 dB (1,2 avec le bloc long) et 6,0 → 4,1 dB (2,8 avec le
   bloc long). Les bosses étroites du grave restent. Le volume perd environ 2 dB de plus.
-- Le résultat attendu affiché par la vérification tient compte de ces limites. Sans égaliseur classique utilisable, seul le niveau
+- Le résultat attendu affiché dans le profil, l'édition des filtres et la vérification tient compte de ces limites. Celui de
+  l'écran de résultat et de l'import reste celui du calcul, avec un avertissement. Sans égaliseur classique utilisable, seul le niveau
   d'ensemble du grave est corrigé. L'app l'indique dans les deux cas.
 
 ## 7. Calibration du micro

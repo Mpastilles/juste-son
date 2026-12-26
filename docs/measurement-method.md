@@ -23,7 +23,7 @@ indicates where to check them. Notation: decimal point, dBFS = digital level rel
   of at least 20 dB (reliable band, sections 3.2 and 5.3).
 - The correction is applied to all the phone's sound through the Android `DynamicsProcessing` effect on
   session 0: 32 constant-gain bands in an 8,192-point FFT, about 170 to 186 ms of latency.
-  Some phones refuse this FFT: the correction is then less precise below 400 Hz (section 6.5).
+  Some phones refuse this FFT: the correction is then less precise below 400 Hz (section 6.6).
 - It does not correct phase, timing, or off-axis response; it does not fill room cancellations; it does
   not know the absolute level (no dB SPL); and it does not measure headphones or earphones (a measurement
   made on a coupler is imported instead).
@@ -587,7 +587,7 @@ not replaced the AOSP implementation of the effect.
   correct this case. A codec change without reconnection is seen only at the next event (uncertainty
   documented in `OutputWatcher`).
 
-### 6.5 Phones limited to a short block (D82)
+### 6.6 Phones limited to a short block (D82)
 
 A Pixel 8 Pro (Android 17) brings any block duration down to 10 ms, i.e. 94 Hz per bin at 48 kHz. Gains that differ from one bin to the
 next then hardly correct the bass and create spurious tones. The app asks the phone when it starts (`EffectLimits`), without any list
@@ -598,7 +598,8 @@ of models. If the long block is refused, the correction is shared (`SplitEqMappe
 - **Below about 400 Hz**, `DynamicsProcessing` applies a single gain. It joins the fine correction over one octave, then follows it.
 - **Simulated result** on two measured rooms (41 Hz–5 kHz): 3.45 → 2.1 dB (1.2 with the long block) and 6.0 → 4.1 dB (2.8 with the long
   block). Narrow bumps in the bass remain. About 2 dB more volume are lost.
-- The expected result shown by the verification takes these limits into account. Without a usable classic equalizer, only the overall
+- The expected result shown in the profile, the filter editor and the verification takes these limits into account. The one on the
+  result and import screens remains that of the computation, with a warning. Without a usable classic equalizer, only the overall
   level of the bass is corrected. The app says so in both cases.
 
 ## 7. Microphone calibration

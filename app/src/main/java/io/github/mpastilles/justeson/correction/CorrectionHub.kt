@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.util.Log
 import io.github.mpastilles.justeson.dsp.AndroidEqMapper
+import io.github.mpastilles.justeson.dsp.EqProfile
 import io.github.mpastilles.justeson.eq.EffectLimits
 import io.github.mpastilles.justeson.eq.EqEngine
 import io.github.mpastilles.justeson.eq.EqService
@@ -31,6 +32,13 @@ object CorrectionHub {
         // The FFT size follows the rate (16384 points at 88.2/96 kHz); the kind of translation, what the phone accepts (D82).
         EffectLimits.mapperFor(EffectLimits.current, rate)
     }
+
+    /**
+     * What this phone really adds to the measurement with [profile] (dB, without the global gain), for the "expected result"
+     * curve. The filters themselves on a phone that keeps the long block; less than them on the others (D82).
+     */
+    fun expectedDb(profile: EqProfile, freqsHz: DoubleArray): DoubleArray =
+        if (EffectLimits.current.mode == EffectLimits.Mode.FULL) profile.filtersResponseDb(freqsHz) else EffectLimits.realizedDb(mapper, profile, freqsHz)
 
     /** Rate of the mixer of the current music output (48 kHz if unknown). */
     fun outputSampleRate(): Int =

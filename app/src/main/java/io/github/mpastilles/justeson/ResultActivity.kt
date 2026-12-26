@@ -89,6 +89,7 @@ class ResultActivity : LocalizedActivity() {
         }.also { it.asTextButton(); it.visibility = View.GONE }) as Button
         chart = CurveChartView(this)
         col.add(chart, 8)
+        UiMessages.bassLimit()?.let { id -> col.add(notice(ChipKind.NEUTRAL).also { it.setText(id) }, 8) }  // D82
 
         col.add(curveLegend(
             listOf(Curve.AVERAGE to R.string.curve_average, Curve.TARGET to R.string.curve_target,

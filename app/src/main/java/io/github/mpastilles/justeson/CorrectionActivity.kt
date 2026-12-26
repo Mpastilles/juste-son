@@ -316,8 +316,10 @@ class CorrectionActivity : LocalizedActivity() {
     private fun drawChart() {
         val c = corr ?: return
         band.set(c)
-        val shown = c.profile.withIntensity(c.intensity).filtersResponseDb(c.freqsHz)
-        val predicted = DoubleArray(shown.size) { c.measuredDb[it] + shown[it] }
+        val profile = c.profile.withIntensity(c.intensity)
+        val shown = profile.filtersResponseDb(c.freqsHz)
+        val real = CorrectionHub.expectedDb(profile, c.freqsHz)
+        val predicted = DoubleArray(real.size) { c.measuredDb[it] + real[it] }
         chart.setCurves(
             c.freqsHz,
             mapOf(Curve.AVERAGE to c.measuredDb, Curve.TARGET to c.targetDb, Curve.CORRECTION to shown, Curve.PREDICTED to predicted),
